@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-033",
+  "name": "接收企微回包并按完成结果推进",
+  "summary": "通过双 ID 归入本次回访，有效完成回包进入模板下一步判定",
+  "actors": [
+    "企业微信",
+    "智能培育系统"
+  ],
+  "trigger": "已收到企微进展或完成回包",
+  "preconditions": [
+    "已存在可用原任务 ID 和本轮企微回访 ID 识别的企微轮。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "企业微信",
+      "action": "提供关联原任务和本轮回访的企微处理回包。",
+      "rule_ids": [
+        "BR-046"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按两个 ID 核对原轮，把适用字段写入对应回访。",
+      "rule_ids": [
+        "BR-046"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "核对回包为有效完成后，按任务绑定模板和本轮适用事实判断下一步。",
+      "rule_ids": [
+        "BR-034",
+        "BR-046"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "回包属于有效进展，尚不构成有效完成",
+      "actor": "智能培育系统",
+      "steps": [
+        "登记该轮进展；该轮仍在进行时按收到有效结果时间重算跟进计时。",
+        "继续停在企微轮，等待有效完成回包。"
+      ],
+      "rule_ids": [
+        "BR-046",
+        "BR-047"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "缺 ID 或 ID 组合无法对应本次回访",
+      "actor": "智能培育系统",
+      "steps": [
+        "不把回包计入该轮的有效结果或完成依据；不以该回包重算或推进。"
+      ],
+      "rule_ids": [
+        "BR-046",
+        "BR-047"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "有效字段归属原轮，只有有效完成进入下一步判定。"
+  ],
+  "acceptance_points": [
+    "AC-134 回包同时返回与推送一致的培育任务 ID 和本次企微回访记录 ID。通过两个 ID 将企微填写字段归到该原任务的本次回访。",
+    "AC-135 收到有效的企微完成回包后，按任务绑定的培育模板和本轮已配置字段判断下一步。",
+    "AC-136 只有进展结果、未收到有效完成回包时停留在企微轮。缺少两个 ID 中任一个或无法关联原轮的回包不作为本轮有效完成凭据。"
+  ],
+  "acceptance_ids": [
+    "AC-134",
+    "AC-135",
+    "AC-136"
+  ],
+  "source_story_ids": [
+    "US-041"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "企业微信",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "已收到企微进展或完成回包"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "提供关联原任务和本轮回访的企微处理回包。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按两个 ID 核对原轮，把适用字段写入对应回访。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "登记该轮进展；该轮仍在进行时按收到有效结果时间重算跟进计时。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "继续停在企微轮，等待有效完成回包。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "不把回包计入该轮的有效结果或完成依据；不以该回包重算或推进。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "核对回包为有效完成后，按任务绑定模板和本轮适用事实判断下一步。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "有效字段归属原轮，只有有效完成进入下一步判定。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "回包属于有效进展，尚不构成有效完成",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "缺 ID 或 ID 组合无法对应本次回访",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

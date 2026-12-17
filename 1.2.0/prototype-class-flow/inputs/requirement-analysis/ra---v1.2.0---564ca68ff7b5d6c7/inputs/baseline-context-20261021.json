@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-10-21T11:15:19+08:00",
+  "purpose": "v1.1.2 S0 有界来源摘录；原型观察与旧版决定仅作参照，具体本期规则待用户确认。",
+  "files": [
+    {
+      "project_relative_path": "1.1.1/prototype/js/components/customer-directory.js",
+      "version": "1.1.1",
+      "source_sha256": "b1fd74f15c21fc3edacc0086f5534b2d423d6fb7fc5a755e1585ab2e83a8694a",
+      "observation": "原型按租户、供应商账号和归一手机号建立客户身份；仅证明当前演示实现。",
+      "fact_level": "prototype_observation",
+      "excerpts": [
+        {
+          "start_line": 13,
+          "end_line": 22,
+          "text": "  function normalizePhone(value) {\n    let phone = String(value ?? '').normalize('NFKC').trim().replace(/[\\s()（）\\-－]/g, '');\n    if (/^\\+86\\d{7,13}$/.test(phone)) phone = phone.slice(3);\n    else if (/^0086\\d{7,13}$/.test(phone)) phone = phone.slice(4);\n    return /^\\d{7,15}$/.test(phone) ? phone : '';\n  }\n  function identity(phone, tenantId, enterpriseId) {\n    const normalized = normalizePhone(phone);\n    return normalized && tenantId && enterpriseId ? JSON.stringify([tenantId, enterpriseId, normalized]) : '';\n  }"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "1.1.1/prototype/js/app.js",
+      "version": "1.1.1",
+      "source_sha256": "37255a223747a697e2fe2ac01eb5e7b30e42924dbc28109109473a6b695eaf6a",
+      "observation": "原型租户账号绑定及日常读取权限；不能当成生产接口证据。",
+      "fact_level": "prototype_observation",
+      "excerpts": [
+        {
+          "start_line": 140,
+          "end_line": 151,
+          "text": "  function validateTenantBindings(tenants) {\n    if (!Array.isArray(tenants)) return { valid: false, error: '租户数据格式无效' };\n    const occupied = new Set();\n    for (const tenant of tenants) {\n      if (!tenant || typeof tenant !== 'object') return { valid: false, error: '租户数据格式无效' };\n      if (!isBusinessTenant(tenant)) continue;\n      if (typeof tenant.enterpriseId !== 'string' || !tenant.enterpriseId || !(data().instances || []).some(instance => instance.enterpriseId === tenant.enterpriseId)) return { valid: false, error: '请选择有效的 AliCti 账号' };\n      if (occupied.has(tenant.enterpriseId)) return { valid: false, error: '该 AliCti 账号已绑定业务租户；停用租户仍占用绑定' };\n      occupied.add(tenant.enterpriseId);\n      const previous = (data().tenants || []).find(item => item.tenantId === tenant.tenantId);\n      if (previous && previous.enterpriseId !== tenant.enterpriseId && tenantHasBusinessData(previous)) return { valid: false, error: '已有业务数据，不能直接更换 AliCti 账号' };\n    }"
+        },
+        {
+          "start_line": 412,
+          "end_line": 431,
+          "text": "  function authorizeObject(permission, object) {\n    if (!effectiveAccess().valid || !object) return false;\n    if (object.enterpriseId && object.enterpriseId !== state.enterpriseId) return false;\n    if (isSuper()) return !object.tenantId || tenantIdsInScope().includes(object.tenantId);\n    return !object.tenantId || object.tenantId === state.tenantId;\n  }\n\n  function canSensitive(permission) { return currentRoleCode() !== 'OPERATOR' && permission !== 'number.plain'; }\n\n  function persist() {\n    sessionStorage.setItem(storageKey, JSON.stringify({\n      accountId: state.accountId,\n      sessionId: state.sessionId,\n      profileId: state.profileId,\n      pendingProfileId: state.pendingProfileId,\n      tenantId: state.tenantId,\n      enterpriseId: state.enterpriseId,\n      activeDomain: state.activeDomain,\n      authStage: state.authStage,\n      currentPage: state.currentPage,"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "1.1.1/prototype/js/components/account-tenant-forms.js",
+      "version": "1.1.1",
+      "source_sha256": "aaac281e865ba95a2603aa48275ebc1b3891f9b544199d2cbf94aa4f625d52fd",
+      "observation": "当前租户表单与保存路径；品牌不应从样例自动推定已完成。",
+      "fact_level": "prototype_observation",
+      "excerpts": [
+        {
+          "start_line": 195,
+          "end_line": 207,
+          "text": "    openForm('tenant-detail', id ? (editable ? '编辑租户' : '租户详情') : '新建租户',\n      row('租户名称', 'tenantName', counted('tenantName', t.name, 50, '请输入租户名称', readonly), true) +\n      row('租户类型', 'tenantOrg', radios('tenantOrg', [['HEADQUARTERS', '总部'], ['STORE', '门店']], t.organizationScope, !editable)) +\n      row('描述', 'tenantDesc', '<div class=\"inherited-textarea-count\"><textarea class=\"account-form-input\" id=\"tenantDesc\" maxlength=\"50\" placeholder=\"请输入描述\" oninput=\"AccountTenantForms.count(this)\" ' + readonly + '>' + esc(t.desc || '') +\n        '</textarea><span class=\"account-char-count\" id=\"tenantDescCount\">' + String(t.desc || '').length + ' / 50</span></div>') +\n      row('状态', 'tenantStatus', radios('tenantStatus', [['停用', '停用'], ['启用', '启用']], t.status, !editable)) +\n      row('AliCti 账号', 'tenantInstance', '<select class=\"account-form-input\" id=\"tenantInstance\" ' + (businessData || !editable ? 'disabled' : '') + '>' + instanceOptions + '</select>', true,\n        businessData ? '已有业务数据，不能直接更换 AliCti 账号。' : '一个 AliCti 账号最多绑定一个业务租户，总部和门店分别使用独立账号；停用租户仍占用绑定。选择其他账号后，保存成功将显示该账号的租户。'), 'saveTenant', !editable);\n  }\n  function saveTenant() {\n    const ctx = tenantContext;\n    if (!ctx || !get('tenant-detail')) return;\n    if (!contextValid(ctx) || !AppState.isSuper() || !ctx.editable) return error('tenantName', '工作范围已变化，请重新打开租户表单');"
+        },
+        {
+          "start_line": 225,
+          "end_line": 247,
+          "text": "    const target = existing ? { ...existing } : { tenantId: CloudCallRuntime.sequence('TEN', data.tenants), hasBusinessData: false };\n    Object.assign(target, { name, organizationScope, organizationLabel: organizationScope === 'HEADQUARTERS' ? '总部' : '门店', desc, status, enterpriseId, capabilitySet: capabilities,\n      updatedAt: now(), updatedBy: AppState.account().nickname || AppState.account().name });\n    const tenants = existing ? data.tenants.map(t => t === existing ? target : t) : [...data.tenants, target];\n    const bindingValidation = AppState.validateTenantBindings(tenants);\n    if (!bindingValidation.valid) return error('tenantInstance', bindingValidation.error);\n    try {\n      AppState.persistManagementData({ accounts: data.accounts, memberships: data.memberships, tenants });\n    } catch (_) { return error('tenantName', '保存失败，填写内容已保留，请恢复浏览器存储后重试'); }\n    if (existing) Object.assign(existing, target); else data.tenants.push(target);\n    data.instances.forEach(i => { i.tenantIds = (i.tenantIds || []).filter(tid => tid !== target.tenantId); });\n    instance.tenantIds = [target.tenantId];\n    // 身份快照已正式保存，后续审计镜像、会话偏好或页面更新失败不能被误报为保存失败。\n    // 先废弃提交上下文，即使关闭或导航异常也不能再次点击造成重复新增。\n    tenantContext = null;\n    let recoveryNeeded = false;\n    const afterSave = action => { try { return action(); } catch (_) { recoveryNeeded = true; return false; } };\n    afterSave(() => {\n      const audit = CloudCallRuntime.addAudit('保存租户配置', target.tenantId, target.tenantId, existing ? '编辑' : '新建', target.name);\n      audit.enterpriseId = enterpriseId;\n    });\n    afterSave(() => ui.closeLayer('tenant-detail'));\n    afterSave(() => get('tenant-detail')?.remove());"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "1.1.1/prototype/js/pages/customer-tasks.js",
+      "version": "1.1.1",
+      "source_sha256": "6826e44ec2cc6723a25a0ec977b01d1de376c18e9f5bd1de0a4816fd219a660c",
+      "observation": "当前租户内分配路径；不代表跨租户交接已实现。",
+      "fact_level": "prototype_observation",
+      "excerpts": [
+        {
+          "start_line": 60,
+          "end_line": 69,
+          "text": "  function candidates(tenantId){\n    if(!valid()||!manager()||!AppState.scoped(CloudCallData.tenants).some(t=>t.tenantId===tenantId))return [];\n    return CloudCallData.agents.filter(s=>s.tenantId===tenantId&&s.enterpriseId===ctx().enterpriseId&&s.lifecycleStatus!=='已删除').map(s=>{\n      const a=CloudCallData.accounts.find(a=>a.accountId===s.accountId),m=CloudCallData.memberships.find(m=>m.accountId===s.accountId&&m.tenantId===tenantId);\n      const reason=!a?'尚未关联中台账号':a.status!=='启用'?'关联账号已停用':!m||m.status!=='启用'?'账号未在本租户启用':!['ADMIN','OPERATOR'].includes(m.roleCode)?'关联账号不是租户管理员或租户运营':s.lifecycleStatus!=='已启用'?'坐席未启用':s.syncStatus!=='同步成功'?'坐席尚未同步成功':!s.acceptNewTasks?'坐席已停止接收新任务':'';\n      const skills=CloudCallData.agentSkills.filter(r=>r.identityId===s.contactCenterIdentityId&&r.status==='已生效'&&r.syncStatus==='同步成功').map(r=>CloudCallData.physicalSkillGroups.find(g=>g.physicalGroupId===r.physicalGroupId&&g.tenantId===tenantId&&g.enterpriseId===s.enterpriseId&&g.status==='已启用')?.name).filter(Boolean);\n      return {seat:s,account:a,roleCode:m?.roleCode,reason,skills};\n    });\n  }\n  function owners(tenantId){return [...new Map(candidates(tenantId).filter(c=>!c.reason).map(c=>[c.account.accountId,c.account])).values()];}"
+        },
+        {
+          "start_line": 333,
+          "end_line": 357,
+          "text": "  function assign(itemIds,method,ownerId){\n    if(!valid()||!manager()||!methods.includes(method))return false;load();const b=find(selectedBatch);if(!b)return false;\n    if(method!=='人工外呼'&&!guardLegacyTask(ownerId,b))return false;\n    const task=method!=='人工外呼'?taskOptions(method,b).find(t=>t.taskId===ownerId):null;\n    if(method==='人工外呼'?!owners(b.tenantId).some(a=>a.accountId===ownerId):!task)return false;\n    const chosen=b.rows.filter(r=>itemIds.includes(r.id));if(!chosen.length||chosen.length!==new Set(itemIds).size||chosen.some(r=>r.activeCallId||r.followup==='已完成'))return false;\n    if(!chosen.every(r=>guardLegacyTask(r.taskId,b)))return false;\n    if(chosen.some(r=>r.taskId&&!taskOptions(r.method,b).some(t=>t.taskId===r.taskId)))return false;\n    chosen.forEach(r=>{r.history.push({at:now(),action:'分配',method,targetId:ownerId,previousOwner:r.ownerId,previousTask:r.taskId||''});r.method=method;r.ownerId=task?'':ownerId;r.taskId=task?.taskId||'';r.taskName=task?.name||'';r.updatedAt=now();});if(!commit())return false;window.CloudTaskWorkspace?.syncAssignedCustomers();return true;\n  }\n  function assignSelected(itemId){\n    const ids=typeof itemId==='string'?[itemId]:Array.from(document.querySelectorAll('[name=\"customer-row\"]:checked')).map(e=>e.value),b=find(selectedBatch);\n    if(!manager()||!b)return;if(!ids.length)return showToast('请先勾选需要分配的客户','warning');\n    if(ids.some(id=>!b.rows.some(r=>r.id===id&&reassignable(r,b)&&(!assigned(r)||typeof itemId==='string'))))return showToast('客户状态已变化，请刷新后重新选择','warning');\n    assignment={ids,batchId:b.id,tenantId:ctx().tenantId,accountId:ctx().accountId};\n    ui.openLayer('customer-assign',`<div class=\"layer-header\"><h2>分配客户</h2><button onclick=\"PlatformUI.closeLayer('customer-assign')\">×</button></div><div class=\"layer-body customer-import-body\"><strong>已选择 ${ids.length} 位客户</strong><label class=\"field\"><span>外呼方式 *</span><select id=\"customer-method\" onchange=\"CustomerTasks.assignmentTarget()\"><option value=\"\">请选择外呼方式</option>${methods.map(m=>'<option value=\"'+esc(m)+'\">'+esc(ui.callTypeLabel(m))+'</option>').join('')}</select></label><div id=\"customer-assignment-target\">选择外呼方式后，设置坐席或外呼任务。</div></div><div class=\"layer-footer\"><button class=\"btn\" onclick=\"PlatformUI.closeLayer('customer-assign')\">取消</button><button class=\"btn btn-primary\" onclick=\"CustomerTasks.confirmAssignment()\">确认分配</button></div>`,'small');\n  }\n  function assignmentTarget(){\n    const b=find(assignment?.batchId),method=document.getElementById('customer-method')?.value,box=document.getElementById('customer-assignment-target');if(!b||!box)return;\n    if(!method){box.textContent='请选择外呼方式';return;}\n    const manual=method==='人工外呼',options=manual?candidates(b.tenantId).filter(c=>!c.reason).map(c=>({id:c.account.accountId,name:c.seat.userName+' · '+(c.roleCode==='ADMIN'?'租户管理员':'租户运营')+(c.seat.userName===c.account.name?'':' · 账号：'+c.account.name)})):taskOptions(method,b).map(t=>({id:t.taskId,name:t.name}));\n    box.innerHTML='<label class=\"field\"><span>'+ (manual?'分配坐席':'外呼任务')+' *</span><select id=\"customer-target\"><option value=\"\">请选择'+(manual?'坐席':'任务')+'</option>'+options.map(o=>'<option value=\"'+esc(o.id)+'\">'+esc(o.name)+'</option>').join('')+'</select></label>'+(!options.length?'<p>暂无可选'+(manual?'坐席，请先在账号管理为租户管理员或运营关联有效坐席。':'任务，请先在对应外呼页面创建并保存任务配置。')+'</p>':'')+(manual&&candidates(b.tenantId).some(c=>c.reason)?'<button class=\"btn-link\" onclick=\"CustomerTasks.candidateDetails()\">查看不可选坐席</button>':'');\n  }\n  function candidateDetails(){\n    const b=find(assignment?.batchId);if(!b||!manager())return;"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "1.1.1/prototype/mock/data.js",
+      "version": "1.1.1",
+      "source_sha256": "22fa116694fd3a46f6a6d38e4cb1da90e2c471183a81b5039bc2d200788c3bce",
+      "observation": "同品牌不同供应商账号的样例；不是正式品牌关系模型。",
+      "fact_level": "prototype_observation",
+      "excerpts": [
+        {
+          "start_line": 10,
+          "end_line": 25,
+          "text": "  const instances = [\n    {\n      enterpriseId: '7522240', name: '东风日产总部联络中心', brandId: 'BRAND-NISSAN', brandCustomerName: '东风日产',\n      status: 'RUNNING', statusLabel: '运行中', syncStatus: '已同步', region: '华东1（杭州）',\n      tenantIds: ['TEN-NISSAN-HQ'], callerNavigations: [\n        { name: '总部销售外显', customerClidsGroup: 'DEMO-HQ-DEFAULT-NAV' },\n        { name: '总部售后外显', customerClidsGroup: 'DEMO-HQ-SERVICE-NAV' }\n      ],\n      defaultService: { weekdays: '周一至周日', timeRange: '08:30—20:30', queueTimeoutSeconds: 120, timeoutPrompt: '当前坐席忙，请稍后再拨' },\n      updatedAt: '2026-09-02 09:10:00'\n    },\n    {\n      enterpriseId: '7522241', name: '上海华东门店联络中心', brandId: 'BRAND-NISSAN', brandCustomerName: '东风日产',\n      status: 'RUNNING', statusLabel: '运行中', syncStatus: '已同步', region: '华东1（杭州）',\n      tenantIds: ['TEN-NISSAN-SH'], callerNavigations: [{ name: '门店外显', customerClidsGroup: 'DEMO-SH-DEFAULT-NAV' }],\n      defaultService: { weekdays: '周一至周日', timeRange: '09:00—19:00', queueTimeoutSeconds: 90, timeoutPrompt: '当前坐席忙，请稍后再拨' },"
+        },
+        {
+          "start_line": 44,
+          "end_line": 47,
+          "text": "  const tenants = [\n    { tenantId: 'TEN-NISSAN-HQ', brandId: 'BRAND-NISSAN', name: '东风日产总部', organizationScope: 'HEADQUARTERS', organizationLabel: '总部', capabilitySet: ['CLOUD_CONTACT_CENTER'], enterpriseId: '7522240', status: '启用', hasBusinessData: true },\n    { tenantId: 'TEN-NISSAN-SH', brandId: 'BRAND-NISSAN', name: '上海华东门店', organizationScope: 'STORE', organizationLabel: '门店', capabilitySet: ['CLOUD_CONTACT_CENTER'], enterpriseId: '7522241', status: '启用', hasBusinessData: true },\n    { tenantId: 'TEN-EPI-HQ', name: '东风奕派总部', organizationScope: 'HEADQUARTERS', organizationLabel: '总部', capabilitySet: ['CLOUD_CONTACT_CENTER'], enterpriseId: 'DEMO-ENT-003', status: '启用', hasBusinessData: false }"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "1.1.0/需求/分析工作区/inputs/user-app-tenants-followup-owner-20261014.md",
+      "version": "1.1.0",
+      "source_sha256": "0c5351a8352dea03b5a997f4e7cc323552be37a36b351970ed72a471b4469d06",
+      "observation": "应用与租户多对多、各应用独立回调；品牌关系需区别。",
+      "fact_level": "prior_version_requirement_reference",
+      "excerpts": [
+        {
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# SRC-121 · 应用租户多对多与预外呼继续跟进归属\n\n## 用户原话及实际答复\n\n针对DCC与天网共用应用的回调配置问题：\n\n> 之前确认错了，一个应用可以被多个租户关联，但是要解决调用接口的时候要用哪个租户获取身份\n\n针对预外呼继续跟进是否进入当前坐席人工待联系：\n\n> 是，由当前坐席后续人工跟进（推荐）\n\n随后针对“同一个租户是否允许同时关联DCC、天网等多个应用；建议每个业务系统使用自己的应用和回调地址，同一应用可服务多个租户”：\n\n> 允许关联多个应用，各应用分别配置回调地址（推荐）\n\n## 当前取代关系\n\n应用与租户采用多对多关联：一个应用可服务多个已关联租户，一个租户可关联多个应用；各应用分别配置自己的回调地址。此项取代SRC-118中一对一及同租户共用唯一应用的决定。SRC-120全部接入应用回调、未配地址不得导入继续有效。\n\n人工外呼指定坐席、预外呼首次按任务坐席组分配沿用。预外呼接入当前坐席后，处理结果选继续跟进，后续转由该坐席人工跟进；不代表已证实供应商取消后续自动重呼的能力。\n\n## 本方身份建议（不冒充用户原话或生产契约）\n\n获取token时显式指定tenantId，验证调用应用与租户有效关联后签发绑定应用及该租户的token；导入、任务、坐席按token中的租户处理，请求中的租户若不一致应拒绝。缺少tenantId不自动选择第一或最近租户；同一应用切换租户需获取对应租户token。各业务系统用自己的应用凭据和回调配置；声明来源不得切换认证身份或发送目标。字段名、关联撤销后token处置、持久化及正式协议仍需S3/S4核验。\n\n以上业务答复不是G1/G2/G3或真实调用批准。"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "2.0.0/需求/分析工作区/inputs/user-confirmations.md",
+      "version": "2.0.0",
+      "source_sha256": "29b9ffdcc254c21b1748f4f5bda5438ed18ff684b0028a490e89fa494fb3f69d",
+      "observation": "v2.0.0 品牌基础关联的既有用户决定，仅作本轮参考。",
+      "fact_level": "prior_version_requirement_reference",
+      "excerpts": [
+        {
+          "start_line": 45,
+          "end_line": 59,
+          "text": "## C11 品牌\n\n> 本版做基础关联（推荐）：公共管理维护品牌资料，租户关联品牌，为后续协作建立基础。\n\n## C12 关联数量\n\n> 一个租户最多一个品牌（推荐）：一个品牌可关联多个总部／门店租户。\n\n## C13 新旧租户\n\n> 新建必填、存量逐步补齐（推荐）：新租户明确归属，已有租户保留现有功能。\n\n## C14 品牌维护\n\n> 平台管理员统一维护（推荐）：创建品牌、维护品牌资料及租户关联；租户管理员只读本租户归属。"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "2.0.0/需求/分析工作区/inputs/confirmed-drafts/需求草稿.md",
+      "version": "2.0.0",
+      "source_sha256": "3ae1d1969b42520f6104dffd76a7e50e4a3cbede3f1784825ff9b1c75171310d",
+      "observation": "v2.0.0 将跨租户任务流转与协作权限列为后续，不构成 v1.1.2 排除或已确认细节。",
+      "fact_level": "prior_version_requirement_reference",
+      "excerpts": [
+        {
+          "start_line": 108,
+          "end_line": 117,
+          "text": "## 4. 本版暂不纳入的能力\n\n- 新增统一首页及对应的跨模块汇总概况；两系统既有业务页面按已确认功能范围接入。\n- DCC 线索培育、试驾、活动业务闭环及门店承接。\n- 品牌内跨租户任务流转、接收/拒收及责任交接。\n- 通用业务规则引擎、阶段任务模型和自动策略优化。\n- 品牌内跨租户协作权限及数据共享。品牌基础资料与租户关联已确认纳入本版，同品牌租户按各自授权管理。\n- AI 与云呼叫业务分类的专业执行配置、客户库、通话记录及账务的深度合并。公共业务分类目录共享、黑名单集中管理及公共禁呼覆盖四类外呼已确认；模块专业配置保留，新增公共禁呼校验单列接入。\n- 本版不单独扩展 DCC 完整系统功能。v1.1.0 当前重新纳入的 DCC 导入、结果回传与必要应用接入，随其最终确认范围一起接入云呼叫工作区，不沿用旧的延期结论。\n"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "2.0.0/需求/分析工作区/inputs/user-decision-brand-related-tenants-20261017.json",
+      "version": "2.0.0",
+      "source_sha256": "e376f01513b65d3982eaf5f4fbb46fa03df83f07faf638efbabdc646577d09c1",
+      "observation": "v2.0.0 品牌关联租户列表既有决定，不授予业务数据权限。",
+      "fact_level": "prior_version_requirement_reference",
+      "excerpts": [
+        {
+          "start_line": 1,
+          "end_line": 24,
+          "text": "{\n  \"schema_version\": \"1.0\",\n  \"kind\": \"actual_user_decision\",\n  \"question_id\": \"S7-BRAND-TENANT-LIST-20261017\",\n  \"question_item_id\": \"[\\\"request_user_input_async\\\",\\\"call_c76d193ad3e948ffb04fc324ce9944b0\\\",0]\",\n  \"received_at\": \"unknown\",\n  \"received_on\": \"2026-10-17\",\n  \"timezone\": \"Asia/Shanghai\",\n  \"question\": \"下一项业务范围确认：品牌管理是否提供“关联租户列表”，方便有权管理员查看该品牌下的租户并维护归属？列表只显示其有权查看的租户基础资料，不增加跨租户业务数据或任务权限。\",\n  \"answer\": \"本版提供关联租户列表（推荐）\",\n  \"decision\": {\n    \"in_scope\": \"品牌管理提供当前所选品牌下、操作人有权查看的租户基础资料列表\",\n    \"scope_filter\": \"品牌关联关系与原租户基础资料可查看范围的交集\",\n    \"existing_maintenance\": \"维护归属复用原有平台维护权限和租户管理路径\",\n    \"not_implied\": [\n      \"同品牌自动共享业务/线索/名单/任务/报表数据\",\n      \"授予无权租户基础资料或业务权限\",\n      \"新增原生产外部接口或闭合真实技术契约\",\n      \"批准G3、原型Loop或开发交付\"\n    ]\n  },\n  \"recorded_from\": \"本对话实际用户选择\",\n  \"inferred_approval\": false\n}"
+        }
+      ]
+    }
+  ]
+}

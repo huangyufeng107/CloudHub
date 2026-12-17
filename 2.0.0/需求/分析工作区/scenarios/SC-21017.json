@@ -1,0 +1,434 @@
+{
+  "id": "SC-21017",
+  "name": "生成培育任务并衔接完成后回流",
+  "file": "scenarios/SC-21017.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21020"
+  ],
+  "primary_story_ids": [
+    "US-21020"
+  ],
+  "ui_surface": "not_required",
+  "change_type": "new",
+  "domain": "培育任务",
+  "trigger": "需培育的首次有效来件，或已跟进完成的培育线索发生有据回流。",
+  "expected_result": "首次生成一条任务。回流在所属租户按 hclueid 查下次回访任务，唯一适用则合并，明确无在途则新建任务 ID。",
+  "reuse_scenario_ids": [
+    "SC-21010"
+  ],
+  "priority_basis": "沿用既有 P0，本次按用户澄清细化接入和任务生成。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3",
+  "flow_analysis_status": "retained_after_scope_withdrawal",
+  "summary": "首次生成一条任务。回流在所属租户按 hclueid 查下次回访任务，唯一适用则合并，明确无在途则新建任务 ID。",
+  "business_goal": "首次生成一条任务。回流在所属租户按 hclueid 查下次回访任务，唯一适用则合并，明确无在途则新建任务 ID。",
+  "actors": [
+    "上游业务系统",
+    "本方培育任务处理系统"
+  ],
+  "inherited_story_ids": [
+    "US-21014"
+  ],
+  "source_acceptance_ids": [
+    "AC-21063",
+    "AC-21064",
+    "AC-21065",
+    "AC-21070",
+    "AC-21095"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21027",
+    "inputs/source-index.json#SRC-21028",
+    "inputs/source-index.json#SRC-21031",
+    "inputs/source-index.json#SRC-21032",
+    "inputs/source-index.json#SRC-21033",
+    "inputs/source-index.json#SRC-21034",
+    "inputs/source-index.json#SRC-21035",
+    "inputs/source-index.json#SRC-21036",
+    "inputs/source-index.json#SRC-21038",
+    "inputs/source-index.json#SRC-21039",
+    "inputs/source-index.json#SRC-21040",
+    "inputs/source-index.json#SRC-21041",
+    "inputs/source-index.json#SRC-21055",
+    "inputs/source-index.json#SRC-21096"
+  ],
+  "issue_ids": [
+    "ISSUE-21013",
+    "ISSUE-21016"
+  ],
+  "preconditions": [
+    "首次来件由 SC-21010 按实际二级分类、来源、原键及导入模板核对。是否需要培育由上游通过适用导入模板提供。",
+    "新回流须有证据表明原线索已跟进完成，并取得可核的 hclueid 及本次回流所属租户。",
+    "匹配采用准确任务当前状态。休眠未购待审或未通过时为下次回访，主管明确审核通过后才转已完成。"
+  ],
+  "key_variants": [
+    "首次有效导入待建任务的培育线索时，形成一条培育任务。",
+    "同次来件重送只核原结果，新的回流才核在途。",
+    "新回流仅在可信所属租户内按 hclueid 匹配状态为下次回访的任务。唯一适用且提交前复核通过才合并。",
+    "命中后仅更新允许覆盖且有效的新线索值。未传或显式留空的字段、来源状态、关联 clueid 清单及坐席填写的当前业务字段保持已有值。",
+    "提交前若主管通过使候选变为已完成，或匹配依据有其他变动，沿原来件重核。明确无适用在途才生成新任务 ID，关联原 hclueid，按正常规则分配和流转。",
+    "需要培育的留资线索首次有效接入后直接生成一条培育任务，保留原分类和来源原键。",
+    "适用导入模板中的上游需培育值只用于首次进入培育的判定。已证新回流仍沿原同租户 hclueid 规则。",
+    "同任务回流合并沿原任务跟进次数，新建培育任务按新任务统计，来源线索身份仍可追溯。",
+    "回流使用对应导入字段配置解析的 hclueid，合并沿原任务及历史，新建按新任务独立统计。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "按在途状态生成或合并培育任务"
+    }
+  ],
+  "boundaries": [
+    "上游业务系统负责准备和导入已形成的培育线索，本方从对应业务数据接入开始处理。",
+    "同 hclueid 的其他租户任务不进入本次匹配。无法核实回流所属租户、原键、任务状态或查询结果时待核。",
+    "合并沿原在途任务及办理上下文，只按本次允许覆盖的线索字段逐项应用有效新值。来源状态、关联 clueid 清单、坐席填写当前值及已封存历史均保持。",
+    "上游新回流、原来件重送及原跟进人的计划续办分别处理。任务形成、正常分配、实际承接、本人待办及接收量分别记录。",
+    "主管审核独立由 SC-21018 处理。本场景只消费有据任务状态。实际来件凭据、覆盖字段清单、留空编码、入口及模板映射留 ISSUE-21013。",
+    "需要培育的留资保留原 clueid。任务生成、分配去向和实际坐席承接分别认定。新回流仍按可核 hclueid 匹配，派生原键及对应关系继续补证。",
+    "等待分配采用新规则，已有承接及回流归属仍按对应真实事实处理。",
+    "新建任务的跟进次数按新任务统计；同一在途任务合并保留原累计次数。"
+  ],
+  "ui_bearing": "本次只确认任务处理责任及结果。专用页面或新操作入口待后续页面规划。",
+  "responsibility_note": "上游提供已形成培育数据。本方核准首次来件、重送或新回流。新回流以所属租户、hclueid 和下次回访状态确定适用任务，提交前复核依据。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "上游业务系统",
+      "action": "提交首次有效的需培育来件或完成后有据的新回流",
+      "system_response": "按同次来件和实际所属租户核对身份。",
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本方培育任务处理系统",
+      "action": "区分首次任务生成、完成后回流和同次重送",
+      "system_response": "首次有效来件生成一条任务，已证重送查原结果。",
+      "rule_ids": [
+        "BR-21027"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本方培育任务处理系统",
+      "action": "对新回流在所属租户按 hclueid 查下次回访任务",
+      "system_response": "唯一适用时合并可覆盖的有效非空值，空缺沿旧值。",
+      "rule_ids": [
+        "BR-21028"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "本方培育任务处理系统",
+      "action": "确认合并或新建结果并保存来源关联",
+      "system_response": "保留原任务历史和同次处理依据。",
+      "rule_ids": [
+        "BR-21028"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21017-SOURCE-PENDING",
+      "path_id": "ALT-21017-SOURCE-PENDING",
+      "condition": "本次来件、来源、准确线索、所属租户或首次／回流／重送性质不可确认。",
+      "steps": [
+        "保留已知资料及原来件上下文待核。",
+        "暂缓任务生成和合并。同号或关联 clueid 不作为 hclueid 的替代。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "id": "ALT-21017-REPLAY",
+      "path_id": "ALT-21017-REPLAY",
+      "condition": "已证为同次原来件重送。",
+      "steps": [
+        "只沿原来件核对原任务处理。已明确的结果按原结果返回，未知保留待核。",
+        "只读核对不重新匹配、覆盖或创建任务，也不重做分派。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "id": "ALT-21017-RETURN-NEW",
+      "path_id": "ALT-21017-RETURN-NEW",
+      "condition": "已证为跟进完成后的新回流，所属租户及 hclueid 可核，且提交时仍明确无状态为下次回访的适用任务。",
+      "steps": [
+        "用新培育任务 ID 承接并关联原 hclueid 和本次来件。",
+        "原任务和历史保持，新任务独立计次。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21017-INFLIGHT-PENDING",
+      "path_id": "ALT-21017-INFLIGHT-PENDING",
+      "condition": "同一所属租户内匹配多条候选、任务状态或在途查询未知，或覆盖字段依据不足。",
+      "steps": [
+        "保留原来件、可确认候选和已知历史。多候选、查询未知或状态未知都不能当作已确认无适用在途。",
+        "补证后按原来件核对，唯一适用才合并，明确无适用任务才进入新建分支。字段适用或有效性不可确认时保留当前值待核。"
+      ],
+      "rule_ids": [
+        "BR-21028",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21017-STATE-CHANGED",
+      "path_id": "ALT-21017-STATE-CHANGED",
+      "condition": "匹配后、任务写入前，目标状态、唯一性或匹配依据改变，或原无适用结论已无法确认。",
+      "steps": [
+        "停下本次写入。若主管审核通过使原候选转为已完成，保留该任务状态和历史，不继续覆盖。",
+        "按同一原来件重新核对原处理结果及所属租户、hclueid、适用在途状态。先前命中失效不直接转新建；只有明确本次尚未处理且重核确认无适用在途，才能按新建条件处理。"
+      ],
+      "rule_ids": [
+        "BR-21028",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21017-TASK-FAILED",
+      "path_id": "ALT-21017-TASK-FAILED",
+      "condition": "本次新建或合并明确失败。",
+      "steps": [
+        "保留明确失败、原来件和已有任务及跟进历史。",
+        "合并失败沿原操作核对，不把失败当作没有在途。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "id": "ALT-21017-TASK-UNKNOWN",
+      "path_id": "ALT-21017-TASK-UNKNOWN",
+      "condition": "本次新建或合并结果尚不能确认。",
+      "steps": [
+        "保留原来件及同次处理上下文待核。先查原结果，避免重复写入。",
+        "已确认的任务、历史和坐席事实保持原状。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    }
+  ],
+  "postconditions": [
+    "确认首次生成时形成一条培育任务。新回流明确无适用在途时才生成新任务 ID，关联原 hclueid 后按正常规则分配与流转。",
+    "唯一适用且复核仍成立时只更新现有在途任务的可覆盖线索字段。未传、显式留空和三类排除字段均保持已有值。",
+    "保留原任务、历史快照、原来件及任务处理结果。旧来件重送只核原结果。",
+    "多候选、未知状态或匹配变化走原来件待核。主管通过后已完成的原候选不被覆盖，也不直接触发新建。",
+    "任务生成或合并不会直接产生坐席承接、本人待办或接收量。"
+  ],
+  "acceptance_points": [
+    "AC-21063: 培育线索首次进入培育任务生成时形成一条培育任务。",
+    "AC-21064: 已跟进完成的培育线索发生有据的新回流时，仅在该回流所属租户内按 hclueid 匹配状态为下次回访的在途培育任务。命中唯一适用任务后，当前可覆盖的线索字段按有效新值覆盖，未传或显式留空保留原值。来源状态、关联 clueid 清单和坐席填写的当前业务字段均保留已有值。沿命中任务继续办理并保留历史快照。",
+    "AC-21065: 在可信所属租户按 hclueid 确认无状态为下次回访的适用任务后，生成一条新的培育任务 ID 并关联原 hclueid。租户、任务状态或查询结果不明确时保留待核。",
+    "AC-21070: 需要培育的留资线索，按对应分类导入模板完成首次有效接入后直接生成一条培育任务，保留原分类、实际来源及可证原键。",
+    "AC-21095: 回流合并保留原任务、历史及已完成次数。无在途新建任务按新任务 ID 独立计次。"
+  ],
+  "flow_notes": [
+    "接入结果、任务生成或合并、去向判断及实际分配分别记录。",
+    "回流合并沿原在途任务和原跟进人继续。旧来件重送沿原处理结果核对。"
+  ],
+  "confirmation_boundary": "current_task_generation_and_return_scope",
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "upstream",
+        "name": "上游业务系统",
+        "kind": "external_system"
+      },
+      {
+        "id": "task",
+        "name": "本方培育任务处理系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "upstream",
+        "type": "start",
+        "label": "需培育的首次有效来件，或已跟进完成的培育线索发生有据回流。",
+        "order": 1
+      },
+      {
+        "id": "step-1",
+        "lane_id": "upstream",
+        "type": "action",
+        "label": "提交首次有效的需培育来件或完成后有据的新回流",
+        "order": 2,
+        "step_ref": 1
+      },
+      {
+        "id": "step-2",
+        "lane_id": "task",
+        "type": "action",
+        "label": "区分首次任务生成、完成后回流和同次重送",
+        "order": 3,
+        "step_ref": 2
+      },
+      {
+        "id": "step-3",
+        "lane_id": "task",
+        "type": "action",
+        "label": "对新回流在所属租户按 hclueid 查下次回访任务",
+        "order": 4,
+        "step_ref": 3
+      },
+      {
+        "id": "step-4",
+        "lane_id": "task",
+        "type": "action",
+        "label": "确认合并或新建结果并保存来源关联",
+        "order": 5,
+        "step_ref": 4
+      },
+      {
+        "id": "check",
+        "lane_id": "task",
+        "type": "decision",
+        "label": "本次结果及适用条件",
+        "order": 6
+      },
+      {
+        "id": "done",
+        "lane_id": "task",
+        "type": "end",
+        "label": "首次生成一条任务。回流在所属租户按 hclueid 查下次回访任务，唯一适用则合并，明确无在途则新建任务 ID。",
+        "order": 7
+      },
+      {
+        "id": "ALT-21017-SOURCE-PENDING",
+        "lane_id": "task",
+        "type": "end",
+        "label": "保留已知资料及原来件上下文待核。 暂缓任务生成和合并。同号或关联 clueid 不作为 hclueid 的替代。",
+        "order": 8
+      },
+      {
+        "id": "ALT-21017-REPLAY",
+        "lane_id": "task",
+        "type": "end",
+        "label": "只沿原来件核对原任务处理。已明确的结果按原结果返回，未知保留待核。 只读核对不重新匹配、覆盖或创建任务，也不重做分派。",
+        "order": 9
+      },
+      {
+        "id": "ALT-21017-RETURN-NEW",
+        "lane_id": "task",
+        "type": "end",
+        "label": "用新培育任务 ID 承接并关联原 hclueid 和本次来件。 原任务和历史保持，新任务独立计次。",
+        "order": 10
+      },
+      {
+        "id": "ALT-21017-INFLIGHT-PENDING",
+        "lane_id": "task",
+        "type": "end",
+        "label": "保留原来件、可确认候选和已知历史。多候选、查询未知或状态未知都不能当作已确认无适用在途。 补证后按原来件核对，唯一适用才合并，明确无适用任务才进入新建分支。字段适用或有效性不可确认时保留当前值待核。",
+        "order": 11
+      },
+      {
+        "id": "ALT-21017-STATE-CHANGED",
+        "lane_id": "task",
+        "type": "end",
+        "label": "停下本次写入。若主管审核通过使原候选转为已完成，保留该任务状态和历史，不继续覆盖。 按同一原来件重新核对原处理结果及所属租户、hclueid、适用在途状态。先前命中失效不直接转新建；只有明确本次尚未处理且重核确认无适用在途，才能按新建条件处理。",
+        "order": 12
+      },
+      {
+        "id": "ALT-21017-TASK-FAILED",
+        "lane_id": "task",
+        "type": "end",
+        "label": "保留明确失败、原来件和已有任务及跟进历史。 合并失败沿原操作核对，不把失败当作没有在途。",
+        "order": 13
+      },
+      {
+        "id": "ALT-21017-TASK-UNKNOWN",
+        "lane_id": "task",
+        "type": "end",
+        "label": "保留原来件及同次处理上下文待核。先查原结果，避免重复写入。 已确认的任务、历史和坐席事实保持原状。",
+        "order": 14
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "step-1"
+      },
+      {
+        "from": "step-1",
+        "to": "step-2"
+      },
+      {
+        "from": "step-2",
+        "to": "step-3"
+      },
+      {
+        "from": "step-3",
+        "to": "step-4"
+      },
+      {
+        "from": "step-4",
+        "to": "check"
+      },
+      {
+        "from": "check",
+        "to": "done",
+        "label": "主线明确结果"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21017-SOURCE-PENDING",
+        "label": "本次来件、来源、准确线索、所属租户或首次／回流／重送性质不可确认。",
+        "path_id": "ALT-21017-SOURCE-PENDING"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21017-REPLAY",
+        "label": "已证为同次原来件重送。",
+        "path_id": "ALT-21017-REPLAY"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21017-RETURN-NEW",
+        "label": "已证为跟进完成后的新回流，所属租户及 hclueid 可核，且提交时仍明确无状态为下次回访的适用任务。",
+        "path_id": "ALT-21017-RETURN-NEW"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21017-INFLIGHT-PENDING",
+        "label": "同一所属租户内匹配多条候选、任务状态或在途查询未知，或覆盖字段依据不足。",
+        "path_id": "ALT-21017-INFLIGHT-PENDING"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21017-STATE-CHANGED",
+        "label": "匹配后、任务写入前，目标状态、唯一性或匹配依据改变，或原无适用结论已无法确认。",
+        "path_id": "ALT-21017-STATE-CHANGED"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21017-TASK-FAILED",
+        "label": "本次新建或合并明确失败。",
+        "path_id": "ALT-21017-TASK-FAILED"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21017-TASK-UNKNOWN",
+        "label": "本次新建或合并结果尚不能确认。",
+        "path_id": "ALT-21017-TASK-UNKNOWN"
+      }
+    ]
+  }
+}

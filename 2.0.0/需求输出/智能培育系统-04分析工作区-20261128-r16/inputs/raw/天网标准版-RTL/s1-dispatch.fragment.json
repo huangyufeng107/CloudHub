@@ -1,0 +1,2204 @@
+{
+  "scenes": [
+    {
+      "id": "SCN-D1",
+      "name": "培育结束后下发和直发交接",
+      "requirement_ids": [
+        "REQ-TW-08"
+      ],
+      "actor": "发送租户和接收租户有相应权限的业务人员",
+      "trigger": "任务执行结束培育动作，或首个策略动作命中不经培育直接下发",
+      "preconditions": "有可追溯的清洗后线索、选定的下发模板和相应租户或外部接口权限。培育后的任务保存创建时绑定的模板版本。",
+      "main_flow": [
+        "定位原线索或已结束培育任务及结束轮结果",
+        "按绑定模板执行结束判定或直接下发",
+        "使用模板选定的一种方式执行并形成下发记录",
+        "按对应回执、接收流水或包记录核对结果",
+        "本系统移交时接收租户按自己的分配规则和培育策略生成下游任务"
+      ],
+      "alternatives": "适用字段迟到时等待补齐。企微结束轮的话单条件不适用。接口结果未知时核对原请求，明确失败沿原次重试。跨租户直发先建发送方任务并直接结束。",
+      "outcome": "本次下发的方式、来源、模板版本及交接结果可追溯。内部移交的上游、接收流水和下游任务可对账。"
+    },
+    {
+      "id": "SCN-D2",
+      "name": "核对培育漏斗和交接报表",
+      "requirement_ids": [
+        "REQ-TW-09"
+      ],
+      "actor": "有报表权限的租户人员",
+      "trigger": "按授权租户和天网批次查询培育与交接结果",
+      "preconditions": "有天网导入、任务、话单、回访及交接事实记录。",
+      "main_flow": [
+        "选择授权租户与批次",
+        "核对导入、建任务、触达及回访",
+        "按交接方式核对受理回执、接收流水或下载包记录",
+        "下钻异常及来源记录"
+      ],
+      "alternatives": "同一来源重送沿用原事实，接口受理、同品牌接收、包生成和门店实收分别计数。",
+      "outcome": "报表数字可按租户和批次追溯到实际记录。",
+      "depends_on": [
+        "SCN-D1"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "FUNC-D01",
+      "name": "结束轮下发判定与模板版本",
+      "scene_id": "SCN-D1",
+      "requirement_ids": [
+        "REQ-TW-08"
+      ],
+      "rule": "有培育时按任务绑定的下发模板版本判断结束轮。同组全满足、任一条件组命中时触发。外呼采用本轮回访和话单，缺可适用字段进入下发待判定。企微采用本轮结果，话单条件为不适用且不从上一轮取值。",
+      "cases": [
+        "TC-D01A",
+        "TC-D01B",
+        "TC-D01C"
+      ],
+      "assertions": [
+        {
+          "case": "TC-D01A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-condition-status",
+            "value": "下发待判定"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "call-late"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-condition-status",
+            "value": "命中"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "call-late"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-append-call"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-bound-version",
+            "value": "下发模板 v1"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "call-late"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-append-call"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-condition-round",
+            "value": "R02"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "call-late"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-append-call"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-record-count",
+            "value": "1 条"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "call-late"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-append-call"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-condition-status",
+            "value": "命中"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "wechat-ended"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-condition-round",
+            "value": "R-WX02"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "wechat-ended"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-used-fields",
+            "value": "高意向"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "wechat-ended"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-call-condition",
+            "value": "本轮通话条件不适用"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "wechat-ended"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01C",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-condition-status",
+            "value": "未命中"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "wechat-call-required"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D01C",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-record-count",
+            "value": "0 条"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "wechat-call-required"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-D02",
+      "name": "外部系统交接与原次重试",
+      "scene_id": "SCN-D1",
+      "requirement_ids": [
+        "REQ-TW-08"
+      ],
+      "rule": "受理回执为交接成功依据。结果未知时核对原请求，明确失败按同次请求重试。直发按模板取清洗后线索字段，下发记录直接关联原线索且不建任务。",
+      "cases": [
+        "TC-D02"
+      ],
+      "assertions": [
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-origin-lead",
+            "value": "TW-D20"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-task-id",
+            "value": "未创建"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-payload",
+            "value": "上海"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-status",
+            "value": "结果待核对"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "disabled",
+            "selector": "#dispatch-retry"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-status",
+            "value": "明确失败"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-reconcile"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-status",
+            "value": "接口已受理"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-reconcile"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-retry"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-receipt",
+            "value": "API-R20"
+          },
+          "checkpoint": {
+            "index": 13,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-reconcile"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-retry"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-request-id",
+            "value": "REQ-D20"
+          },
+          "checkpoint": {
+            "index": 14,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-reconcile"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-retry"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D02",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-record-count",
+            "value": "1 条"
+          },
+          "checkpoint": {
+            "index": 15,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-api"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-reconcile"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-retry"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-D03",
+      "name": "本系统移交与上下游任务关联",
+      "scene_id": "SCN-D1",
+      "requirement_ids": [
+        "REQ-TW-08"
+      ],
+      "rule": "发送租户任务结束后才能移交。直发先建发送方任务，跳过培育后结束。接收租户以接收流水认定成功，记录上游任务 ID，选择本租户分配规则和策略再生成自己的任务 ID。",
+      "cases": [
+        "TC-D03A",
+        "TC-D03B"
+      ],
+      "assertions": [
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-task-id",
+            "value": "A-D30"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-upstream-state",
+            "value": "已结束"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-upstream-rounds",
+            "value": "0 轮"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-status",
+            "value": "接收成功"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-accept-handoff"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-receipt",
+            "value": "B-R30"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-accept-handoff"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-upstream-id",
+            "value": "A-D30"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-accept-handoff"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-downstream-id",
+            "value": "B-D30"
+          },
+          "checkpoint": {
+            "index": 14,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-accept-handoff"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-receiver-rule",
+                "value": "b-rule"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-receiver-strategy",
+                "value": "b-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-create-receiving-task"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03A",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-receiver-configuration",
+            "value": "B 租户培育策略"
+          },
+          "checkpoint": {
+            "index": 15,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-accept-handoff"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-receiver-rule",
+                "value": "b-rule"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-receiver-strategy",
+                "value": "b-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-create-receiving-task"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-upstream-state",
+            "value": "已结束"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "cultivated-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-upstream-rounds",
+            "value": "2 轮"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "cultivated-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-receipt",
+            "value": "B-R31"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "cultivated-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-accept-handoff"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D03B",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-upstream-id",
+            "value": "A-D31"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "cultivated-internal"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-evaluate"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-accept-handoff"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-D04",
+      "name": "下载包交接与导出记录",
+      "scene_id": "SCN-D1",
+      "requirement_ids": [
+        "REQ-TW-08"
+      ],
+      "rule": "按唯一选定的下载包方式形成下发记录，授权人员从记录页下载并留痕。直发用模板映射清洗后的线索字段，下发记录关联原线索且不建任务。",
+      "cases": [
+        "TC-D04"
+      ],
+      "assertions": [
+        {
+          "case": "TC-D04",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-origin-lead",
+            "value": "TW-D40"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-package"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D04",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-task-id",
+            "value": "未创建"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-package"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D04",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-payload",
+            "value": "杭州"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-package"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D04",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-status",
+            "value": "下载包已生成"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-package"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D04",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-download-audit",
+            "value": "已下载"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-package"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-download"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D04",
+          "step": {
+            "op": "text",
+            "selector": "#dispatch-record-count",
+            "value": "1 条"
+          },
+          "checkpoint": {
+            "index": 11,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/dispatch\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#dispatch-scenario",
+                "value": "direct-package"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-run-direct"
+              },
+              {
+                "op": "click",
+                "selector": "#dispatch-download"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-D05",
+      "name": "按租户核对培育漏斗和交接计数",
+      "scene_id": "SCN-D2",
+      "requirement_ids": [
+        "REQ-TW-09"
+      ],
+      "rule": "按授权租户和批次核对导入、任务、触达、回访、交接，分别采用接口回执、接收流水、下载包记录和门店实收事实，重送不重复计数，支持下钻来源记录。",
+      "cases": [
+        "TC-D05"
+      ],
+      "assertions": [
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-imported",
+            "value": "5 条"
+          },
+          "checkpoint": {
+            "index": 2,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-created",
+            "value": "3 个"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-reached",
+            "value": "2 条"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-followed-up",
+            "value": "2 条"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-api-receipts",
+            "value": "1 单"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-internal-receipts",
+            "value": "1 单"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-packages",
+            "value": "1 份"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-store-delivery",
+            "value": "0 单"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-imported",
+            "value": "5 条"
+          },
+          "checkpoint": {
+            "index": 11,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-replay-source"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-created",
+            "value": "3 个"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-replay-source"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-api-receipts",
+            "value": "1 单"
+          },
+          "checkpoint": {
+            "index": 13,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-replay-source"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-trace-record",
+            "value": "REQ-D20"
+          },
+          "checkpoint": {
+            "index": 15,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-replay-source"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-open-detail"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-trace-record",
+            "value": "本系统移交"
+          },
+          "checkpoint": {
+            "index": 16,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-replay-source"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-open-detail"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-tenant-result",
+            "value": "租户 B"
+          },
+          "checkpoint": {
+            "index": 18,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-replay-source"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-open-detail"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-tenant",
+                "value": "tenant-b"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-D05",
+          "step": {
+            "op": "text",
+            "selector": "#reports-api-receipts",
+            "value": "0 单"
+          },
+          "checkpoint": {
+            "index": 19,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/reports\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-batch",
+                "value": "batch-d50"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-replay-source"
+              },
+              {
+                "op": "click",
+                "selector": "#reports-open-detail"
+              },
+              {
+                "op": "select",
+                "selector": "#reports-tenant",
+                "value": "tenant-b"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "D",
+      "name": "实现三种下发、交接记录及报表中心",
+      "feature_ids": [
+        "FUNC-D01",
+        "FUNC-D02",
+        "FUNC-D03",
+        "FUNC-D04",
+        "FUNC-D05"
+      ],
+      "input": "REQ-TW-08/09 的本轮 S1 契约，天网来源线索、结束轮回访和话单、任务绑定的模板版本、接收租户的规则与策略。独立用例使用冻结模拟样例复现迟到话单、企微结束、三种下发方式及对账。",
+      "deliverable": "下发工作台和报表中心。下发工作台展示模板版本及条件判定，演示外部系统回执、同品牌租户接收流水和上下游 ID、下载包和下载留痕。报表读取业务事实并可按租户与批次核对。本地 Mock 不调用真实接口。页面入口 /dispatch、/reports。必要时用 src/services/dispatch.ts 和 src/services/reporting.ts 组织逻辑。",
+      "done": "TC-D01A、TC-D01B、TC-D01C、TC-D02、TC-D03A、TC-D03B、TC-D04、TC-D05 通过，附同一候选的浏览器自测记录并可复核真实下载文件。",
+      "paths": [
+        "src/pages/dispatch/index.tsx",
+        "src/pages/dispatch/index.less",
+        "src/pages/reports/index.tsx",
+        "src/pages/reports/index.less",
+        "src/services/dispatch.ts",
+        "src/services/reporting.ts"
+      ],
+      "cases": [
+        "TC-D01A",
+        "TC-D01B",
+        "TC-D01C",
+        "TC-D02",
+        "TC-D03A",
+        "TC-D03B",
+        "TC-D04",
+        "TC-D05"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "feature_id": "FUNC-D01",
+      "kind": "add",
+      "before": "",
+      "after": "有培育时按任务绑定的下发模板版本判断结束轮。同组全满足、任一条件组命中时触发。外呼采用本轮回访和话单，缺可适用字段进入下发待判定。企微采用本轮结果，话单条件为不适用且不从上一轮取值。"
+    },
+    {
+      "feature_id": "FUNC-D02",
+      "kind": "add",
+      "before": "",
+      "after": "受理回执为交接成功依据。结果未知时核对原请求，明确失败按同次请求重试。直发按模板取清洗后线索字段，下发记录直接关联原线索且不建任务。"
+    },
+    {
+      "feature_id": "FUNC-D03",
+      "kind": "add",
+      "before": "",
+      "after": "发送租户任务结束后才能移交。直发先建发送方任务，跳过培育后结束。接收租户以接收流水认定成功，记录上游任务 ID，选择本租户分配规则和策略再生成自己的任务 ID。"
+    },
+    {
+      "feature_id": "FUNC-D04",
+      "kind": "add",
+      "before": "",
+      "after": "按唯一选定的下载包方式形成下发记录，授权人员从记录页下载并留痕。直发用模板映射清洗后的线索字段，下发记录关联原线索且不建任务。"
+    },
+    {
+      "feature_id": "FUNC-D05",
+      "kind": "add",
+      "before": "",
+      "after": "按授权租户和批次核对导入、任务、触达、回访、交接，分别采用接口回执、接收流水、下载包记录和门店实收事实，重送不重复计数，支持下钻来源记录。"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-D01A",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/dispatch\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-scenario",
+          "value": "call-late"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-evaluate"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-condition-status",
+          "value": "下发待判定"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-append-call"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-condition-status",
+          "value": "命中"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-bound-version",
+          "value": "下发模板 v1"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-condition-round",
+          "value": "R02"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-record-count",
+          "value": "1 条"
+        }
+      ]
+    },
+    {
+      "id": "TC-D01B",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/dispatch\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-scenario",
+          "value": "wechat-ended"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-evaluate"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-condition-status",
+          "value": "命中"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-condition-round",
+          "value": "R-WX02"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-used-fields",
+          "value": "高意向"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-call-condition",
+          "value": "本轮通话条件不适用"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-record-count",
+          "value": "1 条"
+        }
+      ]
+    },
+    {
+      "id": "TC-D01C",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/dispatch\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-scenario",
+          "value": "wechat-call-required"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-evaluate"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-call-condition",
+          "value": "本轮通话条件不适用"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-condition-status",
+          "value": "未命中"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-record-count",
+          "value": "0 条"
+        }
+      ]
+    },
+    {
+      "id": "TC-D02",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/dispatch\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-scenario",
+          "value": "direct-api"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-run-direct"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-method",
+          "value": "外部系统对接"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-origin-lead",
+          "value": "TW-D20"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-task-id",
+          "value": "未创建"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-payload",
+          "value": "上海"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-status",
+          "value": "结果待核对"
+        },
+        {
+          "op": "disabled",
+          "selector": "#dispatch-retry"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-reconcile"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-status",
+          "value": "明确失败"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-retry"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-status",
+          "value": "接口已受理"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-receipt",
+          "value": "API-R20"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-request-id",
+          "value": "REQ-D20"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-record-count",
+          "value": "1 条"
+        }
+      ]
+    },
+    {
+      "id": "TC-D03A",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/dispatch\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-scenario",
+          "value": "direct-internal"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-run-direct"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-method",
+          "value": "本系统移交"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-task-id",
+          "value": "A-D30"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-upstream-state",
+          "value": "已结束"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-upstream-rounds",
+          "value": "0 轮"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-accept-handoff"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-status",
+          "value": "接收成功"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-receipt",
+          "value": "B-R30"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-upstream-id",
+          "value": "A-D30"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-receiver-rule",
+          "value": "b-rule"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-receiver-strategy",
+          "value": "b-strategy"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-create-receiving-task"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-downstream-id",
+          "value": "B-D30"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-receiver-configuration",
+          "value": "B 租户培育策略"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-record-count",
+          "value": "1 条"
+        }
+      ]
+    },
+    {
+      "id": "TC-D03B",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/dispatch\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-scenario",
+          "value": "cultivated-internal"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-evaluate"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-condition-status",
+          "value": "命中"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-task-id",
+          "value": "A-D31"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-upstream-state",
+          "value": "已结束"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-upstream-rounds",
+          "value": "2 轮"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-accept-handoff"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-receipt",
+          "value": "B-R31"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-upstream-id",
+          "value": "A-D31"
+        }
+      ]
+    },
+    {
+      "id": "TC-D04",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/dispatch\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#dispatch-scenario",
+          "value": "direct-package"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-run-direct"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-method",
+          "value": "生成下载包"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-origin-lead",
+          "value": "TW-D40"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-task-id",
+          "value": "未创建"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-payload",
+          "value": "杭州"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-status",
+          "value": "下载包已生成"
+        },
+        {
+          "op": "visible",
+          "selector": "#dispatch-download"
+        },
+        {
+          "op": "click",
+          "selector": "#dispatch-download"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-download-audit",
+          "value": "已下载"
+        },
+        {
+          "op": "text",
+          "selector": "#dispatch-record-count",
+          "value": "1 条"
+        }
+      ]
+    },
+    {
+      "id": "TC-D05",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/reports\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#reports-batch",
+          "value": "batch-d50"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-imported",
+          "value": "5 条"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-created",
+          "value": "3 个"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-reached",
+          "value": "2 条"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-followed-up",
+          "value": "2 条"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-api-receipts",
+          "value": "1 单"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-internal-receipts",
+          "value": "1 单"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-packages",
+          "value": "1 份"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-store-delivery",
+          "value": "0 单"
+        },
+        {
+          "op": "click",
+          "selector": "#reports-replay-source"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-imported",
+          "value": "5 条"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-created",
+          "value": "3 个"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-api-receipts",
+          "value": "1 单"
+        },
+        {
+          "op": "click",
+          "selector": "#reports-open-detail"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-trace-record",
+          "value": "REQ-D20"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-trace-record",
+          "value": "本系统移交"
+        },
+        {
+          "op": "select",
+          "selector": "#reports-tenant",
+          "value": "tenant-b"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-tenant-result",
+          "value": "租户 B"
+        },
+        {
+          "op": "text",
+          "selector": "#reports-api-receipts",
+          "value": "0 单"
+        }
+      ]
+    }
+  ]
+}

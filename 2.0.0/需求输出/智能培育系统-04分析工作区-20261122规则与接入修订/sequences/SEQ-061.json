@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-061",
+  "scenario_id": "SC-061",
+  "name": "配置并引用下发模板时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有模板配置权限的业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从独立「下发配置」维护模板，或在培育策略弹窗引用已有模板、编辑或新建。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "配置意向与低质线索两类规则、字段映射、固定的 1 发 1 或 1 发多及目标类型。常规内部模板保存目标类型；外部模板选择本地演示系统并配置审核开关。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "校验权限、数量方式、目标类型及适用配置，校验通过才保存模板及版本或引用。取消时保留调用前草稿。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次引用或配置校验通过"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "保留在途任务此前绑定的模板版本。更新后的模板供后续新建任务使用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "模板更新时已有绑定任务"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "指出无效配置或权限原因，保留原有效配置及当前草稿。",
+      "type": "response",
+      "api_id": null,
+      "condition": "数量方式、通道或适用配置未明确、不可用或越权"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "模板更新时已有绑定任务",
+      "after_main_step": 3,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "数量方式、通道或适用配置未明确、不可用或越权",
+      "after_main_step": 3,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-201",
+    "AC-202",
+    "AC-203",
+    "AC-251",
+    "AC-254",
+    "AC-257"
+  ],
+  "open_issue_ids": [
+    "ISSUE-014"
+  ],
+  "notes": "新任务绑定已生效版本，在途任务使用原绑定。负责坐席在普通内部下发时按绑定方式选目标。外部演示系统来自本地目录，「应用接入」目标目录供后续对接（ISSUE-016）。"
+}

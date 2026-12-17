@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-022",
+  "name": "创建培育任务或接续在途任务",
+  "summary": "按租户、来源应用和线索原键接续在途任务，或新建并绑定创建时的培育和下发模板版本",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "来件匹配培育模板且需要培育",
+  "preconditions": [
+    "来件已完成适用的清洗与模板匹配；租户、来源应用和线索原键可识别。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "沿租户、来源应用和原键核对对应在途培育任务。",
+      "rule_ids": [
+        "BR-031"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "无在途时创建新任务，并固定创建时的培育模板和下发模板版本。",
+      "rule_ids": [
+        "BR-032"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保存本次来件与培育任务的对应关系。",
+      "rule_ids": [
+        "BR-031",
+        "BR-032"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "已有在途培育任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "把新来件关联到原任务，继续原轮次和绑定版本。",
+        "如果新来件命中了其他模板，另留该匹配事实供核对。"
+      ],
+      "rule_ids": [
+        "BR-031",
+        "BR-032"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 1,
+      "condition": "相同线索的旧任务已结束且来件重新通过清洗和匹配",
+      "actor": "智能培育系统",
+      "steps": [
+        "按无在途规则进入新建，采用此次创建时的有效模板版本。"
+      ],
+      "rule_ids": [
+        "BR-031",
+        "BR-032"
+      ],
+      "resume_step": 2,
+      "resume_label": "旧任务已结束、当前来件已重新匹配",
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "可追溯已接续或已创建的任务，且在途任务不随新模板配置变化而改用版本。"
+  ],
+  "acceptance_points": [
+    "AC-104 在同一租户、来源应用及线索原键下无在途任务时，创建任务并绑定创建时的培育模板与被引用的下发配置模板版本。旧任务已结束而新来件重新通过当前清洗和分配，也可创建新任务。",
+    "AC-105 有在途任务时，将来件关联到原任务并接续，保留原任务 ID、模板版本和轮次。新来件命中不同模板时，保留本次匹配记录供核对。",
+    "AC-106 调整模板版本后，原在途任务仍使用其绑定版本；之后创建的任务采用创建时的版本。"
+  ],
+  "acceptance_ids": [
+    "AC-104",
+    "AC-105",
+    "AC-106"
+  ],
+  "source_story_ids": [
+    "US-032"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "来件匹配培育模板且需要培育"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "沿租户、来源应用和原键核对对应在途培育任务。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "把新来件关联到原任务，继续原轮次和绑定版本。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "如果新来件命中了其他模板，另留该匹配事实供核对。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "按无在途规则进入新建，采用此次创建时的有效模板版本。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "无在途时创建新任务，并固定创建时的培育模板和下发模板版本。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "保存本次来件与培育任务的对应关系。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "可追溯已接续或已创建的任务，且在途任务不随新模板配置变化而改用版本。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "已有在途培育任务",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "相同线索的旧任务已结束且来件重新通过清洗和匹配",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-02",
+        "label": "旧任务已结束、当前来件已重新匹配"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

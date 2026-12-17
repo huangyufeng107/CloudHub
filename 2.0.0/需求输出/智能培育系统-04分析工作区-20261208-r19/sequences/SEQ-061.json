@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-061",
+  "scenario_id": "SC-061",
+  "name": "配置并引用下发模板时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有模板配置权限的业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从独立「下发配置」进入，或在两步配置的培育策略中打开上下文弹窗引用、新建或编辑下发模板。 下发配置新建入口及列表展示当前品牌可见的全部一级分类，按一级联动适用二级。没有可用二级时明确提示；既有模板回显所绑定的一级和二级，不重绑分类、模板或已在途任务。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "分别维护意向、低质的下发条件、审核要求和接收渠道。外部组绑定一个接收应用；内部组按本轮正式填写或待确认后补充的门店匹配接收租户。模板不设置发送门店数量。 本轮意向等级多选任一值命中，其他条件不变。 意向和低质下发分别维护人工／预外呼、AI 外呼两类页签，各自区分判定条件和下发字段。从当前二级分类启用的填写字段选择下发字段，可填指定下发值并标记接收方必填，同一渠道目标字段不能重复。接收渠道、应用及审核设置随业务类型保存。 非空指定值优先；留空时，人工／预外呼只取原任务本轮唯一可核对的已保存填写，不回退首批来件或前轮；AI 取本轮 AI 话单状态、非负整数秒或当前租户类型及分类下同一供应商的已启用标签，不读坐席填写。 未配置字段的历史模板继续原来件映射，在途任务保留原绑定版本。接入直发仍要求手填固定值、按原来件门店办理；企微既有口径不变。真实供应商映射、字段必填合同和生产验收不在本轮。 意向下发和低质线索下发分别可配置回访结果（通话状态）、意向等级、线索状态、呼叫时长（秒）及中台标签。 回访结果与非负整数秒呼叫时长取本轮可核对的 AI 话单；意向等级和线索状态取本轮 AI 结果，并按原模板保存时的品牌字典识别编码或名称。 中台标签仍可独立配置，按当前租户类型、供应商、二级分类和启用的标签映射核对。历史规则继续按原绑定版本执行。 须依赖该项才能判定且缺失、无法唯一关联或无法识别时，保留原轮待处理。未知值不得作为未命中，也不得以 0、其他轮次、其他租户或人工数据补齐。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "启用时校验条件、渠道、外部应用（适用时）、审核、映射及权限，保存模板版本和引用。新模板无需数量方式，取消保留原草稿和引用。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留原绑定版本，更新后新任务采用当前版本。",
+      "type": "response",
+      "api_id": null,
+      "condition": "模板更新时已有绑定任务"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示无效字段或权限原因，保留原有效配置和当前草稿。",
+      "type": "response",
+      "api_id": null,
+      "condition": "渠道、外部应用、审核或适用配置未明确、不可用或越权"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "显示原因，不以其他一级的二级代替；不保存新绑定，保留旧模板。",
+      "type": "response",
+      "api_id": null,
+      "condition": "选中一级暂无可用二级"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "模板更新时已有绑定任务",
+      "after_main_step": 3,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "渠道、外部应用、审核或适用配置未明确、不可用或越权",
+      "after_main_step": 3,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "选中一级暂无可用二级",
+      "after_main_step": 1,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-201",
+    "AC-202",
+    "AC-203",
+    "AC-251",
+    "AC-254",
+    "AC-257",
+    "AC-308",
+    "AC-309",
+    "AC-485",
+    "AC-486",
+    "AC-490",
+    "AC-491",
+    "AC-492",
+    "AC-542",
+    "AC-543",
+    "AC-545",
+    "AC-560",
+    "AC-570"
+  ],
+  "open_issue_ids": [
+    "ISSUE-014"
+  ],
+  "notes": [
+    "接入直发沿接入策略及清洗后的原来件意向门店办理；旧在途任务、旧交接凭据按实际绑定版本追溯。",
+    "设置下发条件与办理渠道时，审核及外部应用依业务类型保存；单选/多选沿二级分类的回访字段定义。草稿最小校验见 SEQ-152。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201",
+    "inputs/raw/r10-user-confirmations.md",
+    "inputs/raw/r10-prototype-evidence.md",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-061.json",
+    "inputs/source-index.json#SRC-225"
+  ]
+}

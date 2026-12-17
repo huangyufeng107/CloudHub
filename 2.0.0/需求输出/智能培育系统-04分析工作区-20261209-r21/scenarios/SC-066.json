@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-066",
+  "name": "按下发模板生成交接包",
+  "summary": "生成可追溯至本次下发与模板版本的下载包；直发按清洗后线索取字段并关联原线索。",
+  "actors": [
+    "发送租户的智能培育系统"
+  ],
+  "trigger": "历史绑定的兼容配置明确要求生成交接包且具有已核的发送依据",
+  "preconditions": [
+    "下发模板选择生成下载包作为唯一交接方式。",
+    "历史绑定版本的交接传输兼容场景。当前模板和坐席一次手动下发使用 SC-061/SC-074，相关传输合同仍以原核验结论为准。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "发送租户的智能培育系统",
+      "action": "读取原任务绑定的下载包方式与模板版本，按历史交接包口径核对原始生成凭据。",
+      "rule_ids": [
+        "BR-080",
+        "BR-088"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "发送租户的智能培育系统",
+      "action": "按本次下发配置准备交接文件字段并生成交接包。",
+      "rule_ids": [
+        "BR-088"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "发送租户的智能培育系统",
+      "action": "在该次下发记录登记模板实际版本、交接方式和包生成事实。",
+      "rule_ids": [
+        "BR-080",
+        "BR-088"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "本次为生成下载包直发",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 1,
+      "steps": [
+        "按下发模板从清洗后的线索提取文件字段。",
+        "下发记录直接关联原线索，本次不生成培育任务 ID。"
+      ],
+      "rule_ids": [
+        "BR-084",
+        "BR-088"
+      ],
+      "resume_step": 2,
+      "resume_label": "原线索的文件字段已备妥",
+      "id": "ALT-01"
+    },
+    {
+      "condition": "仅完成包生成，未发生实际下载",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 3,
+      "steps": [
+        "只保留包生成事实，包可由有权人员后续下载；不产生接收方任务和其他方式的成功记录。"
+      ],
+      "rule_ids": [
+        "BR-088"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "生成结果可按原下发记录追溯，实际导出由后续授权下载形成。"
+  ],
+  "acceptance_points": [
+    "AC-217 原下载通道按适用交接模板生成单条包记录并保留版本。接口交接与生成下载包各自保留办理证据，研发联调依合同。适用人工核对时沿 AC-245；下载包不增加本轮实选门店或改变接收渠道。",
+    "AC-218 包生成只记录其自身办理结果，不生成接收方任务，不计作接口受理或本系统接收成功。"
+  ],
+  "acceptance_ids": [
+    "AC-217",
+    "AC-218"
+  ],
+  "source_story_ids": [
+    "US-066"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/source-index.json#SRC-001",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D04",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "发送租户的智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "历史绑定的兼容配置明确要求生成交接包且具有已核的发送依据"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "读取原任务绑定的下载包方式与模板版本，按历史交接包口径核对原始生成凭据。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "按下发模板从清洗后的线索提取文件字段。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "下发记录直接关联原线索，本次不生成培育任务 ID。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "按本次下发配置准备交接文件字段并生成交接包。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "在该次下发记录登记模板实际版本、交接方式和包生成事实。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 8,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "只保留包生成事实，包可由有权人员后续下载；不产生接收方任务和其他方式的成功记录。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "生成结果可按原下发记录追溯，实际导出由后续授权下载形成。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "本次为生成下载包直发",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-02",
+        "label": "原线索的文件字段已备妥"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-END",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-02-01",
+        "label": "仅完成包生成，未发生实际下载",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      }
+    ]
+  },
+  "r18_boundary": "历史绑定版本的交接包兼容场景。原任务的包内容和生成凭据沿原版本核对，不能据此恢复新模板的数量配置或另行选店。"
+}

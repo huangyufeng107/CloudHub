@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-210102",
+  "scenario_id": "SC-210102",
+  "name": "当前轮次失败后执行重呼或补导入时序",
+  "participants": [
+    {
+      "id": "app",
+      "name": "培育平台服务",
+      "kind": "system"
+    },
+    {
+      "id": "cti",
+      "name": "AliCTI",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "cti",
+      "to": "app",
+      "message": "取得原轮可定位的呼叫结果后核对失败类别和已有安排",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "app",
+      "to": "app",
+      "message": "核对同租户同号日限、总限、间隔和在途占用，按目标安排重呼，已排重呼可顺延",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "app",
+      "to": "app",
+      "message": "命中已有安排时读回原结果；受限记录原因；未知待核",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "app",
+      "to": "cti",
+      "message": "仅在补导入契约及本方唯一执行责任确认后，按原任务提交名单",
+      "type": "external_call",
+      "api_id": "API-210102",
+      "condition": "补导入路径确认；无原生重呼安排"
+    },
+    {
+      "step": 5,
+      "from": "cti",
+      "to": "app",
+      "message": "记录导入受理结果；实际拨打另据通话事实",
+      "type": "response",
+      "api_id": "API-210102",
+      "condition": "收到可关联回执"
+    },
+    {
+      "step": 6,
+      "from": "app",
+      "to": "app",
+      "message": "重复结果不新增尝试；受理未知不得直接补发；换线或换批次不重置累计",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "notes": [
+    "API-210101 冲突独立保留，预测高级重呼须补证。"
+  ],
+  "source_refs": [
+    "inputs/raw/G2-会话确认记录.md"
+  ],
+  "issue_ids": [
+    "ISSUE-210101",
+    "ISSUE-210102",
+    "ISSUE-210107",
+    "ISSUE-210109"
+  ],
+  "source_acceptance_ids": [
+    "AC-210105",
+    "AC-210106",
+    "AC-210107",
+    "AC-210108"
+  ]
+}

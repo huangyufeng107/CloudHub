@@ -1,0 +1,716 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21017",
+  "scenario_id": "SC-21017",
+  "name": "有效来件生成任务与完成后回流",
+  "participants": [
+    {
+      "id": "intake",
+      "name": "本方线索接入责任",
+      "kind": "system"
+    },
+    {
+      "id": "task",
+      "name": "本方培育任务处理责任（待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "本方原处理结果核对责任（待开发）",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "intake",
+      "to": "intake",
+      "message": "从本方已保存的接入资料读取实际二级分类、来源、导入字段配置解析出的原键及有据的上游需培育值。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "需培育首次有效来件直接建任务",
+      "path_id": "PATH-21017-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "intake",
+      "to": "task",
+      "message": "以受信 callerContext、原 requestId、leadRef 和 intakeEvidenceRef 提交首次任务处理。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "需培育首次有效来件直接建任务",
+      "path_id": "PATH-21017-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "task",
+      "to": "task",
+      "message": "核同次来件及首次依据，直接生成一条培育任务。保留原分类、来源及原键，需培育留资沿原 clueid 追溯。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "需培育首次有效来件直接建任务",
+      "path_id": "PATH-21017-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "task",
+      "to": "intake",
+      "message": "本方内部确认首次生成，已证时返回 taskRef 及可核的 operationRef。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "需培育首次有效来件直接建任务",
+      "path_id": "PATH-21017-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "task",
+      "to": "task",
+      "message": "首次任务生成成功后，以该任务及原来件进入线索分配判断。已保存任务关联供批次回读。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "需培育首次有效来件直接建任务",
+      "path_id": "PATH-21017-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "intake",
+      "to": "intake",
+      "message": "保留有据资料及待核原因，暂停首次生成或合并。首次按有据原键，回流按有据 hclueid。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "线索、来源、所属租户或来件性质待核",
+      "path_id": "PATH-21017-SOURCE-PENDING"
+    },
+    {
+      "step": 7,
+      "from": "intake",
+      "to": "intake",
+      "message": "识别原来件和原处理范围，区分有权核对与缺少可核依据。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原来件重送仅核同次结果",
+      "path_id": "PATH-21017-REPLAY"
+    },
+    {
+      "step": 8,
+      "from": "intake",
+      "to": "result",
+      "message": "用原 operationRef 核对；未获引用时，按完整原 requestId、operationKind、targetRef 组，或完整可信源操作、事件、种类和目标组查询。目标为可核培育线索，无需先取得新任务 ID。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "本方有权核对，且具备完整同次查询组及可核目标。",
+      "path_id": "PATH-21017-REPLAY"
+    },
+    {
+      "step": 9,
+      "from": "result",
+      "to": "intake",
+      "message": "按当前可见范围反馈已证原任务处理结果或待核，当前任务状态单独表达。查询不重新匹配或执行写入。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "本方有权核对，且具备完整同次查询组及可核目标。",
+      "path_id": "PATH-21017-REPLAY"
+    },
+    {
+      "step": 10,
+      "from": "intake",
+      "to": "intake",
+      "message": "已证原结果照实保留。当前无读取权或原查询依据不足时不展示明细，按相应原因拒绝或待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已取得有权原结果，或原读取范围、查询依据及结果需进一步核实。",
+      "path_id": "PATH-21017-REPLAY"
+    },
+    {
+      "step": 11,
+      "from": "intake",
+      "to": "intake",
+      "message": "从 SEQ-21010 的已证接入资料核实际分类、来源和原来件。有据新回流另核原完成事实、所属租户及按导入字段配置解析的 hclueid。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新回流合并到唯一适用在途任务",
+      "path_id": "PATH-21017-RETURN-MERGE"
+    },
+    {
+      "step": 12,
+      "from": "intake",
+      "to": "task",
+      "message": "以受信身份、同次请求、线索和接入依据处理新回流，核已完成依据、所属租户及 hclueid。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "新回流合并到唯一适用在途任务",
+      "path_id": "PATH-21017-RETURN-MERGE"
+    },
+    {
+      "step": 13,
+      "from": "task",
+      "to": "task",
+      "message": "只在本次所属租户按 hclueid 核当前下次回访任务。休眠未购待审或未通过仍在途，已完成任务留历史。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新回流合并到唯一适用在途任务",
+      "path_id": "PATH-21017-RETURN-MERGE"
+    },
+    {
+      "step": 14,
+      "from": "task",
+      "to": "task",
+      "message": "提交前复核尚未处理、范围、唯一目标及状态。仅更新当前可覆盖线索字段的有效新值；未传或显式留空保留对应原值。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新回流合并到唯一适用在途任务",
+      "path_id": "PATH-21017-RETURN-MERGE"
+    },
+    {
+      "step": 15,
+      "from": "task",
+      "to": "task",
+      "message": "来源状态、关联 clueid 清单、坐席填写的当前业务字段和已封存历史保持。保留命中任务 ID 与当前办理上下文。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新回流合并到唯一适用在途任务",
+      "path_id": "PATH-21017-RETURN-MERGE"
+    },
+    {
+      "step": 16,
+      "from": "task",
+      "to": "intake",
+      "message": "按 resultState 和 taskOutcome 确认回流合并，已证时返回原在途 taskRef 和 operationRef。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "新回流合并到唯一适用在途任务",
+      "path_id": "PATH-21017-RETURN-MERGE"
+    },
+    {
+      "step": 17,
+      "from": "intake",
+      "to": "intake",
+      "message": "合并后保留原任务、原跟进人和可追溯的办理历史，继续沿原事项跟进。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新回流合并到唯一适用在途任务",
+      "path_id": "PATH-21017-RETURN-MERGE"
+    },
+    {
+      "from": "task",
+      "to": "task",
+      "message": "合并保留同一 taskRef 的归档轮次和计数依据；原来件不写入系统计数。",
+      "api_id": null,
+      "type": "internal",
+      "condition": "原跟进完成有据且为新回流。在可信所属租户内按 hclueid 匹配到唯一适用的下次回访任务，提交前复核通过且合并明确成功。",
+      "path_id": "PATH-21017-RETURN-MERGE",
+      "step": 18
+    },
+    {
+      "step": 19,
+      "from": "intake",
+      "to": "intake",
+      "message": "从 SEQ-21010 的已证接入资料核实际分类、来源和原来件。有据新回流另核原完成事实、所属租户及按导入字段配置解析的 hclueid。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "确认无适用在途后以新任务 ID 承接",
+      "path_id": "PATH-21017-RETURN-NEW"
+    },
+    {
+      "step": 20,
+      "from": "intake",
+      "to": "task",
+      "message": "以受信身份、同次请求、线索和接入依据处理新回流，核已完成依据、所属租户及 hclueid。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "确认无适用在途后以新任务 ID 承接",
+      "path_id": "PATH-21017-RETURN-NEW"
+    },
+    {
+      "step": 21,
+      "from": "task",
+      "to": "task",
+      "message": "按原来件核同次处理，并在所属租户内复核明确无适用在途。只有二者都已证才以新任务 ID 生成，关联原 hclueid。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "确认无适用在途后以新任务 ID 承接",
+      "path_id": "PATH-21017-RETURN-NEW"
+    },
+    {
+      "step": 22,
+      "from": "task",
+      "to": "intake",
+      "message": "按 resultState 和 taskOutcome 确认回流新建，已证时返回新 taskRef 和 operationRef。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "确认无适用在途后以新任务 ID 承接",
+      "path_id": "PATH-21017-RETURN-NEW"
+    },
+    {
+      "step": 23,
+      "from": "task",
+      "to": "task",
+      "message": "回流新任务生成成功后，以该新任务及原来件进入待分配，等待有权管理员指派。已保存任务关联供批次回读。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "确认无适用在途后以新任务 ID 承接",
+      "path_id": "PATH-21017-RETURN-NEW"
+    },
+    {
+      "step": 24,
+      "from": "intake",
+      "to": "task",
+      "message": "以受信身份、同次请求、线索和接入依据处理新回流，核已完成依据、所属租户及 hclueid。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "多条适用候选时保留待核",
+      "path_id": "PATH-21017-MULTIPLE"
+    },
+    {
+      "step": 25,
+      "from": "task",
+      "to": "task",
+      "message": "保留有据候选与原匹配依据待核；多候选不能确认唯一或无在途。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "多条适用候选时保留待核",
+      "path_id": "PATH-21017-MULTIPLE"
+    },
+    {
+      "step": 26,
+      "from": "task",
+      "to": "intake",
+      "message": "返回匹配待核，保留原来件与现有任务。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "多条适用候选时保留待核",
+      "path_id": "PATH-21017-MULTIPLE"
+    },
+    {
+      "step": 27,
+      "from": "intake",
+      "to": "task",
+      "message": "以受信身份、同次请求、线索和接入依据处理新回流，核已完成依据、所属租户及 hclueid。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "状态、匹配或字段适用性不明时待核",
+      "path_id": "PATH-21017-MATCH-UNKNOWN"
+    },
+    {
+      "step": 28,
+      "from": "task",
+      "to": "task",
+      "message": "查询未知、状态未知与明确无适用分开。字段适用性或有效性不可确认时保留已有值待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "状态、匹配或字段适用性不明时待核",
+      "path_id": "PATH-21017-MATCH-UNKNOWN"
+    },
+    {
+      "step": 29,
+      "from": "task",
+      "to": "intake",
+      "message": "返回待核状态，保留本次可核处理依据及已确认事实。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "状态、匹配或字段适用性不明时待核",
+      "path_id": "PATH-21017-MATCH-UNKNOWN"
+    },
+    {
+      "step": 30,
+      "from": "intake",
+      "to": "task",
+      "message": "以受信身份、同次请求、线索和接入依据处理新回流，核已完成依据、所属租户及 hclueid。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "提交前主管结论或匹配依据变化",
+      "path_id": "PATH-21017-MATCH-CHANGED"
+    },
+    {
+      "step": 31,
+      "from": "task",
+      "to": "task",
+      "message": "提交前复核准确候选及状态。若 SC-21018 的有据通过使候选已完成，保留原任务状态与历史并停下本次写入。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "提交前主管结论或匹配依据变化",
+      "path_id": "PATH-21017-MATCH-CHANGED"
+    },
+    {
+      "step": 32,
+      "from": "task",
+      "to": "intake",
+      "message": "以 resultState 表达可核失败或待核，operationRef 有据时返回。原命中失效不足以证明无在途。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "提交前主管结论或匹配依据变化",
+      "path_id": "PATH-21017-MATCH-CHANGED"
+    },
+    {
+      "step": 33,
+      "from": "intake",
+      "to": "result",
+      "message": "用原 operationRef 核对；未获引用时，按完整原 requestId、operationKind、targetRef 组，或完整可信源操作、事件、种类和目标组查询。目标为可核培育线索，无需先取得新任务 ID。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "本方有权核对，且具备完整同次查询组及可核目标。",
+      "path_id": "PATH-21017-MATCH-CHANGED"
+    },
+    {
+      "step": 34,
+      "from": "result",
+      "to": "intake",
+      "message": "按当前可见范围反馈已证原任务处理结果或待核，当前任务状态单独表达。查询不重新匹配或执行写入。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "本方有权核对，且具备完整同次查询组及可核目标。",
+      "path_id": "PATH-21017-MATCH-CHANGED"
+    },
+    {
+      "step": 35,
+      "from": "intake",
+      "to": "intake",
+      "message": "若已处理则只保留原结果。原处理未知或查询依据不足则继续待核。后续确证本次尚未处理时，再在同一来件与所属租户重核匹配；只有重新确证无适用在途才可走独立的新建分支。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "提交前主管结论或匹配依据变化",
+      "path_id": "PATH-21017-MATCH-CHANGED"
+    },
+    {
+      "step": 36,
+      "from": "intake",
+      "to": "task",
+      "message": "沿可信原来件和同次处理上下文提交适用操作。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "任务生成或合并明确失败",
+      "path_id": "PATH-21017-TASK-FAILED"
+    },
+    {
+      "step": 37,
+      "from": "task",
+      "to": "intake",
+      "message": "以 resultState 表达本次明确失败，有据时提供原 operationRef。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "任务生成或合并明确失败",
+      "path_id": "PATH-21017-TASK-FAILED"
+    },
+    {
+      "step": 38,
+      "from": "intake",
+      "to": "intake",
+      "message": "保留原来件、原任务及跟进历史。合并失败不触发新建，失败结果沿原操作核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "任务生成或合并明确失败",
+      "path_id": "PATH-21017-TASK-FAILED"
+    },
+    {
+      "step": 39,
+      "from": "intake",
+      "to": "task",
+      "message": "本次首次或新回流的原提交按 API-21026 处理，后续沿同一原操作核对。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "任务结果未知，按完整原操作依据核对",
+      "path_id": "PATH-21017-TASK-UNKNOWN"
+    },
+    {
+      "step": 40,
+      "from": "task",
+      "to": "intake",
+      "message": "已取得响应时仅确认处理结果待核，保留可核原处理引用。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "收到 API-21026 的待核响应。",
+      "path_id": "PATH-21017-TASK-UNKNOWN"
+    },
+    {
+      "step": 41,
+      "from": "intake",
+      "to": "intake",
+      "message": "记录超时未获可靠响应，保留准确原请求和可用上下文。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "传输超时，未收到可确认的 API-21026 响应。",
+      "path_id": "PATH-21017-TASK-UNKNOWN"
+    },
+    {
+      "step": 42,
+      "from": "intake",
+      "to": "result",
+      "message": "用原 operationRef 核对；未获引用时，按完整原 requestId、operationKind、targetRef 组，或完整可信源操作、事件、种类和目标组查询。目标为可核培育线索，无需先取得新任务 ID。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "本方有权核对，且具备完整同次查询组及可核目标。",
+      "path_id": "PATH-21017-TASK-UNKNOWN"
+    },
+    {
+      "step": 43,
+      "from": "result",
+      "to": "intake",
+      "message": "按当前可见范围反馈已证原任务处理结果或待核，当前任务状态单独表达。查询不重新匹配或执行写入。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "本方有权核对，且具备完整同次查询组及可核目标。",
+      "path_id": "PATH-21017-TASK-UNKNOWN"
+    },
+    {
+      "step": 44,
+      "from": "intake",
+      "to": "task",
+      "message": "本次首次或新回流的原提交按 API-21026 处理，后续沿同一原操作核对。",
+      "type": "request",
+      "api_id": "API-21026",
+      "condition": "任务结果未知且暂缺原查询依据",
+      "path_id": "PATH-21017-TASK-UNKNOWN-NO-LOOKUP"
+    },
+    {
+      "step": 45,
+      "from": "task",
+      "to": "intake",
+      "message": "若收到待核响应，按 resultState 记录；可证 operationRef 时留作原操作依据。",
+      "type": "response",
+      "api_id": "API-21026",
+      "condition": "收到 API-21026 的待核响应。",
+      "path_id": "PATH-21017-TASK-UNKNOWN-NO-LOOKUP"
+    },
+    {
+      "step": 46,
+      "from": "intake",
+      "to": "intake",
+      "message": "保留原来件、线索和已知处理事实，等待原依据或核对范围可证。任务待核与接入已确认分开，不按缺证结果重发。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "任务结果未知且暂缺原查询依据",
+      "path_id": "PATH-21017-TASK-UNKNOWN-NO-LOOKUP"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21017-MAIN",
+      "name": "需培育首次有效来件直接建任务",
+      "kind": "main",
+      "condition": "来件已有效接入。留资线索的适用上游需培育值可证，或为已证首次待生成的培育线索。确认首次任务写入成功。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source_alternate_flow_ids": [],
+      "guard_label": "需培育首次有效来件直接建任务"
+    },
+    {
+      "id": "PATH-21017-SOURCE-PENDING",
+      "name": "线索、来源、所属租户或来件性质待核",
+      "kind": "alternative",
+      "condition": "需培育值、准确来源、原键或来件性质无法确认，或有据回流缺可信所属租户、hclueid 或原完成依据。",
+      "message_steps": [
+        6
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-SOURCE-PENDING"
+      ],
+      "guard_label": "线索、来源、所属租户或来件性质待核"
+    },
+    {
+      "id": "PATH-21017-REPLAY",
+      "name": "原来件重送仅核同次结果",
+      "kind": "alternative",
+      "condition": "已有可信证据表明本次为同次原来件重送。线索原键相同本身不足以认定同次。",
+      "message_steps": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-REPLAY"
+      ],
+      "guard_label": "原来件重送仅核同次结果"
+    },
+    {
+      "id": "PATH-21017-RETURN-MERGE",
+      "name": "新回流合并到唯一适用在途任务",
+      "kind": "alternative",
+      "condition": "原跟进完成有据且为新回流。在可信所属租户内按 hclueid 匹配到唯一适用的下次回访任务，提交前复核通过且合并明确成功。",
+      "message_steps": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-RETURN-MERGE"
+      ],
+      "guard_label": "新回流合并到唯一适用在途任务"
+    },
+    {
+      "id": "PATH-21017-RETURN-NEW",
+      "name": "确认无适用在途后以新任务 ID 承接",
+      "kind": "alternative",
+      "condition": "有据新回流，所属租户及 hclueid 可核。提交前再次确认尚未处理，且本租户内明确没有适用的下次回访任务，新建明确成功。",
+      "message_steps": [
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-RETURN-NEW"
+      ],
+      "guard_label": "确认无适用在途后以新任务 ID 承接"
+    },
+    {
+      "id": "PATH-21017-MULTIPLE",
+      "name": "多条适用候选时保留待核",
+      "kind": "alternative",
+      "condition": "可信新回流已接入，在所属租户内按 hclueid 查询发现多条可能适用的下次回访任务。",
+      "message_steps": [
+        24,
+        25,
+        26
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-INFLIGHT-PENDING"
+      ],
+      "guard_label": "多条适用候选时保留待核"
+    },
+    {
+      "id": "PATH-21017-MATCH-UNKNOWN",
+      "name": "状态、匹配或字段适用性不明时待核",
+      "kind": "alternative",
+      "condition": "可信新回流已接入，当前匹配结果、任务状态或可覆盖字段依据尚不能确认。",
+      "message_steps": [
+        27,
+        28,
+        29
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-INFLIGHT-PENDING"
+      ],
+      "guard_label": "状态、匹配或字段适用性不明时待核"
+    },
+    {
+      "id": "PATH-21017-MATCH-CHANGED",
+      "name": "提交前主管结论或匹配依据变化",
+      "kind": "alternative",
+      "condition": "本次新回流在提交前发现匹配结论变化、主管通过使原候选转为已完成，或原处理状态不能确认。",
+      "message_steps": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-STATE-CHANGED"
+      ],
+      "guard_label": "提交前主管结论或匹配依据变化"
+    },
+    {
+      "id": "PATH-21017-TASK-FAILED",
+      "name": "任务生成或合并明确失败",
+      "kind": "alternative",
+      "condition": "本次适用的首次或新回流操作已经处理并取得明确失败结果。",
+      "message_steps": [
+        36,
+        37,
+        38
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-TASK-FAILED"
+      ],
+      "guard_label": "任务生成或合并明确失败"
+    },
+    {
+      "id": "PATH-21017-TASK-UNKNOWN",
+      "name": "任务结果未知，按完整原操作依据核对",
+      "kind": "alternative",
+      "condition": "同次首次或新回流请求已提交但暂无可靠结果，具备读取权及完整原操作查询依据。",
+      "message_steps": [
+        39,
+        40,
+        41,
+        42,
+        43
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-TASK-UNKNOWN"
+      ],
+      "guard_label": "任务结果未知，按完整原操作依据核对"
+    },
+    {
+      "id": "PATH-21017-TASK-UNKNOWN-NO-LOOKUP",
+      "name": "任务结果未知且暂缺原查询依据",
+      "kind": "alternative",
+      "condition": "同次处理已提交但无明确结果，暂缺完整原查询依据或无法核实有权范围。",
+      "message_steps": [
+        44,
+        45,
+        46
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21017-TASK-UNKNOWN"
+      ],
+      "guard_label": "任务结果未知且暂缺原查询依据"
+    }
+  ],
+  "notes": [
+    "本时序从云呼叫已证接入资料开始。API-21026 的任务结果、任务引用及原处理引用归本方。",
+    "需培育值由上游按导入模板传入。需培育留资首次有效接入后直接生成一条任务。",
+    "同次重送只查原处理。已证新回流在所属租户按 hclueid 匹配下次回访，唯一在途沿原任务、原跟进人和原配置继续。",
+    "同一 hclueid 可以关联不同次培育任务。计数按准确 taskRef 及正式轮次，来源线索键不能代替任务身份。",
+    "首次建任务或回流新建成功后，以实际新任务进入线索分配判断，见 。",
+    "回流合并沿原在途任务和原跟进人。批次核对已保存的新建或合并结果，见 SEQ-21038。",
+    "任务生成及回流读取本次接入已保存的分类原键。回流合并沿原在途任务及原跟进人，新建任务再进入线索分配判断。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21017.json",
+    "memory/business-rules.json",
+    "inputs/source-index.json#SRC-21027",
+    "inputs/source-index.json#SRC-21028",
+    "inputs/source-index.json#SRC-21031",
+    "inputs/source-index.json#SRC-21032",
+    "inputs/source-index.json#SRC-21033",
+    "inputs/source-index.json#SRC-21034",
+    "inputs/source-index.json#SRC-21035",
+    "inputs/source-index.json#SRC-21036",
+    "inputs/source-index.json#SRC-21029",
+    "interfaces/interface-index.json#API-21010",
+    "interfaces/interface-index.json#API-21017",
+    "interfaces/interface-index.json#API-21026",
+    "inputs/source-index.json#SRC-21038",
+    "inputs/source-index.json#SRC-21039",
+    "inputs/source-index.json#SRC-21040",
+    "inputs/source-index.json#SRC-21096"
+  ],
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "实际数据、电话通道和执行依据沿问题台账补证。"
+  },
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21020"
+  ],
+  "source_acceptance_ids": [
+    "AC-21063",
+    "AC-21064",
+    "AC-21065",
+    "AC-21070",
+    "AC-21095"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21010",
+    "SEQ-21014",
+    "SEQ-21023",
+    "SEQ-21038"
+  ]
+}

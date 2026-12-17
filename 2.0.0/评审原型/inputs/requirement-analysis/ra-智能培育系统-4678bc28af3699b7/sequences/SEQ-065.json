@@ -1,0 +1,322 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-065",
+  "scenario_id": "SC-065",
+  "name": "交接至外部系统并核对受理结果时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "发送租户的智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "外部接收系统",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-03",
+      "name": "发送租户有外部交接权限的人员",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "普通下发按模板当时保存的取值方式解析。固定值取已保存选项或明确录入值。使用本轮回访填写时，人工／预外呼读取原任务本轮唯一可核对的正式回访对应字段。AI 方式使用本轮可核对的 AI 结果，接触状态固定对应本轮 AI 通话状态，其他字段从适用的状态、整数秒时长和本租户类型、本二级分类下同供应商启用标签中选择。字段来源应匹配类型，枚举和日期不能使用通话秒数，数值字段可选择秒数。普通下发的可选业务字段缺值时省略，0 是有效值。 核对原任务、轮次、应用、门店和审核凭据齐备后沿原通道提交。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "外部直发读取策略固定的演示系统及清洗后意向门店，按绑定模板映射生成发送数据，关联原来件、任务、轮次和版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次是外部对接直发"
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "沿一个原业务事项向同一绑定应用提交全部所选门店编码和已核字段。实际线上的数组或拆请求、请求识别和幂等字段须按已确认合同。",
+      "type": "request",
+      "api_id": "API-015",
+      "condition": "发起条件满足且原请求尚未提交",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回能匹配原请求与接收目标的模拟受理凭据，保留实际凭据层级。",
+      "type": "response",
+      "api_id": "API-015",
+      "condition": "取得对应请求的业务受理结果",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "应用级受理只登记该应用一次，门店 A、B 的实际实收各凭独立证据。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "核对原下发请求、回执和办理结果",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "展示原次提交、外部受理、明确失败或待核状态及各自凭据。内部租户接收与实际门店收件采用各自证据。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "按原下发记录发起原次结果核对",
+      "type": "request",
+      "api_id": null,
+      "condition": "未取得明确的请求结果"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "沿原请求及目标核对已有办理结果（逻辑交互，模拟）。",
+      "type": "request",
+      "api_id": "API-016",
+      "condition": "当前办理结果未知",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提供可关联原请求、目标及相应尝试的核对结果（模拟）。",
+      "type": "response",
+      "api_id": "API-016",
+      "condition": "取得可关联的模拟核对结果",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "取得可核受理证据则回填原记录；查明失败则转本方失败登记和原次重试分支；仍未知保持原请求待核并暂停再次发送。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 12,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按原请求、实际目标及此次尝试登记本方明确失败流水（SEQ-078）。重复结果复用原流水；流水保存失败时保留确定失败依据，补记成功后才能重试。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "有明确的发送失败依据"
+    },
+    {
+      "step": 13,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "核对已登记的失败流水后，沿原下发记录发起原次重试。",
+      "type": "request",
+      "api_id": null,
+      "condition": "明确失败对应的本方流水已登记"
+    },
+    {
+      "step": 14,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "对已有原次明确失败凭据、且已登记失败流水的目标，沿原事项和目标范围模拟重试；已成功目标不重发，未知目标先查原请求。",
+      "type": "request",
+      "api_id": "API-016",
+      "condition": "已确认失败，且对应本方失败流水已持久化",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 15,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回本次重试可关联的原请求、目标与尝试的模拟结果。",
+      "type": "response",
+      "api_id": "API-016",
+      "condition": "取得本次重试的模拟结果",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 16,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "将新尝试结果归入同一下发记录。取得受理回执时按原证据回填；新尝试明确失败时另记流水；仍未知时保留原请求待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 17,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "同轮原事项进入「下发待确认」，保留原业务类型和应用。补充门店后复用该事项并复核，待确认期间不发起请求或生成成功回执。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "普通下发规则已命中但本轮零门店"
+    },
+    {
+      "step": 18,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "列明原因并保留原事项待核。全量复核通过后按原渠道和审核运行；选填缺值可省略，有效的数值零可提交。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "集合非空但存在编码无效、目标失效、缺必填值或无发送资格"
+    },
+    {
+      "step": 19,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "进入原次提审和审批流程。通过后复核原应用和冻结内容，沿同一事项续办。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "全量核验通过但原类型要求审批且尚无有效批准"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "本次是外部对接直发",
+      "after_main_step": 1,
+      "message_steps": [
+        2
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "清洗后的发送数据和固定意向门店已明确",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "未取得明确的请求结果",
+      "after_main_step": 3,
+      "message_steps": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "取得可匹配原请求及实际目标的受理回执"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "有明确的发送失败依据",
+      "after_main_step": 3,
+      "message_steps": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "同一原请求取得可匹配实际目标的受理回执",
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "普通下发规则已命中但本轮零门店",
+      "after_main_step": 1,
+      "message_steps": [
+        17
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "集合非空但存在编码无效、目标失效、缺必填值或无发送资格",
+      "after_main_step": 1,
+      "message_steps": [
+        18
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "condition": "全量核验通过但原类型要求审批且尚无有效批准",
+      "after_main_step": 1,
+      "message_steps": [
+        19
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-214",
+    "AC-215",
+    "AC-216",
+    "AC-257",
+    "AC-258",
+    "AC-543",
+    "AC-544",
+    "AC-545",
+    "AC-571",
+    "AC-572"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005",
+    "ISSUE-014",
+    "ISSUE-028"
+  ],
+  "notes": [
+    "G2 已确认一个指定应用承载整组门店，生产拆包、幂等键及回执格式待合同联调。应用级受理只计应用受理，门店实收另需可关联凭据。",
+    "接入直发沿接入策略及清洗后的原来件意向门店办理；旧在途任务、旧交接凭据按实际绑定版本追溯。",
+    "同号多条原生线索共享任务时按原来件及可核凭据复用或派生。若交接必需的逐条归属无法确认，在原事项待核。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-065.json",
+    "inputs/source-index.json#SRC-226"
+  ]
+}

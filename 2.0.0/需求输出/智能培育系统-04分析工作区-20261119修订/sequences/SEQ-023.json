@@ -1,0 +1,294 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-023",
+  "scenario_id": "SC-023",
+  "name": "按接入后及本轮培育完成推进任务时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "外呼任务目录（逻辑接口）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取绑定版本和当前事件",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按事件取本次来件事实或刚完成一轮的结果",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按当前事件优先级判定规则，命中时读取该动作设定的目标。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按原绑定版本处理不适用的上一轮字段",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录阻断规则及所需字段，当前轮进入待处理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录无后续规则，结束任务",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "形成待下发，等待 SEQ-074 手动确认",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "交 SEQ-072 重分类和执行冷线索分配",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录所选目标和原因，保留原轮待处理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "命中动作的外呼任务或目标分配规则不可用或状态待核"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "以原轮绑定的 AI 外呼任务 ID 和所属租户、品牌核对目标。",
+      "type": "request",
+      "api_id": "API-023",
+      "condition": "最高命中动作为 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "模拟返回目标有效、不可用或状态待核。",
+      "type": "response",
+      "api_id": "API-023",
+      "condition": "最高命中动作为 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 12,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "以原轮绑定的预外呼任务 ID 和所属租户、品牌核对目标。",
+      "type": "request",
+      "api_id": "API-024",
+      "condition": "最高命中动作为预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 13,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "模拟返回目标有效、不可用或状态待核。",
+      "type": "response",
+      "api_id": "API-024",
+      "condition": "最高命中动作为预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 14,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "判定命中动作的去向。外呼按该轮目录结果核对目标，转冷按配置核对目标分配规则。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "关联本轮命中动作和实际选定目标，推进原培育任务。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "命中继续培育且对应目标校验通过"
+    },
+    {
+      "step": 16,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留已建任务及绑定版本，将原轮转待处理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入后未命中可执行的首轮规则"
+    },
+    {
+      "step": 17,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录对应轮次和结束原因，结束原培育任务。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "最高优先级命中结束培育"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "原已绑定版本的接入规则含上一轮字段",
+      "after_main_step": 1,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "高优先级规则缺少影响判定的适用字段",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "缺失字段补齐"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "本轮适用事实齐全且无后续规则命中",
+      "after_main_step": 3,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "最高优先级命中下发去向",
+      "after_main_step": 14,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "最高优先级命中转冷线索",
+      "after_main_step": 14,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "condition": "命中动作的外呼任务或目标分配规则不可用或状态待核",
+      "after_main_step": 14,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ]
+    },
+    {
+      "id": "PATH-07",
+      "condition": "接入后未命中可执行的首轮规则",
+      "after_main_step": 3,
+      "message_steps": [
+        16
+      ],
+      "source_alternate_ids": [
+        "ALT-07"
+      ]
+    },
+    {
+      "id": "PATH-08",
+      "condition": "最高优先级命中结束培育",
+      "after_main_step": 14,
+      "message_steps": [
+        17
+      ],
+      "source_alternate_ids": [
+        "ALT-08"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-107",
+    "AC-108",
+    "AC-109"
+  ],
+  "open_issue_ids": [
+    "ISSUE-013"
+  ],
+  "notes": [
+    "本轮仅按实际命中的外呼类型核对绑定目标。目录、归属和可用状态的生产接口沿 ISSUE-013 核对。",
+    "目录暂不可读时，同租户同品牌的目标快照仅用于本地原型登记模拟待外呼。正式流程在状态待核时保留原轮待处理。"
+  ]
+}

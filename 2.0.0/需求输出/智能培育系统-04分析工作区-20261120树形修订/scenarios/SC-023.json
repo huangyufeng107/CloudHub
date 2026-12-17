@@ -1,0 +1,497 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-023",
+  "name": "按当前策略的直属后续组推进任务",
+  "summary": "接入判定根层，续轮只判当前策略的直属后续组。明确无普通项命中才走本组兜底。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "接入创建任务，或当前策略的一轮培育办理完成",
+  "preconditions": [
+    "原任务及培育模板绑定版本可核对。续轮时能定位刚完成的轮次，树形任务还可定位该轮实际执行的策略。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "从任务绑定版本确定接入层或当前策略的直属后续组，已绑定旧模板按原事件确认范围。",
+      "rule_ids": [
+        "BR-032",
+        "BR-033",
+        "BR-092",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "接入取本次来件。续轮取本轮通话状态、回访结果、线索状态、意向等级及已完成轮次，按同组优先级判定，略过不限条件。",
+      "rule_ids": [
+        "BR-034",
+        "BR-098",
+        "BR-099"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "执行本组获选的实际动作，核对所配目标。成功后记录策略路径；继续培育时在同一任务开启对应轮次。",
+      "rule_ids": [
+        "BR-034",
+        "BR-098",
+        "BR-100"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "原已绑定版本的接入规则含上一轮字段",
+      "actor": "智能培育系统",
+      "steps": [
+        "沿用该版本对首轮不适用条件的既有处理。"
+      ],
+      "rule_ids": [
+        "BR-033"
+      ],
+      "resume_step": 2,
+      "resume_label": "继续办理"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "当前组高优先级规则缺少影响判定的字段",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原轮待处理，较低优先级命中项与兜底暂缓。补齐原轮事实后再判。"
+      ],
+      "rule_ids": [
+        "BR-034",
+        "BR-098",
+        "BR-100"
+      ],
+      "resume_step": 2,
+      "resume_label": "原轮需用事实补齐"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 2,
+      "condition": "树形叶子已完成，或旧平铺模板的完成事件无后续规则命中",
+      "actor": "智能培育系统",
+      "steps": [
+        "按叶子完成或绑定旧版本的结案依据结束任务，记录原轮和原因。"
+      ],
+      "rule_ids": [
+        "BR-034",
+        "BR-035",
+        "BR-092",
+        "BR-098"
+      ]
+    },
+    {
+      "id": "ALT-04",
+      "after_step": 3,
+      "condition": "本组获选下发去向",
+      "actor": "智能培育系统",
+      "steps": [
+        "登记待下发并停止新轮，交负责坐席确认。"
+      ],
+      "rule_ids": [
+        "BR-083",
+        "BR-095",
+        "BR-098"
+      ]
+    },
+    {
+      "id": "ALT-05",
+      "after_step": 3,
+      "condition": "本组获选转冷线索",
+      "actor": "智能培育系统",
+      "steps": [
+        "按所选同租户冷线索规则办理，结果保存成功后结束原任务。"
+      ],
+      "rule_ids": [
+        "BR-093",
+        "BR-098",
+        "BR-100"
+      ]
+    },
+    {
+      "id": "ALT-06",
+      "after_step": 3,
+      "condition": "获选动作的外呼任务或冷线索规则不可用、状态待核",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原轮及已执行策略路径，记录目标和待处理原因。状态恢复后沿原次复核。"
+      ],
+      "rule_ids": [
+        "BR-034",
+        "BR-036",
+        "BR-093",
+        "BR-100"
+      ]
+    },
+    {
+      "id": "ALT-07",
+      "after_step": 2,
+      "condition": "旧平铺模板接入后未命中可执行的首轮规则",
+      "actor": "智能培育系统",
+      "steps": [
+        "在本任务记录待处理并等待核对旧模板。新树形模板按本组兜底。"
+      ],
+      "rule_ids": [
+        "BR-033",
+        "BR-092",
+        "BR-098"
+      ]
+    },
+    {
+      "id": "ALT-08",
+      "after_step": 3,
+      "condition": "本组获选明确结束培育",
+      "actor": "智能培育系统",
+      "steps": [
+        "按明确结束去向结案，保留原轮与策略依据。"
+      ],
+      "rule_ids": [
+        "BR-035",
+        "BR-098"
+      ]
+    },
+    {
+      "id": "ALT-09",
+      "after_step": 2,
+      "condition": "本组普通策略均明确未命中",
+      "actor": "智能培育系统",
+      "steps": [
+        "选择当前组的末位兜底培育。兜底可有自己的下一级。"
+      ],
+      "rule_ids": [
+        "BR-098",
+        "BR-099"
+      ],
+      "resume_step": 3,
+      "resume_label": "执行获选兜底"
+    }
+  ],
+  "postconditions": [
+    "同一任务记录实际策略路径、当前轮和结果，未完成动作维持原轮待处理。"
+  ],
+  "acceptance_points": [
+    "AC-107 接入时只判定模板根层，使用来件字段，不读取未发生的回访。绑定旧版模板时按旧版规则跳过不适用的上一轮条件。",
+    "AC-108 当前轮办结后，以当轮事实判定该策略自己的直接后续规则，命中续培时在同一任务开启下一轮。各组可走不同处理方式，并继续配置第三轮和后续策略。当前策略无下一级时本轮完成后结束。",
+    "AC-109 高优先级缺少影响结论的数据时保留原轮待处理。低优先级命中和本组兜底暂缓。已命中动作的目标不可用时保留原轮并记录原因。明确不适用的通话条件不借用其他轮证据。",
+    "AC-248 配置 R1、R2、R3 三条接入策略，并配置 R1-A、R1-B、R1-C 的不同第二轮去向及各组之后的策略。客户只沿已实际命中的父策略推进，各层仅在本组普通规则明确均未命中时走本组兜底。任务可追溯实际策略路径、兜底标记和对应轮次。"
+  ],
+  "acceptance_ids": [
+    "AC-107",
+    "AC-108",
+    "AC-109",
+    "AC-248"
+  ],
+  "source_story_ids": [
+    "US-033"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104",
+    "inputs/source-index.json#SRC-106"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "接入创建任务，或当前策略的一轮培育办理完成"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从任务绑定版本确定接入层或当前策略的直属后续组，已绑定旧模板按原事件确认范围。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "沿用该版本对首轮不适用条件的既有处理。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 5,
+        "label": "接入取本次来件。续轮取本轮通话状态、回访结果、线索状态、意向等级及已完成轮次，按同组优先级判定，略过不限条件。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "保留原轮待处理，较低优先级命中项与兜底暂缓。补齐原轮事实后再判。"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "按叶子完成或绑定旧版本的结案依据结束任务，记录原轮和原因。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-07-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "在本任务记录待处理并等待核对旧模板。新树形模板按本组兜底。"
+      },
+      {
+        "id": "N-ALT-07-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-09-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "选择当前组的末位兜底培育。兜底可有自己的下一级。",
+        "order": 11
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "执行本组获选的实际动作，核对所配目标。成功后记录策略路径；继续培育时在同一任务开启对应轮次。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 13,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-06-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留原轮及已执行策略路径，记录目标和待处理原因。状态恢复后沿原次复核。",
+        "order": 14
+      },
+      {
+        "id": "N-ALT-06-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "保留本分支处理结果",
+        "order": 15
+      },
+      {
+        "id": "N-ALT-04-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 16,
+        "label": "登记待下发并停止新轮，交负责坐席确认。"
+      },
+      {
+        "id": "N-ALT-04-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 17,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-05-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 18,
+        "label": "按所选同租户冷线索规则办理，结果保存成功后结束原任务。"
+      },
+      {
+        "id": "N-ALT-05-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 19,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-08-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 20,
+        "label": "按明确结束去向结案，保留原轮与策略依据。"
+      },
+      {
+        "id": "N-ALT-08-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 21,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 22,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "执行当前模板的本事件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "原已绑定版本的接入规则含上一轮字段",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-02",
+        "label": "继续办理"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "本组普通策略已选定可执行去向"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-02-01",
+        "label": "当前组高优先级规则缺少影响判定的字段",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-02",
+        "label": "原轮需用事实补齐"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-03-01",
+        "label": "树形叶子已完成，或旧平铺模板的完成事件无后续规则命中",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-END",
+        "label": "命中继续培育"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-04-01",
+        "label": "本组获选下发去向",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-ALT-04-01",
+        "to": "N-ALT-04-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-05-01",
+        "label": "本组获选转冷线索",
+        "path_id": "ALT-05"
+      },
+      {
+        "from": "N-ALT-05-01",
+        "to": "N-ALT-05-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-06-01",
+        "label": "获选动作的外呼任务或冷线索规则不可用、状态待核",
+        "path_id": "ALT-06"
+      },
+      {
+        "from": "N-ALT-06-01",
+        "to": "N-ALT-06-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-07-01",
+        "label": "旧平铺模板接入后未命中可执行的首轮规则",
+        "path_id": "ALT-07"
+      },
+      {
+        "from": "N-ALT-07-01",
+        "to": "N-ALT-07-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-08-01",
+        "label": "本组获选明确结束培育",
+        "path_id": "ALT-08"
+      },
+      {
+        "from": "N-ALT-08-01",
+        "to": "N-ALT-08-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-09-01",
+        "path_id": "ALT-09",
+        "label": "本组普通策略均明确未命中"
+      },
+      {
+        "from": "N-ALT-09-01",
+        "to": "N-03",
+        "label": "执行获选兜底"
+      }
+    ]
+  }
+}

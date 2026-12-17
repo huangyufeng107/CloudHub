@@ -1,0 +1,819 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21018",
+  "scenario_id": "SC-21018",
+  "name": "主管审核休眠未购回访结果时序",
+  "participants": [
+    {
+      "id": "supervisor",
+      "name": "有相应审核授权的主管",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "有权待审对象与结果入口（页面待核）",
+      "kind": "system"
+    },
+    {
+      "id": "visit",
+      "name": "原回访保存责任",
+      "kind": "system"
+    },
+    {
+      "id": "review",
+      "name": "本方任务审核责任（待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "本方原操作结果核对责任（待开发）",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "visit",
+      "to": "review",
+      "message": "沿 SC-21013 原保存事实定位准确任务及本轮休眠未购回访，待审任务沿已有下次回访状态进入审核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 2,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "沿有权入口查看待审记录或本轮原回访依据。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "ui",
+      "to": "review",
+      "message": "以可信当前上下文和可核范围读取待审对象或准确任务及原回访依据。",
+      "type": "request",
+      "api_id": "API-21027",
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "review",
+      "to": "ui",
+      "message": "返回当前有权范围内的准确任务、原回访、当前审核状态及任务状态。",
+      "type": "response",
+      "api_id": "API-21027",
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "展示已证的待审记录和原回访依据，读取成功与审核提交资格分别表达。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "review",
+      "to": "review",
+      "message": "区分新提交和同次原操作，提交生效前重核当前审核授权、任务归属、原回访和待审状态，核对回流是否改变适用依据。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "review",
+      "to": "review",
+      "message": "按同次有据处理结果关联原任务及原回访，分别记录通过决定和任务已完成，保留原回访、归档及已有历史。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "review",
+      "to": "ui",
+      "message": "返回可证的原操作引用、审核通过及已生效的任务状态，反馈按当前可见范围裁剪。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "按本次明确审核结论显示通过及已完成。后续回流另按 SC-21017 复核当前状态。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "path_id": "PATH-21018-MAIN"
+    },
+    {
+      "step": 12,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "沿有权入口查看待审记录或本轮原回访依据。",
+      "type": "request",
+      "api_id": null,
+      "condition": "当前任务或原回访查看权限明确不适用，或可见范围无法核实。",
+      "path_id": "PATH-21018-VISIBILITY"
+    },
+    {
+      "step": 13,
+      "from": "ui",
+      "to": "review",
+      "message": "以可信当前上下文和可核范围读取待审对象或准确任务及原回访依据。",
+      "type": "request",
+      "api_id": "API-21027",
+      "condition": "当前任务或原回访查看权限明确不适用，或可见范围无法核实。",
+      "path_id": "PATH-21018-VISIBILITY"
+    },
+    {
+      "step": 14,
+      "from": "review",
+      "to": "ui",
+      "message": "按已证情况返回无权或范围待核，仅披露允许反馈的结果。",
+      "type": "response",
+      "api_id": "API-21027",
+      "condition": "当前任务或原回访查看权限明确不适用，或可见范围无法核实。",
+      "path_id": "PATH-21018-VISIBILITY"
+    },
+    {
+      "step": 15,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "显示允许披露的拒绝或待核原因，不展示目标详情或开放新审核操作。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前任务或原回访查看权限明确不适用，或可见范围无法核实。",
+      "path_id": "PATH-21018-VISIBILITY"
+    },
+    {
+      "step": 16,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条通过或未通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "持有原任务与回访依据，提交时当前审核权限或可审核任务范围不适用或待核。",
+      "path_id": "PATH-21018-WRITE-SCOPE"
+    },
+    {
+      "step": 17,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和通过或未通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "持有原任务与回访依据，提交时当前审核权限或可审核任务范围不适用或待核。",
+      "path_id": "PATH-21018-WRITE-SCOPE"
+    },
+    {
+      "step": 18,
+      "from": "review",
+      "to": "review",
+      "message": "依据可信租户、任务范围及审核授权分别核定写权限。查看权或租户管理员身份不能代替主管审核权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "持有原任务与回访依据，提交时当前审核权限或可审核任务范围不适用或待核。",
+      "path_id": "PATH-21018-WRITE-SCOPE"
+    },
+    {
+      "step": 19,
+      "from": "review",
+      "to": "ui",
+      "message": "拒绝或保留权限待核。保留已证审核及任务状态，响应按当前可见范围裁剪。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "持有原任务与回访依据，提交时当前审核权限或可审核任务范围不适用或待核。",
+      "path_id": "PATH-21018-WRITE-SCOPE"
+    },
+    {
+      "step": 20,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "提示本次未形成新审核决定，已获准查看的原状态继续保留。",
+      "type": "response",
+      "api_id": null,
+      "condition": "持有原任务与回访依据，提交时当前审核权限或可审核任务范围不适用或待核。",
+      "path_id": "PATH-21018-WRITE-SCOPE"
+    },
+    {
+      "step": 21,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条通过或未通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "当前新写权限可证，但在新提交生效前发现目标、原回访、审核结果或任务状态因并发回流等已变化或待核，且未识别为已受理的同次原操作。",
+      "path_id": "PATH-21018-TARGET-CHANGED"
+    },
+    {
+      "step": 22,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和通过或未通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "当前新写权限可证，但在新提交生效前发现目标、原回访、审核结果或任务状态因并发回流等已变化或待核，且未识别为已受理的同次原操作。",
+      "path_id": "PATH-21018-TARGET-CHANGED"
+    },
+    {
+      "step": 23,
+      "from": "review",
+      "to": "review",
+      "message": "重核准确任务、原回访、当前审核依据和任务状态。旧待审凭据不能覆盖并发后的当前状态，保持同一目标核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "当前新写权限可证，但在新提交生效前发现目标、原回访、审核结果或任务状态因并发回流等已变化或待核，且未识别为已受理的同次原操作。",
+      "path_id": "PATH-21018-TARGET-CHANGED"
+    },
+    {
+      "step": 24,
+      "from": "review",
+      "to": "ui",
+      "message": "按可证事实返回冲突、依据不适用或待核。本次不写入新决定、不改投别的回访或任务。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "当前新写权限可证，但在新提交生效前发现目标、原回访、审核结果或任务状态因并发回流等已变化或待核，且未识别为已受理的同次原操作。",
+      "path_id": "PATH-21018-TARGET-CHANGED"
+    },
+    {
+      "step": 25,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "按当前可见范围提示核对当前对象及依据；若后续识别为原已受理操作，仅沿原结果路径核对。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前新写权限可证，但在新提交生效前发现目标、原回访、审核结果或任务状态因并发回流等已变化或待核，且未识别为已受理的同次原操作。",
+      "path_id": "PATH-21018-TARGET-CHANGED"
+    },
+    {
+      "step": 26,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "核对已知同次审核结果，保留原提交引用及目标。",
+      "type": "request",
+      "api_id": null,
+      "condition": "识别为已知同次原审核，包括并发回流后仍能定位原受理操作；具备当前读取权限且有完整原核对依据。",
+      "path_id": "PATH-21018-ORIGINAL-RESULT"
+    },
+    {
+      "step": 27,
+      "from": "ui",
+      "to": "result",
+      "message": "按可信当前读取范围，凭原 operationRef 或完整原 requestId、operationKind、targetRef 核对同次审核。目标需能核到原任务及原回访。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "识别为已知同次原审核，包括并发回流后仍能定位原受理操作；具备当前读取权限且有完整原核对依据。",
+      "path_id": "PATH-21018-ORIGINAL-RESULT"
+    },
+    {
+      "step": 28,
+      "from": "result",
+      "to": "ui",
+      "message": "分别返回当前可见的原决定、原处理状态及有据当前任务状态。原明确未通过是有效决定；查不到或结论未证时继续待核。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "识别为已知同次原审核，包括并发回流后仍能定位原受理操作；具备当前读取权限且有完整原核对依据。",
+      "path_id": "PATH-21018-ORIGINAL-RESULT"
+    },
+    {
+      "step": 29,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "原结果只读呈现，当前任务状态另行显示。同次重送不发起 API-21028 或以旧结论覆写现状。",
+      "type": "response",
+      "api_id": null,
+      "condition": "识别为已知同次原审核，包括并发回流后仍能定位原受理操作；具备当前读取权限且有完整原核对依据。",
+      "path_id": "PATH-21018-ORIGINAL-RESULT"
+    },
+    {
+      "step": 30,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "尝试核对原审核。",
+      "type": "request",
+      "api_id": null,
+      "condition": "收到同次重送或有原结果核对意图，但原提交依据不完整、相互冲突或当前读取授权不足。",
+      "path_id": "PATH-21018-ORIGINAL-PENDING"
+    },
+    {
+      "step": 31,
+      "from": "ui",
+      "to": "ui",
+      "message": "在原引用不完整或读取条件不足时保留原上下文，按已知情况拒绝或待核，不发新写入。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "收到同次重送或有原结果核对意图，但原提交依据不完整、相互冲突或当前读取授权不足。",
+      "path_id": "PATH-21018-ORIGINAL-PENDING"
+    },
+    {
+      "step": 32,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "仅反馈有权可见的拒绝或待核信息。缺完整核对条件时继续保留原操作。",
+      "type": "response",
+      "api_id": null,
+      "condition": "收到同次重送或有原结果核对意图，但原提交依据不完整、相互冲突或当前读取授权不足。",
+      "path_id": "PATH-21018-ORIGINAL-PENDING"
+    },
+    {
+      "step": 33,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条未通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，且原事项有可用下次计划。",
+      "path_id": "PATH-21018-NOT-APPROVED"
+    },
+    {
+      "step": 34,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和未通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，且原事项有可用下次计划。",
+      "path_id": "PATH-21018-NOT-APPROVED"
+    },
+    {
+      "step": 35,
+      "from": "review",
+      "to": "review",
+      "message": "按当前授权、准确任务与原回访复核同次审核及回流并发状态，记录有效的未通过决定，保持任务为下次回访。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，且原事项有可用下次计划。",
+      "path_id": "PATH-21018-NOT-APPROVED"
+    },
+    {
+      "step": 36,
+      "from": "review",
+      "to": "ui",
+      "message": "返回业务审核未通过及下次回访状态，保留原回访与原事项计划。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，且原事项有可用下次计划。",
+      "path_id": "PATH-21018-NOT-APPROVED"
+    },
+    {
+      "step": 37,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "显示审核未通过和下次回访。有可用计划时按 SC-21014 的原事项、原跟进人、时间及资格继续办理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，且原事项有可用下次计划。",
+      "path_id": "PATH-21018-NOT-APPROVED"
+    },
+    {
+      "step": 38,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条未通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，但原事项缺可用下次计划或约定时间。",
+      "path_id": "PATH-21018-MISSING-PLAN"
+    },
+    {
+      "step": 39,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和未通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，但原事项缺可用下次计划或约定时间。",
+      "path_id": "PATH-21018-MISSING-PLAN"
+    },
+    {
+      "step": 40,
+      "from": "review",
+      "to": "review",
+      "message": "复核同次提交与当前适用性后记录未通过，任务维持下次回访。缺计划原因独立保留，实际续办安排留待确认。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，但原事项缺可用下次计划或约定时间。",
+      "path_id": "PATH-21018-MISSING-PLAN"
+    },
+    {
+      "step": 41,
+      "from": "review",
+      "to": "ui",
+      "message": "返回本次有据的审核未通过和任务状态下次回访。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，但原事项缺可用下次计划或约定时间。",
+      "path_id": "PATH-21018-MISSING-PLAN"
+    },
+    {
+      "step": 42,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "按可见范围显示审核结果。原计划缺项已有可靠读取依据时提示待处理，具体续办安排待确认。",
+      "type": "response",
+      "api_id": null,
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，但原事项缺可用下次计划或约定时间。",
+      "path_id": "PATH-21018-MISSING-PLAN"
+    },
+    {
+      "step": 43,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条通过或未通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次新审核得到明确处理失败，未取得有效通过或未通过决定。",
+      "path_id": "PATH-21018-SAVE-FAILED"
+    },
+    {
+      "step": 44,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和通过或未通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "本次新审核得到明确处理失败，未取得有效通过或未通过决定。",
+      "path_id": "PATH-21018-SAVE-FAILED"
+    },
+    {
+      "step": 45,
+      "from": "review",
+      "to": "ui",
+      "message": "返回处理失败的可证原因并保留原提交。已有审核与任务事实维持原状。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "本次新审核得到明确处理失败，未取得有效通过或未通过决定。",
+      "path_id": "PATH-21018-SAVE-FAILED"
+    },
+    {
+      "step": 46,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "显示明确失败。该结果不形成业务审核未通过或已完成。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次新审核得到明确处理失败，未取得有效通过或未通过决定。",
+      "path_id": "PATH-21018-SAVE-FAILED"
+    },
+    {
+      "step": 47,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条通过或未通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "同次审核超时或结果尚未知，当前具备读取权限且能提供完整原操作依据。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN"
+    },
+    {
+      "step": 48,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和通过或未通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "同次审核超时或结果尚未知，当前具备读取权限且能提供完整原操作依据。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN"
+    },
+    {
+      "step": 49,
+      "from": "review",
+      "to": "ui",
+      "message": "本次审核未取得可确认结果，保留原上下文及可用的原操作引用。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "同次审核超时或结果尚未知，当前具备读取权限且能提供完整原操作依据。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN"
+    },
+    {
+      "step": 50,
+      "from": "ui",
+      "to": "result",
+      "message": "按可信当前读取范围，凭原 operationRef 或完整原 requestId、operationKind、targetRef 核对同次审核。目标需能核到原任务及原回访。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "同次审核超时或结果尚未知，当前具备读取权限且能提供完整原操作依据。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN"
+    },
+    {
+      "step": 51,
+      "from": "result",
+      "to": "ui",
+      "message": "按当前读取范围返回可证的同次审核和对应任务处理结果。证据不足则继续待核，原结果与当前状态分别表达。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "同次审核超时或结果尚未知，当前具备读取权限且能提供完整原操作依据。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN"
+    },
+    {
+      "step": 52,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "保留原提交和已证状态。未确证前不显示通过、已完成或未通过；同次核对不重交。",
+      "type": "response",
+      "api_id": null,
+      "condition": "同次审核超时或结果尚未知，当前具备读取权限且能提供完整原操作依据。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN"
+    },
+    {
+      "step": 53,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "对已查看的准确待审对象提出单条通过或未通过决定。",
+      "type": "request",
+      "api_id": null,
+      "condition": "同次审核结果未知，暂缺完整原操作依据或当前核对权限。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN-NO-LOOKUP"
+    },
+    {
+      "step": 54,
+      "from": "ui",
+      "to": "review",
+      "message": "提交同次 requestId、准确任务及原回访审核依据和通过或未通过决定，以可信当前授权识别操作者。",
+      "type": "request",
+      "api_id": "API-21028",
+      "condition": "同次审核结果未知，暂缺完整原操作依据或当前核对权限。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN-NO-LOOKUP"
+    },
+    {
+      "step": 55,
+      "from": "review",
+      "to": "ui",
+      "message": "本次处理结果暂未确证。保留原提交及已知事实，待具备原依据及可见权限再核。",
+      "type": "response",
+      "api_id": "API-21028",
+      "condition": "同次审核结果未知，暂缺完整原操作依据或当前核对权限。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN-NO-LOOKUP"
+    },
+    {
+      "step": 56,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "保持待核，不换请求重新提交，也不把未知当作未通过或已完成。",
+      "type": "response",
+      "api_id": null,
+      "condition": "同次审核结果未知，暂缺完整原操作依据或当前核对权限。",
+      "path_id": "PATH-21018-SAVE-UNKNOWN-NO-LOOKUP"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21018-MAIN",
+      "name": "有权主管确认通过，任务转已完成",
+      "kind": "main",
+      "condition": "本轮休眠未购回访已保存，准确任务及回访仍适用，当前读取及审核授权可证，新单条审核通过及任务状态生效均明确。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21018-VISIBILITY",
+      "name": "当前查看授权不适用或待核",
+      "kind": "alternate",
+      "condition": "当前任务或原回访查看权限明确不适用，或可见范围无法核实。",
+      "message_steps": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-VISIBILITY"
+      ]
+    },
+    {
+      "id": "PATH-21018-WRITE-SCOPE",
+      "name": "可查看但新审核权限不足",
+      "kind": "alternate",
+      "condition": "持有原任务与回访依据，提交时当前审核权限或可审核任务范围不适用或待核。",
+      "message_steps": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-WRITE-SCOPE"
+      ]
+    },
+    {
+      "id": "PATH-21018-TARGET-CHANGED",
+      "name": "新提交的待审依据已变化",
+      "kind": "alternate",
+      "condition": "当前新写权限可证，但在新提交生效前发现目标、原回访、审核结果或任务状态因并发回流等已变化或待核，且未识别为已受理的同次原操作。",
+      "message_steps": [
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-TARGET-CHANGED"
+      ]
+    },
+    {
+      "id": "PATH-21018-ORIGINAL-RESULT",
+      "name": "同次重送或并发后核对原审核结果",
+      "kind": "alternate",
+      "condition": "识别为已知同次原审核，包括并发回流后仍能定位原受理操作；具备当前读取权限且有完整原核对依据。",
+      "message_steps": [
+        26,
+        27,
+        28,
+        29
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-ORIGINAL-RESULT"
+      ]
+    },
+    {
+      "id": "PATH-21018-ORIGINAL-PENDING",
+      "name": "原操作暂缺核对条件",
+      "kind": "alternate",
+      "condition": "收到同次重送或有原结果核对意图，但原提交依据不完整、相互冲突或当前读取授权不足。",
+      "message_steps": [
+        30,
+        31,
+        32
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-ORIGINAL-RESULT"
+      ]
+    },
+    {
+      "id": "PATH-21018-NOT-APPROVED",
+      "name": "明确未通过且有可用原计划",
+      "kind": "alternate",
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，且原事项有可用下次计划。",
+      "message_steps": [
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-NOT-APPROVED"
+      ]
+    },
+    {
+      "id": "PATH-21018-MISSING-PLAN",
+      "name": "明确未通过但缺可用下次计划",
+      "kind": "alternate",
+      "condition": "准确待审依据及授权有效，同次审核明确未通过，但原事项缺可用下次计划或约定时间。",
+      "message_steps": [
+        38,
+        39,
+        40,
+        41,
+        42
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-NOT-APPROVED",
+        "ALT-21018-MISSING-PLAN"
+      ]
+    },
+    {
+      "id": "PATH-21018-SAVE-FAILED",
+      "name": "同次审核处理明确失败",
+      "kind": "alternate",
+      "condition": "本次新审核得到明确处理失败，未取得有效通过或未通过决定。",
+      "message_steps": [
+        43,
+        44,
+        45,
+        46
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-SAVE-FAILED"
+      ]
+    },
+    {
+      "id": "PATH-21018-SAVE-UNKNOWN",
+      "name": "审核结果待核，沿原提交核对",
+      "kind": "alternate",
+      "condition": "同次审核超时或结果尚未知，当前具备读取权限且能提供完整原操作依据。",
+      "message_steps": [
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-SAVE-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21018-SAVE-UNKNOWN-NO-LOOKUP",
+      "name": "审核结果待核且暂不能查询",
+      "kind": "alternate",
+      "condition": "同次审核结果未知，暂缺完整原操作依据或当前核对权限。",
+      "message_steps": [
+        53,
+        54,
+        55,
+        56
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21018-SAVE-UNKNOWN"
+      ]
+    }
+  ],
+  "notes": [
+    "审核依据是已正式保存的本轮休眠未购回访。原回访、本轮归档、审核决定和任务状态分别记录。",
+    "API-21027 读取有权待审对象及原回访依据，具体列表、详情、菜单与角色映射留页面和权限设计。读取权和提交权分别核定。",
+    "API-21028 仅提交单条审核。已证通过且对应任务状态已生效才确认已完成。待审或已证未通过时任务为下次回访；处理失败和结果未知分别呈现。",
+    "回流可能改变当前任务或审核依据。审核和回流写入前分别复核当前准确对象、适用依据与状态，核对既有审核只读取同次结果。并发和持久化实现留 ISSUE-21014。",
+    "已证未通过且没有可用下次计划时维持下次回访及在途状态，记录待处理原因。后续处理留 ISSUE-21014，不自动建计划、换人分派或新建任务。",
+    "当前权限、任务归属和回访依据均由本方可信上下文核实。当前读取授权只决定披露范围。原结果与任务当前视图分别表达，核对不重新提交或以旧结果覆盖当前状态。",
+    "DCC 任务审核的列表、详情及单条决策仅作表现参考。所有接口均为待开发逻辑责任，未确定物理协议、页面、权限映射或新增批量能力。",
+    "本轮原回访的正式归档与审核结论分别处理。待审、通过或驳回本身不新增或删除一次已完成跟进，计数读取沿 SEQ-21019。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21018.json",
+    "memory/business-rules.json",
+    "inputs/source-index.json#SRC-21033",
+    "inputs/source-index.json#SRC-21036",
+    "inputs/source-index.json#SRC-21037",
+    "interfaces/interface-index.json#API-21010",
+    "interfaces/interface-index.json#API-21027",
+    "interfaces/interface-index.json#API-21028",
+    "scenarios/SC-21013.json",
+    "scenarios/SC-21014.json",
+    "scenarios/SC-21017.json"
+  ],
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "D02-TPL-S4-01至05保持原待确认状态；以下分支只在其条件有据成立时适用。"
+  },
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21021"
+  ],
+  "source_acceptance_ids": [
+    "AC-21067"
+  ],
+  "interface_basis_fingerprint": "9d763e6454d72b0624c68b0f927a6f5bac98da542574adc3fdb22f3820da8bf8",
+  "source_scenario_sha256": "e9ff0623e190efe02f432320c7f4b0bdf5d25e19133599e7ed9c0af185620ce2",
+  "related_sequence_ids": [
+    "SEQ-21013",
+    "SEQ-21014",
+    "SEQ-21017",
+    "SEQ-21019"
+  ]
+}

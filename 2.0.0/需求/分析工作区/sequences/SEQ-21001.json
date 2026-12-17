@@ -1,0 +1,935 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21001",
+  "scenario_id": "SC-21001",
+  "name": "成员外部身份独立维护及原请求核对",
+  "participants": [
+    {
+      "id": "user",
+      "name": "有权使用者",
+      "kind": "actor"
+    },
+    {
+      "id": "page",
+      "name": "成员外部身份页面交互",
+      "kind": "system"
+    },
+    {
+      "id": "identity",
+      "name": "本方身份与对象范围责任",
+      "kind": "system"
+    },
+    {
+      "id": "association",
+      "name": "本方成员关联处理责任",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "本方原请求结果核对责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "user",
+      "to": "page",
+      "message": "进入准确租户成员的外部身份维护。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "page",
+      "to": "identity",
+      "message": "读取当前身份及成员有权对象范围；callerContext由可信认证取得，tenantId/目标引用仅用于定位。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "identity",
+      "to": "identity",
+      "message": "基于当前认证身份确定本人/本租户/明确授权对象范围，不采用前端自报角色或目标成员角色鉴权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "identity",
+      "to": "page",
+      "message": "返回当前读取/维护范围与可靠目标上下文；调用者成员和被管理成员分开，授权超管可无目标租户成员，维护人可无本人电话席。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "page",
+      "to": "association",
+      "message": "读取该tenantId+membershipId当前两类关联及currentValueRef。",
+      "type": "request",
+      "api_id": "API-21002",
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "association",
+      "to": "association",
+      "message": "当前读取范围通过后只读本方关联，不发起e3sPlus或企微远端调用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "association",
+      "to": "page",
+      "message": "分别返回本成员当前e3sPlus、企微值/明确未关联状态及可靠核对依据。",
+      "type": "response",
+      "api_id": "API-21002",
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "page",
+      "to": "user",
+      "message": "展示准确成员当前两类关联；只读使用者不获得维护入口。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "user",
+      "to": "page",
+      "message": "明确选择e3sPlus设置/换绑或清空，确认本次值；页面保留该独立意图的requestId。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "page",
+      "to": "association",
+      "message": "提交tenantId、membershipId、requestId、originalStateRef、intent及本次e3sPlus值；省略企微不表示清空。",
+      "type": "request",
+      "api_id": "API-21003",
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "association",
+      "to": "association",
+      "message": "先核当前读取对象范围及同次请求；原成功/待核只核对原结果，不重新执行新写入校验。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 12,
+      "from": "association",
+      "to": "association",
+      "message": "仅请求明确尚未处理时，重核维护权、成员当前状态、原值依据；非空值在本租户e3sPlus字段唯一，明确清空不要求非空。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 13,
+      "from": "association",
+      "to": "association",
+      "message": "新校验通过后只保存e3sPlus本次变更并留前后值；企微、全局账号、角色和其他租户关联保持。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 14,
+      "from": "association",
+      "to": "page",
+      "message": "明确成功：返回本次savedAssociation、operationStatus/operationRef、变更留痕及可确认的当前依据。",
+      "type": "response",
+      "api_id": "API-21003",
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 15,
+      "from": "page",
+      "to": "user",
+      "message": "显示该次e3sPlus保存/清空成功；该次结果与后续可能变化的当前关联分开，不宣称企微同时保存。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "path_id": "PATH-21001-MAIN"
+    },
+    {
+      "step": 16,
+      "from": "user",
+      "to": "page",
+      "message": "明确提出企微员工号的独立维护意图；另一字段的成功/失败/待核结果单独保留。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 17,
+      "from": "page",
+      "to": "identity",
+      "message": "读取当前身份及成员有权对象范围；callerContext由可信认证取得，tenantId/目标引用仅用于定位。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 18,
+      "from": "identity",
+      "to": "identity",
+      "message": "基于当前认证身份确定本人/本租户/明确授权对象范围，不采用前端自报角色或目标成员角色鉴权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 19,
+      "from": "identity",
+      "to": "page",
+      "message": "返回当前读取/维护范围与可靠目标上下文；调用者成员和被管理成员分开，授权超管可无目标租户成员，维护人可无本人电话席。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 20,
+      "from": "page",
+      "to": "association",
+      "message": "再次读取准确成员当前关联及最新currentValueRef；不复用先前e3sPlus提交前的旧依据。",
+      "type": "request",
+      "api_id": "API-21002",
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 21,
+      "from": "association",
+      "to": "association",
+      "message": "仅读取本方当前关联；另一字段的旧请求结果不是本字段当前值。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 22,
+      "from": "association",
+      "to": "page",
+      "message": "返回本次可确认的企微当前值和对应最新依据；读取未知时不继续新写入。",
+      "type": "response",
+      "api_id": "API-21002",
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 23,
+      "from": "page",
+      "to": "user",
+      "message": "展示本次企微现值/明确未关联及维护意图；不把另一字段省略解释为清空。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 24,
+      "from": "user",
+      "to": "page",
+      "message": "确认企微本次值或明确清空，形成独立requestId并使用本次最新原值依据。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 25,
+      "from": "page",
+      "to": "association",
+      "message": "提交准确成员、独立requestId、最新originalStateRef、intent与wecomStaffId。",
+      "type": "request",
+      "api_id": "API-21004",
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 26,
+      "from": "association",
+      "to": "association",
+      "message": "先核当前读取对象范围及本字段同次请求结果；已处理/待核不重新写入。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 27,
+      "from": "association",
+      "to": "association",
+      "message": "仅新写入检查当前维护权、成员状态、最新原值和本租户企微字段非空唯一；跨租户可重复。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 28,
+      "from": "association",
+      "to": "association",
+      "message": "只保存本次企微变更并留痕，不重写、清空或补偿回滚另一字段的已确认变更。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 29,
+      "from": "association",
+      "to": "page",
+      "message": "明确成功：返回企微该次savedAssociation及结果，不将前一字段失败/未知改报成功。",
+      "type": "response",
+      "api_id": "API-21004",
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 30,
+      "from": "page",
+      "to": "user",
+      "message": "分别展示两类字段各次结果；不存在两字段隐式合并事务或统一成功提示。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "path_id": "PATH-21001-WECOM"
+    },
+    {
+      "step": 31,
+      "from": "user",
+      "to": "page",
+      "message": "核对已知成员关联操作的原请求，不提出新修改。",
+      "type": "request",
+      "api_id": null,
+      "condition": "存在已知原请求需核对，当前读取对象权限通过且原请求明确成功；当前维护权或当前关联可已变化。",
+      "path_id": "PATH-21001-REPLAY"
+    },
+    {
+      "step": 32,
+      "from": "page",
+      "to": "result",
+      "message": "提交tenantId及operationRef，或完整requestId+operationKind+targetRef；多组同时提供须指向同一原操作。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "存在已知原请求需核对，当前读取对象权限通过且原请求明确成功；当前维护权或当前关联可已变化。",
+      "path_id": "PATH-21001-REPLAY"
+    },
+    {
+      "step": 33,
+      "from": "result",
+      "to": "result",
+      "message": "先核当前读取对象权再查原结果；不重查当前维护权、成员新写资格、原值或唯一性，不调用关联保存。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "存在已知原请求需核对，当前读取对象权限通过且原请求明确成功；当前维护权或当前关联可已变化。",
+      "path_id": "PATH-21001-REPLAY"
+    },
+    {
+      "step": 34,
+      "from": "result",
+      "to": "page",
+      "message": "返回原operationStatus/原保存值；currentTargetView仅按当前读取范围返回可确认现值或待核状态。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "存在已知原请求需核对，当前读取对象权限通过且原请求明确成功；当前维护权或当前关联可已变化。",
+      "path_id": "PATH-21001-REPLAY"
+    },
+    {
+      "step": 35,
+      "from": "page",
+      "to": "user",
+      "message": "并列显示该次已保存结果与当前关联；当前已被后续换绑或读取未知，不回填原值，也不重复留变更记录。",
+      "type": "response",
+      "api_id": null,
+      "condition": "存在已知原请求需核对，当前读取对象权限通过且原请求明确成功；当前维护权或当前关联可已变化。",
+      "path_id": "PATH-21001-REPLAY"
+    },
+    {
+      "step": 36,
+      "from": "page",
+      "to": "association",
+      "message": "提交准确成员的本次新维护意图及requestId、原值依据。",
+      "type": "request",
+      "api_id": "API-21003",
+      "condition": "本次e3sPlus请求明确尚未处理，但当前维护/成员资格、原值或本租户非空唯一性检查不通过。",
+      "path_id": "PATH-21001-NEW-REFUSAL"
+    },
+    {
+      "step": 37,
+      "from": "association",
+      "to": "association",
+      "message": "先核读取范围及同次结果，只有明确新请求才进行维护、成员、原值与唯一校验。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次e3sPlus请求明确尚未处理，但当前维护/成员资格、原值或本租户非空唯一性检查不通过。",
+      "path_id": "PATH-21001-NEW-REFUSAL"
+    },
+    {
+      "step": 38,
+      "from": "association",
+      "to": "page",
+      "message": "明确拒绝并给出本次无权/成员失效/原值冲突/唯一冲突中的实际原因；不保存或抢占其他成员关联。",
+      "type": "response",
+      "api_id": "API-21003",
+      "condition": "本次e3sPlus请求明确尚未处理，但当前维护/成员资格、原值或本租户非空唯一性检查不通过。",
+      "path_id": "PATH-21001-NEW-REFUSAL"
+    },
+    {
+      "step": 39,
+      "from": "page",
+      "to": "user",
+      "message": "保留可继续输入和当前已确认关联；重新核对后才可形成下一明确意图，不将拒绝应用到旧成功结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次e3sPlus请求明确尚未处理，但当前维护/成员资格、原值或本租户非空唯一性检查不通过。",
+      "path_id": "PATH-21001-NEW-REFUSAL"
+    },
+    {
+      "step": 40,
+      "from": "page",
+      "to": "association",
+      "message": "读取当前准确成员关联。",
+      "type": "request",
+      "api_id": "API-21002",
+      "condition": "API-21002对当前准确成员的读取明确失败，不是明确未关联。",
+      "path_id": "PATH-21001-READ-FAIL"
+    },
+    {
+      "step": 41,
+      "from": "association",
+      "to": "page",
+      "message": "返回明确读取失败，不返回伪造空关联或原值依据。",
+      "type": "response",
+      "api_id": "API-21002",
+      "condition": "API-21002对当前准确成员的读取明确失败，不是明确未关联。",
+      "path_id": "PATH-21001-READ-FAIL"
+    },
+    {
+      "step": 42,
+      "from": "page",
+      "to": "user",
+      "message": "保留成员上下文及可继续输入，提示读取失败；不进入API-21003/21004新保存。",
+      "type": "response",
+      "api_id": null,
+      "condition": "API-21002对当前准确成员的读取明确失败，不是明确未关联。",
+      "path_id": "PATH-21001-READ-FAIL"
+    },
+    {
+      "step": 43,
+      "from": "page",
+      "to": "association",
+      "message": "读取当前准确成员关联。",
+      "type": "request",
+      "api_id": "API-21002",
+      "condition": "API-21002尚不能确认当前关联或核对依据。",
+      "path_id": "PATH-21001-READ-UNKNOWN"
+    },
+    {
+      "step": 44,
+      "from": "association",
+      "to": "page",
+      "message": "返回读取未知及可靠子集，不能把未知字段标成明确未关联。",
+      "type": "response",
+      "api_id": "API-21002",
+      "condition": "API-21002尚不能确认当前关联或核对依据。",
+      "path_id": "PATH-21001-READ-UNKNOWN"
+    },
+    {
+      "step": 45,
+      "from": "page",
+      "to": "user",
+      "message": "当前值标待核，保留对应对象上下文，不以旧值或默认空值生成originalStateRef。",
+      "type": "response",
+      "api_id": null,
+      "condition": "API-21002尚不能确认当前关联或核对依据。",
+      "path_id": "PATH-21001-READ-UNKNOWN"
+    },
+    {
+      "step": 46,
+      "from": "page",
+      "to": "identity",
+      "message": "请求当前目标成员的有权上下文。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "当前调用者对目标成员或原请求已无读取对象权限。",
+      "path_id": "PATH-21001-READ-DENY"
+    },
+    {
+      "step": 47,
+      "from": "identity",
+      "to": "identity",
+      "message": "只根据调用者可信身份鉴权，目标成员角色不能授予调用者权限。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "当前调用者对目标成员或原请求已无读取对象权限。",
+      "path_id": "PATH-21001-READ-DENY"
+    },
+    {
+      "step": 48,
+      "from": "identity",
+      "to": "page",
+      "message": "返回无当前读取资格，不泄露目标关联或原请求结果。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "当前调用者对目标成员或原请求已无读取对象权限。",
+      "path_id": "PATH-21001-READ-DENY"
+    },
+    {
+      "step": 49,
+      "from": "page",
+      "to": "user",
+      "message": "显示无权，不用空数据冒充未关联，也不继续关联读取或原结果查询。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前调用者对目标成员或原请求已无读取对象权限。",
+      "path_id": "PATH-21001-READ-DENY"
+    },
+    {
+      "step": 50,
+      "from": "page",
+      "to": "association",
+      "message": "沿该次requestId提交已明确的新维护意图。",
+      "type": "request",
+      "api_id": "API-21003",
+      "condition": "本次e3sPlus新写入已通过应有校验，但保存得到明确失败。",
+      "path_id": "PATH-21001-SAVE-FAIL"
+    },
+    {
+      "step": 51,
+      "from": "association",
+      "to": "association",
+      "message": "明确保存失败保持当前已确认关联，不回滚其他独立字段的成功操作。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次e3sPlus新写入已通过应有校验，但保存得到明确失败。",
+      "path_id": "PATH-21001-SAVE-FAIL"
+    },
+    {
+      "step": 52,
+      "from": "association",
+      "to": "page",
+      "message": "返回该次明确失败，不声称savedAssociation更新或留痕成功。",
+      "type": "response",
+      "api_id": "API-21003",
+      "condition": "本次e3sPlus新写入已通过应有校验，但保存得到明确失败。",
+      "path_id": "PATH-21001-SAVE-FAIL"
+    },
+    {
+      "step": 53,
+      "from": "page",
+      "to": "user",
+      "message": "保留本次输入和原确认值，展示失败，不把另一字段成功改成全部失败。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次e3sPlus新写入已通过应有校验，但保存得到明确失败。",
+      "path_id": "PATH-21001-SAVE-FAIL"
+    },
+    {
+      "step": 54,
+      "from": "page",
+      "to": "association",
+      "message": "沿本次独立意图的requestId提交，保留targetRef和操作类型。",
+      "type": "request",
+      "api_id": "API-21003",
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "path_id": "PATH-21001-SAVE-UNKNOWN"
+    },
+    {
+      "step": 55,
+      "from": "page",
+      "to": "page",
+      "message": "页面观察：原API-21003请求尚未取得可确认响应，operationRef可能未获；服务端业务结果未知，保留原requestId，不伪造失败应答。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "path_id": "PATH-21001-SAVE-UNKNOWN",
+      "observes_request_step": 54,
+      "observed_api_id": "API-21003",
+      "outcome_observation": "no_confirmable_response"
+    },
+    {
+      "step": 56,
+      "from": "page",
+      "to": "page",
+      "message": "保留原requestId、原目标与输入，不生成新请求ID或据超时清空当前关联。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "path_id": "PATH-21001-SAVE-UNKNOWN"
+    },
+    {
+      "step": 57,
+      "from": "page",
+      "to": "result",
+      "message": "用已获operationRef，或完整原requestId+operationKind+targetRef核对。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "path_id": "PATH-21001-SAVE-UNKNOWN"
+    },
+    {
+      "step": 58,
+      "from": "result",
+      "to": "result",
+      "message": "按当前读取对象范围查原结果，不重新执行保存或原值/唯一性审批。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "path_id": "PATH-21001-SAVE-UNKNOWN"
+    },
+    {
+      "step": 59,
+      "from": "result",
+      "to": "page",
+      "message": "原记录仍不可确认/待核；找不到可确认结果不等于未执行。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "path_id": "PATH-21001-SAVE-UNKNOWN"
+    },
+    {
+      "step": 60,
+      "from": "page",
+      "to": "user",
+      "message": "显示该次待核并分别保留当前可确认关联；若后续明确成功，按原成功核对路径展示而不重写。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "path_id": "PATH-21001-SAVE-UNKNOWN"
+    },
+    {
+      "step": 61,
+      "from": "user",
+      "to": "page",
+      "message": "查看当前租户本人外部身份，只消费读取能力；不要求本人具有电话坐席。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本人只读",
+      "path_id": "PATH-21001-SELF-READONLY"
+    },
+    {
+      "step": 62,
+      "from": "page",
+      "to": "identity",
+      "message": "读取当前租户的可信调用身份、callerMembershipRef及新增资料可见范围。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "本人只读",
+      "path_id": "PATH-21001-SELF-READONLY"
+    },
+    {
+      "step": 63,
+      "from": "identity",
+      "to": "page",
+      "message": "返回本人准确成员及可空坐席；本路径只在本人租户成员存在且读取有权时继续，未关联电话席不阻读取。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "本人只读",
+      "path_id": "PATH-21001-SELF-READONLY",
+      "reply_to_step": 62
+    },
+    {
+      "step": 64,
+      "from": "page",
+      "to": "association",
+      "message": "以服务端确认的本人membershipId读取两类外部关联，不接受前端换成他人成员。",
+      "type": "request",
+      "api_id": "API-21002",
+      "condition": "本人只读",
+      "path_id": "PATH-21001-SELF-READONLY"
+    },
+    {
+      "step": 65,
+      "from": "association",
+      "to": "association",
+      "message": "核当前本人范围，成员读取与电话作业能力分开。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本人只读",
+      "path_id": "PATH-21001-SELF-READONLY"
+    },
+    {
+      "step": 66,
+      "from": "association",
+      "to": "page",
+      "message": "返回本人e3sPlus/企微关联及各自明确未关联或未知状态，不以未知当空。",
+      "type": "response",
+      "api_id": "API-21002",
+      "condition": "本人只读",
+      "path_id": "PATH-21001-SELF-READONLY",
+      "reply_to_step": 64
+    },
+    {
+      "step": 67,
+      "from": "page",
+      "to": "user",
+      "message": "只读展示本人关联；此路径不调用003/004，不出现维护操作。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本人只读",
+      "path_id": "PATH-21001-SELF-READONLY"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21001-MAIN",
+      "name": "e3sPlus独立新维护成功",
+      "kind": "main",
+      "condition": "本次独立意图为e3sPlus设置、换绑或明确清空；读取及新写入条件通过，结果明确成功。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-ROLE",
+        "ALT-21001-CLEAR"
+      ]
+    },
+    {
+      "id": "PATH-21001-WECOM",
+      "name": "企微独立新维护及第二字段最新依据",
+      "kind": "alternative",
+      "condition": "本次独立意图为企微设置、换绑或清空，可单独发起，也可在另一字段操作后另行明确发起；必须重新取得本字段对应最新依据。",
+      "message_steps": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-ROLE",
+        "ALT-21001-CLEAR"
+      ]
+    },
+    {
+      "id": "PATH-21001-REPLAY",
+      "name": "原成功与当前关联分开展示",
+      "kind": "alternative",
+      "condition": "存在已知原请求需核对，当前读取对象权限通过且原请求明确成功；当前维护权或当前关联可已变化。",
+      "message_steps": [
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-REPLAY"
+      ]
+    },
+    {
+      "id": "PATH-21001-NEW-REFUSAL",
+      "name": "真正新写入资格或值冲突拒绝",
+      "kind": "alternative",
+      "condition": "本次e3sPlus请求明确尚未处理，但当前维护/成员资格、原值或本租户非空唯一性检查不通过。",
+      "message_steps": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-DENY",
+        "ALT-21001-UNIQUE",
+        "ALT-21001-CONFLICT"
+      ]
+    },
+    {
+      "id": "PATH-21001-READ-FAIL",
+      "name": "当前关联读取明确失败",
+      "kind": "alternative",
+      "condition": "API-21002对当前准确成员的读取明确失败，不是明确未关联。",
+      "message_steps": [
+        40,
+        41,
+        42
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-READ-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21001-READ-UNKNOWN",
+      "name": "当前关联读取未知",
+      "kind": "alternative",
+      "condition": "API-21002尚不能确认当前关联或核对依据。",
+      "message_steps": [
+        43,
+        44,
+        45
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21001-READ-DENY",
+      "name": "无当前读取范围拒绝",
+      "kind": "alternative",
+      "condition": "当前调用者对目标成员或原请求已无读取对象权限。",
+      "message_steps": [
+        46,
+        47,
+        48,
+        49
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-DENY"
+      ]
+    },
+    {
+      "id": "PATH-21001-SAVE-FAIL",
+      "name": "新保存明确失败",
+      "kind": "alternative",
+      "condition": "本次e3sPlus新写入已通过应有校验，但保存得到明确失败。",
+      "message_steps": [
+        50,
+        51,
+        52,
+        53
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-SAVE-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21001-SAVE-UNKNOWN",
+      "name": "保存超时与原请求继续核对",
+      "kind": "alternative",
+      "condition": "本次e3sPlus调用结果未知或超时，随后对同次请求的核对仍待核。",
+      "message_steps": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21001-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21001-SELF-READONLY",
+      "name": "本人读取成员外部身份（只读）",
+      "kind": "alternative",
+      "condition": "当前有权成员只查看本人租户成员外部身份，不发起设置/换绑/清空；本人可没有电话坐席。",
+      "guard_label": "本人只读",
+      "message_steps": [
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67
+      ],
+      "source_alternate_flow_ids": [],
+      "source_refs": [
+        "scenarios/SC-21001.json#key_variants",
+        "interfaces/interface-index.json#API-21002",
+        "memory/business-rules.json#BR-21002"
+      ]
+    }
+  ],
+  "notes": [
+    "全部本方接口均为G2确认用作S5设计依据的partial合同草案、implementation_status=not_developed；不是现成API或生产联调结论。",
+    "参与方是用户、页面和本方逻辑处理责任，不表示部署服务、网络边界或外部厂商调用。URL、HTTP方法和认证协议不在此虚构。",
+    "paths仅为消息阅读索引，不是新增alt渲染事实或执行脚本。各路径按其条件选用；消息总编号不是要求将互斥结果依次执行。",
+    "未知响应消息描述调用方观察到的交互结果，含超时未收到可确认业务应答；不声称服务端发出了失败应答。",
+    "旧请求核对仍核当前读取对象范围；只有尚未处理的新写入核维护权、目标当前状态及相应新写入规则。",
+    "每次只维护一个外部字段。转向另一字段是独立明确意图，必须先API-21002重读对应最新依据；一个字段的结果不隐式决定另一字段。",
+    "e3sPlus与企微合同的失败/冲突/未知守卫相同；错误路径以e3sPlus展示共用守卫，不表示企微免于这些检查。",
+    "两类字段的选填、非空唯一、清空和换绑均沿SC-21001；不在此新增格式正则或远端账号验证。",
+    "未取得网络/业务响应由调用页面内部观察，不画成服务端已经返回明确失败；随后沿原标识核对。",
+    "本人只读路径由已确认的运营本人读取范围及API002细化，不是新的业务权限或维护入口；无本人电话席不阻成员读取。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21001.json",
+    "inputs/source-index.json#SRC-21020",
+    "interfaces/interface-index.json#API-21001",
+    "interfaces/interface-index.json#API-21002",
+    "interfaces/interface-index.json#API-21003",
+    "interfaces/interface-index.json#API-21004",
+    "interfaces/interface-index.json#API-21010"
+  ],
+  "design_scope": "保留该场景已确认的独立业务责任。",
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21003",
+    "US-21004",
+    "US-21001"
+  ],
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21007",
+    "AC-21008",
+    "AC-21009",
+    "AC-21010"
+  ],
+  "related_sequence_ids": []
+}

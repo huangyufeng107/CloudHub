@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-210110",
+  "scenario_id": "SC-210110",
+  "name": "查看本租户预测任务与坐席状态时序",
+  "participants": [
+    {
+      "id": "supervisor",
+      "name": "本租户有权主管",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云培育中心页面",
+      "kind": "system"
+    },
+    {
+      "id": "app",
+      "name": "培育平台服务",
+      "kind": "system"
+    },
+    {
+      "id": "cti",
+      "name": "AliCTI",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "supervisor",
+      "to": "ui",
+      "message": "打开本租户班长监控并沿现有方式查看或刷新",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "app",
+      "message": "校验租户及任务、坐席读取授权",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "app",
+      "to": "cti",
+      "message": "读取已取得来源的任务及座席查询快照",
+      "type": "external_call",
+      "api_id": "API-210111",
+      "condition": "当前租户已具备可用接口"
+    },
+    {
+      "step": 4,
+      "from": "app",
+      "to": "cti",
+      "message": "按已有契约核对座席当前状态",
+      "type": "external_call",
+      "api_id": "API-210112",
+      "condition": "接口可用时读取，不新增时效承诺"
+    },
+    {
+      "step": 5,
+      "from": "app",
+      "to": "ui",
+      "message": "返回来源及更新时间；缺失、失败或陈旧显示对应状态",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "区分导入、受理、实际拨打、客户接通与坐席承接",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "notes": [
+    "普通监控沿现有刷新方式；SC-210103 的 60 秒告警独立验收。"
+  ],
+  "source_refs": [
+    "inputs/raw/G2-会话确认记录.md"
+  ],
+  "issue_ids": [
+    "ISSUE-210103",
+    "ISSUE-210108",
+    "ISSUE-210109"
+  ],
+  "source_acceptance_ids": [
+    "AC-210137",
+    "AC-210138",
+    "AC-210139",
+    "AC-210140"
+  ]
+}

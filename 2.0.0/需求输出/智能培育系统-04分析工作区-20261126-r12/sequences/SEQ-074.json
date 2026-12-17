@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-074",
+  "scenario_id": "SC-074",
+  "name": "由负责坐席确认符合条件的下发时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "负责坐席查询本人待下发任务并核对原轮、命中结论、绑定数量方式和适用审核设置。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "复核当前责任和办理资格，开启审核显示提交下发审核，内部免审显示下发。直发显示固定接收方与意向门店。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本人负责、任务处于待下发且符合下发条件；常规内部由坐席办理，外部及接入直发适用审核开启"
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "常规下发按绑定方式提交目标。1 发 1 恰选一个，1 发多至少两个且去重。内部总部发同品牌可用门店，门店仅可单发同品牌总部。外部按配置系统及适用明细办理。接入直发仅确认固定对象和意向门店。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本人可见有效下发按钮"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "提交前复核原任务、原轮次、责任坐席、办理方式、数量、去重与各目标的权限和可用性。直发核对固定对象和门店。重复提交沿原次结果。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "负责坐席已提出本次办理意图，包含已完成逐店核对的多店分支"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "开启审核时保存待下发审核申请，由 SEQ-101 复核；关闭的适用手工路径按实际内部租户或外部目标及派生明细办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "需要坐席办理、责任及下发条件均有效，且原次尚未确认"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "回显待下发审核、已驳回或实际发送的对应状态及凭据。审核开启且尚未通过时无下发流水。",
+      "type": "response",
+      "api_id": null,
+      "condition": "单次确认结果已保存"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示该任务已经确认下发，保留原确认结果",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前任务已确认下发或请求重复"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留原任务状态和不满足的原因。审核关闭的适用外部或接入直发按配置模拟自动办理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "不需要坐席办理、非负责坐席、任务非待下发，或下发条件及目标不满足"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "回滚尚未提交的本次确认及原生、派生明细变更，保留原任务待下发和原次上下文。已明确的下发失败登记本方流水。重新核对按钮条件后由有权负责坐席沿原次办理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本方保存失败且尚未发起本次下发"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "逐一校验实际目标的资格和去重，内部分租户核对，外部按适用门店核对原生复用及派生明细。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "常规下发绑定 1 发多且具备可用目标"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "当前任务已确认下发或请求重复",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "不需要坐席办理、非负责坐席、任务非待下发，或下发条件及目标不满足",
+      "after_main_step": 4,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "本方保存失败且尚未发起本次下发",
+      "after_main_step": 5,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "原任务仍待下发，重新核对本人负责、该路径需要坐席办理且下发条件满足"
+    },
+    {
+      "id": "PATH-04",
+      "condition": "常规下发绑定 1 发多且具备可用目标",
+      "after_main_step": 3,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "目标与适用明细备妥后复核原次资格"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-245",
+    "AC-246",
+    "AC-252",
+    "AC-254",
+    "AC-255",
+    "AC-259",
+    "AC-260"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005",
+    "ISSUE-012",
+    "ISSUE-014"
+  ],
+  "notes": "常规内部只依据坐席办理条件。开启适用审核的外部或接入直发由负责坐席确认。正式受理、接收及结案证据待核。",
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118"
+  ]
+}

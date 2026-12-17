@@ -1,0 +1,400 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11212",
+  "name": "人工切换关联备用模板并接续",
+  "status": "draft_for_business_review",
+  "summary": "人员主动将记录从其固定主模板切至固定备用版本，按当前主节点的合法映射接续，保存同一记录及原历史。",
+  "actors": [
+    "当前负责租户管理员、运营或当前负责坐席",
+    "云外呼平台"
+  ],
+  "trigger": "人员根据业务需要主动选择备用模板",
+  "preconditions": [
+    "操作者属于当前负责租户且具有本条记录办理资格。",
+    "记录固定了备用版本，当前节点存在匹配的接续映射。",
+    "无执行中、排队或待重呼，当前归属、节点和同次办理状态明确。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "当前负责租户管理员、运营或当前负责坐席",
+      "action": "根据业务需要主动发起切换备用。",
+      "system_response": "无自动异常兜底。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11222",
+        "BR-11223",
+        "BR-11227",
+        "BR-11228",
+        "BR-11229",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示固定主备版本、当前节点、可用映射和执行/结果状态。",
+      "system_response": "不提供任意模板跳转或无映射目标。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11222",
+        "BR-11223",
+        "BR-11227",
+        "BR-11228",
+        "BR-11229",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "当前负责租户管理员、运营或当前负责坐席",
+      "action": "选择合法接续点，填写原因并确认。",
+      "system_response": "提示切换本身不转交租户、不重放已完成节点。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11222",
+        "BR-11223",
+        "BR-11227",
+        "BR-11228",
+        "BR-11229",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "复核当前负责资格、版本/节点、映射、无在途和无待核办理。",
+      "system_response": "无映射、状态未知或归属已变时拒绝；重复请求读取同次结果。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11222",
+        "BR-11223",
+        "BR-11227",
+        "BR-11228",
+        "BR-11229",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "同次保存原/新版本节点、操作者时间原因及备用指针。",
+      "system_response": "原结果归原执行段；未保存状态不伪装已保存。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11222",
+        "BR-11223",
+        "BR-11227",
+        "BR-11228",
+        "BR-11229",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "反馈备用接续节点与完整切换轨迹。",
+      "system_response": "人员另次主动启动；下一处理仍受前段结束及结果保存条件约束。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11222",
+        "BR-11223",
+        "BR-11227",
+        "BR-11228",
+        "BR-11229",
+        "BR-11230"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11212-CANCEL",
+      "condition": "提交前取消本次操作",
+      "steps": [
+        "不提交本次请求，不改变记录或配置。"
+      ]
+    },
+    {
+      "id": "ALT-11212-INVALID",
+      "condition": "资格、配置、当前版本或本次业务条件不满足",
+      "steps": [
+        "无权/无映射/在途或状态待核\n不能切换，先处理原安排或核对",
+        "反馈具体原因；当前数据保持原实际状态。"
+      ]
+    },
+    {
+      "id": "ALT-11212-UNKNOWN",
+      "condition": "读写失败或本次结果不能确定",
+      "steps": [
+        "不展示成功；区分明确失败和结果待核。",
+        "结果待核先核对同次请求的实际结果，不能用新请求重复创建或推进。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "备用切换完成，可按接续点办理",
+    "取消、校验不通过或未确认成功时，不伪造本次业务成功。"
+  ],
+  "acceptance_points": [
+    "AC-11233：备用模板由当前负责租户的管理员、运营及当前负责坐席根据业务需要主动切换，不按未匹配或技术异常自动兜底。",
+    "AC-11234：切换沿用同一业务记录并保留原已完成结果，记录操作者、时间、原因、原/新模板版本及接续节点。",
+    "AC-11235：切换时核对状态与合法接续，不绕过执行、归属和历史权限；重复或未知办理不得重复切换或重跑已完成节点。"
+  ],
+  "source_story_ids": [
+    "US-11211"
+  ],
+  "source_acceptance_ids": [
+    "AC-11233",
+    "AC-11234",
+    "AC-11235"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11217",
+    "ISSUE-11221"
+  ],
+  "business_rule_ids": [
+    "BR-11219",
+    "BR-11222",
+    "BR-11223",
+    "BR-11227",
+    "BR-11228",
+    "BR-11229",
+    "BR-11230"
+  ],
+  "assumptions": [
+    "SRC-220细化方案供业务评审，不是已核验供应商能力或G2/G3确认。"
+  ],
+  "notes": [
+    "本期只规划主模板到其关联备用；不自动回主、不做多备用串联。",
+    "例：主总部培育→备总部复核；主门店跟进→备门店人工处理。切换时负责租户不变，后续转交另行确认。",
+    "映射方案待ISSUE-11217评审。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "当前负责租户管理员、运营或当前负责坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "人员根据业务需要主动选择备用模板"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "主动发起备用切换",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示固定版本、当前节点\n合法映射与执行状态",
+        "step_ref": 2
+      },
+      {
+        "id": "N-CHOOSE",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "选择接续点、填原因并确认",
+        "step_ref": 3
+      },
+      {
+        "id": "N-CONFIRM",
+        "lane_id": "human",
+        "type": "decision",
+        "order": 5,
+        "label": "是否确认本次办理？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "取消本次办理，不保存本次变更"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 7,
+        "label": "已取消"
+      },
+      {
+        "id": "N-CHECK",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "核对资格/映射/当前版本\n无在途、无未知办理",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "本次校验通过？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "无权/无映射/在途或状态待核\n不能切换，先处理原安排或核对"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "human",
+        "type": "end",
+        "order": 11,
+        "label": "本次未办理，说明原因"
+      },
+      {
+        "id": "N-COMMIT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "同次保存切换事件及备用节点\n记录/归属/原历史保持",
+        "step_ref": 5
+      },
+      {
+        "id": "N-COMMITTED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 13,
+        "label": "取得明确成功结果？"
+      },
+      {
+        "id": "N-UNKNOWN-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 14,
+        "label": "反馈失败或待核\n待核先核对同次结果，不能盲目重试"
+      },
+      {
+        "id": "N-UNKNOWN",
+        "lane_id": "human",
+        "type": "end",
+        "order": 15,
+        "label": "本次未确认成功"
+      },
+      {
+        "id": "N-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "反馈备用节点\n后续仍由人主动办理",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "human",
+        "type": "end",
+        "order": 17,
+        "label": "备用切换完成，可按接续点办理"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-CHOOSE"
+      },
+      {
+        "from": "N-CHOOSE",
+        "to": "N-CONFIRM"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消",
+        "path_id": "ALT-11212-CANCEL",
+        "type": "cancel"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CHECK",
+        "label": "确认"
+      },
+      {
+        "from": "N-CHECK",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "不通过",
+        "path_id": "ALT-11212-INVALID",
+        "type": "failure"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-COMMIT",
+        "label": "通过"
+      },
+      {
+        "from": "N-COMMIT",
+        "to": "N-COMMITTED"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-UNKNOWN-RESPONSE",
+        "label": "失败或待核",
+        "path_id": "ALT-11212-UNKNOWN",
+        "type": "failure"
+      },
+      {
+        "from": "N-UNKNOWN-RESPONSE",
+        "to": "N-UNKNOWN"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-RESPONSE",
+        "label": "明确成功"
+      },
+      {
+        "from": "N-RESPONSE",
+        "to": "N-SUCCESS"
+      }
+    ]
+  }
+}

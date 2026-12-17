@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-039",
+  "scenario_id": "SC-039",
+  "name": "为本租户待分配轮次指定坐席时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "企业微信",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "定位本租户明确的人工外呼待分配轮次，或企微指定／改派分支",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "为原待分配、企微指定或改派轮次直接提交拟承接坐席",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核验本租户管理员的指派范围及坐席承接资格，企微轮次同时核验有效企微账号",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核验通过后保存有效指派与原轮次的关联",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "反馈原轮次的指派结果，并按原办理路径继续",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回指派未通过，原轮维持待分配或待指定",
+      "type": "response",
+      "api_id": null,
+      "condition": "指派越权、坐席跨租户或不具备本轮承接资格"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按已保存的原轮指派关系，取得新坐席的有效企微身份及该轮线索手机号",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已指派的企微轮次原分支要求核验好友关系"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "通过同轮好友核验（SEQ-031）按新坐席企微身份及该轮线索手机号核对好友关系（逻辑请求）",
+      "type": "request",
+      "api_id": "API-010",
+      "condition": null,
+      "evidence_mode": "logical_mock",
+      "same_logical_event_as": "SEQ-031"
+    },
+    {
+      "step": 9,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回同次好友关系结论或查询失败，供原轮沿 SEQ-031 对应分支继续（逻辑结果）",
+      "type": "response",
+      "api_id": "API-010",
+      "condition": null,
+      "evidence_mode": "logical_mock",
+      "same_logical_event_as": "SEQ-031"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "指派越权、坐席跨租户或不具备本轮承接资格",
+      "after_main_step": 3,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "已指派的企微轮次原分支要求核验好友关系",
+      "after_main_step": 4,
+      "message_steps": [
+        7,
+        8,
+        9
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "反馈指派结果，原轮按好友核验结论继续",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-124",
+    "AC-127",
+    "AC-231",
+    "AC-232",
+    "AC-233"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "原企微轮次只有在原分支要求时才核验好友。这里的 API-010 与 SEQ-031 是同一次逻辑查询，后续推送继续使用原轮次。"
+  ]
+}

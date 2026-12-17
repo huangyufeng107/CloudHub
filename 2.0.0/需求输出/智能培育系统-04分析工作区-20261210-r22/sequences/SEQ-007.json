@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-007",
+  "scenario_id": "SC-007",
+  "name": "从授权企微通讯录选择成员并绑定时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有权管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "企微通讯录",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在账号管理进入目标成员的企微关联",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "校验操作者和目标租户权限，读取原绑定",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "只读查询当前企业授权范围的候选（逻辑接口）",
+      "type": "request",
+      "api_id": "API-031",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回可见候选及其身份展示能力，或目录失败状态（逻辑结果）",
+      "type": "response",
+      "api_id": "API-031",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "展示原关联及候选，支持按姓名或企微账号搜索并核对部门",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交所选员工及预期原关联",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "校验租户、企业、员工身份、权限和重复，保存 CorpID + UserID 并留痕",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "回显已保存关联；旧任务的企微承接流程保持不变",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "分别说明目录未授权、不可用或无候选；保留原关联，不提供手填",
+      "type": "response",
+      "api_id": null,
+      "condition": "目录未授权、请求失败或无可选成员"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "显式清空原关联",
+      "type": "request",
+      "api_id": null,
+      "condition": "明确清空已有绑定"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "复核权限与预期原关联，清空该关系并留痕",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 12,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "回显未关联，企微通讯录本身不变",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 13,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝保存并提示核对，原有效关联保持",
+      "type": "response",
+      "api_id": null,
+      "condition": "越权、失效、重复或关联已被他人更新"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "目录未授权、请求失败或无可选成员",
+      "after_main_step": 4,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "明确清空已有绑定",
+      "after_main_step": 2,
+      "message_steps": [
+        10,
+        11,
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "越权、失效、重复或关联已被他人更新",
+      "after_main_step": 6,
+      "message_steps": [
+        13
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-016",
+    "AC-017",
+    "AC-234",
+    "AC-568",
+    "AC-569"
+  ],
+  "open_issue_ids": [
+    "ISSUE-027"
+  ],
+  "notes": [
+    "仅示意获授权目录的逻辑请求及响应；尚无本项目真实调用证据。"
+  ]
+}

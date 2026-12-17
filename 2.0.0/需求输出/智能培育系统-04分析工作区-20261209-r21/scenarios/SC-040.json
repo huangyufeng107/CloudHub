@@ -1,0 +1,325 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-040",
+  "name": "接入直发按策略对象和意向门店办理",
+  "summary": "按接入条件命中的直发策略固定对象和意向门店，按绑定模板审核开关进入确认或自动模拟。",
+  "actors": [
+    "智能培育系统",
+    "本租户管理员",
+    "负责坐席"
+  ],
+  "trigger": "新任务在接入后命中不经培育进入下发判断",
+  "preconditions": [
+    "清洗通过且接入层获选配置有效对象的直发策略，任务可追溯绑定模板版本。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "保留本次新建任务及所绑定的模板版本。",
+      "rule_ids": [
+        "BR-032",
+        "BR-084"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "固定读取清洗后的原来件意向门店和所命中接入策略的目标，按原绑定模板的字段映射与意向类型审核设置办理。该路径没有正式回访，不套用培育后零门店的待确认分支。",
+      "rule_ids": [
+        "BR-084",
+        "BR-095",
+        "BR-033",
+        "BR-100",
+        "BR-105",
+        "BR-106",
+        "BR-104"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "负责坐席",
+      "action": "记录固定接收对象和门店。开审核由负责坐席确认后提交管理员审核，通过才下发；免审按配置模拟自动直发。",
+      "rule_ids": [
+        "BR-095",
+        "BR-105"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "待下发任务尚未指派负责坐席",
+      "actor": "本租户管理员",
+      "steps": [
+        "本租户管理员为已登记待下发的原任务指派可用坐席，保留原任务和待下发状态。"
+      ],
+      "rule_ids": [
+        "BR-053",
+        "BR-095"
+      ],
+      "resume_step": 3,
+      "resume_label": "已明确负责坐席"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "缺少意向门店、门店映射不可用或目标越权",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原任务和来件待处理并展示原因。直发无本次回访或话单。"
+      ],
+      "rule_ids": [
+        "BR-084",
+        "BR-106"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 2,
+      "condition": "关闭审核且固定门店与对象均有效",
+      "actor": "智能培育系统",
+      "steps": [
+        "按策略确定的对象和固定意向门店模拟直发，保留来件、原任务、原轮次和版本。"
+      ],
+      "rule_ids": [
+        "BR-084",
+        "BR-095",
+        "BR-105"
+      ]
+    }
+  ],
+  "postconditions": [
+    "保留来件、原任务、轮次、绑定模板、直发对象和实际门店。无可用目标时保留原任务待处理。",
+    "旧绑定版本的手动选店按 AC-112 追溯。r8 新直发按 AC-258 至 AC-260 固定对象和意向门店。"
+  ],
+  "acceptance_points": [
+    "AC-111 接入层获选已配置对象的直发策略后，按清洗后的意向门店和该策略目标执行固定一店。关联原来件、原任务、轮次及绑定版本，按模板审核开关办理。已有绑定记录沿原版本追溯。",
+    "AC-112 系统内移交关联上游任务 ID。普通下发先登记命中的原任务及轮次；本轮已选门店确定拟发送范围，零门店进入「下发待确认」。接入直发仍取来件门店。人工确认及原生／派生线索关联见 AC-245、246、574；各通道按实际交接凭据核对。",
+    "AC-258 配置接入直发时须选本系统门店租户或具体外部下发系统。下发门店固定取清洗后意向门店。内部按门店编码匹配唯一同品牌可用门店租户。",
+    "AC-259 接入直发按已命中策略对象及清洗后意向门店固定一店，沿原模板映射并读取意向下发的审核开关。开启后负责坐席只确认固定对象和门店并提审，管理员通过才下发；关闭时按已确认配置模拟自动发起。",
+    "AC-260 意向门店缺失、门店映射缺失或不唯一、目标停用或越权时，保留原来件和原任务、显示待处理原因。直发确认不得更改已解析的门店或接收方。"
+  ],
+  "acceptance_ids": [
+    "AC-111",
+    "AC-112",
+    "AC-258",
+    "AC-259",
+    "AC-260"
+  ],
+  "source_story_ids": [
+    "US-034",
+    "US-063",
+    "US-065",
+    "US-066"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#本系统移交的跨租户流转",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03B",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D02",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D04",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-106",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-108",
+    "inputs/source-index.json#SRC-114",
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116",
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-03",
+        "name": "负责坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "新任务在接入后命中不经培育进入下发判断"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "保留本次新建任务及所绑定的模板版本。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "固定读取清洗后的原来件意向门店和所命中接入策略的目标，按原绑定模板的字段映射与意向类型审核设置办理。该路径没有正式回访，不套用培育后零门店的待确认分支。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02-FACTS",
+        "lane_id": "L-01",
+        "type": "decision",
+        "label": "意向门店和策略下发对象是否有效，绑定审核如何设置",
+        "order": 4
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留原任务和来件待处理并展示原因。直发无本次回访或话单。",
+        "order": 5
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "保留原任务待处理",
+        "order": 6
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "是否已有负责坐席"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "本租户管理员为已登记待下发的原任务指派可用坐席，保留原任务和待下发状态。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 9,
+        "label": "记录固定接收对象和门店。开审核由负责坐席确认后提交管理员审核，通过才下发；免审按配置模拟自动直发。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "原次确认后按固定目标办理下发"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "按策略确定的对象和固定意向门店模拟直发，保留来件、原任务、原轮次和版本。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "记录对应目标的办理结果"
+      },
+      {
+        "id": "N-REGISTER",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6.5,
+        "label": "登记原任务待下发，保存固定对象、意向门店、任务、原轮次和版本。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02-FACTS"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "已有负责坐席"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "待下发任务尚未指派负责坐席",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "已明确负责坐席"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-REGISTER",
+        "label": "命中且开启审核"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-ALT-02-01",
+        "label": "缺少意向门店、门店映射不可用或目标越权",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END",
+        "path_id": "ALT-02",
+        "label": "缺少意向门店、门店映射不可用或目标越权"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-ALT-03-01",
+        "path_id": "ALT-03",
+        "label": "关闭审核且固定门店与对象均有效"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-REGISTER",
+        "to": "N-D02"
+      }
+    ]
+  },
+  "notes": "接入直发固定一店。已绑定旧版沿原版本追溯。实际传输及接收证据待 ISSUE-005、ISSUE-012 核验。",
+  "r18_boundary": "新版直发缺少适用分类依据时待处理为当前演示口径，正式接入分类规则待评审；历史绑定仍按既定口径。 接入直发沿原来件意向门店，不要求不存在的本轮回访门店集合。按原接入策略和历史绑定审核口径办理。"
+}

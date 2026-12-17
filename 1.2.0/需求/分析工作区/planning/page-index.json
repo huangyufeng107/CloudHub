@@ -1,0 +1,1498 @@
+{
+  "schema_version": "1.0",
+  "source_refs": [
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-222",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234",
+    "inputs/source-index.json#SRC-235",
+    "inputs/source-index.json#SRC-236",
+    "inputs/source-index.json#SRC-237",
+    "inputs/source-index.json#SRC-238"
+  ],
+  "notes": [
+    "6页面承载15个当前场景；旧PAGE-11201..11204稳定保留，PAGE-11203/04通用化。",
+    "S6仅绑定SC/SEQ，S7按独立操作回填FUNC，不从页面数量倒推功能。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "条件是原模板/分类关联/节点推进/转交明细，保持6页，不新增规则引擎、标签管理、自动调度或独立条件执行页。",
+    "SRC-230为用户实际要求独立路由配置操作；SRC-231为本方分权/版本/页面方案待本轮整体G3，不是已冻结或生产实现。SRC-229研发补证接受及既有partial/missing、production未验证边界不扩大。",
+    "保留业务管理一级菜单及6PAGE：独立路由配置是PAGE-11205列表行抽屉，不是新增编辑分类中的区域；业务数据从原导入与分配/批次进入，不新建一级入口。",
+    "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。"
+  ],
+  "pages": [
+    {
+      "id": "PAGE-11201",
+      "name": "品牌档案",
+      "menu_path": [
+        "账号与租户",
+        "品牌档案"
+      ],
+      "roles": [
+        "平台超级管理员"
+      ],
+      "function_ids": [
+        "FUNC-11201",
+        "FUNC-11202"
+      ],
+      "scenario_ids": [
+        "SC-11201"
+      ],
+      "sequence_ids": [
+        "SEQ-11201"
+      ],
+      "states": [
+        "加载中",
+        "档案列表",
+        "暂无品牌档案",
+        "登记新增档案",
+        "编辑已有档案",
+        "提交校验中",
+        "保存成功",
+        "校验不通过",
+        "加载失败",
+        "保存失败或结果待核",
+        "无维护资格",
+        "提交前已取消"
+      ],
+      "fields": [
+        {
+          "id": "brand_reference",
+          "name": "品牌标识",
+          "type": "system_id",
+          "required": true,
+          "editable": false,
+          "description": "系统生成稳定唯一标识，只读；关联按该标识保存，名称修改不改变关联。"
+        },
+        {
+          "id": "brand_name",
+          "name": "品牌名称",
+          "type": "text",
+          "required": true,
+          "editable": true,
+          "description": "去除首尾空格后不可为空；名称可重名，列表和选择器同时展示品牌标识供区分，不以名称作唯一身份。"
+        },
+        {
+          "id": "brand_remark",
+          "name": "备注",
+          "type": "textarea",
+          "required": false,
+          "editable": true,
+          "description": "选填。"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-11201",
+          "name": "登记新增品牌档案",
+          "source_function_ids": [
+            "FUNC-11201"
+          ],
+          "source_scenario_ids": [
+            "SC-11201"
+          ],
+          "permission": "平台超级管理员有权登记本平台品牌档案；提交时核对身份及最终确认的字段规则。",
+          "business_object": "本平台接入品牌档案",
+          "primary_action": "登记品牌档案"
+        },
+        {
+          "id": "ACTION-11202",
+          "name": "维护已有品牌档案",
+          "source_function_ids": [
+            "FUNC-11202"
+          ],
+          "source_scenario_ids": [
+            "SC-11201"
+          ],
+          "permission": "平台超级管理员有权维护本平台已有品牌档案；按同一稳定档案关联保存资料，不把名称修改解释为迁移租户。",
+          "business_object": "本平台已有接入品牌档案",
+          "primary_action": "修改品牌档案"
+        }
+      ],
+      "acceptance_points": [
+        "品牌资料是本平台独立品牌档案，由超管登记和维护，不能把AliCti账号上的客户/品牌名称属性当作完整档案。",
+        "登记与维护是不同主要操作，各自可确认保存成功；取消不提交，校验不通过不保存，加载/保存失败或结果未明不提示成功。",
+        "品牌名称必填，备注选填，稳定标识由系统生成；重名时并列品牌标识，不新增品牌CODE、删除、停用或恢复。",
+        "保存成功的品牌档案可供PAGE-11202选择关联；不初始化或迁移历史线索。"
+      ],
+      "sections": [
+        {
+          "name": "品牌档案列表",
+          "content": "列表作为选择已有档案与进入维护的入口，提供登记新增与编辑入口；筛选、排序及分页属于该入口明细，不另增未经确认的导出或统计。"
+        },
+        {
+          "name": "新增/编辑表单",
+          "content": "同页弹层分别承载新增登记和已有资料维护；确认保存、提交前取消及错误反馈均归相应操作明细。"
+        }
+      ],
+      "notes": [
+        "新页面候选。1.1.1无独立品牌菜单和品牌档案实体维护表单；AliCti账号登记中的brandCustomerName只作前序观察，不能提升为本期已实现品牌档案。",
+        "字段及重名区分为本次产品设计选择，来源SRC207，待G3整体评审。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-222",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ]
+    },
+    {
+      "id": "PAGE-11202",
+      "name": "租户管理",
+      "menu_path": [
+        "账号与租户",
+        "租户管理"
+      ],
+      "roles": [
+        "平台超级管理员",
+        "按现有资格查看本租户资料的租户管理员"
+      ],
+      "function_ids": [
+        "FUNC-11203",
+        "FUNC-11208"
+      ],
+      "scenario_ids": [
+        "SC-11202",
+        "SC-11215"
+      ],
+      "sequence_ids": [
+        "SEQ-11202",
+        "SEQ-11215"
+      ],
+      "states": [
+        "加载中",
+        "当前关联已展示",
+        "选择品牌及身份",
+        "已有历史线索但未关联可首次绑定",
+        "已有线索且绑定后原关联锁定",
+        "提交校验中",
+        "首次绑定成功",
+        "保存成功",
+        "同原关联重提成功",
+        "单品牌或单总部结构冲突",
+        "已有线索绑定后禁止变更",
+        "加载失败",
+        "保存失败或结果待核",
+        "只读查看",
+        "无维护资格",
+        "提交前已取消",
+        "创建资料填写中",
+        "创建提交中",
+        "创建成功可定位",
+        "创建失败无半条记录",
+        "创建结果待核",
+        "门店编码缺失不可匹配",
+        "品牌内门店编码冲突",
+        "映射版本变化"
+      ],
+      "fields": [
+        {
+          "id": "tenant_context",
+          "name": "租户标识与名称",
+          "description": "沿用现有租户管理身份，供核对本次关联对象；不新增第二套租户身份。"
+        },
+        {
+          "id": "current_brand",
+          "name": "当前所属品牌",
+          "description": "展示当前稳定品牌档案及其名称；未知或加载失败不显示为未关联。"
+        },
+        {
+          "id": "selected_brand",
+          "name": "本次所属品牌",
+          "description": "单选本平台品牌档案；每租户一个品牌。SRC-206允许已有历史线索但未关联品牌的租户首次绑定；绑定后不得变更品牌。首次绑定仍复核品牌单总部与租户单品牌，不给历史线索补品牌或迁移历史。"
+        },
+        {
+          "id": "tenant_identity",
+          "name": "总部/门店身份",
+          "description": "沿用现有总部或门店类型表达；一个品牌一个总部和多个独立门店。已有历史线索但未关联品牌的租户可在首次绑定中确认本次身份，绑定后禁止变更身份；同原身份重提不视为变更。"
+        },
+        {
+          "id": "association_lock_reason",
+          "name": "关联维护限制",
+          "description": "依据已可靠取得的已有线索情况解释锁定或待定原因；不是可由超管勾选豁免的字段。"
+        },
+        {
+          "id": "tenant_base_form",
+          "name": "创建租户资料",
+          "description": "沿底座既有租户创建字段；品牌及总部/门店身份本次必选，不创建后再补绑。",
+          "type": "existing_form",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "tenant_create_result",
+          "name": "创建结果及记录定位",
+          "description": "成功后定位同一租户记录；重新进入仍可查询。失败无半条记录，待核先核对同次结果。",
+          "type": "text",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "store_code",
+          "description": "本方品牌+storeCode到STORE租户的单一关联源；字符串保留前导0，品牌内唯一。超管在原关联/创建同次维护；已锁定品牌/身份的门店允许补码但不改brand/kind。缺码不能成为意向匹配目标，不新增独立映射维护操作。",
+          "name": "门店业务编码",
+          "type": "text",
+          "required": false,
+          "editable": true,
+          "editable_when": "仅超管维护STORE关联/创建；总部不使用店码。"
+        },
+        {
+          "id": "mapping_version",
+          "description": "展示本方关联/映射版本，保存及转交提交防过期；是本方概念设计而非生产协议字段。",
+          "name": "门店映射版本",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-11203",
+          "name": "保存租户品牌关联",
+          "source_function_ids": [
+            "FUNC-11203"
+          ],
+          "source_scenario_ids": [
+            "SC-11202"
+          ],
+          "permission": "仅平台超级管理员维护；提交时复核租户原品牌和总部/门店身份、已有线索情况及每租户单品牌/每品牌单总部结构。已有历史线索但未关联品牌可首次绑定；绑定后改品牌或改身份不得保存，同一原品牌及原身份重提不视为变更。 门店storeCode在同次关联/创建中核品牌内唯一与原映射版本；已有brand/kind锁定仍可补码，不得借补码改品牌身份。",
+          "business_object": "租户的所属品牌及总部/门店身份关联",
+          "primary_action": "保存租户品牌关联"
+        },
+        {
+          "id": "ACTION-11209",
+          "name": "创建租户并关联品牌",
+          "source_function_ids": [
+            "FUNC-11208"
+          ],
+          "source_scenario_ids": [
+            "SC-11215"
+          ],
+          "permission": "平台超管具备租户创建资格；品牌和总部/门店身份必填，同次保存租户与关联，保留原账号和唯一总部保护。 门店storeCode在同次关联/创建中核品牌内唯一与原映射版本；已有brand/kind锁定仍可补码，不得借补码改品牌身份。",
+          "operation_kind": "business_operation",
+          "business_object": "新建业务租户及其本次必需品牌身份",
+          "primary_action": "创建租户并同次关联品牌"
+        }
+      ],
+      "acceptance_points": [
+        "新增所属品牌关联承接本平台品牌档案；不能把AliCti账号与业务租户的一对一绑定替代品牌与多租户关系。",
+        "每租户单品牌，每品牌一个总部及多个独立门店；总部与门店仍是独立租户。",
+        "已有历史线索但未关联品牌的租户允许首次绑定，首次绑定仍满足一品牌一个总部及租户单品牌；绑定后禁止改变品牌或总部/门店身份。",
+        "同一原品牌与原身份重提不因已有线索本身被拒绝，仍核对其他条件；首次绑定不迁移、补品牌或初始化历史线索，历史保留原有查询。",
+        "超管可维护，现有有权租户管理员保持只读资料边界；不向运营或坐席开放维护。",
+        "取消不提交；上下文无法可靠加载、结构冲突、保存失败或状态待核不显示关联保存成功。",
+        "门店storeCode保留前导0且与本品牌唯一STORE关联；超管同次维护，原品牌/身份锁定不阻止补码，不新建独立映射操作。"
+      ],
+      "sections": [
+        {
+          "name": "租户列表扩展",
+          "content": "复用现有租户管理列表与租户编辑/详情弹层，增加本平台所属品牌与关联维护限制；不重做账号管理、AliCti账号登记或租户生命周期。"
+        },
+        {
+          "name": "品牌关联区",
+          "content": "在当前租户维护上下文选择品牌并核对总部/门店身份，展示原关联与本次选择；提交时再次校验，不能只靠前端禁用保证已有线索冻结。"
+        }
+      ],
+      "notes": [
+        "原型观察定位：1.1.1/prototype/js/pages/account-tenant.js:235、js/components/account-tenant-forms.js:176。现有管理范围按AliCti账号核定；本期品牌关联服务与可关联对象范围按确认业务规则设计，不能仅复制前序单账号过滤造成同品牌关系缺失，也不能据此扩大超管以外人员可见范围。",
+        "SRC-217为已完成两个P0的当前原型观察。创建租户与已有未关联租户首次绑定是独立触发、独立结果，保留两操作。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-217",
+        "inputs/source-index.json#SRC-222",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ]
+    },
+    {
+      "id": "PAGE-11203",
+      "name": "业务数据",
+      "menu_path": [],
+      "roles": [
+        "平台超级管理员（管理范围监管）",
+        "本租户有权管理员/运营",
+        "当前负责坐席或有权历史查看人员"
+      ],
+      "function_ids": [
+        "FUNC-11217",
+        "FUNC-11207",
+        "FUNC-11213",
+        "FUNC-11214"
+      ],
+      "scenario_ids": [
+        "SC-11209",
+        "SC-11210",
+        "SC-11213",
+        "SC-11214"
+      ],
+      "sequence_ids": [
+        "SEQ-11209",
+        "SEQ-11210",
+        "SEQ-11213",
+        "SEQ-11214"
+      ],
+      "fields": [
+        {
+          "id": "business_category",
+          "name": "业务分类",
+          "description": "从本品牌共用配置选择，线索只是其中一类；稳定标识区分类别与新旧模型，不按名称推断相同。",
+          "type": "select",
+          "required": true,
+          "editable": false
+        },
+        {
+          "id": "business_code",
+          "name": "业务编码",
+          "description": "显示名称按分类配置，例如线索编码/活动记录编码；同品牌同分类唯一，跨分类同码分别保留。",
+          "type": "text",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "brand_scope",
+          "name": "品牌范围",
+          "description": "业务视角由当前租户品牌确定；监管视角仅可筛选管理范围品牌，不改变登录租户身份。",
+          "type": "scope_filter",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "tenant_scope",
+          "name": "负责租户/租户范围",
+          "description": "业务视角只显示有权范围，监管可按管理范围筛选；选择筛选条件不意味着转交归属。",
+          "type": "scope_filter",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "model_kind",
+          "name": "数据机制",
+          "description": "系统依据启用边界识别新机制或存量，不允许通过编辑此值接管旧数据。",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "batch_context",
+          "name": "导入批次",
+          "description": "用于定位同批业务记录及导入实际结果；同一台账不另建号码/线索副本。",
+          "type": "batch_filter",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "visibility_scope",
+          "name": "当前负责/有权历史",
+          "description": "线索已转出方仅按转出前已发生历史展示摘要；当前接收方看基本信息与历轮，监管独立按管理权限。",
+          "type": "select",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "category_fields",
+          "name": "分类字段摘要",
+          "description": "按新记录保存的分类字段快照展示；线索类及活动类示例显示各自字段，不以同手机号拼接。",
+          "type": "dynamic_fields",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "node_summary",
+          "name": "当前模板与节点",
+          "description": "当前有权或监管范围可见实际模板版本、节点与办理状态；历史裁剪后不泄露后续节点。",
+          "type": "text",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "execution_summary",
+          "name": "处理及结果状态",
+          "description": "分别表达已受理、执行中、已结束、结果待保存、已保存或待核；不把任务分配当起呼。",
+          "type": "text",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "import_category",
+          "name": "导入分类",
+          "description": "选择有权且具备主模板的分类；分类未齐备时说明原因，不能导入新数据。",
+          "type": "select",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "import_rows",
+          "name": "数据与字段预览",
+          "description": "沿用已有导入控件与字段类型，按分类编码名称、字段及必填校验预览；不自动对手机号去重。",
+          "type": "existing_import",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "import_results",
+          "name": "导入实际结果",
+          "description": "逐条成功/重复/失败/待核，允许部分成功或全部重复；重复不覆盖原归属、模板、字段和历史。",
+          "type": "result_table",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "target_dispatch_status",
+          "description": "在原导入与分配/批次详情业务数据按有权同一记录筛选或展示目标已匹配/待指派/匹配待核。目标状态不等于坐席或任务执行分配状态，历史不泄露后续目标。",
+          "name": "目标门店状态",
+          "type": "status_filter",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "customer_intended_store",
+          "description": "当前/监管有权范围内展示intentionStoreCode/intentionStoreName原值；不把名称或计划到店文本当唯一身份，转出历史不增加基本信息字段权。",
+          "name": "客户原意向门店",
+          "type": "readonly_snapshot",
+          "required": false,
+          "editable": false
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-11218",
+          "name": "查询业务数据",
+          "source_function_ids": [
+            "FUNC-11217"
+          ],
+          "source_scenario_ids": [
+            "SC-11213",
+            "SC-11214"
+          ],
+          "permission": "监管按管理范围；租户按原有当前/历史记录资格，筛选与直接访问同样鉴权。",
+          "operation_kind": "business_operation",
+          "business_object": "有权业务记录的列表查询结果",
+          "primary_action": "查询统一业务数据"
+        },
+        {
+          "id": "ACTION-11204",
+          "name": "查看业务记录详情",
+          "source_function_ids": [
+            "FUNC-11207"
+          ],
+          "source_scenario_ids": [
+            "SC-11214"
+          ],
+          "permission": "列表显示不代替详情授权，打开时重新核对当前或历史范围。",
+          "operation_kind": "business_operation",
+          "target_page_id": "PAGE-11204",
+          "business_object": "有权业务记录的接续详情与历史快照",
+          "primary_action": "查看业务记录接续详情"
+        },
+        {
+          "id": "ACTION-11214",
+          "name": "按分类导入业务记录",
+          "source_function_ids": [
+            "FUNC-11213"
+          ],
+          "source_scenario_ids": [
+            "SC-11209"
+          ],
+          "permission": "沿原租户导入资格；监管身份不自动代导入，主模板可用才接收新记录。",
+          "operation_kind": "business_operation",
+          "business_object": "本批按分类接收的新业务记录",
+          "primary_action": "按分类导入业务记录"
+        },
+        {
+          "id": "ACTION-11215",
+          "name": "分配本租户执行责任",
+          "source_function_ids": [
+            "FUNC-11214"
+          ],
+          "source_scenario_ids": [
+            "SC-11210"
+          ],
+          "permission": "沿原租户分配资格，目标为本租户可用坐席或任务且当前节点允许；不自动启动呼叫。",
+          "operation_kind": "business_operation",
+          "business_object": "当前负责租户内业务记录的执行安排",
+          "primary_action": "分配本租户执行责任"
+        }
+      ],
+      "states": [
+        "加载中",
+        "有权记录列表",
+        "按批次定位结果",
+        "真实空状态",
+        "导入预览",
+        "导入提交中",
+        "部分成功/全部重复",
+        "结果待核",
+        "无权",
+        "读取失败",
+        "存量入口",
+        "待指派门店",
+        "意向门店匹配待核"
+      ],
+      "sections": [
+        {
+          "name": "数据台账",
+          "content": "按分类组织记录、批次定位及查询。监管与业务读取同一记录，权限视角区分。"
+        },
+        {
+          "name": "导入与分配",
+          "content": "保留业务管理>导入与分配的完整原入口、按分类导入和租户内分配；打开导入批次详情后进入业务数据，再打开同一记录详情。导入结果可定位成功/重复/错误/待核，分配后仍待人员启动。"
+        },
+        {
+          "name": "存量入口",
+          "content": "旧入口可定位原查询及原处理，新分类模板不接管旧批次；可确证旧记录的重复提交不创建新实例。"
+        }
+      ],
+      "acceptance_points": [
+        "页面及每次操作均核对当前资格；失败、空结果、结果待核分别反馈。",
+        "按关联SC/SEQ的当前事实与对应AC验收，不以按钮显示代替服务准入。",
+        "AC-11242/44：同一总部记录的待指派门店与意向匹配待核分开，不产生副本；从原批次/查询进入，不新增菜单或独立指派操作。"
+      ],
+      "notes": [
+        "PAGE-11203稳定ID承接原线索列表；原导入与分配、线索管理以同一工作区承载，不只是更改菜单名。",
+        "批次选择用于记录定位；本轮不新增批次统计/报表/导出或批次业务生命周期。",
+        "角色切换筛选、分页和字段配置为查询或对应业务操作明细，S7按独立结果归属。",
+        "业务数据保持原导入与分配/批次详情内入口，本轮不创建独立业务数据菜单。",
+        "基础与路由独立保存：BASE只维护分类名称、编码名称、自定义字段/必填及原取数接口；ROUTE只保存一个关联模板的精确版本，逐条件fieldId核对本分类已显示多选字段及稳定选项。字段变化破坏兼容时保留引用、标需复核并拦未来新输入；已有记录固定原BASE/ROUTE/模板/条件及各字段定义快照，不追改。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-218",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-221",
+        "inputs/source-index.json#SRC-222",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234",
+        "inputs/source-index.json#SRC-238"
+      ]
+    },
+    {
+      "id": "PAGE-11204",
+      "name": "业务记录详情",
+      "menu_path": [],
+      "roles": [
+        "平台超级管理员（管理范围监管）",
+        "本租户有权管理员/运营",
+        "当前负责坐席或有权历史查看人员"
+      ],
+      "function_ids": [
+        "FUNC-11205",
+        "FUNC-11204",
+        "FUNC-11206",
+        "FUNC-11214",
+        "FUNC-11215",
+        "FUNC-11207"
+      ],
+      "scenario_ids": [
+        "SC-11203",
+        "SC-11204",
+        "SC-11205",
+        "SC-11206",
+        "SC-11210",
+        "SC-11211",
+        "SC-11213",
+        "SC-11214"
+      ],
+      "sequence_ids": [
+        "SEQ-11203",
+        "SEQ-11204",
+        "SEQ-11205",
+        "SEQ-11206",
+        "SEQ-11210",
+        "SEQ-11211",
+        "SEQ-11213",
+        "SEQ-11214"
+      ],
+      "fields": [
+        {
+          "id": "record_identity",
+          "name": "记录身份",
+          "description": "分类名称、按分类命名的业务编码及所属品牌；平台稳定记录ID只作内部定位，不要求人员重新填写。",
+          "type": "text",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "category_snapshot",
+          "name": "基本信息及分类字段",
+          "description": "按该记录保存的分类配置/字段快照展示，转出历史身份不扩大基本信息访问权。",
+          "type": "dynamic_snapshot",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "template_versions",
+          "name": "关联模板及固定版本",
+          "description": "新记录固定BASE/字段、独立ROUTE、单一关联模板及条件快照；后台修改不重绑本实例。历史旧实例仍按原实际模板指针读取，不提供新备用切换。",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "current_node",
+          "name": "当前节点及允许动作",
+          "description": "展示职责、可用方式、后续节点；处理启动与确认推进为不同动作。",
+          "type": "node_context",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "round_history",
+          "name": "历轮与节点轨迹",
+          "description": "展示有权原轮次、节点执行及原段结果；节点变化本身不等于新轮次。",
+          "type": "timeline",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "execution_state",
+          "name": "执行与结果保存",
+          "description": "分别展示实际执行状态和保存结果；待核不开放重复启动，迟到结果归原执行段。",
+          "type": "status",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "assigned_resource",
+          "name": "本租户执行责任",
+          "description": "坐席或任务仅安排执行；当前负责租户不变，资源资格每次提交复核。",
+          "type": "resource_selector",
+          "required": false,
+          "editable": true
+        },
+        {
+          "id": "process_mode",
+          "name": "本次处理方式",
+          "description": "仅列当前节点允许且本租户已有资格/资源的AI、预外呼、人工；每次由人启动。",
+          "type": "select",
+          "required": false,
+          "editable": true,
+          "required_when": "仅主动启动本次方式时必选。"
+        },
+        {
+          "id": "manual_result",
+          "name": "本段人工结果",
+          "description": "沿原段固定表单和保存资格办理。当前有权人工表单按各字段固定定义分别预填当前有效已保存值；providedFieldIds控制字段是否本次提供，省略不清空，显式[]只清该字段。字段值/版本/原轮次/原段独立；原段补录不读取接收方后续字段、不覆盖较新值。",
+          "type": "existing_result_form",
+          "required": false,
+          "editable": true,
+          "required_when": "提交本段人工结果时按原固定表单校验；标签修改只是同次原结果保存明细。"
+        },
+        {
+          "id": "next_node",
+          "name": "后续节点与目标",
+          "description": "仅人员明确选择条件MATCHED且原准入满足的已配稳定edge；总部下发保留意向锚定/无意向HQADMIN同次补选，门店上交仍唯一HQ。无附加条件依原准入，不强迫全部转交先保存结果。",
+          "type": "node_target_selector",
+          "required": false,
+          "editable": true,
+          "required_when": "仅确认推进或跨租户转交时必选当前模板允许的节点/目标。"
+        },
+        {
+          "id": "historical_cutoff",
+          "name": "转出截止",
+          "description": "有权已转出方仅见转出前已发生结果；再次承接按当前身份核定，不沿用旧截止限制。",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "customer_intended_store",
+          "description": "按原记录保留intentionStoreCode/intentionStoreName；code字符串不丢前导0，只有name不算无意向。人工选店不回填原客户意向；仅当前/监管既有有权范围展示，不扩转出历史字段权。",
+          "name": "客户原意向门店",
+          "type": "readonly_snapshot",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "store_resolution",
+          "description": "按本品牌+storeCode单一源解析目标和映射版本；有效意向目标只读，缺失/多映射/停用/跨品牌或name-only单独待核，不能任意换店。",
+          "name": "意向门店匹配结果",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "dispatch_target",
+          "description": "无code且无name的同一总部线索，由当前HQ ADMIN在本次下发表单选择有效同品牌STORE并确认；无独立保存指派按钮。有意向时仅展示唯一解析目标，异常不提供选项。",
+          "name": "本次下发目标门店",
+          "type": "conditional_target_selector",
+          "required": false,
+          "editable": true,
+          "editable_when": "仅当前负责总部租户ADMIN且原code/name均空，其他角色无补选权限。",
+          "required_when": "真正无意向人工分支确认下发时必选合法目标。"
+        },
+        {
+          "id": "dispatch_target_source",
+          "description": "明确区分INTENTION与MANUAL，保存当次目标快照及人工指派人/时间；留痕与原意向分开，不能回写原客户字段。",
+          "name": "目标来源及当次目标快照",
+          "type": "readonly_audit",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "edge_condition_preview",
+          "name": "每条路径条件预览",
+          "description": "逐edge/逐rule展示MATCHED、UNMATCHED、PENDING及原因。可靠确认本轮无结束通话或无已保存标签为UNMATCHED；读取、终态、定义、来源冲突为PENDING。ALL有明确false则不满足、全部明确true才满足；ANY有明确true即满足、全部明确false才不满足，其余待核。 仅判断后续推进/转交，不控制当前PROCESS处理启动；首段按原启动准入。展示每edge条件/取值/来源及版本；多条MATCHED人选，无默认首条。",
+          "type": "readonly_condition_preview",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "condition_value_sources",
+          "name": "当前条件取值来源",
+          "description": "通话状态只取当前负责租户本轮最近一次已结束通话的可信终态及原callId/segmentId；不可用生命周期/summary/手机号或历史任意命中替代。多选条件逐rule.fieldId取该字段当前有效已保存值、独立版本及原段来源，不取首字段，兼容规则按实例字段定义核验。可靠缺值不满足，来源无法核定待核。",
+          "type": "readonly_source_snapshot",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "condition_audit",
+          "name": "本次路径判定留痕",
+          "description": "成功同次留所选edge、固定规则/分类字段定义版本、call及各fieldId独立的取值/来源/版本快照、判定结果与操作者时间；失败/取消/未知不宣称生效。",
+          "type": "readonly_audit",
+          "required": false,
+          "editable": false
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-11205",
+          "name": "主动启动本次处理",
+          "source_function_ids": [
+            "FUNC-11205"
+          ],
+          "source_scenario_ids": [
+            "SC-11203",
+            "SC-11211"
+          ],
+          "permission": "当前负责租户有权人员、节点/方式/资源满足，整条记录最后原执行段结束且已保存（新租户/新轮不豁免）；整条记录从未有前段才按首段。 处理启动不核本节点出口edge条件；首次PROCESS仍按原启动资格/方式/资源和首段规则办理，不因没有本轮结束call/标签被出口条件提前拦截。",
+          "operation_kind": "business_operation",
+          "business_object": "当前负责业务记录的本次执行段（线索分类保持既有培育规则）",
+          "primary_action": "主动启动本次业务处理段"
+        },
+        {
+          "id": "ACTION-11206",
+          "name": "总部下发同品牌门店",
+          "source_function_ids": [
+            "FUNC-11204"
+          ],
+          "source_scenario_ids": [
+            "SC-11204",
+            "SC-11211"
+          ],
+          "permission": "原有权人员仅能确认有效意向匹配的只读门店；仅原code/name均空时当前总部ADMIN可同次补选有效同品牌门店并确认，运营/坐席/超管不获补选权。有意向异常不得任选。提交复核意向、映射版本、record revision及全部原转交准入，固定模板路径共用；无接收确认、不自动起呼。 只允许所选edge条件MATCHED且全部原准入满足；提交重核条件与call/tag来源版本、owner/round/原指针；没有附加条件仍原准入，不自动首条。",
+          "operation_kind": "business_operation",
+          "business_object": "同品牌线索的跟进归属",
+          "primary_action": "转交线索归属"
+        },
+        {
+          "id": "ACTION-11207",
+          "name": "门店上交本品牌总部",
+          "source_function_ids": [
+            "FUNC-11204"
+          ],
+          "source_scenario_ids": [
+            "SC-11205",
+            "SC-11211"
+          ],
+          "permission": "原有权管理员/运营/当前负责坐席，仅上交本品牌唯一有效总部；不依门店意向另选总部，不自动上交；保留原执行、版本和同次一致性准入。 只允许所选edge条件MATCHED且全部原准入满足；提交重核条件与call/tag来源版本、owner/round/原指针；没有附加条件仍原准入，不自动首条。",
+          "operation_kind": "business_operation",
+          "business_object": "同品牌线索的跟进归属",
+          "primary_action": "转交线索归属"
+        },
+        {
+          "id": "ACTION-11208",
+          "name": "提交本段人工处理结果",
+          "source_function_ids": [
+            "FUNC-11206"
+          ],
+          "source_scenario_ids": [
+            "SC-11203",
+            "SC-11211"
+          ],
+          "permission": "人员对原执行段有结果提交资格，取得真实结束依据；不把提交受理当已保存。",
+          "operation_kind": "business_operation",
+          "business_object": "实际原业务记录所属的原处理执行段及结果",
+          "primary_action": "归档原处理段结果"
+        },
+        {
+          "id": "ACTION-11219",
+          "name": "分配本租户执行责任",
+          "source_function_ids": [
+            "FUNC-11214"
+          ],
+          "source_scenario_ids": [
+            "SC-11210"
+          ],
+          "permission": "沿原分配资格、当前归属节点及本租户资源可用，分配不自动呼叫。",
+          "operation_kind": "business_operation",
+          "business_object": "当前负责租户内业务记录的执行安排",
+          "primary_action": "分配本租户执行责任"
+        },
+        {
+          "id": "ACTION-11216",
+          "name": "确认推进本租户节点",
+          "source_function_ids": [
+            "FUNC-11215"
+          ],
+          "source_scenario_ids": [
+            "SC-11211"
+          ],
+          "permission": "当前负责有权人员确认已配同租户后续节点；不能借推进绕过租户转交准入。 后续总部转交仍共用意向目标与无意向HQADMIN补选规则，不能借推进绕过；本动作本身不指派门店。 只允许所选edge条件MATCHED且全部原准入满足；提交重核条件与call/tag来源版本、owner/round/原指针；没有附加条件仍原准入，不自动首条。",
+          "operation_kind": "business_operation",
+          "business_object": "当前模板实例的本租户节点指针",
+          "primary_action": "确认推进本租户节点"
+        }
+      ],
+      "states": [
+        "加载中",
+        "当前负责可办理",
+        "监管只读",
+        "转出历史只读",
+        "存量原处理入口",
+        "执行中",
+        "结果待保存",
+        "可人工推进",
+        "提交中",
+        "成功",
+        "明确失败",
+        "结果待核",
+        "无权/归属变化",
+        "意向目标已匹配只读待确认",
+        "总部无意向待指派门店",
+        "意向门店身份或映射待核",
+        "意向/映射/记录版本变化",
+        "路径条件符合可人工确认",
+        "路径条件不满足",
+        "路径条件取值待核",
+        "多条符合待人选择",
+        "条件定义/取值版本变化"
+      ],
+      "sections": [
+        {
+          "name": "基本与配置",
+          "content": "按分类固定字段及有权范围展示身份、基本信息、实际关联模板精确版本。"
+        },
+        {
+          "name": "节点办理",
+          "content": "租户内分配、主动启动、原段结果提交、同租户推进和总部下发/门店上交；不提供主动备用切换。"
+        },
+        {
+          "name": "历史轨迹",
+          "content": "原轮次/执行段/节点与旧切换历史保持同记录追溯；历史身份按截止裁剪，监管只读不代处理。"
+        }
+      ],
+      "acceptance_points": [
+        "页面及每次操作均核对当前资格；失败、空结果、结果待核分别反馈。",
+        "按关联SC/SEQ的当前事实与对应AC验收，不以按钮显示代替服务准入。",
+        "AC-11241–45：意向有效只读确认，真正无意向待指派且仅HQADMIN同次选店；匹配异常单独待核。",
+        "客户原intentionStoreCode/intentionStoreName始终保留；人工目标以targetSource=MANUAL及目标快照/指派人/时间单独留痕，意向匹配为INTENTION，不反写客户意向。以上字段为本方概念设计，非生产协议。",
+        "提交复核原记录revision、意向分支、映射版本/唯一性及目标有效性，并保留原owner、岗位、固定节点/版本、唯一有效HQ、该条执行结束且不再呼叫等准入；模板转交沿原准入，不得用同租户推进绕过。取消/失败/待核不宣称成功，同次核对不重复转交或新增轮次，不自动起呼。",
+        "条件附着固定模板版本的稳定edgeId/fromNodeId/toNodeId；可选ALL/ANY，callstatus以IN命中任一所选结果状态，按rule.fieldId引用的分类多选字段以CONTAINS_ANY/CONTAINS_ALL判断；只限定可人工确认路径，不自动选边、推进、转交或起呼。",
+        "逐edge/逐rule展示MATCHED、UNMATCHED、PENDING及原因。可靠确认本轮无结束通话或无已保存标签为UNMATCHED；读取、终态、定义、来源冲突为PENDING。ALL有明确false则不满足、全部明确true才满足；ANY有明确true即满足、全部明确false才不满足，其余待核。",
+        "提交重核所选edge及条件/分类映射固定版本、call/tag取值来源版本、当前owner/round/nodeRun/指针和全部原准入；仅所选边MATCHED且原准入成立才保存。保留意向门店锚定、无意向仅HQ ADMIN同次选店和匹配异常阻断；不强制所有转交先保存结果，仅条件所依赖值须可核。",
+        "标签取record级当前有效已保存投影，不限当前node或特定MANUAL段。当前有权结果按providedFieldIds逐字段明确提供值才更新该字段；未提供不清空，显式保存[]才清空；旧轮迟到或旧执行段结果只归原段，不能覆盖较新有效标签。原客户意向与人工门店指派来源保持，标签保存不是意向回填。",
+        "有权当前人工结果表单按固定定义预填已保存标签；控件默认空不是明确清空，字段未提供不变，显式[]才清；不新增独立清空/标签编辑功能，原段补录不泄露或覆盖后续值。"
+      ],
+      "notes": [
+        "ACTION-11219与PAGE-11203的ACTION-11215复用同一分配业务操作，不新增第二份分配功能。",
+        "本轮不新增非线索跨租户行业方向；非线索示例使用租户内节点，模板不能凭空增加执行能力。",
+        "转交不额外要求结果先保存；下一处理启动仍须上一方式结束且保存。",
+        "起始ASSIGN/转交新轮可靠无call且全部出口要求call时，仅提示当前出口无可满足路径；本节点若无合法动作可产生条件值，提示调整配置或使用已配置合法无附加条件路径。当前PROCESS首段启动仍按原准入；不自动回退或起呼，不新增通用公式可达性求解。",
+        "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。",
+        "SRC-237仅继承既有能力：多源属性到多参数、接口字段单/多选与手工属性参数；人工待继续/已完成结果与通话终态分离；原DCC仅完成沿原范围回传。接口字典独立授权保留，不扩共享权限、不新增本轮回传。",
+        "下一处理方式启动核对整条记录的最后执行段，转入新租户或新轮没有本轮段不豁免原前段结束且已保存；仅整条记录从未有执行段才按首段。转交本身仍只要求执行结束且不再呼叫；原段结束但未保存可转交，由原有权管理员/负责或发起坐席按原段固定表单补录，不影响新归属、较新字段或新轮历史可见范围。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-218",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-221",
+        "inputs/source-index.json#SRC-222",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-230",
+        "inputs/source-index.json#SRC-231",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234",
+        "inputs/source-index.json#SRC-237"
+      ]
+    },
+    {
+      "id": "PAGE-11205",
+      "name": "业务分类",
+      "menu_path": [
+        "业务管理",
+        "业务分类"
+      ],
+      "roles": [
+        "平台超级管理员",
+        "本品牌租户管理员"
+      ],
+      "function_ids": [
+        "FUNC-11209",
+        "FUNC-11210",
+        "FUNC-11218"
+      ],
+      "scenario_ids": [
+        "SC-11207",
+        "SC-11216"
+      ],
+      "sequence_ids": [
+        "SEQ-11207",
+        "SEQ-11216"
+      ],
+      "fields": [
+        {
+          "id": "category_id",
+          "name": "分类标识",
+          "description": "系统生成稳定标识，不按名称自动合并旧租户分类；分类名称校验沿已有配置规则。",
+          "type": "text",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "category_name",
+          "name": "分类名称",
+          "description": "可配置为线索类、活动类等；线索不是固定顶层唯一业务。",
+          "type": "text",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "code_label",
+          "name": "业务编码名称",
+          "description": "例如线索编码、活动记录编码；值的唯一范围固定为同品牌+同分类，不以手机号替代。",
+          "type": "text",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "field_schema",
+          "name": "字段与必填配置",
+          "description": "复用已有字段类型和编辑控件，按分类保存配置版本与历史快照；方式调用时再核对所需联系字段。",
+          "type": "existing_schema_editor",
+          "required": false,
+          "editable": true
+        },
+        {
+          "id": "configuration_state",
+          "name": "配置可用情况",
+          "description": "列表展示BASE版本及路由未配置/有效/需复核摘要，BASE创建不因未配置主模板失败；新入站须有效ROUTE，旧实例仍原快照。",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "route_category_context",
+          "name": "分类身份与基础版本",
+          "description": "品牌、稳定分类ID/名称及BASE/字段版本只读，用于本次路由双版本复核。",
+          "type": "readonly",
+          "required": false,
+          "editable": false,
+          "placement": "independent_route_drawer"
+        },
+        {
+          "id": "route_original_version",
+          "name": "原路由配置版本",
+          "description": "读取当前ROUTE版本或明确未配置；加载失败不可当空白首配。",
+          "type": "readonly",
+          "required": false,
+          "editable": false,
+          "placement": "independent_route_drawer"
+        },
+        {
+          "id": "primary_template",
+          "name": "关联流转模板",
+          "description": "独立路由提交仅关联一个有效同品牌模板精确保存版本；内部兼容主引用main不表示仍有备用机制。",
+          "type": "version_selector",
+          "required": true,
+          "editable": true,
+          "placement": "independent_route_drawer"
+        },
+        {
+          "id": "condition_binding_compatibility",
+          "name": "路由兼容性及可用结果",
+          "description": "逐rule.fieldId/optionIds核对本分类已添加且显示/启用的多选字段及稳定选项；不同规则可引用不同字段，无独立标签来源选择。",
+          "type": "readonly",
+          "required": false,
+          "editable": false,
+          "placement": "independent_route_drawer"
+        },
+        {
+          "id": "route_template_node_description",
+          "name": "所选模板节点说明",
+          "description": "选择后立即只读展示精确版本的名称/版本、起始节点及节点职责、允许方式、实际后续路径与条件；未关联显示引导，不按节点顺序虚构线性流程。",
+          "type": "readonly_template_description",
+          "required": false,
+          "editable": false,
+          "placement": "independent_route_drawer"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-11210",
+          "name": "创建业务分类",
+          "source_function_ids": [
+            "FUNC-11209"
+          ],
+          "source_scenario_ids": [
+            "SC-11207"
+          ],
+          "permission": "平台超管或本品牌管理员仅保存分类基础名称/编码名称、字段/显示/必填及原取数接口；无独立tagFieldId，不保存或清空ROUTE。若字段改变破坏原路由兼容则保引用、标需复核，旧实例不变。",
+          "operation_kind": "business_operation",
+          "business_object": "新品牌共用业务分类的BASE基础配置",
+          "primary_action": "创建品牌共用业务分类"
+        },
+        {
+          "id": "ACTION-11211",
+          "name": "修改业务分类配置",
+          "source_function_ids": [
+            "FUNC-11210"
+          ],
+          "source_scenario_ids": [
+            "SC-11207"
+          ],
+          "permission": "平台超管或本品牌管理员仅保存分类基础名称/编码名称、字段/显示/必填及原取数接口；无独立tagFieldId，不保存或清空ROUTE。若字段改变破坏原路由兼容则保引用、标需复核，旧实例不变。",
+          "operation_kind": "business_operation",
+          "business_object": "已有品牌共用业务分类的BASE基础配置",
+          "primary_action": "修改品牌共用业务分类"
+        },
+        {
+          "id": "ACTION-11220",
+          "name": "路由配置",
+          "source_function_ids": [
+            "FUNC-11218"
+          ],
+          "source_scenario_ids": [
+            "SC-11216"
+          ],
+          "permission": "平台超管或本品牌租户管理员从分类列表独立保存一个模板精确引用；重核BASE/字段与ROUTE双版本及逐条件fieldId/选项兼容；不覆盖基础名称/字段/接口，不运行实例。",
+          "operation_kind": "business_operation",
+          "business_object": "已有品牌业务分类的独立路由配置",
+          "primary_action": "保存业务分类路由配置",
+          "presentation": "分类列表行按钮，打开PAGE-11205页内独立抽屉，不进入基础新增/编辑。"
+        }
+      ],
+      "states": [
+        "选择品牌",
+        "新增编辑",
+        "修改编辑",
+        "兼容校验失败",
+        "提交中",
+        "保存成功",
+        "保存失败",
+        "结果待核",
+        "无权",
+        "基础配置已保存",
+        "分类已创建但路由未配置",
+        "独立路由读取中",
+        "独立路由编辑中",
+        "路由有效可接新数据",
+        "路由需复核拦新入站",
+        "BASE或ROUTE版本冲突",
+        "独立路由保存失败",
+        "独立路由结果待核",
+        "未关联模板的引导空态",
+        "单模板已选并显示节点说明",
+        "条件字段/选项不兼容"
+      ],
+      "sections": [
+        {
+          "name": "业务分类/自定义字段/取数接口字典",
+          "content": "三个保留能力在同一业务分类菜单内组织；原有分类在东风日产下展示，历史数据仍沿原查询/处理，不自动创建新流转实例。共享品牌配置不扩大私有接口字典授权。"
+        },
+        {
+          "name": "分类基础新增/编辑",
+          "content": "保存名称、编码名称、原字段显示顺序/必填及取数接口，不显示或提交模板关联与独立标签来源。"
+        },
+        {
+          "name": "列表路由配置入口与摘要",
+          "content": "已存在分类行独立路由配置按钮，显示未配置/有效/需复核与版本，不新增菜单或页面。"
+        },
+        {
+          "name": "独立路由配置抽屉",
+          "content": "仅选择一个模板并显示该版本节点说明；双版本复核、逐fieldId条件兼容和路由独立保存。",
+          "fields": [
+            {
+              "id": "route_category_context",
+              "name": "分类身份与基础版本",
+              "description": "品牌、稳定分类ID/名称及BASE/字段版本只读，用于本次路由双版本复核。",
+              "type": "readonly",
+              "required": false,
+              "editable": false,
+              "placement": "independent_route_drawer"
+            },
+            {
+              "id": "route_original_version",
+              "name": "原路由配置版本",
+              "description": "读取当前ROUTE版本或明确未配置；加载失败不可当空白首配。",
+              "type": "readonly",
+              "required": false,
+              "editable": false,
+              "placement": "independent_route_drawer"
+            },
+            {
+              "id": "primary_template",
+              "name": "关联流转模板",
+              "description": "独立路由提交仅关联一个有效同品牌模板精确保存版本；内部兼容主引用main不表示仍有备用机制。",
+              "type": "version_selector",
+              "required": true,
+              "editable": true,
+              "placement": "independent_route_drawer"
+            },
+            {
+              "id": "condition_binding_compatibility",
+              "name": "路由兼容性及可用结果",
+              "description": "逐rule.fieldId/optionIds核对本分类已添加且显示/启用的多选字段及稳定选项；不同规则可引用不同字段，无独立标签来源选择。",
+              "type": "readonly",
+              "required": false,
+              "editable": false,
+              "placement": "independent_route_drawer"
+            },
+            {
+              "id": "route_template_node_description",
+              "name": "所选模板节点说明",
+              "description": "选择后立即只读展示精确版本的名称/版本、起始节点及节点职责、允许方式、实际后续路径与条件；未关联显示引导，不按节点顺序虚构线性流程。",
+              "type": "readonly_template_description",
+              "required": false,
+              "editable": false,
+              "placement": "independent_route_drawer"
+            }
+          ],
+          "action_id": "ACTION-11220"
+        }
+      ],
+      "acceptance_points": [
+        "分类新增/编辑与独立路由配置各自保存，互不覆盖；无独立标签来源指定。",
+        "AC-11253/54/55：分类可先保存未关联模板；只有有效兼容的单一模板路由接收新记录；已有实例不追改。",
+        "AC-11256：关联模板后即展示其精确版本节点说明，未选引导，说明只读且不假定线性顺序。",
+        "AC-11249/57：条件逐fieldId引用本分类已显示多选字段及稳定选项，字段独立，旧历史不迁移。"
+      ],
+      "notes": [
+        "选择/查找既有配置、字段编辑和预览版本是创建或修改的界面明细；未新增独立导出/停用/删除/发布业务。",
+        "模板中的总部转交节点共用同一意向门店准入；模板或分类配置不增加人工任意选店、自动流转或超管代指派权。",
+        "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+        "SRC-230为用户实际要求独立路由配置操作；SRC-231为本方分权/版本/页面方案待本轮整体G3，不是已冻结或生产实现。SRC-229研发补证接受及既有partial/missing、production未验证边界不扩大。",
+        "基础与路由独立保存：BASE只维护分类名称、编码名称、自定义字段/必填及原取数接口；ROUTE只保存一个关联模板的精确版本，逐条件fieldId核对本分类已显示多选字段及稳定选项。字段变化破坏兼容时保留引用、标需复核并拦未来新输入；已有记录固定原BASE/ROUTE/模板/条件及各字段定义快照，不追改。",
+        "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。",
+        "SRC-237仅继承既有能力：多源属性到多参数、接口字段单/多选与手工属性参数；人工待继续/已完成结果与通话终态分离；原DCC仅完成沿原范围回传。接口字典独立授权保留，不扩共享权限、不新增本轮回传。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-218",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-221",
+        "inputs/source-index.json#SRC-222",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-230",
+        "inputs/source-index.json#SRC-231",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234",
+        "inputs/source-index.json#SRC-238",
+        "inputs/source-index.json#SRC-237"
+      ]
+    },
+    {
+      "id": "PAGE-11206",
+      "name": "流转规则模板",
+      "menu_path": [
+        "业务管理",
+        "流转规则模板"
+      ],
+      "roles": [
+        "平台超级管理员",
+        "本品牌租户管理员"
+      ],
+      "function_ids": [
+        "FUNC-11211",
+        "FUNC-11212",
+        "FUNC-11219",
+        "FUNC-11220"
+      ],
+      "scenario_ids": [
+        "SC-11208"
+      ],
+      "sequence_ids": [
+        "SEQ-11208"
+      ],
+      "fields": [
+        {
+          "id": "template_name",
+          "name": "模板名称",
+          "description": "创建或修改时填写本模板显示名称；稳定系统标识及保存版本由系统提供。",
+          "type": "text",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "template_identity",
+          "name": "模板系统标识",
+          "description": "系统生成稳定标识且只读；人员填写模板名称，不编辑标识。",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "template_version",
+          "name": "保存版本",
+          "description": "新建或修改保存后得到新版本；已被记录固定的版本保持，不追随最新。",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "node_editor",
+          "name": "节点配置",
+          "description": "新建节点列表为空，每次只添加一个空白节点；人员逐个填写名称、类型、职责、允许方式与后续路径，明确选择起点。",
+          "type": "node_editor",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "node_responsibility",
+          "name": "节点职责及租户范围",
+          "description": "配置当前租户或合法总部/门店目标范围；线索不允许门店直接转门店，资源实际办理时复核。",
+          "type": "responsibility_editor",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "allowed_methods",
+          "name": "允许处理方式",
+          "description": "仅当前已有AI、预外呼、人工；由人员逐次选择启动，不添加外部脚本或自动触发器。",
+          "type": "multi_select",
+          "required": false,
+          "editable": true
+        },
+        {
+          "id": "allowed_edges",
+          "name": "允许人工路径及条件",
+          "description": "稳定edgeId/fromNodeId/toNodeId关联后续路径；可选择无条件或开启附加条件，满足仅表示允许人员确认。无条件沿原准入，不自动首条或自动运行。",
+          "type": "edge_editor",
+          "required": true,
+          "editable": true
+        },
+        {
+          "id": "validation_summary",
+          "name": "保存前校验",
+          "description": "保留原节点/职责/合法方向/可达结束校验，并校验开启条件组、rule类型/运算符及有效非空值和稳定字段选项身份；失败保留草稿。",
+          "type": "readonly",
+          "required": false,
+          "editable": false
+        },
+        {
+          "id": "edge_condition_group",
+          "name": "路径条件组",
+          "description": "每个后续edge开启条件时明确选择ALL或ANY并至少配置一条rule；条件不控制当前PROCESS启动。不开启沿原路径准入，不保存开启但空rules。",
+          "type": "condition_group_editor",
+          "required": false,
+          "editable": true,
+          "required_when": "本edge开启附加条件时组模式及非空rules必填。"
+        },
+        {
+          "id": "edge_condition_rules",
+          "name": "路径条件明细",
+          "description": "通话状态CALL_STATUS_IN需选择至少一个现有终态；多选字段条件直接选稳定fieldId/optionIds及包含任一/全部，字段须属于关联分类已显示多选字段；可多个字段，不按名称猜取，无独立标签指定。",
+          "type": "typed_condition_editor",
+          "required": false,
+          "editable": true
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-11212",
+          "name": "创建流转规则模板",
+          "source_function_ids": [
+            "FUNC-11211"
+          ],
+          "source_scenario_ids": [
+            "SC-11208"
+          ],
+          "permission": "平台超管或本品牌管理员，保存本品牌模板首版本。 同次保存本模板版本的稳定edge条件；开启条件规则/值不可空，原版本和已有实例不追改。",
+          "operation_kind": "business_operation",
+          "business_object": "新品牌共用流转规则模板",
+          "primary_action": "创建流转规则模板"
+        },
+        {
+          "id": "ACTION-11213",
+          "name": "修改并保存模板新版本",
+          "source_function_ids": [
+            "FUNC-11212"
+          ],
+          "source_scenario_ids": [
+            "SC-11208"
+          ],
+          "permission": "平台超管或本品牌管理员，原版本保留，新版本不自动替换分类或实例引用。 同次保存本模板版本的稳定edge条件；开启条件规则/值不可空，原版本和已有实例不追改。",
+          "operation_kind": "business_operation",
+          "business_object": "已有流转规则模板的新保存版本",
+          "primary_action": "修改并保存模板新版本"
+        },
+        {
+          "id": "ACTION-11221",
+          "name": "查看模板详情",
+          "source_function_ids": [
+            "FUNC-11219"
+          ],
+          "source_scenario_ids": [
+            "SC-11208"
+          ],
+          "permission": "平台超管或本品牌有权配置管理员按品牌查看已存精确版本；只读，不提交配置或自动替换引用。",
+          "operation_kind": "business_operation",
+          "business_object": "有权品牌流转规则模板的精确保存配置",
+          "primary_action": "查看流转规则模板详情",
+          "presentation": "列表独立“查看详情”按钮；历史配置在详情内作为次级只读信息。"
+        },
+        {
+          "id": "ACTION-11222",
+          "name": "删除未被引用模板",
+          "source_function_ids": [
+            "FUNC-11220"
+          ],
+          "source_scenario_ids": [
+            "SC-11208"
+          ],
+          "permission": "平台超管或本品牌有权管理员；模板没有分类当前/历史、记录/批次及待核配置引用。提交重核品牌资格、模板版本和引用指纹；有引用或引用待核拒绝，结果未知先核同次。",
+          "operation_kind": "business_operation",
+          "business_object": "未被分类或业务实例引用的品牌流转规则模板",
+          "primary_action": "删除未被引用流转规则模板",
+          "presentation": "列表独立删除按钮及确认层，展示引用/阻断原因；不删除记录或强行解除关联。"
+        }
+      ],
+      "states": [
+        "新增编辑",
+        "基于原版本编辑",
+        "校验失败",
+        "提交中",
+        "新版本保存成功",
+        "保存失败",
+        "结果待核",
+        "无权",
+        "条件关闭沿原准入",
+        "条件编辑中",
+        "开启但空规则校验失败",
+        "条件字段/选项非法",
+        "新增无节点",
+        "只读模板详情",
+        "历史配置只读",
+        "普通编辑保留位置与草稿",
+        "关闭条件保留草稿可恢复",
+        "删除引用核对中",
+        "被引用不可删除",
+        "删除确认",
+        "删除成功",
+        "删除失败",
+        "删除结果待核"
+      ],
+      "sections": [
+        {
+          "name": "模板列表",
+          "content": "新增、查看详情、编辑、删除入口明确；版本作为配置身份保留，历史查看放在详情次级区。"
+        },
+        {
+          "name": "节点及路径编辑器",
+          "content": "新建空白节点列表，逐个按需添加；新增/编辑/详情采用相同节点字段，PROCESS配置AI/预外呼/人工。条件普通编辑局部更新，不重开抽屉。"
+        },
+        {
+          "name": "删除确认",
+          "content": "先核品牌资格、当前版本及全部分类/记录引用；无引用才允许确认；失败/取消不变，未知按原同次请求核对。"
+        }
+      ],
+      "acceptance_points": [
+        "页面及每次操作均核对当前资格；失败、空结果、结果待核分别反馈。",
+        "按关联SC/SEQ的当前事实与对应AC验收，不以按钮显示代替服务准入。",
+        "AC-11250：添加/删除/切换条件保留抽屉滚动位置、未改输入与展开状态；关闭再开条件恢复mode/rules，改字段/类型只清不兼容值；错误定位和显式新增节点可定向定位。",
+        "AC-11258：列表查看详情展示与新增/编辑一致的节点配置，只读；历史版本在详情内次级查看，不再把“查看版本”作为主要入口。",
+        "AC-11259：未引用且资格/版本仍有效才允许删除，保存前再核引用；取消/失败/待核不假报成功，未知核对同次，不修改既有记录。"
+      ],
+      "notes": [
+        "模板中的总部转交节点共用同一意向门店准入；模板或分类配置不增加人工任意选店、自动流转或超管代指派权。",
+        "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+        "节点画布、起点、条件与版本身份属于模板操作明细；仅补录历史用户已请求且已实施的独立详情及删除操作，不新增发布/停用/默认切换。",
+        "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-218",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-221",
+        "inputs/source-index.json#SRC-222",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234",
+        "inputs/source-index.json#SRC-235",
+        "inputs/source-index.json#SRC-236"
+      ]
+    }
+  ],
+  "design_status": "independent_route_operation_pending_G3",
+  "design_choices": [
+    "保留品牌档案和租户管理两页；原线索管理与详情以原PAGE ID扩为业务数据及业务记录详情。",
+    "新增品牌共用业务分类、流转规则模板两页，共6个业务页面；配置编辑器及导入结果用页内区域或抽屉，不为每场景另建页。",
+    "业务数据以分类筛选同一台账，支持批次定位与导入/分配入口；存量入口保留原查询/处理，非自动迁移。",
+    "超管管理范围筛选属于监管视角，不切成业务租户身份；处理按钮按当前负责资格展示与服务再次校验。",
+    "分类与模板字段、状态和交互明细是本方页面方案，待G3整体评审；不新增导出、删除、发布、自动编排或统计报表。",
+    "本轮沿原6页：门店storeCode为租户关联/创建明细；待指派与匹配待核在原台账/详情表达，补选与总部转交同次完成，不增加独立指派页或菜单。"
+  ],
+  "current_page_ids": [
+    "PAGE-11201",
+    "PAGE-11202",
+    "PAGE-11203",
+    "PAGE-11204",
+    "PAGE-11205",
+    "PAGE-11206"
+  ],
+  "retired_source_page_ids": [],
+  "retired_actions": [
+    {
+      "id": "ACTION-11217",
+      "name": "主动切换备用模板",
+      "source_function_ids": [
+        "FUNC-11216"
+      ],
+      "source_scenario_ids": [
+        "SC-11212"
+      ],
+      "permission": "当前负责租户管理员、运营或当前负责坐席；固定备用与接续映射有效，无在途和待核办理，切换本身不转租户。 后续总部转交仍共用意向目标与无意向HQADMIN补选规则，不能借推进或切备用绕过；本动作本身不指派门店。 切备用本身仍按原人工映射准入，不因主路径条件不满足额外拦截；切后后续备用路径用备用自身固定条件，不得绕过原意向/目标资格。",
+      "operation_kind": "business_operation",
+      "business_object": "同一业务记录的关联备用接续",
+      "primary_action": "主动切换备用模板",
+      "page_id": "PAGE-11204",
+      "status": "retired_by_user",
+      "retirement_source_ref": "inputs/source-index.json#SRC-233",
+      "current_scope": false
+    }
+  ]
+}

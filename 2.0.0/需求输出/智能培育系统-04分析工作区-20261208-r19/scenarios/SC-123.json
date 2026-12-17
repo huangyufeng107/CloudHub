@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-123",
+  "name": "查看外部接入应用详情",
+  "summary": "应用详情在当前权限内可核对，未保存或变更配置。",
+  "actors": [
+    "有权租户管理员或超管",
+    "智能培育系统"
+  ],
+  "trigger": "需要核对一个已有接入应用的配置",
+  "preconditions": [
+    "操作者已登录并处于有权的账号、租户和品牌范围。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权租户管理员或超管",
+      "action": "从查询结果按准确应用ID打开详情。",
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "再次校验该应用当前可读范围。",
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "展示有权的身份、回传配置、授权和只读共享状态。",
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "应用已不存在、版本已变化或无当前操作权限",
+      "actor": "智能培育系统",
+      "steps": [
+        "显示已变化/无权限，原配置及业务历史保持不变。"
+      ],
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    }
+  ],
+  "postconditions": [
+    "应用详情在当前权限内可核对，未保存或变更配置。"
+  ],
+  "acceptance_points": [
+    "AC-381 可独立打开外部接入应用详情，核对原应用身份、回传配置及当前可见授权范围；租户管理员查看共享应用时仅见本租户关联，不能读取共享凭据和他租户范围。",
+    "AC-267 租户管理员只维护本租户独占外部依赖、智能体关联及外部接入；超管按授予范围维护共享配置。共享行的本租户关联可读且只读，凭据与其他租户资料不对无权人员开放。"
+  ],
+  "acceptance_ids": [
+    "AC-381",
+    "AC-267"
+  ],
+  "source_story_ids": [
+    "US-110"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权租户管理员或超管",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要核对一个已有接入应用的配置"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从查询结果按准确应用ID打开详情。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "再次校验该应用当前可读范围。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 4,
+        "label": "显示已变化/无权限，原配置及业务历史保持不变。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "展示有权的身份、回传配置、授权和只读共享状态。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "应用详情在当前权限内可核对，未保存或变更配置。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "label": "应用已不存在、版本已变化或无当前操作权限",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "未命中本节点异常条件，继续主流程"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

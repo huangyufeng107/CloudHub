@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-124",
+  "name": "删除外部接入应用",
+  "summary": "该应用不再供新接入使用，原业务历史仍保留。",
+  "actors": [
+    "有权租户管理员或超管",
+    "智能培育系统"
+  ],
+  "trigger": "需要删除不再使用的外部接入应用",
+  "preconditions": [
+    "操作者已登录并处于有权的账号、租户和品牌范围。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权租户管理员或超管",
+      "action": "按准确应用ID选择删除并确认。",
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "复核原应用版本和当前独占/共享维护权限。",
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "删除该配置身份并返回删除结果，不改写已有线索或历史调用记录。",
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "应用已不存在、版本已变化或无当前操作权限",
+      "actor": "智能培育系统",
+      "steps": [
+        "显示已变化/无权限，原配置及业务历史保持不变。"
+      ],
+      "rule_ids": [
+        "BR-109",
+        "BR-163"
+      ]
+    }
+  ],
+  "postconditions": [
+    "该应用不再供新接入使用，原业务历史仍保留。"
+  ],
+  "acceptance_points": [
+    "AC-382 对有权维护的外部接入应用可独立确认删除；提交时再次核对原应用ID、版本和维护权限，删除成功不再作为新调用身份，保留已有业务历史；失败或越权保持原应用。",
+    "AC-267 租户管理员只维护本租户独占外部依赖、智能体关联及外部接入；超管按授予范围维护共享配置。共享行的本租户关联可读且只读，凭据与其他租户资料不对无权人员开放。"
+  ],
+  "acceptance_ids": [
+    "AC-382",
+    "AC-267"
+  ],
+  "source_story_ids": [
+    "US-080"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权租户管理员或超管",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要删除不再使用的外部接入应用"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按准确应用ID选择删除并确认。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "复核原应用版本和当前独占/共享维护权限。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 4,
+        "label": "显示已变化/无权限，原配置及业务历史保持不变。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "删除该配置身份并返回删除结果，不改写已有线索或历史调用记录。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "该应用不再供新接入使用，原业务历史仍保留。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "label": "应用已不存在、版本已变化或无当前操作权限",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "未命中本节点异常条件，继续主流程"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

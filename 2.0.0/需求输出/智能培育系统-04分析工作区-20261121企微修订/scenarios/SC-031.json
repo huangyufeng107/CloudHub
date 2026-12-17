@@ -1,0 +1,331 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-031",
+  "name": "核对企微好友关系并处理查询异常",
+  "summary": "在当前轮分别处理明确好友、明确非好友和查询失败，保留承接身份及对应的重试入口。",
+  "actors": [
+    "智能培育系统",
+    "企业微信",
+    "本轮承接坐席"
+  ],
+  "trigger": "当前企微轮次走好友核验分支",
+  "preconditions": [
+    "当前轮走好友核验分支，可定位本轮应承接的企微账号和原线索手机号。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按本轮承接坐席的有效企微账号和原线索手机号发起好友核验。",
+      "rule_ids": [
+        "BR-044"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "企业微信",
+      "action": "返回可核对的好友关系或查询失败结果。",
+      "rule_ids": [
+        "BR-044"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "明确好友或承接坐席确认已添加后，保留本轮并进入待推送企微移交包。",
+      "rule_ids": [
+        "BR-044"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "明确为非好友",
+      "actor": "智能培育系统",
+      "steps": [
+        "当前轮进入待添加好友，提示添加后使用「重新推送企微培育任务」。"
+      ],
+      "rule_ids": [
+        "BR-044"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "查询失败或无法明确好友关系",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原轮及已选坐席，显示「重新查询好友关系」。"
+      ],
+      "rule_ids": [
+        "BR-044"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 2,
+      "condition": "坐席从查询失败或结果未知的原轮重新查询",
+      "actor": "本轮承接坐席",
+      "steps": [
+        "本轮承接坐席发起重新查询，仍按本人有效企微账号和原线索手机号处理，并按明确好友、明确非好友及查询失败三种结果分流。"
+      ],
+      "rule_ids": [
+        "BR-044"
+      ],
+      "id": "ALT-03",
+      "resume_step": 1,
+      "resume_label": "同轮重新查询"
+    },
+    {
+      "id": "ALT-04",
+      "after_step": 2,
+      "condition": "已明确非好友，承接坐席确认添加后从原轮重新推送",
+      "actor": "本轮承接坐席",
+      "steps": [
+        "确认已添加后，沿原任务及本轮企微回访编号进入 SC-032 推送移交包。"
+      ],
+      "rule_ids": [
+        "BR-044"
+      ],
+      "resume_step": 3,
+      "resume_label": "确认添加后同轮重推"
+    }
+  ],
+  "postconditions": [
+    "明确好友、明确非好友和查询失败能追溯至原轮及其承接坐席。"
+  ],
+  "acceptance_points": [
+    "AC-128 需要核验的分支按本轮承接坐席的企微账号及线索手机号查询。确认是好友后进入移交包推送。在评审原型由承接坐席模拟选择核验结果。",
+    "AC-129 只有明确非好友时提示添加，并提供「重新推送企微培育任务」入口。查询失败或结果未知时保留原轮和承接坐席，允许重新查询。",
+    "AC-130 重新核验为好友后可推送，明确非好友时按添加流程办理，确认添加后可重新推送。两种操作均沿用本轮的任务和企微回访编号。"
+  ],
+  "acceptance_ids": [
+    "AC-128",
+    "AC-129",
+    "AC-130"
+  ],
+  "source_story_ids": [
+    "US-039"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-109",
+    "inputs/source-index.json#SRC-110"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "企业微信",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-03",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-03",
+        "type": "start",
+        "label": "当前企微轮次走好友核验分支",
+        "order": 1
+      },
+      {
+        "id": "N-REQUEST",
+        "lane_id": "L-03",
+        "type": "action",
+        "label": "在培育工作台发起本轮好友核验。",
+        "order": 2
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "按本轮承接坐席的有效企微账号和原线索手机号发起好友核验。",
+        "step_ref": 1,
+        "order": 3
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "label": "返回可核对的好友关系或查询失败结果。",
+        "step_ref": 2,
+        "order": 4
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "label": "好友核验取得哪种明确结果？",
+        "order": 5
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "当前轮进入待添加好友，提示添加后使用「重新推送企微培育任务」。",
+        "order": 6
+      },
+      {
+        "id": "N-ADD-CHOICE",
+        "lane_id": "L-03",
+        "type": "decision",
+        "label": "是否已确认添加并提交同轮重推？",
+        "order": 7
+      },
+      {
+        "id": "N-ALT-04-01",
+        "lane_id": "L-03",
+        "type": "action",
+        "label": "确认已添加后，沿原任务及本轮企微回访编号进入 SC-032 推送移交包。",
+        "order": 8
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-03",
+        "type": "end",
+        "label": "本轮保持待添加好友，保留已选坐席。",
+        "order": 9
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留原轮及已选坐席，显示「重新查询好友关系」。",
+        "order": 10
+      },
+      {
+        "id": "N-RETRY-CHOICE",
+        "lane_id": "L-03",
+        "type": "decision",
+        "label": "是否从原轮发起重新查询？",
+        "order": 11
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-03",
+        "type": "action",
+        "label": "本轮承接坐席发起重新查询，仍按本人有效企微账号和原线索手机号处理，并按明确好友、明确非好友及查询失败三种结果分流。",
+        "order": 12
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-03",
+        "type": "end",
+        "label": "本轮保留查询失败或结果未知，等待坐席重新查询。",
+        "order": 13
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "明确好友或承接坐席确认已添加后，保留本轮并进入待推送企微移交包。",
+        "step_ref": 3,
+        "order": 14
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "沿 SC-032 处理同任务同轮移交推送。",
+        "order": 15
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-REQUEST"
+      },
+      {
+        "from": "N-REQUEST",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "明确为好友"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "明确为非好友",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ADD-CHOICE"
+      },
+      {
+        "from": "N-ADD-CHOICE",
+        "to": "N-ALT-04-01",
+        "label": "已明确非好友，承接坐席确认添加后从原轮重新推送",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-ALT-04-01",
+        "to": "N-03",
+        "label": "已确认添加并提交同轮重推"
+      },
+      {
+        "from": "N-ADD-CHOICE",
+        "to": "N-ALT-01-END",
+        "label": "尚未确认添加或尚未提交重推"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "查询失败或无法明确好友关系",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-RETRY-CHOICE"
+      },
+      {
+        "from": "N-RETRY-CHOICE",
+        "to": "N-ALT-03-01",
+        "label": "坐席从查询失败或结果未知的原轮重新查询",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-01",
+        "label": "沿同轮及已选坐席重新查询"
+      },
+      {
+        "from": "N-RETRY-CHOICE",
+        "to": "N-ALT-02-END",
+        "label": "尚未重新查询"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": "评审原型在「坐席工作台 → 培育工作台」由本轮承接坐席通过模拟控件核验或重新查询。真实查询及身份映射按 ISSUE-004 待核。"
+}

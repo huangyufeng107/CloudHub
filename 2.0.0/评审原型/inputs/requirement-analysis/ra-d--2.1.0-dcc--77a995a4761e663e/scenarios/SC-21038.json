@@ -1,0 +1,356 @@
+{
+  "id": "SC-21038",
+  "name": "核对导入批次及来件处理去向",
+  "file": "scenarios/SC-21038.json",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "priority": "P0",
+  "domain": "线索接入",
+  "change_type": "iteration",
+  "ui_surface": "required",
+  "trigger": "批量导入或逐条实时接入后，进入导入批次核对接收和培育任务处理。",
+  "expected_result": "按批次或实时来件核对接入统计，逐条追溯培育任务、处理去向及适用策略。",
+  "source_story_ids": [
+    "US-21039"
+  ],
+  "primary_story_ids": [
+    "US-21039"
+  ],
+  "source_acceptance_ids": [
+    "AC-21151",
+    "AC-21152",
+    "AC-21153",
+    "AC-21154"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21087"
+  ],
+  "suggested_page_ids": [
+    "PAGE-2204"
+  ],
+  "reuse_scenario_ids": [
+    "SC-21010",
+    "SC-21017"
+  ],
+  "scope_note": "一次批量导入生成一个内部批次，逐条实时来件按原编号留档。接入结果与后续去向分别统计。上游请求和同步回执沿用现有约定。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3",
+  "actors": [
+    "有权租户管理员",
+    "云呼叫系统"
+  ],
+  "preconditions": [
+    "当前租户已具备导入批次及相应来件、任务的查看权限。"
+  ],
+  "capability_scope": [
+    "每次实际批量导入建立一个内部批次。逐条实时来件沿原来件编号留档，按筛选条件汇总。已确认的同次重送读回原处理记录，批次与来件统计各计一次。",
+    "有权人员按来源、二级分类和时间查看批次和实时来件。批次汇总展示分类、来源、适用导入模板与接收成功、失败、待核条数，接入后 待分配、已分配、已合并等实际去向单独汇总。",
+    "逐条展示接入结果、是否需要培育、实际新建或合并的培育任务编号，以及实际处理去向。合并到在途任务时显示原任务，由原跟进人继续处理。",
+    "有效来件已接收，任务尚未确定分配去向时保留原记录。内部处理状态和汇总通过云呼叫页面读取，同步回执按原约定返回本次接入结果。"
+  ],
+  "out_of_scope": [
+    "要求上游新增批次编号或同步回执增加批次及处理去向。"
+  ],
+  "flow_analysis_status": "review_ready",
+  "summary": "按原批次或原来件查看接入结果和任务去向，结果变化在原来件内更新。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权租户管理员",
+      "action": "在导入批次按来源、二级分类和时间选择查询范围。",
+      "rule_ids": [
+        "BR-21057"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云呼叫系统",
+      "action": "核对查看范围，读取批次、实时来件及实际接入和任务处理结果。",
+      "rule_ids": [
+        "BR-21057"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "云呼叫系统",
+      "action": "按已保存的来件及任务处理结果，分别汇总接入结果和处理去向。",
+      "rule_ids": [
+        "BR-21058",
+        "BR-21059"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "有权租户管理员",
+      "action": "打开对应批次或实时来件的明细。",
+      "rule_ids": [
+        "BR-21057"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云呼叫系统",
+      "action": "展示来件接入结果、是否需培育、实际新建或合并的任务和有据的策略、去向。",
+      "rule_ids": [
+        "BR-21059"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21038-SCOPE",
+      "condition": "查看范围不可核或没有相应权限。",
+      "steps": [
+        "按原权限拒绝读取，提示核对当前租户或可查看对象。"
+      ],
+      "rule_ids": [
+        "BR-21057"
+      ]
+    },
+    {
+      "id": "ALT-21038-INTAKE",
+      "condition": "原来件待核且取得明确接收或失败依据。",
+      "steps": [
+        "原来件转入成功或失败项，待核减一、实际结果项加一。保留原归属和回执证据。"
+      ],
+      "rule_ids": [
+        "BR-21058"
+      ]
+    },
+    {
+      "id": "ALT-21038-ASSIGNED",
+      "condition": "原任务有新确认的处理去向或实际分配结果。",
+      "steps": [
+        "更新原来件关联的去向。实际分配成功才显示已分配，未核定按现有等待状态展示。"
+      ],
+      "rule_ids": [
+        "BR-21059"
+      ]
+    },
+    {
+      "id": "ALT-21038-EMPTY",
+      "condition": "筛选范围没有匹配记录。",
+      "steps": [
+        "显示无匹配记录。"
+      ],
+      "rule_ids": [
+        "BR-21057"
+      ]
+    }
+  ],
+  "postconditions": [
+    "接入结果明确或分配完成后，保留原批次及来件标识和所属时间。",
+    "批次和明细只读取原接入核对及分配过程已保存的处理结果。已证同次重送不增加批次、来件或任务数。",
+    "合并到在途任务仍由原跟进人处理。"
+  ],
+  "acceptance_points": [
+    "每次实际批量导入建立一个内部批次。逐条实时来件沿原来件编号留档，按筛选条件汇总。已确认的同次重送读回原处理记录，批次与来件统计各计一次。",
+    "有权人员按来源、二级分类和时间查看批次和实时来件。批次汇总展示分类、来源、适用导入模板与接收成功、失败、待核条数，接入后 待分配、已分配、已合并等实际去向单独汇总。",
+    "逐条展示接入结果、是否需要培育、实际新建或合并的培育任务编号，以及实际处理去向。合并到在途任务时显示原任务，由原跟进人继续处理。",
+    "有效来件已接收，任务尚未确定分配去向时保留原记录。内部处理状态和汇总通过云呼叫页面读取，同步回执按原约定返回本次接入结果。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "admin",
+        "name": "有权租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "cloud",
+        "name": "云呼叫系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "admin",
+        "type": "start",
+        "order": 1,
+        "label": "核对批次及来件"
+      },
+      {
+        "id": "N-SELECT",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 2,
+        "label": "选择筛选范围",
+        "step_ref": 1
+      },
+      {
+        "id": "N-READ",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 3,
+        "label": "核权限并读取来件和任务结果",
+        "step_ref": 2
+      },
+      {
+        "id": "N-AUTH",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 4,
+        "label": "可查看当前范围？"
+      },
+      {
+        "id": "N-DENIED",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 5,
+        "label": "提示核对权限"
+      },
+      {
+        "id": "N-INTAKE",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 6,
+        "label": "待核接入已取得明确结果？"
+      },
+      {
+        "id": "N-INTAKE-UPDATE",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 7,
+        "label": "按已证接入结果归入对应统计项"
+      },
+      {
+        "id": "N-ASSIGN",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 8,
+        "label": "任务取得新的有据去向？"
+      },
+      {
+        "id": "N-ASSIGN-UPDATE",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 9,
+        "label": "按已证任务去向归入对应统计项"
+      },
+      {
+        "id": "N-SUMMARY",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 10,
+        "label": "分别汇总接入结果和去向",
+        "step_ref": 3
+      },
+      {
+        "id": "N-MATCH",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 11,
+        "label": "有可查看明细？"
+      },
+      {
+        "id": "N-EMPTY",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 12,
+        "label": "显示无匹配记录"
+      },
+      {
+        "id": "N-DETAIL",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 13,
+        "label": "打开来件明细",
+        "step_ref": 4
+      },
+      {
+        "id": "N-PROJECT",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 14,
+        "label": "展示实际任务、策略和去向",
+        "step_ref": 5
+      },
+      {
+        "id": "N-END",
+        "lane_id": "admin",
+        "type": "end",
+        "order": 15,
+        "label": "完成本次核对"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-SELECT"
+      },
+      {
+        "from": "N-SELECT",
+        "to": "N-READ"
+      },
+      {
+        "from": "N-READ",
+        "to": "N-AUTH"
+      },
+      {
+        "from": "N-AUTH",
+        "to": "N-DENIED",
+        "label": "无权限或范围不可核",
+        "path_id": "ALT-21038-SCOPE"
+      },
+      {
+        "from": "N-AUTH",
+        "to": "N-INTAKE",
+        "label": "可查看"
+      },
+      {
+        "from": "N-INTAKE",
+        "to": "N-INTAKE-UPDATE",
+        "label": "已取得明确结果",
+        "path_id": "ALT-21038-INTAKE"
+      },
+      {
+        "from": "N-INTAKE",
+        "to": "N-ASSIGN",
+        "label": "本次接入结果无需迁移"
+      },
+      {
+        "from": "N-INTAKE-UPDATE",
+        "to": "N-ASSIGN"
+      },
+      {
+        "from": "N-ASSIGN",
+        "to": "N-ASSIGN-UPDATE",
+        "label": "有新确认的去向",
+        "path_id": "ALT-21038-ASSIGNED"
+      },
+      {
+        "from": "N-ASSIGN",
+        "to": "N-SUMMARY",
+        "label": "沿当前已证去向"
+      },
+      {
+        "from": "N-ASSIGN-UPDATE",
+        "to": "N-SUMMARY"
+      },
+      {
+        "from": "N-SUMMARY",
+        "to": "N-MATCH"
+      },
+      {
+        "from": "N-MATCH",
+        "to": "N-EMPTY",
+        "label": "没有匹配记录",
+        "path_id": "ALT-21038-EMPTY"
+      },
+      {
+        "from": "N-MATCH",
+        "to": "N-DETAIL",
+        "label": "有匹配记录"
+      },
+      {
+        "from": "N-DETAIL",
+        "to": "N-PROJECT"
+      },
+      {
+        "from": "N-PROJECT",
+        "to": "N-END"
+      }
+    ]
+  }
+}

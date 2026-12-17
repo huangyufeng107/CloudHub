@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210105",
+  "name": "配置评分条件与承接路径",
+  "summary": "明确按分数分任务/坐席池还是逐客路由，保留现有人工选席边界。",
+  "actors": [
+    "租户管理员",
+    "培育平台"
+  ],
+  "trigger": "管理员保存评分条件及目标映射",
+  "preconditions": [
+    "有权配置本租户业务分类及承接目标。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "租户管理员",
+      "action": "在现有培育策略中填写预评级门槛、选目标预外呼任务及一级兜底",
+      "rule_ids": [
+        "BR-210101",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "检查来源、目标租户及承接方案适用性",
+      "rule_ids": [
+        "BR-210101",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "培育平台",
+      "action": "保存并回读规则版本和目标",
+      "rule_ids": [
+        "BR-210101",
+        "BR-210104"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210105-1",
+      "condition": "目标无权、不可用或缺少方案",
+      "steps": [
+        "定位有问题的来源或目标，阻止生效"
+      ]
+    },
+    {
+      "id": "ALT-210105-2",
+      "condition": "保存回执未知或冲突",
+      "steps": [
+        "保留此前有效配置，提示核对"
+      ]
+    }
+  ],
+  "postconditions": [
+    "取得可回读的有权目标映射或明确配置缺口。"
+  ],
+  "acceptance_points": [
+    "有权管理员在现有分配规则的培育策略中配置预评级比较条件及比较值，并选定对应的目标预外呼任务。保存后按本业务规则原样回读比较条件、值和目标，校验本租户及分类的评分来源和任务归属。无统一分值预设。",
+    "保存时核对当前租户、业务分类及目标的可用范围；目标不可用或关联不明时明确反馈，不将名称相似的其他任务或其他租户资源替代原选择。",
+    "首次预外呼分配没有取得有效预评分时，继续判断其他可判定的普通策略；均明确未命中时，选择已配置的一级兜底预外呼任务。其他决定性事实缺失时沿原规则待处理。",
+    "保留2.0.0现有人工评分分配的适用方式和原配置；未核实预外呼路由契约或本期方案未选择时，不把保存人工选席规则展示为已开通逐客预外呼精准路由。"
+  ],
+  "source_story_ids": [
+    "US-210105"
+  ],
+  "source_acceptance_ids": [
+    "AC-210117",
+    "AC-210118",
+    "AC-210119",
+    "AC-210120"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108",
+    "inputs/source-index.json#SRC-210111"
+  ],
+  "issue_ids": [
+    "ISSUE-210105",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "admin",
+        "name": "租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "admin",
+        "type": "start",
+        "order": 1,
+        "label": "管理员保存评分条件及目标映射"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 2,
+        "label": "在现有培育策略中填写预评级门槛、选目标预外呼任务及一级兜底",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "检查来源、目标租户及承接方案适用性",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "路径有效且保存结果确定？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "app",
+        "type": "action",
+        "order": 5,
+        "label": "保存并回读规则版本和目标",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "app",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "定位有问题的来源或目标，阻止生效"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "保留此前有效配置，提示核对"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "目标无权、不可用或缺少方案",
+        "type": "alternate",
+        "path_id": "ALT-210105-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "保存回执未知或冲突",
+        "type": "alternate",
+        "path_id": "ALT-210105-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  }
+}

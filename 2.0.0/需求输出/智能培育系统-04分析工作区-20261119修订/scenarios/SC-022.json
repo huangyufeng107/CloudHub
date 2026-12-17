@@ -1,0 +1,292 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-022",
+  "name": "创建培育任务或接续在途任务",
+  "summary": "唯一命中的同源在途任务接续原轮次及绑定版本；核对无阻断且通过清洗的来件可新建。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "来件通过共用字段基础校验后核对同源在途，或经清洗与模板匹配后新建任务",
+  "preconditions": [
+    "租户、品牌、来源应用、来源线索编号或手机号可以据实核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "在同号窗口前核对同源在途。无同源且流入放行时，按所选规则开关核对异源同号在途占用。",
+      "rule_ids": [
+        "BR-031",
+        "BR-090"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按所选规则通过清洗、开关分支和规则内同号窗口后，新建任务并绑定实际分配规则、培育和下发版本。",
+      "rule_ids": [
+        "BR-032",
+        "BR-091"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "关联原来件，建立首轮并交「接入后」策略判定。",
+      "rule_ids": [
+        "BR-030",
+        "BR-032"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "同一来源应用及线索编号唯一命中在途任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "唯一命中同源在途时关联到原任务，沿用原轮次和绑定版本。流入指向过滤或异源在途开关关闭时仍接续。"
+      ],
+      "rule_ids": [
+        "BR-031",
+        "BR-090"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 1,
+      "condition": "相同来源的旧任务已结束且本次重新通过清洗和模板匹配",
+      "actor": "智能培育系统",
+      "steps": [
+        "允许新建并采用此次创建时的有效配置。"
+      ],
+      "rule_ids": [
+        "BR-031",
+        "BR-032"
+      ],
+      "resume_step": 2,
+      "resume_label": "继续办理"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 1,
+      "condition": "所选规则开启过滤且命中异源同号在途任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "仅记录并过滤，原任务保持原状态，不为来件生成新任务。"
+      ],
+      "rule_ids": [
+        "BR-090"
+      ]
+    },
+    {
+      "id": "ALT-04",
+      "after_step": 1,
+      "condition": "同一来源线索命中多笔在途任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "转待处理并保留在途匹配依据，供核对原任务。"
+      ],
+      "rule_ids": [
+        "BR-031",
+        "BR-090"
+      ]
+    }
+  ],
+  "postconditions": [
+    "原任务可追溯接续来件，新任务有独立轮次及模板版本。"
+  ],
+  "acceptance_points": [
+    "AC-104 按新来件提交的分配规则 ID 及其记录的版本清洗。放行后先建培育任务，再按接入后规则选第一轮去向。任务记录实际分配规则及绑定的培育和下发版本，直发也保留本次任务和来件关联。",
+    "AC-105 同来源应用和来源线索编号的在途回流在同号窗口前始终接续原任务及轮次，保留已绑定版本和来源轨迹。异源同号仅在当前规则开启在途过滤且命中在途任务时记录并过滤。",
+    "AC-106 模板更新后，在途任务及其后续轮次保留原任务 ID 和已绑定版本。新来件接收时定位显式指定的分配规则，新任务记录实际使用的分配规则及其培育和下发版本。"
+  ],
+  "acceptance_ids": [
+    "AC-104",
+    "AC-105",
+    "AC-106"
+  ],
+  "source_story_ids": [
+    "US-032"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "来件通过共用字段基础校验后核对同源在途，或经清洗与模板匹配后新建任务"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "在同号窗口前核对同源在途。无同源且流入放行时，按所选规则开关核对异源同号在途占用。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "唯一命中同源在途时关联到原任务，沿用原轮次和绑定版本。流入指向过滤或异源在途开关关闭时仍接续。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "允许新建并采用此次创建时的有效配置。"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "仅记录并过滤，原任务保持原状态，不为来件生成新任务。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-04-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "转待处理并保留在途匹配依据，供核对原任务。"
+      },
+      {
+        "id": "N-ALT-04-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "保留待处理结果"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "按所选规则通过清洗、开关分支和规则内同号窗口后，新建任务并绑定实际分配规则、培育和下发版本。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "关联原来件，建立首轮并交「接入后」策略判定。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 13,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "未命中同源在途，且异源过滤关闭或未命中"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "同一来源应用及线索编号唯一命中在途任务",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "相同来源的旧任务已结束且本次重新通过清洗和模板匹配",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-02",
+        "label": "继续办理"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-03-01",
+        "label": "所选规则开启过滤且命中异源同号在途任务",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-04-01",
+        "label": "同一来源线索命中多笔在途任务",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-ALT-04-01",
+        "to": "N-ALT-04-END"
+      }
+    ]
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-040",
+  "name": "接入后不经培育进入待下发",
+  "summary": "接入层可获选不经培育下发。符合绑定模板判定依据时同一任务进入待下发，待坐席确认才结束。",
+  "actors": [
+    "智能培育系统",
+    "本租户管理员"
+  ],
+  "trigger": "新任务在接入判定时获选不经培育的下发动作",
+  "preconditions": [
+    "来件已匹配培育模板，任务有可用的下发模板版本。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "保留本次新建任务及所绑定的模板版本。",
+      "rule_ids": [
+        "BR-032",
+        "BR-084"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按接入组实际获选动作及绑定模板核对适用下发依据。满足时登记待下发，保留原来件、任务、实际获选普通策略或接入兜底。",
+      "rule_ids": [
+        "BR-084",
+        "BR-095",
+        "BR-033",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "转交待下发办理，由具备权限的负责坐席选一种方式并确认。",
+      "rule_ids": [
+        "BR-095"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "待下发任务尚未指派负责坐席",
+      "actor": "本租户管理员",
+      "steps": [
+        "在本租户指派一名可用坐席，保留原任务及其待下发状态。"
+      ],
+      "rule_ids": [
+        "BR-053",
+        "BR-095"
+      ],
+      "resume_step": 3,
+      "resume_label": "已明确负责坐席"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "新版直发缺少适用下发类别判定事实（演示边界待评审）",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留任务及原来件待处理。不新增虚构的培育轮次、回访或话单。"
+      ],
+      "rule_ids": [
+        "BR-084"
+      ]
+    }
+  ],
+  "postconditions": [
+    "保留任务、绑定模板和原来件。满足下发依据并实际确认后才结案。"
+  ],
+  "acceptance_points": [
+    "AC-111 接入阶段可配置下发去向，记录来件、任务及所绑模板。原绑定的直发按原配置执行。采用新版模板时，判定所需事实可用且命中才登记待下发。评审原型对缺少事实的接入直发转待处理，生产直发数据口径待核。",
+    "AC-112 原同品牌租户移交需要上游任务 ID。演示基线的手动选店、确认及任务完结按 AC-245、AC-246，交接通道仍按对应接口边界复核。"
+  ],
+  "acceptance_ids": [
+    "AC-111",
+    "AC-112"
+  ],
+  "source_story_ids": [
+    "US-034",
+    "US-063",
+    "US-065",
+    "US-066"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#本系统移交的跨租户流转",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03B",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D02",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D04",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-106",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-108"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "本租户管理员",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "新任务在接入判定时获选不经培育的下发动作"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "保留本次新建任务及所绑定的模板版本。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "按接入组实际获选动作及绑定模板核对适用下发依据。满足时登记待下发，保留原来件、任务、实际获选普通策略或接入兜底。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02-FACTS",
+        "lane_id": "L-01",
+        "type": "decision",
+        "label": "是否具备当前模板的直发判定依据",
+        "order": 4
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留任务及原来件待处理。不新增虚构的培育轮次、回访或话单。",
+        "order": 5
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "保留原任务待处理",
+        "order": 6
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "是否已有负责坐席"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "在本租户指派一名可用坐席，保留原任务及其待下发状态。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "转交待下发办理，由具备权限的负责坐席选一种方式并确认。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02-FACTS"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "已有负责坐席"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "待下发任务尚未指派负责坐席",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "已明确负责坐席"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-D02",
+        "label": "具备判定依据"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-ALT-02-01",
+        "label": "新版直发缺少适用下发类别判定事实（演示边界待评审）",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END",
+        "path_id": "ALT-02"
+      }
+    ]
+  },
+  "notes": "新版直发缺少适用分类依据时待处理为当前演示口径，正式接入分类规则待评审；历史绑定仍按既定口径。"
+}

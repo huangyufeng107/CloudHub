@@ -1,0 +1,382 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11215",
+  "name": "创建业务租户并同次关联品牌",
+  "status": "draft_for_business_review",
+  "summary": "承接已完成P0：创建租户时必选品牌及身份，同次可靠保存租户与关联，成功后能持续查询恢复。",
+  "actors": [
+    "平台超级管理员",
+    "云外呼平台"
+  ],
+  "trigger": "新建业务租户并选择品牌与总部/门店身份",
+  "preconditions": [
+    "超管有创建租户资格，品牌档案已存在。",
+    "沿用原租户字段、账号开通、唯一总部和历史引用保护。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "平台超级管理员",
+      "action": "打开创建租户。",
+      "system_response": "不是创建后再补做品牌关联。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217",
+        "BR-11233"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示租户必要字段和品牌、总部/门店身份选择。",
+      "system_response": "品牌/身份本次必填；门店可登记业务storeCode，逐步配置不伪造映射；填写后本品牌内唯一，名称不是路由键。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217",
+        "BR-11233"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "平台超级管理员",
+      "action": "填写租户资料、品牌和总部/门店身份；门店按已有外部业务编码登记storeCode，确认同次提交。",
+      "system_response": "同次提交完整创建意图。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217",
+        "BR-11233"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "核对权限、必填、租户ID可用性、单品牌及唯一总部约束。",
+      "system_response": "原账号/开通/历史引用ID保护保留；登记门店业务编码时另核本品牌内唯一及门店身份，不另建映射源。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217",
+        "BR-11233"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "同次可靠保存租户及原品牌关联，门店填写的storeCode随该关联保存。",
+      "system_response": "失败不留半条租户或孤立关联；重试核对同次创建结果。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217",
+        "BR-11233"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "展示成功记录并可从租户列表持续查询恢复。",
+      "system_response": "重新进入或打开页面仍为同一租户和品牌关联。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217",
+        "BR-11233"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11215-CANCEL",
+      "condition": "提交前取消本次操作",
+      "steps": [
+        "不提交本次请求，不改变记录或配置。"
+      ]
+    },
+    {
+      "id": "ALT-11215-INVALID",
+      "condition": "资格、配置、当前版本或本次业务条件不满足",
+      "steps": [
+        "必填缺失、ID冲突或唯一总部不符\n拒绝创建，保留历史引用",
+        "反馈具体原因；当前数据保持原实际状态。"
+      ]
+    },
+    {
+      "id": "ALT-11215-UNKNOWN",
+      "condition": "读写失败或本次结果不能确定",
+      "steps": [
+        "不展示成功；区分明确失败和结果待核。",
+        "结果待核先核对同次请求的实际结果，不能用新请求重复创建或推进。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "新租户及品牌关联可持续查询",
+    "取消、校验不通过或未确认成功时，不伪造本次业务成功。"
+  ],
+  "acceptance_points": [
+    "AC-11217：超管创建业务租户时选择本平台品牌及总部/门店身份，租户和关联同次保存，遵守单品牌及唯一总部。",
+    "AC-11218：明确保存后能定位及持久查询记录；保存异常保留填写且无孤立租户或关联，旧会话与历史身份兼容不覆盖既有引用。",
+    "SRC-224产品方案：门店业务编码随原品牌关联登记，填写即品牌内唯一；未登记不能承接意向编码定向，不假造编码，不放宽原账号/品牌/身份锁定。"
+  ],
+  "source_story_ids": [
+    "US-11201"
+  ],
+  "source_acceptance_ids": [
+    "AC-11217",
+    "AC-11218"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "open_issue_ids": [],
+  "business_rule_ids": [
+    "BR-11201",
+    "BR-11202",
+    "BR-11203",
+    "BR-11217",
+    "BR-11233"
+  ],
+  "assumptions": [
+    "SRC-220细化方案供业务评审，不是已核验供应商能力或G2/G3确认。"
+  ],
+  "notes": [
+    "本场景承接已完成技术修复；本轮新规划不重复计作新的P0实施。",
+    "技术观察证据SRC-217不表示生产后端和正式G3已批准。",
+    "SRC-223为本轮用户路由规则及调整授权；SRC-224的storeCode映射、并发与字段状态为产品设计，待本轮分析核验及整体G3，不视为用户已逐字段批准。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "平台超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "新建业务租户并选择品牌与总部/门店身份"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "发起创建租户",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示原字段/品牌身份\n门店可登记业务storeCode",
+        "step_ref": 2
+      },
+      {
+        "id": "N-CHOOSE",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "填写完整资料及品牌身份并提交",
+        "step_ref": 3
+      },
+      {
+        "id": "N-CONFIRM",
+        "lane_id": "human",
+        "type": "decision",
+        "order": 5,
+        "label": "是否确认本次办理？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "取消本次办理，不保存本次变更"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 7,
+        "label": "已取消"
+      },
+      {
+        "id": "N-CHECK",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "核资格/ID/品牌及唯一总部\n填写门店code须品牌内唯一",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "本次校验通过？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "必填缺失、ID冲突或唯一总部不符\n拒绝创建，保留历史引用"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "human",
+        "type": "end",
+        "order": 11,
+        "label": "本次未办理，说明原因"
+      },
+      {
+        "id": "N-COMMIT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "同次保存租户/身份及门店code关联\n失败不留半条记录",
+        "step_ref": 5
+      },
+      {
+        "id": "N-COMMITTED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 13,
+        "label": "取得明确成功结果？"
+      },
+      {
+        "id": "N-UNKNOWN-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 14,
+        "label": "反馈失败或待核\n待核先核对同次结果，不能盲目重试"
+      },
+      {
+        "id": "N-UNKNOWN",
+        "lane_id": "human",
+        "type": "end",
+        "order": 15,
+        "label": "本次未确认成功"
+      },
+      {
+        "id": "N-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "返回成功记录\n列表及重新打开均可查询",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "human",
+        "type": "end",
+        "order": 17,
+        "label": "新租户及品牌关联可持续查询"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-CHOOSE"
+      },
+      {
+        "from": "N-CHOOSE",
+        "to": "N-CONFIRM"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消",
+        "path_id": "ALT-11215-CANCEL",
+        "type": "cancel"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CHECK",
+        "label": "确认"
+      },
+      {
+        "from": "N-CHECK",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "不通过",
+        "path_id": "ALT-11215-INVALID",
+        "type": "failure"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-COMMIT",
+        "label": "通过"
+      },
+      {
+        "from": "N-COMMIT",
+        "to": "N-COMMITTED"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-UNKNOWN-RESPONSE",
+        "label": "失败或待核",
+        "path_id": "ALT-11215-UNKNOWN",
+        "type": "failure"
+      },
+      {
+        "from": "N-UNKNOWN-RESPONSE",
+        "to": "N-UNKNOWN"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-RESPONSE",
+        "label": "明确成功"
+      },
+      {
+        "from": "N-RESPONSE",
+        "to": "N-SUCCESS"
+      }
+    ]
+  }
+}

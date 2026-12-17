@@ -1,0 +1,414 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11202",
+  "name": "超管关联品牌与总部门店租户",
+  "status": "inherited_with_current_business_review",
+  "summary": "由平台超级管理员维护本平台品牌档案与总部、独立门店租户的关联；每租户单品牌，每品牌一个总部及多个独立门店。已有历史线索但未关联品牌的租户允许首次绑定，绑定后禁止变更品牌或总部/门店身份；同一原归属及身份重提不视为变更。首次绑定不初始化历史，保留原查询。 本轮产品方案由超管在原品牌—门店关联登记外部门店storeCode，供有意向线索按品牌+编码唯一锚定，不新增第二份租户归属。",
+  "actors": [
+    "平台超级管理员",
+    "云外呼平台"
+  ],
+  "trigger": "需要建立或维护总部、门店租户的品牌归属。",
+  "preconditions": [
+    "操作由平台超级管理员发起。",
+    "本次需关联的本平台品牌档案和租户可供选择；新增档案由超管在SC-11201登记维护。",
+    "提交时核对目标租户是否已有历史线索、是否已关联品牌，以及其当前品牌和总部/门店身份。",
+    "已有历史线索但未关联品牌的租户允许首次绑定，仍须满足单品牌、单总部等关联校验；首次绑定后该租户的品牌和总部/门店身份锁定。",
+    "已有历史线索且已绑定的租户本期禁止变更品牌或总部/门店身份；同一原品牌和原身份重提不视为变更。",
+    "首次绑定不初始化历史线索，保留原查询；允许逐步配置租户，转交前须存在有效唯一总部。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "平台超级管理员",
+      "action": "进入本次租户品牌关联维护。",
+      "system_response": "云外呼平台受理关联维护。",
+      "rule_ids": [
+        "BR-11201"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示本次品牌档案、租户、当前品牌及总部/门店身份，并核对其是否已有历史线索及是否首次绑定。",
+      "system_response": "同时展示门店原业务编码及映射是否可核；名称不用于唯一寻址，已有历史及原品牌/身份锁定继续复核。",
+      "rule_ids": [
+        "BR-11202",
+        "BR-11203",
+        "BR-11216",
+        "BR-11217"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "平台超级管理员",
+      "action": "为未关联租户选择首次绑定的品牌及总部或门店身份，或核对原关联；门店可登记其外部业务storeCode，确认同次提交。",
+      "system_response": "平台接收本次关联意图；已有历史但未关联品牌允许首次绑定，同一原品牌和原身份重提不作为变更。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "核对超管身份、单品牌/唯一总部/历史锁定与首次绑定；门店填写storeCode时核字符串编码在本品牌内唯一并指向该独立门店租户。",
+      "system_response": "已有历史但未关联品牌的首次绑定可在其余校验通过后继续；已有历史且已绑定时，请求改变品牌或总部/门店身份校验不通过。同原归属及身份重提不视为变更，仍须满足其余校验。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11202",
+        "BR-11203",
+        "BR-11217"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "同次保存通过校验的租户品牌、总部/门店身份及门店业务编码关联，不另建映射台账。",
+      "system_response": "已有历史但未关联品牌租户首次成功绑定后锁定其品牌及总部/门店身份；不初始化历史线索，保留原查询。",
+      "rule_ids": [
+        "BR-11202",
+        "BR-11203",
+        "BR-11217"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "在保存成功后反馈本次品牌关联及租户总部或门店身份。",
+      "system_response": "超管取得首次绑定或原关联重提的明确结果，可作为同品牌流转范围依据；既有历史保留原查询，不新增迁移或初始化。",
+      "rule_ids": [
+        "BR-11202",
+        "BR-11203"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11202-CANCEL",
+      "condition": "超管在提交前取消本次关联维护。",
+      "steps": [
+        "超管选择取消，不提交本次关联。",
+        "平台结束本次维护且不保存本次关联变更。",
+        "本次操作结束。"
+      ],
+      "status": "draft_detail",
+      "open_issue_ids": []
+    },
+    {
+      "id": "ALT-11202-INVALID",
+      "condition": "超管操作身份或单品牌、单总部等关联结构校验不满足，或已有历史且已绑定租户请求变更品牌或总部/门店身份。",
+      "steps": [
+        "平台说明校验未通过的具体原因；已有历史且已绑定租户请求改变品牌或总部/门店身份时，不保存本次变更。",
+        "已有历史但未关联品牌的首次绑定属于允许路径，不能仅因已有历史线索而拒绝；其余关联校验仍须通过。",
+        "重提同一原品牌与原总部/门店身份不视为变更，但仍核对其余关联约束。",
+        "超管结束本次失败操作；修正允许范围内的配置后另次提交，不新增解绑、迁移或批量处理。"
+      ],
+      "status": "draft_detail",
+      "open_issue_ids": [],
+      "rule_ids": [
+        "BR-11202",
+        "BR-11203",
+        "BR-11217"
+      ],
+      "source_refs": [
+        "inputs/raw/user-brand-archive-lock-SRC-204.json",
+        "inputs/source-index.json#SRC-206"
+      ]
+    },
+    {
+      "id": "ALT-11202-SAVE-FAILED",
+      "condition": "平台未能成功保存本次租户品牌关联。",
+      "steps": [
+        "平台反馈本次保存未成功，不展示本次关联成功。",
+        "超管结束本次操作；后续核对实际关联情况后另次发起。"
+      ],
+      "status": "draft_detail",
+      "open_issue_ids": []
+    }
+  ],
+  "postconditions": [
+    "保存成功的本次关联满足每租户单品牌、每品牌一个总部和多个独立门店的已确认结构。",
+    "已有历史线索但未关联品牌的租户可首次绑定；首次绑定后禁止变更其品牌或总部/门店身份。",
+    "已有历史且已绑定租户请求改变品牌或总部/门店身份时，校验不通过且不保存变更；同一原归属及身份重提不视为变更。",
+    "首次绑定不初始化历史线索，既有历史保留原查询。",
+    "取消或其他保存前校验失败时，本次关联变更未保存；保存未成功不反馈本次关联成功。"
+  ],
+  "acceptance_points": [
+    "AC-11201：关联成功的每个租户只对应一个接入品牌。",
+    "AC-11203、AC-11215：同品牌可关联多个租户，结构为一个总部及多个独立门店。",
+    "AC-11216：租户所属品牌由平台超级管理员统一维护。",
+    "BR-11216：选择的品牌资料为本平台由超管登记维护的品牌档案。",
+    "SRC-206、BR-11217：已有历史线索但未关联品牌的租户允许首次绑定，仍须通过单品牌、单总部等校验；绑定后禁止改品牌或总部/门店身份。",
+    "BR-11217：同一原品牌与原总部/门店身份重提不作为变更，不因已有历史线索而误拒绝。",
+    "SRC-206：首次绑定不初始化历史线索，保留原查询。",
+    "沿SRC-207原基线允许逐步配置，实际转交前须有有效唯一总部；不新增解绑、迁移或批量功能。",
+    "SRC-224产品方案：外部门店编码由超管随原关联维护，品牌+code唯一，名称可重名；缺失或冲突不伪造定向匹配，历史线索不初始化。"
+  ],
+  "source_story_ids": [
+    "US-11201"
+  ],
+  "source_acceptance_ids": [
+    "AC-11201",
+    "AC-11203",
+    "AC-11215",
+    "AC-11216"
+  ],
+  "source_refs": [
+    "memory/normalized-user-stories.json#US-11201",
+    "inputs/source-index.json#SRC-185",
+    "inputs/source-index.json#SRC-189",
+    "inputs/source-index.json#SRC-191",
+    "inputs/raw/user-brand-archive-lock-SRC-204.json",
+    "inputs/source-index.json#SRC-206",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "open_issue_ids": [],
+  "assumptions": [
+    "draft：选择对象、提交前取消、保存前校验及保存失败反馈为本次流程细化草稿；具体字段或页面入口未因此冻结。",
+    "SRC-206确认已有历史但未关联品牌租户允许首次绑定，绑定后品牌及总部/门店身份冻结；历史不初始化，保留原查询。",
+    "允许逐步配置，不要求建品牌时同时建齐租户；转交前须有有效唯一总部。"
+  ],
+  "notes": [
+    "SRC-206明确已有历史但未关联品牌可首次绑定；已绑定且有历史的租户禁止改品牌或总部/门店身份，同原归属重提不误判为变更。",
+    "首次绑定保留历史及原查询，不初始化历史线索，也不新增解绑、迁移或批量处理。",
+    "无历史线索租户的调整仍仅限原有已确认范围，本次不新增调整能力或放宽规则。",
+    "没有租户自助改品牌、品牌删除或批量迁移分支，也没有门店互转线索能力。",
+    "本轮保持既有业务规则；新进入数据由分类固定模板承载，存量保留原查询和原处理（SRC-219）。",
+    "本图描绘一次业务办理，模板节点接续按SC-11211；不得据此绕过节点或自动开启呼叫。",
+    "SRC-223为本轮用户路由规则及调整授权；SRC-224的storeCode映射、并发与字段状态为产品设计，待本轮分析核验及整体G3，不视为用户已逐字段批准。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "super_admin",
+        "name": "平台超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "super_admin",
+        "type": "start",
+        "order": 1,
+        "label": "需要维护租户品牌关联"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "super_admin",
+        "type": "action",
+        "order": 2,
+        "label": "进入本次维护",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示当前品牌/身份及门店业务编码\n核历史线索与首次绑定",
+        "step_ref": 2
+      },
+      {
+        "id": "N-EDIT",
+        "lane_id": "super_admin",
+        "type": "action",
+        "order": 4,
+        "label": "选择首次绑定或核对原关联\n超管登记门店storeCode",
+        "step_ref": 3
+      },
+      {
+        "id": "N-SUBMIT",
+        "lane_id": "super_admin",
+        "type": "decision",
+        "order": 5,
+        "label": "是否提交本次维护？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "结束本次维护，不保存变更"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 7,
+        "label": "已取消本次维护"
+      },
+      {
+        "id": "N-VALIDATE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "核品牌/唯一总部/历史锁定\n填写的门店code在品牌内唯一",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "本次关联及绑定后锁定校验通过？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "说明身份/结构不符或锁定后变更\n不保存本次变更"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 11,
+        "label": "本次维护未生效\n可修正后另次提交"
+      },
+      {
+        "id": "N-SAVE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "同次保存身份及门店编码关联\n历史不初始化、不另建映射源",
+        "step_ref": 5
+      },
+      {
+        "id": "N-SAVED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 13,
+        "label": "本次保存成功？"
+      },
+      {
+        "id": "N-SAVE-FAILED-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 14,
+        "label": "反馈本次保存未成功\n不展示成功结果"
+      },
+      {
+        "id": "N-SAVE-FAILED",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 15,
+        "label": "本次保存未成功\n需重新核对后另次发起"
+      },
+      {
+        "id": "N-SUCCESS-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "反馈品牌及总部/门店身份\n历史保留原查询",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 17,
+        "label": "收到本次维护成功结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-EDIT"
+      },
+      {
+        "from": "N-EDIT",
+        "to": "N-SUBMIT"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消，不提交",
+        "type": "cancel",
+        "path_id": "ALT-11202-CANCEL"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-VALIDATE",
+        "label": "确认提交"
+      },
+      {
+        "from": "N-VALIDATE",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "未通过",
+        "type": "failure",
+        "path_id": "ALT-11202-INVALID"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-SAVE",
+        "label": "通过"
+      },
+      {
+        "from": "N-SAVE",
+        "to": "N-SAVED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SAVE-FAILED-RESPONSE",
+        "label": "未成功",
+        "type": "failure",
+        "path_id": "ALT-11202-SAVE-FAILED"
+      },
+      {
+        "from": "N-SAVE-FAILED-RESPONSE",
+        "to": "N-SAVE-FAILED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SUCCESS-RESPONSE",
+        "label": "成功"
+      },
+      {
+        "from": "N-SUCCESS-RESPONSE",
+        "to": "N-SUCCESS"
+      }
+    ]
+  },
+  "business_rule_ids": [
+    "BR-11201",
+    "BR-11202",
+    "BR-11203",
+    "BR-11216",
+    "BR-11217"
+  ],
+  "scope_review_source_ref": "inputs/source-index.json#SRC-218"
+}

@@ -1,0 +1,269 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-101",
+  "name": "本租户管理员审核下发申请",
+  "summary": "复核原申请、目标及关联线索，保存审核人和结论并沿绑定通道发起下发。",
+  "actors": [
+    "本租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "本租户已存在一笔待审核下发申请",
+  "preconditions": [
+    "当前账号、租户及办理对象有效。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员",
+      "action": "从下发审核按状态查询并打开原申请，核对批次、任务、轮次、类型和目标。",
+      "rule_ids": [
+        "BR-125",
+        "BR-126"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按当前租户授权打开原申请及其版本和拟下发对象。",
+      "rule_ids": [
+        "BR-125",
+        "BR-126"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本租户管理员",
+      "action": "确认审核通过。",
+      "rule_ids": [
+        "BR-125",
+        "BR-126"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "复核原申请、目标及关联线索，保存审核人和结论并沿绑定通道发起下发。 通过审核前重新核对原轮、原绑定版本、目标及拟下发字段；拟发送内容变化时拦截，要求坐席重新提交，实际发送与获批内容一致。",
+      "rule_ids": [
+        "BR-125",
+        "BR-126",
+        "BR-258"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 3,
+      "condition": "管理员选择驳回并填写理由",
+      "actor": "智能培育系统",
+      "steps": [
+        "保存驳回原因及审核人，将原申请退回负责坐席且无下发流水。"
+      ],
+      "rule_ids": [
+        "BR-125",
+        "BR-126"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 4,
+      "condition": "目标或关联线索变化、申请已处理、变更租户或写入失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "阻止重复和过期操作，包括发送或部分保存，提示复核或退回。"
+      ],
+      "rule_ids": [
+        "BR-125",
+        "BR-126"
+      ]
+    }
+  ],
+  "postconditions": [
+    "复核原申请、目标及关联线索，保存审核人和结论并沿绑定通道发起下发。"
+  ],
+  "acceptance_points": [
+    "AC-313 只有本租户管理员可查询和操作待下发审核，并查看已通过或已驳回申请。列表可按批次、原任务、原轮、类型及目标追溯，普通坐席、非本租户管理员和平台超管不能代审批。",
+    "AC-314 管理员通过时复核原申请、模板版本、目标及关联线索快照。在同次办理中审批通过后才按绑定配置生成逐目标下发记录。",
+    "AC-315 管理员驳回时须填写原因，退回原任务的负责坐席，原轮仍可重新提交，不创建下发流水。",
+    "AC-316 审批已重复、权限变化、数据未刷新、选定目标或关联线索已变化，以及本方保存失败时不得发起新下发，保留原申请与证据。"
+  ],
+  "acceptance_ids": [
+    "AC-313",
+    "AC-314",
+    "AC-315",
+    "AC-316",
+    "AC-548"
+  ],
+  "source_story_ids": [
+    "US-094"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005",
+    "ISSUE-012",
+    "ISSUE-014",
+    "ISSUE-016"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "本租户已存在一笔待审核下发申请"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从下发审核按状态查询并打开原申请，核对批次、任务、轮次、类型和目标。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按当前租户授权打开原申请及其版本和拟下发对象。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "确认审核通过。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 5,
+        "label": "核对办理条件与结论"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "保存驳回原因及审核人，将原申请退回负责坐席且无下发流水。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "复核原申请、目标及关联线索，保存审核人和结论并沿绑定通道发起下发。 通过审核前重新核对原轮、原绑定版本、目标及拟下发字段；拟发送内容变化时拦截，要求坐席重新提交，实际发送与获批内容一致。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D04",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 9,
+        "label": "核对办理条件与结论"
+      },
+      {
+        "id": "N-ALT-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "阻止重复和过期操作，包括发送或部分保存，提示复核或退回。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 12,
+        "label": "原业务结果可追溯"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "管理员选择驳回并填写理由"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "符合办理条件"
+      },
+      {
+        "from": "N-04",
+        "to": "N-D04"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-02",
+        "path_id": "ALT-02",
+        "label": "目标或关联线索变化、申请已处理、变更租户或写入失败"
+      },
+      {
+        "from": "N-ALT-02",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-END",
+        "label": "符合办理条件"
+      }
+    ]
+  },
+  "notes": []
+}

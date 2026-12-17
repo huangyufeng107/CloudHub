@@ -1,0 +1,326 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21014",
+  "scenario_id": "SC-21014",
+  "name": "按原事项计划接续",
+  "status": "designed_for_analysis",
+  "participants": [
+    {
+      "id": "seat",
+      "name": "原跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "原工作台与计划",
+      "kind": "system"
+    },
+    {
+      "id": "work",
+      "name": "续办与任务依据",
+      "kind": "system"
+    },
+    {
+      "id": "phone",
+      "name": "原电话与事实责任",
+      "kind": "system"
+    },
+    {
+      "id": "meter",
+      "name": "坐席日量责任",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "原操作核对",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "seat",
+      "to": "ui",
+      "message": "查看本人的回访计划。",
+      "type": "request",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "work",
+      "message": "读取有权本人待办与当前计划。",
+      "type": "request",
+      "api_id": "API-21019",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "ui",
+      "to": "seat",
+      "message": "到期且原资格允许时展示对应办理入口。",
+      "type": "response",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "seat",
+      "to": "ui",
+      "message": "沿本次计划发起适用的人工拨号或预外呼接听。",
+      "type": "request",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "phone",
+      "to": "ui",
+      "message": "返回可核原电话引用及已受理或待核状态。",
+      "type": "response",
+      "api_id": "API-21020",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "work",
+      "to": "phone",
+      "message": "核与原任务和本次实际轮次一致的真实开始/接听事实。",
+      "type": "request",
+      "api_id": "API-21021",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "phone",
+      "to": "work",
+      "message": "返回有据的实际办理人与发生时点。 策略关联按原有据执行映射，不以最新配置补旧事实。",
+      "type": "response",
+      "api_id": "API-21021",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "work",
+      "to": "meter",
+      "message": "以原承接上下文核本次实际继续事实。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "meter",
+      "to": "work",
+      "message": "按本业务日保留或登记有效 C，已有 N/C 按原分类。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "ui",
+      "to": "seat",
+      "message": "展示实际本轮办理，回访归档后才更新任务完成次数。",
+      "type": "response",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "ui",
+      "to": "work",
+      "message": "读取原事项计划和当前可办状态。",
+      "type": "request",
+      "api_id": "API-21019",
+      "condition": "上一轮执行或结果仍待收尾。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 12,
+      "from": "work",
+      "to": "ui",
+      "message": "返回原执行或结果仍待收尾的依据。",
+      "type": "response",
+      "api_id": "API-21019",
+      "condition": "上一轮执行或结果仍待收尾。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 13,
+      "from": "work",
+      "to": "result",
+      "message": "在原请求依据完整时核原执行/保存结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "具有完整原查询依据时。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 14,
+      "from": "result",
+      "to": "work",
+      "message": "返回已知原结果或继续待核。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "具有完整原查询依据时。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 15,
+      "from": "ui",
+      "to": "seat",
+      "message": "保留计划与当前可确认状态，条件恢复后再检查。",
+      "type": "response",
+      "api_id": null,
+      "condition": "计划未到时或必要续办依据不满足/待核。",
+      "path_id": "PATH-21014-WAIT"
+    },
+    {
+      "step": 16,
+      "from": "work",
+      "to": "phone",
+      "message": "核原任务、本次轮次及电话事实。",
+      "type": "request",
+      "api_id": "API-21021",
+      "condition": "本次电话意图已提出，但实际开始或真实接听不可确认。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    },
+    {
+      "step": 17,
+      "from": "phone",
+      "to": "work",
+      "message": "事实仍待核，点击或受理不作为真实开始。 策略关联按原有据执行映射，不以最新配置补旧事实。",
+      "type": "response",
+      "api_id": "API-21021",
+      "condition": "本次电话意图已提出，但实际开始或真实接听不可确认。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    },
+    {
+      "step": 18,
+      "from": "work",
+      "to": "result",
+      "message": "沿完整原请求/事件组核同次结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "原查询依据完整时。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    },
+    {
+      "step": 19,
+      "from": "result",
+      "to": "work",
+      "message": "返回原执行结果及可证的计量状态。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "原查询依据完整时。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21014-MAIN",
+      "name": "按有效客户计划继续",
+      "kind": "main",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21014-PREVIOUS-WAIT",
+      "name": "上轮尚未收尾",
+      "kind": "alternative",
+      "condition": "上一轮执行或结果仍待收尾。",
+      "message_steps": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-01"
+      ]
+    },
+    {
+      "id": "PATH-21014-WAIT",
+      "name": "未到时或其他条件待核",
+      "kind": "alternative",
+      "condition": "计划未到时或必要续办依据不满足/待核。",
+      "message_steps": [
+        15
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-03"
+      ]
+    },
+    {
+      "id": "PATH-21014-START-UNKNOWN",
+      "name": "实际开始待核",
+      "kind": "alternative",
+      "condition": "本次电话意图已提出，但实际开始或真实接听不可确认。",
+      "message_steps": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-04"
+      ]
+    }
+  ],
+  "source_refs": [
+    "scenarios/SC-21014.json",
+    "memory/business-rules.json"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21008",
+    "SEQ-21012"
+  ],
+  "notes": [
+    "路径按条件选择或接续同次处理，表中不同路径不是依次重做同一业务。",
+    "参与方表示业务责任，API 为 G2 确认的待开发逻辑合同；物理协议和电话通道映射沿问题台账核验。",
+    "旧请求与真实已发生事实沿原引用核对，读取权仅裁剪展示，不以当前新写条件重新执行过去业务。",
+    "客户改期后旧计划的超时依据需重核；没有实际开始的计划不伪造 roundRef。",
+    "预外呼的实际接听与承接详见 SEQ-21012，本图仅按该实际事实处理原事项继续量。",
+    "已有真实受理、电话及归档按原事实保留，规则资料待核不造成重复执行、归档或计量。",
+    "续办、跨日或换人沿原事项，保留当前任务累计跟进次数和客户约定。推荐回访时间继续按独立问题核对。"
+  ],
+  "source_story_ids": [
+    "US-21017"
+  ],
+  "source_acceptance_ids": [
+    "AC-21053",
+    "AC-21054",
+    "AC-21088"
+  ],
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "实际数据、电话通道和执行依据沿问题台账补证。"
+  }
+}

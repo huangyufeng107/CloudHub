@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-040",
+  "scenario_id": "SC-040",
+  "name": "接入后不经培育的下发时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "本租户管理员",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "建立可追溯的新任务及绑定版本",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录原任务和接入直发依据，命中后读取绑定模板的下发审核开关与目标。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "开启审核时登记待下发，负责坐席满足下发条件后在 SEQ-074 点击下发。保留原来件及任务版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发条件命中且模板开启审核"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "查询本租户尚未指派负责坐席的待下发任务",
+      "type": "request",
+      "api_id": null,
+      "condition": "下发条件命中、开启审核并已进入待下发，尚无负责坐席"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "返回原待下发任务及本租户可用坐席",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "给原待下发任务指定一名本租户可用坐席",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对坐席承接资格并保存指派，保留原任务、绑定版本、策略记录及待下发状态",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "返回指派结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "原型保存待处理和缺失的适用判定依据，保留原来件与任务版本，等待有权人员核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新版直发缺少适用下发类别判定事实（演示边界待评审）"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发条件命中且绑定模板关闭审核，配置目标可用",
+      "message": "按关闭审核的配置发起本次自动下发。外部目标沿已登记外部传输逻辑。内部租户目标进入本系统移交，保留原任务和绑定版本。"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "下发条件命中、开启审核并已进入待下发，尚无负责坐席",
+      "after_main_step": 2,
+      "message_steps": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "指派成功，已明确负责坐席"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "新版直发缺少适用下发类别判定事实（演示边界待评审）",
+      "after_main_step": 2,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "after_main_step": 2,
+      "condition": "下发条件命中且绑定模板关闭审核，配置目标可用",
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-111",
+    "AC-112"
+  ],
+  "open_issue_ids": [
+    "ISSUE-014"
+  ],
+  "notes": [
+    "接入后明确选下发去向时保留原任务及实际获选策略。旧版配置由其绑定版本判定。",
+    "接入阶段缺少适用下发判定事实时保留原来件和原任务待处理，补齐后按所绑开关和目标办理。",
+    "内部待下发与外部受理及门店实收是不同记录。",
+    "自动分支的执行参数、发送前任务状态和收口时点由 ISSUE-014 核验。"
+  ]
+}

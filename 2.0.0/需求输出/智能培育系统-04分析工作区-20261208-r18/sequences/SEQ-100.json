@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-100",
+  "scenario_id": "SC-100",
+  "name": "由负责坐席提交下发审批时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "打开本人负责、已命中且需审核的原下发事项，核对本轮正式填写或待确认后补充的门店集合。接入直发只核对原来件确定的门店和策略目标。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "复核原任务与轮次、责任坐席、模板版本、命中类型、门店编码、解析的接收目标、权限及拟提交字段。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "核对本次门店和目标后提交审核。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保存原任务本轮的申请及本次门店、实际接收目标和拟发送内容快照，返回「待下发审核」；此时实际发送为零。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝重复、越权或过期申请，保留原记录。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已有待审或已发送、当前状态或权限变化、目标失效"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "维持原待下发事实，不发起发送。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本方保存失败"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "查看驳回原因，重新核对目标并提交，留存前次审核记录。",
+      "type": "response",
+      "api_id": null,
+      "condition": "申请被驳回后负责坐席重提"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "原事项保留「下发待确认」。待有权坐席确认后再复核并提审，不生成空集合申请。",
+      "type": "response",
+      "api_id": null,
+      "condition": "普通下发本轮始终未选定或确认任何门店"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "指出具体原因并保留原事项待核，不能仅发送有效子集。",
+      "type": "response",
+      "api_id": null,
+      "condition": "门店、租户、连接或必填字段未通过全量核验"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "已有待审或已发送、当前状态或权限变化、目标失效",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "本方保存失败",
+      "after_main_step": 4,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "申请被驳回后负责坐席重提",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "普通下发本轮始终未选定或确认任何门店",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "门店、租户、连接或必填字段未通过全量核验",
+      "after_main_step": 2,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-310",
+    "AC-311",
+    "AC-312",
+    "AC-547",
+    "AC-571",
+    "AC-573"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-100.json"
+  ],
+  "notes": [
+    "接入直发沿接入策略及清洗后的原来件意向门店办理；旧在途任务、旧交接凭据按实际绑定版本追溯。",
+    "普通下发按本轮选定或经原待确认事项补充的门店集合办理，审核申请与实际发送分别留痕。"
+  ]
+}

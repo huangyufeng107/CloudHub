@@ -1,0 +1,322 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11211",
+  "scenario_id": "SC-11211",
+  "name": "人员按模板节点启动处理并确认推进时序",
+  "status": "working_revision_pending_gate_review",
+  "participants": [
+    {
+      "id": "user",
+      "name": "当前负责租户有权业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云外呼平台交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "本方模板节点办理",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "本方配置、记录及操作状态存储",
+      "kind": "system"
+    },
+    {
+      "id": "execution",
+      "name": "本方既有执行适配（详SEQ-11203）",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "打开当前业务记录节点",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "请求当前模板节点及允许动作",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "读取有权记录固定分类多选字段定义、当前固定模板版本、各稳定edge条件、owner/round/nodeRun及执行安排；取得本轮当前owner最近已结束call和各rule.fieldId独立的当前已保存值、版本及原段来源。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回每条已配路径的条件、取值来源/版本、MATCHED/UNMATCHED/PENDING及原因；区分可靠无值与读取/终态/定义/来源冲突，未满足不自动另选路径。",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 4
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "方式启动与出口路径分别展示：PROCESS当前处理启动只按原资格/方式/资源和前段结束已保存等准入，整条记录从未有前段才按首段，不套出口条件。仅后续推进/转交逐edge核条件，MATCHED或无附加条件且原资格可办理时，按已锚定目标/真正无意向HQ ADMIN同次补选进入选择确认。多条符合人选，不默认首条。",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 5
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "取消本次办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交前取消",
+      "step": 6
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "不启动、不推进，结束本次办理",
+      "type": "response",
+      "api_id": null,
+      "condition": "取消分支",
+      "step": 7
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "人员选择本次处理方式主动启动；首次PROCESS按原启动准入，不因尚无本轮call/标签或出口条件未符合而被出口条件提前拦截。",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动分支，当前节点允许已有方式",
+      "step": 8
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交本次启动意图及当前记录/节点/版本上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动分支",
+      "step": 9
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "只核原处理启动资格、当前node/固定版本、方式/资源及整条记录最后原段真实结束且已保存；新轮或新租户没有本轮段不豁免。仅整条记录从未有段按首段，不把出口edge条件作为起呼门槛。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次启动办理",
+      "step": 10
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回实际准入及同次执行段状态，待核或条件不符则不能启动",
+      "type": "response",
+      "api_id": null,
+      "condition": "启动分支",
+      "step": 11
+    },
+    {
+      "from": "service",
+      "to": "execution",
+      "message": "登记本次执行段和节点执行关联，复用SEQ-11203所选方式启动；不按手机号猜测远端记录",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动准入明确通过、同次未重复",
+      "step": 12
+    },
+    {
+      "from": "execution",
+      "to": "service",
+      "message": "返回实际受理与原执行段状态；完成及保存另行核定",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次所选方式执行责任，真实合同仍待补证",
+      "step": 13
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "先反馈实际受理/失败/待核，不等待异步完成或结果归档；处理完成也不自动推进节点",
+      "type": "response",
+      "api_id": null,
+      "condition": "启动分支实际结果",
+      "step": 14
+    },
+    {
+      "from": "execution",
+      "to": "store",
+      "message": "执行与结果始终按原段归档；按providedFieldIds逐字段保存明确提供的值，仅对符合当前有效来源范围的字段更新该字段独立版本/来源。省略字段不清空，显式[]只清该字段，旧轮/旧段迟到不得覆盖较新有效值；原段补录不读取接收方后续值。",
+      "type": "event",
+      "api_id": null,
+      "condition": "沿SEQ-11203取得真实结果后，不能因当前归属或节点已变而改变原段归档位置",
+      "step": 15
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "人员从条件MATCHED且原准入满足的已配路径中明确选择一条确认；总部下发仍锚定原意向，真正无意向仅当前HQ ADMIN在同次操作选店。",
+      "type": "request",
+      "api_id": null,
+      "condition": "推进为另一次人员操作，非处理回调自动触发",
+      "step": 16
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交所选稳定edge、固定条件/分类字段定义版本与预览call及逐fieldId值/来源版本、原owner/round/nodeRun和人工确认意图；不提交自动执行指令。",
+      "type": "request",
+      "api_id": null,
+      "condition": "推进分支",
+      "step": 17
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "提交时重新求值所选edge并逐fieldId复核当前值/来源与版本，重核call、owner/round/nodeRun、固定模板指针及全部原准入；变化须重读再确认。转交仍复用SEQ-11204/05目标准入与结束且不再呼叫证明。",
+      "type": "request",
+      "api_id": null,
+      "condition": "推进分支；各动作分别准入",
+      "step": 18
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回所选edge实际求值三态和原准入结果；仅MATCHED可继续，UNMATCHED/PENDING留原节点，不强迫无条件边额外起呼或先保存结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 19
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "全部所选路径准入通过后同次保存节点/归属/轮次所需结果，留稳定edge、规则版本与取值/来源快照、求值结果和操作者/时间；不重复新增轮次，不自动开始下一处理。",
+      "type": "request",
+      "api_id": null,
+      "condition": "全部动作准入明确满足且同次未办理",
+      "step": 20
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回同次实际结果；重试返回既有结果，不重复推进/转交/新建轮次",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 21
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对同次办理实际结果，不用新请求重复启动或推进",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动或推进响应丢失/结果待核",
+      "step": 22
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回成功、未成功或仍待核的实际结论",
+      "type": "response",
+      "api_id": null,
+      "condition": "核对分支",
+      "step": 23
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回本次实际启动/推进结论及当前节点；不自动开始下一处理",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 24
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示成功、条件不符、失败或待核；后续仍需人员主动办理",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 25
+    }
+  ],
+  "source_story_ids": [
+    "US-11210",
+    "US-11202",
+    "US-11207"
+  ],
+  "source_acceptance_ids": [
+    "AC-11230",
+    "AC-11231",
+    "AC-11232",
+    "AC-11241",
+    "AC-11242",
+    "AC-11243",
+    "AC-11244",
+    "AC-11245",
+    "AC-11247",
+    "AC-11248",
+    "AC-11251",
+    "AC-11252"
+  ],
+  "source_refs": [
+    "scenarios/SC-11211.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234"
+  ],
+  "notes": [
+    "SRC-221为本轮G2实际确认；产品逻辑与内部责任拆分不等于真实服务、端点或生产接口已验证。",
+    "本方内部消息api_id为null；not_required能力不画成外部调用。真实执行映射与排他合同仍partial/missing，按已接受研发补证安排发布前验证。",
+    "各消息condition表达互斥或条件性路径，不将所有消息理解为一次必经的无条件顺序；不虚构自动重试、恢复端点或供应商字段。",
+    "执行适配内部消息引用SEQ-11203完整外部责任；这里不复制新的供方协议或声明供应商已支持模板ID。",
+    "实际转交复用SEQ-11204/05的结束且不再呼叫证明，推进不能绕过取证；下一处理启动仍须前段结果保存。",
+    "受理反馈不依赖完整执行或异步结果归档。异步结果即使乱序/迟到也按原执行段归档，不能按当前指针猜测；图中未虚构回调时限或同步等待。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "仅新模型总部下发按intentionStoreCode/intentionStoreName分支：有code按品牌+storeCode唯一匹配有效同品牌STORE，目标只读人工确认；无code且无name在同一总部记录待指派，仅当前HQ ADMIN在同次转交选择有效同品牌门店并确认；只有name或有意向但缺失/多映射/停用/跨品牌等均匹配待核，不任选、不按名称或首店猜测。",
+    "提交复核原记录revision、意向分支、映射版本/唯一性及目标有效性，并保留原owner、岗位、固定节点/版本、唯一有效HQ、该条执行结束且不再呼叫等准入；模板转交沿原准入，不得用同租户推进绕过。取消/失败/待核不宣称成功，同次核对不重复转交或新增轮次，不自动起呼。",
+    "同租户推进不能取代目标选择或转交；没有目标不自动改owner、复制线索、切节点或启动呼叫。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "条件附着固定模板版本的稳定edgeId/fromNodeId/toNodeId；可选ALL/ANY，callstatus以IN命中任一所选结果状态，按rule.fieldId引用的分类多选字段以CONTAINS_ANY/CONTAINS_ALL判断；只限定可人工确认路径，不自动选边、推进、转交或起呼。",
+    "callstatus只取当前负责租户当前round最近一次实际已结束通话的可核结果，关联原callId/segmentId与终态证据；TRANSFER节点无本节点段也按本轮取值。不能拿accepted/running/ended生命周期、summary、手机号、旧租户或旧轮任意命中替代；最新终态待核不回退旧通话。标签只取记录当前有效已保存的各rule.fieldId对应多选字段值及其独立来源版本。",
+    "标签取record级当前有效已保存投影，不限当前node或特定MANUAL段。当前有权结果按providedFieldIds逐字段明确提供值才更新该字段；未提供不清空，显式保存[]才清空；旧轮迟到或旧执行段结果只归原段，不能覆盖较新有效标签。原客户意向与人工门店指派来源保持，标签保存不是意向回填。",
+    "逐edge/逐rule展示MATCHED、UNMATCHED、PENDING及原因。可靠确认本轮无结束通话或无已保存标签为UNMATCHED；读取、终态、定义、来源冲突为PENDING。ALL有明确false则不满足、全部明确true才满足；ANY有明确true即满足、全部明确false才不满足，其余待核。",
+    "提交重核所选edge及条件/分类映射固定版本、call/tag取值来源版本、当前owner/round/nodeRun/指针和全部原准入；仅所选边MATCHED且原准入成立才保存。保留意向门店锚定、无意向仅HQ ADMIN同次选店和匹配异常阻断；不强制所有转交先保存结果，仅条件所依赖值须可核。",
+    "模板条件开启且配置不完整属于保存校验错误；运行中的可靠无匹配是UNMATCHED，无法可靠取值才PENDING，两者都不是自动选其他路径的触发器。",
+    "起始ASSIGN或转交后新轮尚无call且全部出口条件依赖call时，提示当前出口无可满足路径；若本节点无可产生条件值的合法动作，提示调整配置或使用已配置且原准入允许的无附加条件路径，不临时造边。不能借此拦首次PROCESS按原准入处理；不回退旧轮、不自动起呼/切换，不承诺通用复杂公式可达性求解。",
+    "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。",
+    "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。",
+    "下一处理方式启动核对整条记录的最后执行段，转入新租户或新轮没有本轮段不豁免原前段结束且已保存；仅整条记录从未有执行段才按首段。转交本身仍只要求执行结束且不再呼叫；原段结束但未保存可转交，由原有权管理员/负责或发起坐席按原段固定表单补录，不影响新归属、较新字段或新轮历史可见范围。"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11225"
+  ]
+}

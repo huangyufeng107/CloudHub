@@ -1,0 +1,862 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21011",
+  "scenario_id": "SC-21011",
+  "name": "管理员分配后进入本人待办并发起人工外呼时序",
+  "status": "designed_for_analysis",
+  "participants": [
+    {
+      "id": "seat",
+      "name": "本轮本人坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "原坐席工作台",
+      "kind": "system"
+    },
+    {
+      "id": "work",
+      "name": "分派与本人作业处理",
+      "kind": "system"
+    },
+    {
+      "id": "evaluate",
+      "name": "当前坐席资格核对",
+      "kind": "system"
+    },
+    {
+      "id": "meter",
+      "name": "排班、最终资格与日量",
+      "kind": "system"
+    },
+    {
+      "id": "phone",
+      "name": "原电话及事实核对",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "原操作核对",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "seat",
+      "to": "ui",
+      "message": "选择人工外呼上线，等待线索。",
+      "type": "request",
+      "api_id": null,
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "work",
+      "message": "核本人资格并确认人工模式与预外呼互斥。",
+      "type": "request",
+      "api_id": "API-21018",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "work",
+      "to": "ui",
+      "message": "返回已证当前作业方式。",
+      "type": "response",
+      "api_id": "API-21018",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "work",
+      "to": "evaluate",
+      "message": "按原任务核对当前租户、操作者权限及待分配状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "evaluate",
+      "message": "按原任务核对当前租户、操作者权限及待分配状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "step": 5,
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "evaluate",
+      "message": "按原任务核对当前租户、操作者权限及待分配状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "step": 6,
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "evaluate",
+      "message": "在受信有权范围确定需核对的准确坐席，随后读取当日班表。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "step": 7,
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "meter",
+      "message": "按准确坐席读取当日所在月份的班次及日期修订依据。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 8,
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "from": "meter",
+      "to": "evaluate",
+      "message": "返回当日班次、休息、明确未配置或读取未知，分别处理。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 9,
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "meter",
+      "message": "对班表和原作业资格可用候选，核真正新增或同日保留计数的资格。",
+      "type": "request",
+      "api_id": "API-21011",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 10,
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "from": "meter",
+      "to": "evaluate",
+      "message": "返回可尝试、受限或待核，候选判断不预留容量。",
+      "type": "response",
+      "api_id": "API-21011",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 11,
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 12,
+      "from": "evaluate",
+      "to": "work",
+      "message": "返回合格目标及当前评估依据。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 13,
+      "from": "work",
+      "to": "work",
+      "message": "以同次意图和候选依据提交分派，最终重核当前任务及目标。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 14,
+      "from": "work",
+      "to": "meter",
+      "message": "在最终准入及原业务结果一致边界核本次新承接。",
+      "type": "request",
+      "api_id": "API-21012",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 15,
+      "from": "meter",
+      "to": "work",
+      "message": "返回有据分派成功和准确原承接上下文。",
+      "type": "response",
+      "api_id": "API-21012",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 16,
+      "from": "work",
+      "to": "meter",
+      "message": "核同次初始承接事实，登记或核对原有效日量。",
+      "type": "request",
+      "api_id": "API-21013",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 17,
+      "from": "meter",
+      "to": "work",
+      "message": "返回一次有效 N 或应保留的分类及独立计量状态。",
+      "type": "response",
+      "api_id": "API-21013",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 18,
+      "from": "work",
+      "to": "work",
+      "message": "本次分派返回准确归属、承接事实和原请求结果。",
+      "type": "response",
+      "api_id": "API-21032",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 19,
+      "from": "ui",
+      "to": "work",
+      "message": "按当前本人坐席读取有权待办。",
+      "type": "request",
+      "api_id": "API-21019",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 20,
+      "from": "work",
+      "to": "ui",
+      "message": "只展示已经成功分给本人的事项及有据线索状态。",
+      "type": "response",
+      "api_id": "API-21019",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 21,
+      "from": "seat",
+      "to": "ui",
+      "message": "从本条待办点击人工拨号。",
+      "type": "request",
+      "api_id": null,
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 22,
+      "from": "ui",
+      "to": "phone",
+      "message": "新轮次发起前复核当前任务、有效计划、适用次数及电话联系条件。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21020",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 23,
+      "from": "phone",
+      "to": "ui",
+      "message": "返回有据受理或排队引用，实际开始仍待真实事实。",
+      "type": "response",
+      "api_id": "API-21020",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 24,
+      "from": "ui",
+      "to": "seat",
+      "message": "显示原待办和本次拨号状态，打开与点击均不增加完成跟进次数。",
+      "type": "response",
+      "api_id": null,
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "path_id": "PATH-21011-MAIN"
+    },
+    {
+      "step": 25,
+      "from": "ui",
+      "to": "work",
+      "message": "核当前本人及切换意图。",
+      "type": "request",
+      "api_id": "API-21018",
+      "condition": "本人无作业资格或已在预外呼模式。",
+      "path_id": "PATH-21011-MODE"
+    },
+    {
+      "step": 26,
+      "from": "work",
+      "to": "ui",
+      "message": "返回拒绝或待核，保留已证作业方式。",
+      "type": "response",
+      "api_id": "API-21018",
+      "condition": "本人无作业资格或已在预外呼模式。",
+      "path_id": "PATH-21011-MODE"
+    },
+    {
+      "step": 27,
+      "from": "ui",
+      "to": "seat",
+      "message": "显示准确原因。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本人无作业资格或已在预外呼模式。",
+      "path_id": "PATH-21011-MODE"
+    },
+    {
+      "step": 28,
+      "from": "work",
+      "to": "result",
+      "message": "以可信原请求或源事实及准确对象核结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "本次核对已知原分派或电话事实。",
+      "path_id": "PATH-21011-OLD"
+    },
+    {
+      "step": 29,
+      "from": "result",
+      "to": "work",
+      "message": "原业务结果、当时计量和当前可见性分别返回。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "本次核对已知原分派或电话事实。",
+      "path_id": "PATH-21011-OLD"
+    },
+    {
+      "step": 30,
+      "from": "work",
+      "to": "work",
+      "message": "旧成功事实按原上下文计量，当前新资格不成为重发原业务的理由。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次核对已知原分派或电话事实。",
+      "path_id": "PATH-21011-OLD"
+    },
+    {
+      "step": 31,
+      "from": "work",
+      "to": "result",
+      "message": "核同次分派及当前可见结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "识别为原分派的重复提交或结果核对。",
+      "path_id": "PATH-21011-REPLAY"
+    },
+    {
+      "step": 32,
+      "from": "result",
+      "to": "work",
+      "message": "返回原明确结果或待核状态，保留准确归属和原计量。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "识别为原分派的重复提交或结果核对。",
+      "path_id": "PATH-21011-REPLAY"
+    },
+    {
+      "step": 33,
+      "from": "work",
+      "to": "evaluate",
+      "message": "核全局条件后读取班表及适用资格，缺配和未知分别处理。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "无可用坐席、满额或必要依据待核时，保留待分配。",
+      "path_id": "PATH-21011-ASSIGN-DENY"
+    },
+    {
+      "step": 34,
+      "from": "evaluate",
+      "to": "work",
+      "message": "返回待配置、人工接续、无可用、满额或数据待核原因。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "无可用坐席、满额或必要依据待核时，保留待分配。",
+      "path_id": "PATH-21011-ASSIGN-DENY"
+    },
+    {
+      "step": 35,
+      "from": "work",
+      "to": "work",
+      "message": "确认尚无有效分派时沿 SEQ-21023 保持原任务等待和恢复检查。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "无可用坐席、满额或必要依据待核时，保留待分配。",
+      "path_id": "PATH-21011-ASSIGN-DENY"
+    },
+    {
+      "step": 36,
+      "from": "work",
+      "to": "work",
+      "message": "核同次原意图及本次尝试结果。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "本次新分派已证失败。",
+      "path_id": "PATH-21011-ASSIGN-FAIL"
+    },
+    {
+      "step": 37,
+      "from": "work",
+      "to": "work",
+      "message": "返回已证失败和当前任务状态。",
+      "type": "response",
+      "api_id": "API-21032",
+      "condition": "本次新分派已证失败。",
+      "path_id": "PATH-21011-ASSIGN-FAIL"
+    },
+    {
+      "step": 38,
+      "from": "ui",
+      "to": "seat",
+      "message": "有权时显示失败原因，尚无新承接时不出现本人新待办。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次新分派已证失败。",
+      "path_id": "PATH-21011-ASSIGN-FAIL"
+    },
+    {
+      "step": 39,
+      "from": "work",
+      "to": "work",
+      "message": "保留已发同次请求及原任务，观测结果待核。",
+      "type": "timeout",
+      "api_id": null,
+      "condition": "新分派请求尚无明确结果。",
+      "path_id": "PATH-21011-ASSIGN-WAIT"
+    },
+    {
+      "step": 40,
+      "from": "work",
+      "to": "result",
+      "message": "沿完整原请求核分派结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "新分派请求尚无明确结果。",
+      "path_id": "PATH-21011-ASSIGN-WAIT"
+    },
+    {
+      "step": 41,
+      "from": "result",
+      "to": "work",
+      "message": "原成功、失败或继续待核分别表达。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "新分派请求尚无明确结果。",
+      "path_id": "PATH-21011-ASSIGN-WAIT"
+    },
+    {
+      "step": 42,
+      "from": "ui",
+      "to": "phone",
+      "message": "对本次新拨号核原资格、联系限制及同号有效安排。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21020",
+      "condition": "本人已有待办，但同号占用或电话联系条件不允许新呼出。",
+      "path_id": "PATH-21011-CONTACT"
+    },
+    {
+      "step": 43,
+      "from": "phone",
+      "to": "ui",
+      "message": "返回等待、拒绝或待核原因，原分派和计量各自保留。",
+      "type": "response",
+      "api_id": "API-21020",
+      "condition": "本人已有待办，但同号占用或电话联系条件不允许新呼出。",
+      "path_id": "PATH-21011-CONTACT"
+    },
+    {
+      "step": 44,
+      "from": "ui",
+      "to": "phone",
+      "message": "提交有权同次人工拨号意图。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21020",
+      "condition": "同次拨号明确失败且无已证实际执行。",
+      "path_id": "PATH-21011-PHONE-FAIL"
+    },
+    {
+      "step": 45,
+      "from": "phone",
+      "to": "ui",
+      "message": "返回可证失败及原操作依据。",
+      "type": "response",
+      "api_id": "API-21020",
+      "condition": "同次拨号明确失败且无已证实际执行。",
+      "path_id": "PATH-21011-PHONE-FAIL"
+    },
+    {
+      "step": 46,
+      "from": "ui",
+      "to": "seat",
+      "message": "保留待办及实际失败原因。",
+      "type": "response",
+      "api_id": null,
+      "condition": "同次拨号明确失败且无已证实际执行。",
+      "path_id": "PATH-21011-PHONE-FAIL"
+    },
+    {
+      "step": 47,
+      "from": "ui",
+      "to": "ui",
+      "message": "未获可确认回包时保留同次电话请求。",
+      "type": "timeout",
+      "api_id": null,
+      "condition": "尚未确认电话结果或实际执行状态。",
+      "path_id": "PATH-21011-PHONE-WAIT"
+    },
+    {
+      "step": 48,
+      "from": "ui",
+      "to": "result",
+      "message": "核准确原电话请求及当前可见状态。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "尚未确认电话结果或实际执行状态。",
+      "path_id": "PATH-21011-PHONE-WAIT"
+    },
+    {
+      "step": 49,
+      "from": "result",
+      "to": "ui",
+      "message": "返回原结果或继续待核。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "尚未确认电话结果或实际执行状态。",
+      "path_id": "PATH-21011-PHONE-WAIT"
+    },
+    {
+      "step": 50,
+      "from": "work",
+      "to": "phone",
+      "message": "核准确本人、事项/实际轮次和电话发生事实。",
+      "type": "request",
+      "api_id": "API-21021",
+      "condition": "取得本次人工实际执行的可信来源。",
+      "path_id": "PATH-21011-FACT"
+    },
+    {
+      "step": 51,
+      "from": "phone",
+      "to": "work",
+      "message": "返回可信实际开始或依据待核。",
+      "type": "response",
+      "api_id": "API-21021",
+      "condition": "取得本次人工实际执行的可信来源。",
+      "path_id": "PATH-21011-FACT"
+    },
+    {
+      "step": 52,
+      "from": "work",
+      "to": "work",
+      "message": "原有效 N/C 保留，原事项继续事实沿 SEQ-21008；话后正式归档另处理完成跟进次数。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "取得本次人工实际执行的可信来源。",
+      "path_id": "PATH-21011-FACT"
+    },
+    {
+      "from": "ui",
+      "to": "work",
+      "message": "读取当前有权本人待办和该事项的准确状态。",
+      "api_id": "API-21019",
+      "type": "request",
+      "step": 53,
+      "path_id": "PATH-21011-EXISTING-TODO",
+      "condition": "本条事项已经有据分给本人，本次只发起适用拨号意图。"
+    },
+    {
+      "from": "work",
+      "to": "ui",
+      "message": "返回已有承接及当前可办理依据。",
+      "api_id": "API-21019",
+      "type": "response",
+      "step": 54,
+      "path_id": "PATH-21011-EXISTING-TODO",
+      "condition": "本条事项已经有据分给本人，本次只发起适用拨号意图。"
+    },
+    {
+      "from": "seat",
+      "to": "ui",
+      "message": "在原待办点击拨号。",
+      "api_id": null,
+      "type": "request",
+      "step": 55,
+      "path_id": "PATH-21011-EXISTING-TODO",
+      "condition": "本条事项已经有据分给本人，本次只发起适用拨号意图。"
+    },
+    {
+      "from": "ui",
+      "to": "phone",
+      "message": "核本轮状态、计划、人培次数及联系限制后办理同次拨号。该原业务请求不记录或切换策略。",
+      "api_id": "API-21020",
+      "type": "request",
+      "step": 56,
+      "path_id": "PATH-21011-EXISTING-TODO",
+      "condition": "本条事项已经有据分给本人，本次只发起适用拨号意图。"
+    },
+    {
+      "from": "phone",
+      "to": "ui",
+      "message": "返回本次电话意图的明确状态及原引用。",
+      "api_id": "API-21020",
+      "type": "response",
+      "step": 57,
+      "path_id": "PATH-21011-EXISTING-TODO",
+      "condition": "本条事项已经有据分给本人，本次只发起适用拨号意图。"
+    },
+    {
+      "from": "ui",
+      "to": "seat",
+      "message": "展示本次电话状态，真实开始和回访完成按各自事实记录。",
+      "api_id": null,
+      "type": "response",
+      "step": 58,
+      "path_id": "PATH-21011-EXISTING-TODO",
+      "condition": "本条事项已经有据分给本人，本次只发起适用拨号意图。"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21011-MAIN",
+      "name": "管理员分配成功后本人办理",
+      "kind": "main",
+      "condition": "人工模式有效、任务及候选可核，本次分派成功后本人发起新拨号。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21011-MODE",
+      "name": "本人模式或资格不满足",
+      "kind": "alternative",
+      "condition": "本人无作业资格或已在预外呼模式。",
+      "message_steps": [
+        25,
+        26,
+        27
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-MODE"
+      ]
+    },
+    {
+      "id": "PATH-21011-OLD",
+      "name": "原事实或旧结果核对",
+      "kind": "alternative",
+      "condition": "本次核对已知原分派或电话事实。",
+      "message_steps": [
+        28,
+        29,
+        30
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-OLD"
+      ]
+    },
+    {
+      "id": "PATH-21011-REPLAY",
+      "name": "同次分派已有结果",
+      "kind": "alternative",
+      "condition": "识别为原分派的重复提交或结果核对。",
+      "message_steps": [
+        31,
+        32
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-ASSIGN-REPLAY",
+        "ALT-21011-ASSIGN-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21011-ASSIGN-DENY",
+      "name": "分派条件尚未满足",
+      "kind": "alternative",
+      "condition": "无可用坐席、满额或必要依据待核时，保留待分配。",
+      "message_steps": [
+        33,
+        34,
+        35
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-ASSIGN-DENY"
+      ]
+    },
+    {
+      "id": "PATH-21011-ASSIGN-FAIL",
+      "name": "分派明确失败",
+      "kind": "alternative",
+      "condition": "本次新分派已证失败。",
+      "message_steps": [
+        36,
+        37,
+        38
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-ASSIGN-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21011-ASSIGN-WAIT",
+      "name": "分派结果未知",
+      "kind": "alternative",
+      "condition": "新分派请求尚无明确结果。",
+      "message_steps": [
+        39,
+        40,
+        41
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-ASSIGN-WAIT"
+      ]
+    },
+    {
+      "id": "PATH-21011-CONTACT",
+      "name": "实际起呼条件未满足",
+      "kind": "alternative",
+      "condition": "本人已有待办，但同号占用或电话联系条件不允许新呼出。",
+      "message_steps": [
+        42,
+        43
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-SAME-NUMBER",
+        "ALT-21011-DIAL-DENY"
+      ]
+    },
+    {
+      "id": "PATH-21011-PHONE-FAIL",
+      "name": "拨号明确失败",
+      "kind": "alternative",
+      "condition": "同次拨号明确失败且无已证实际执行。",
+      "message_steps": [
+        44,
+        45,
+        46
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-DIAL-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21011-PHONE-WAIT",
+      "name": "拨号结果待核",
+      "kind": "alternative",
+      "condition": "尚未确认电话结果或实际执行状态。",
+      "message_steps": [
+        47,
+        48,
+        49
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-DIAL-WAIT"
+      ]
+    },
+    {
+      "id": "PATH-21011-FACT",
+      "name": "实际拨出事实核验",
+      "kind": "alternative",
+      "condition": "取得本次人工实际执行的可信来源。",
+      "message_steps": [
+        50,
+        51,
+        52
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21011-DIAL-FACT"
+      ]
+    },
+    {
+      "id": "PATH-21011-EXISTING-TODO",
+      "name": "从已分配的本人待办直接发起本轮拨号",
+      "kind": "alternative",
+      "condition": "本条事项已经有据分给本人，本次只发起适用拨号意图。",
+      "message_steps": [
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "source_alternate_flow_ids": []
+    }
+  ],
+  "source_refs": [
+    "scenarios/SC-21011.json",
+    "memory/business-rules.json",
+    "memory/nurture-strategy-definition.json",
+    "runtime/g2-strategy-decisions-confirmation-20261109.json"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21007",
+    "SEQ-21008",
+    "SEQ-21013",
+    "SEQ-21019",
+    "SEQ-21023"
+  ],
+  "notes": [
+    "路径按条件选择或接续同次处理，表中不同路径不是依次重做同一业务。",
+    "参与方表示业务责任，API 为 G2 确认的待开发逻辑合同；物理协议和电话通道映射沿问题台账核验。",
+    "旧请求与真实已发生事实沿原引用核对，读取权仅裁剪展示，不以当前新写条件重新执行过去业务。",
+    "有权人工分配在原入口沿 SEQ-21023 使用同一最终资格责任。",
+    "当前任务与坐席资格满足后才读取班表候选，同号保护用于实际新呼出；已有分派与计量保持其真实结果。",
+    "已有本人待办发起拨号与新分派分别阅读，避免将每次拨号解释成新的承接。",
+    "本轮只补G2合同允许的策略上下文传递，不把分配、等待、响铃或接听自动定为策略采用时点。",
+    "本序列不调用API-21041；采用由原任务责任在已明确业务规则下独立记录。",
+    "普通业务和DIRECT适用范围仍按原边界，不能为填充策略数据先造培育任务或流程节点。",
+    "分配和电话职责消费已明确方式与资源。只读查看不调用API-21041，普通原业务不被补造培育前置。",
+    "需培育的人工新准备必须有原任务实际采用依据，配置保存不是执行许可；普通原业务不新增培育前置。"
+  ],
+  "source_story_ids": [
+    "US-21015"
+  ],
+  "source_acceptance_ids": [
+    "AC-21046",
+    "AC-21047",
+    "AC-21049",
+    "AC-21072",
+    "AC-21078"
+  ],
+  "interface_basis_fingerprint": "9d763e6454d72b0624c68b0f927a6f5bac98da542574adc3fdb22f3820da8bf8",
+  "source_scenario_sha256": "f90f7d6083f814bb4ca5a7dc182260a692f232e2be52cdd2d95b5d006a20d76f",
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "直接办理的具体策略维护入口仍待细化；已采纳的节点准备执行时采用不再重复列为待定。"
+  },
+  "current_definition_ref": "memory/nurture-strategy-definition.json"
+}

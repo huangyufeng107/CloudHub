@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-063",
+  "scenario_id": "SC-063",
+  "name": "向同品牌租户逐目标移交时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "发送租户的智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "接收租户的智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "区分普通内部和接入直发。普通内部核对绑定数量方式及坐席实际选择：总部限同品牌可用门店，门店仅可单发同品牌总部。1 发 1 恰选一个，1 发多至少两个且去重。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "接入直发按清洗后意向门店编码唯一匹配本系统同品牌可用门店租户，复核发送方的角色权限，固定一店。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入直发采用本系统门店租户"
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿原来件、任务、轮次和版本办理。审核开启须负责坐席提交并经本租户管理员通过；免审直发按已有效配置模拟。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "拒绝数量不足、重复、不同品牌、越权或不可用目标并保留原处理原因。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "目标不足、重复、不在同品牌范围、越权或不可用"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "发送前按原任务、原轮次、绑定版本、原次办理状态和每个目标的范围、数量及可用性复核。同一原请求和实际目标复用已有记录。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "未满足下发资格时暂停本次移交，保留原任务。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原任务尚不具备下发资格"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按实际接收租户分别登记系统内移交，给每个目标保留下发记录及原请求关联，追溯原任务、轮次和版本。此时接收方可从 SEQ-064 核对本租户移交。",
+      "type": "event",
+      "api_id": null,
+      "condition": "原次发送资格与各目标校验通过"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "向发送方回显本实际目标独立接收流水，以及已建立时的接收方任务编号。接收及建任务使用 SEQ-064 的本租户证据。",
+      "type": "event",
+      "api_id": null,
+      "condition": "该实际目标已登记本租户接收流水"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    5,
+    7,
+    8
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "原任务尚不具备下发资格",
+      "after_main_step": 5,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "接入直发采用本系统门店租户",
+      "after_main_step": 1,
+      "message_steps": [
+        2,
+        3
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "已解析固定门店且已取得适用的确认或自动发送资格",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "目标不足、重复、不在同品牌范围、越权或不可用",
+      "after_main_step": 1,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-208",
+    "AC-209",
+    "AC-210",
+    "AC-255",
+    "AC-256"
+  ],
+  "open_issue_ids": [
+    "ISSUE-014"
+  ],
+  "notes": "本方同品牌跨租户办理给每个实际接收目标保留独立流水。发送事实、接收流水与接收租户另建培育任务分别追溯。权威目录及真实接收依据待核。",
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118"
+  ]
+}

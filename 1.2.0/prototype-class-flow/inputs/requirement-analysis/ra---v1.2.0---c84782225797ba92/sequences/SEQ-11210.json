@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11210",
+  "scenario_id": "SC-11210",
+  "name": "租户内分配业务记录至坐席或任务时序",
+  "status": "working_revision_pending_gate_review",
+  "participants": [
+    {
+      "id": "user",
+      "name": "本租户具备分配权限的人员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云外呼平台交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "本方租户内执行分配",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "本方配置、记录及操作状态存储",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "进入本次办理，选择本次对象及操作意图",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "请求本次有权操作上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "读取有权记录当前负责租户、模板版本与节点，以及本租户合规坐席/任务资源",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回有权上下文与当前版本，或无权/不存在/读取失败",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 4
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回可办理内容和当前版本；失败则给出明确原因",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 5
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次上下文或失败反馈；不以加载失败冒充空数据",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 6
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "提交前取消本次办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "人员取消分支",
+      "step": 7
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "结束本次办理，不提交变更",
+      "type": "response",
+      "api_id": null,
+      "condition": "取消分支，与确认提交互斥",
+      "step": 8
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "在允许分配的节点选择本租户坐席或任务并确认；只安排执行责任",
+      "type": "request",
+      "api_id": null,
+      "condition": "上下文已取得且人员确认提交",
+      "step": 9
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交本次完整办理意图及原版本/同次请求关联；正式字段由工程定义",
+      "type": "request",
+      "api_id": null,
+      "condition": "确认提交",
+      "step": 10
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "重核本租户资格、当前归属/节点、资源与方式适用、原执行状态；禁止重复并行安排及加入即会自动起呼的运行任务",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交时重新核对，不只信任前端上下文",
+      "step": 11
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回当前资格、版本/状态校验及同次请求既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 12
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝无权、校验不符或结果待核的新办理，说明具体原因",
+      "type": "response",
+      "api_id": null,
+      "condition": "校验失败/同次结果尚待核；不进入提交分支",
+      "step": 13
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "保存本次本租户分配和轨迹，负责租户与模板指针不变；不启动任务、不呼叫",
+      "type": "request",
+      "api_id": null,
+      "condition": "资格、版本及所选动作条件满足；同次尚未办理",
+      "step": 14
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回本次明确保存结果，或明确失败、结果待核；同次重复只返回既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 15
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对同次实际办理结果，禁止通过新请求重复办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "响应丢失或结果待核；属于本次必要核对",
+      "step": 16
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回同次已成功/未成功/仍待核的实际状态",
+      "type": "response",
+      "api_id": null,
+      "condition": "核对分支",
+      "step": 17
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回分配结果与待人员启动状态；跨租户需求须另走合法转交节点",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次结果明确成功，包括重复请求核对为既有成功",
+      "step": 18
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回明确失败或仍待核，不宣称新状态已生效",
+      "type": "response",
+      "api_id": null,
+      "condition": "明确失败或核对后仍未知，与成功分支互斥",
+      "step": 19
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次实际结果及允许的后续入口；后续业务仍由人员另次发起",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 20
+    }
+  ],
+  "source_story_ids": [
+    "US-11209"
+  ],
+  "source_acceptance_ids": [
+    "AC-11228",
+    "AC-11229"
+  ],
+  "source_refs": [
+    "scenarios/SC-11210.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234",
+    "inputs/source-index.json#SRC-238"
+  ],
+  "notes": [
+    "SRC-221为本轮G2实际确认；产品逻辑与内部责任拆分不等于真实服务、端点或生产接口已验证。",
+    "本方内部消息api_id为null；not_required能力不画成外部调用。真实执行映射与排他合同仍partial/missing，按已接受研发补证安排发布前验证。",
+    "各消息condition表达互斥或条件性路径，不将所有消息理解为一次必经的无条件顺序；不虚构自动重试、恢复端点或供应商字段。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "待指派门店不等于坐席/任务未分配；本租户执行责任分配不能填写客户意向、选择跨租户门店或绕过总部下发准入。",
+    "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。",
+    "SRC-238承接：业务管理统一一级菜单；分类、自定义字段与取数接口字典在同一业务分类入口；保留导入与分配及批次详情→业务数据→记录详情链。原分类展示归东风日产，存量不初始化模板。"
+  ],
+  "open_issue_ids": []
+}

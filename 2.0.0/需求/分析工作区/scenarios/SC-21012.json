@@ -1,0 +1,716 @@
+{
+  "id": "SC-21012",
+  "name": "成功接听预外呼并承接事项",
+  "file": "scenarios/SC-21012.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21015"
+  ],
+  "primary_story_ids": [
+    "US-21015"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "domain": "坐席作业",
+  "trigger": "以预外呼上线后获系统分配电话",
+  "expected_result": "符合条件的坐席经预外呼任务接入，本人成功接听即承接并开始办理，随后出现对应待办。",
+  "reuse_scenario_ids": [
+    "SC-21007",
+    "SC-21008",
+    "SC-21023"
+  ],
+  "priority_basis": "建议列入合并主线，待本轮G1确认。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "flow_analysis_status": "structured_business_flow",
+  "actors": [
+    "预外呼坐席",
+    "原预外呼电话分配责任",
+    "云呼叫系统"
+  ],
+  "business_goal": "以实际本人成功接听衔接预外呼承接、办理开始与本人待办。",
+  "source_acceptance_ids": [
+    "AC-21046",
+    "AC-21048",
+    "AC-21049",
+    "AC-21072",
+    "AC-21078"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21012",
+    "inputs/source-index.json#SRC-21015",
+    "inputs/source-index.json#SRC-21016",
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21024",
+    "inputs/source-index.json#SRC-21025",
+    "inputs/source-index.json#SRC-21041"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21002",
+    "US-21010",
+    "US-21011",
+    "US-21013"
+  ],
+  "issue_ids": [
+    "ISSUE-21008",
+    "ISSUE-21009",
+    "ISSUE-21010"
+  ],
+  "preconditions": [
+    "本人坐席和作业资格已证，模式互斥。",
+    "原来话、准确线索和实际本人接听需有据。",
+    "新承接与原成功事实的处理条件分别核验。"
+  ],
+  "postconditions": [
+    "本人真实成功接听时才承接、开始并出现该席有权待办。",
+    "新增仅N一次，保留原N/C分类；当前无读权不改变后台有据事实。"
+  ],
+  "acceptance_points": [
+    "AC-21046: 同一坐席同一时刻只能上线预外呼或人工外呼中的一种。",
+    "AC-21048: 预外呼上线后等待电话接入，本人成功接听时承接并开始本次办理，本人待办随即出现关联记录。",
+    "AC-21049: 培育线索进入本人待办时携带线索状态。",
+    "人工外呼分派成功后进入本人待办，预外呼仍以本人成功接听为承接及待办生成依据。",
+    "各业务共用当日额度及保底规则，具体排序组合和预外呼调度继续细化。",
+    "AC-21078: 需派给坐席的新任务进入待分配队列，由有权管理员从原入口选择并提交合格坐席。",
+    "原任务身份保持。仅授权管理员提交并确认有效承接时才计新增。"
+  ],
+  "key_variants": [
+    "响铃、分配、客户接通和接听操作不等同本人成功接听。",
+    "一次接听可同时证明承接和开始；已N不再C。",
+    "来源状态未知保留有据承接和计量，不猜补。",
+    "流转到预外呼后由任务安排电话，接听前的候选分派与本人承接分别记录。",
+    "DCC 来源细节与 2.1 融合建议沿  细化。",
+    "需坐席承接的来件进入待分配。无人可接时保留原任务。",
+    "有权管理员从当前租户的待分配任务中选择可接坐席，核排班、作业模式和接收量。",
+    "先满足任务分配条件，再从本租户当日排班表读取可用坐席，随后核模式、资格及接收量并选择。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "成功接听与准确本人待办、承接及开始衔接"
+    }
+  ],
+  "boundaries": [
+    "原电话分配按现有业务权限，具体调度和真实接听事件留S4核对。",
+    "电话调度继续走预外呼任务，候选和响铃均在真实接听前。",
+    "本轮提取配置能力及其业务含义。指标口径、并列次序、保底组合和预外呼调度映射仍需在后续流程核清。",
+    "当前任务与坐席资格统一覆盖本租户全部业务与坐席，实际分派沿每项业务和坐席的权限与资格，日量跨业务合计。"
+  ],
+  "ui_bearing": "原预外呼接入、本人待办及准确本轮线索状态。",
+  "responsibility_note": "电话分配及接听为目标业务责任。接口、事件来源和准入时点仍待证。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "预外呼坐席",
+      "action": "选择预外呼上线后等待电话接入。",
+      "system_response": "核当前本人及互斥模式，上线不生成待办或新增。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21018",
+        "BR-21020",
+        "BR-21021"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云呼叫系统",
+      "action": "核准确任务及原请求，判断本租户当前全局分配前置条件。",
+      "system_response": "已有或待核结果沿原操作处理。",
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21018",
+        "BR-21026",
+        "BR-21032"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "云呼叫系统",
+      "action": "从本租户当日排班表读取当前时段可用坐席，再核模式、作业资格和可新增量。",
+      "system_response": "在班表候选中由有权管理员选择合格坐席；正常无候选保留等待原因，读取未知待核，明确缺配沿既有规则。",
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21018",
+        "BR-21032"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "原预外呼电话分配责任",
+      "action": "按原安排分配准确来话。",
+      "system_response": "携本次线索和电话上下文。分配、响铃或客户侧接通尚未形成该席本人待办、开始或N。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21019",
+        "BR-21021"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "预外呼坐席",
+      "action": "对本次来话提出接听。",
+      "system_response": "接听点击仅为操作意图，等待原事实确认。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21021"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云呼叫系统",
+      "action": "核本人实际成功接听、准确线索、事项、原操作及真实业务日。",
+      "system_response": "确证实际接听才承接及开始；失败、未接听、其他席接听或未知不作本席成功。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21016",
+        "BR-21017",
+        "BR-21019",
+        "BR-21021"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "云呼叫系统",
+      "action": "确认该席承接及实际开始，生成本轮本人待办。",
+      "system_response": "真正新增只记一次有效N，既有N/C保持，旧事项首次实际继续沿SC-21008核C，同次已N不再计C。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21021"
+      ]
+    },
+    {
+      "step": 8,
+      "actor": "云呼叫系统",
+      "action": "按当前读取权显示本人本轮待办和对应培育线索状态。",
+      "system_response": "未知来源状态标待核，不用同号状态补值。原跟进人与本轮实际接听分别保存。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21019",
+        "BR-21021",
+        "BR-21022"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21012-OLD",
+      "path_id": "ALT-21012-OLD",
+      "condition": "原已发生接听事实到达或原结果需核对。",
+      "steps": [
+        "沿原操作、准确身份、事项和真实业务日核验。已证则按原事实保留承接、开始和原分类，证据不足待核。",
+        "不重审当前模式、排班、额度或新写权；只按当前读权显示。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018",
+        "BR-21021"
+      ]
+    },
+    {
+      "id": "ALT-21012-MODE",
+      "path_id": "ALT-21012-MODE",
+      "condition": "本人资格不满足或已在人工外呼模式。",
+      "steps": [
+        "反馈资格或模式冲突，保留原已发生事实。",
+        "本次不另开预外呼模式。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21020"
+      ]
+    },
+    {
+      "id": "ALT-21012-ADMISSION",
+      "path_id": "ALT-21012-ADMISSION",
+      "condition": "当前尚未承接的新安排不通过或必要依据未知。",
+      "steps": [
+        "无人可接和数据未知分别保留对应原因；待派任务与通道已受理排队的边界继续核对。",
+        "确认尚无有效安排时进入相应等待或人工接续；已有受理/结果待核先核原执行，真实接听仍按原上下文登记。",
+        "确认原任务尚未有效分派且无已受理/未核执行时，无可用坐席及全部满额的等待和恢复评估沿 SC-21023。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21017",
+        "BR-21018",
+        "BR-21021",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21012-RINGING",
+      "path_id": "ALT-21012-RINGING",
+      "condition": "暂无来话，或仅电话分配/响铃但本席尚未接听。",
+      "steps": [
+        "继续等待原接入，不按候选席或响铃给本人建待办。",
+        "不新增N/C或开始事实。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21021"
+      ]
+    },
+    {
+      "id": "ALT-21012-MISSED",
+      "path_id": "ALT-21012-MISSED",
+      "condition": "确证该席未成功接听、接入失败或实际接听人另有其人。",
+      "steps": [
+        "记录可证电话结果，分开客户接通与实际坐席接听。",
+        "当前席无该次个人待办或新增。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21017",
+        "BR-21021"
+      ]
+    },
+    {
+      "id": "ALT-21012-UNKNOWN",
+      "path_id": "ALT-21012-UNKNOWN",
+      "condition": "实际接听结果、准确身份或真实时点不能确认。",
+      "steps": [
+        "保同次请求待核。点击、响铃和客户侧接通不替代本人成功接听。",
+        "未证开始、承接和个人待办均不冒增。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21021"
+      ]
+    },
+    {
+      "id": "ALT-21012-VISIBILITY",
+      "path_id": "ALT-21012-VISIBILITY",
+      "condition": "原接听事实已证但当前读权不具备或未知。",
+      "steps": [
+        "保留原已证接听、承接和按原日的计量。",
+        "按当前可见范围裁剪，不泄露本人待办之外明细。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21016",
+        "BR-21017",
+        "BR-21021"
+      ]
+    }
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "seat",
+        "name": "预外呼坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "route",
+        "name": "原预外呼电话分配责任",
+        "kind": "system"
+      },
+      {
+        "id": "system",
+        "name": "云呼叫系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "system",
+        "type": "start",
+        "order": 1,
+        "label": "以预外呼上线后获系统分配电话"
+      },
+      {
+        "id": "D0",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 2,
+        "label": "新电话安排或原事实核对"
+      },
+      {
+        "id": "M1",
+        "lane_id": "seat",
+        "type": "action",
+        "order": 3,
+        "label": "选择预外呼上线后等待电话接入。",
+        "step_ref": 1
+      },
+      {
+        "id": "D1",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 4,
+        "label": "当前是否可用本人预外呼模式"
+      },
+      {
+        "id": "M2",
+        "lane_id": "system",
+        "type": "action",
+        "order": 5,
+        "label": "核准确任务及原请求，判断本租户当前全局分配前置条件。",
+        "step_ref": 2
+      },
+      {
+        "id": "D2",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 6,
+        "label": "尚未承接的新安排是否允许"
+      },
+      {
+        "id": "M3",
+        "lane_id": "route",
+        "type": "action",
+        "order": 9,
+        "label": "按原安排分配准确来话。",
+        "step_ref": 4
+      },
+      {
+        "id": "D3",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 10,
+        "label": "本席是否已有来话并选择接听"
+      },
+      {
+        "id": "M4",
+        "lane_id": "seat",
+        "type": "action",
+        "order": 11,
+        "label": "对本次来话提出接听。",
+        "step_ref": 5
+      },
+      {
+        "id": "M5",
+        "lane_id": "system",
+        "type": "action",
+        "order": 12,
+        "label": "核本人实际成功接听、准确线索、事项、原操作及真实业务日。",
+        "step_ref": 6
+      },
+      {
+        "id": "D5",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 13,
+        "label": "本人成功接听及所需事实是否明确"
+      },
+      {
+        "id": "M6",
+        "lane_id": "system",
+        "type": "action",
+        "order": 14,
+        "label": "确认该席承接及实际开始，生成本轮本人待办。",
+        "step_ref": 7
+      },
+      {
+        "id": "D6",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 15,
+        "label": "当前是否有权展示原承接结果"
+      },
+      {
+        "id": "M7",
+        "lane_id": "system",
+        "type": "action",
+        "order": 16,
+        "label": "按当前读取权显示本人本轮待办和对应培育线索状态。",
+        "step_ref": 8
+      },
+      {
+        "id": "COMPLETE",
+        "lane_id": "system",
+        "type": "end",
+        "order": 17,
+        "label": "本人成功接听即承接并开始办理，本人待办出现对应记录。"
+      },
+      {
+        "id": "A-OLD",
+        "lane_id": "system",
+        "type": "action",
+        "order": 18,
+        "label": "沿原操作、准确身份、事项和真实业务日核验。已证则按原事实保留承接、开始和原分类，证据不足待核。"
+      },
+      {
+        "id": "E-OLD",
+        "lane_id": "system",
+        "type": "end",
+        "order": 19,
+        "label": "不重审当前模式、排班、额度或新写权；只按当前读权显示。"
+      },
+      {
+        "id": "A-MODE",
+        "lane_id": "system",
+        "type": "action",
+        "order": 20,
+        "label": "反馈资格或模式冲突，保留原已发生事实。"
+      },
+      {
+        "id": "E-MODE",
+        "lane_id": "system",
+        "type": "end",
+        "order": 21,
+        "label": "本次不另开预外呼模式。"
+      },
+      {
+        "id": "A-ADMISSION",
+        "lane_id": "system",
+        "type": "action",
+        "order": 22,
+        "label": "核缺配、时段、资格及原执行，按原因接续"
+      },
+      {
+        "id": "E-ADMISSION",
+        "lane_id": "system",
+        "type": "end",
+        "order": 23,
+        "label": "该新安排不形成已确认承接或待办。"
+      },
+      {
+        "id": "A-RINGING",
+        "lane_id": "system",
+        "type": "action",
+        "order": 24,
+        "label": "继续等待原接入，不按候选席或响铃给本人建待办。"
+      },
+      {
+        "id": "E-RINGING",
+        "lane_id": "system",
+        "type": "end",
+        "order": 25,
+        "label": "不新增N/C或开始事实。"
+      },
+      {
+        "id": "A-MISSED",
+        "lane_id": "system",
+        "type": "action",
+        "order": 26,
+        "label": "记录可证电话结果，分开客户接通与实际坐席接听。"
+      },
+      {
+        "id": "E-MISSED",
+        "lane_id": "system",
+        "type": "end",
+        "order": 27,
+        "label": "当前席无该次个人待办或新增。"
+      },
+      {
+        "id": "A-UNKNOWN",
+        "lane_id": "system",
+        "type": "action",
+        "order": 28,
+        "label": "保同次请求待核。点击、响铃和客户侧接通不替代本人成功接听。"
+      },
+      {
+        "id": "E-UNKNOWN",
+        "lane_id": "system",
+        "type": "end",
+        "order": 29,
+        "label": "未证开始、承接和个人待办均不冒增。"
+      },
+      {
+        "id": "A-VISIBILITY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 30,
+        "label": "保留原已证接听、承接和按原日的计量。"
+      },
+      {
+        "id": "E-VISIBILITY",
+        "lane_id": "system",
+        "type": "end",
+        "order": 31,
+        "label": "按当前可见范围裁剪，不泄露本人待办之外明细。"
+      },
+      {
+        "id": "M-ROSTER",
+        "lane_id": "system",
+        "type": "action",
+        "order": 7,
+        "label": "从当日排班表读取当前可用坐席并核资格",
+        "step_ref": 3
+      },
+      {
+        "id": "D-ROSTER",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 8,
+        "label": "班表候选及必要资格是否可用？"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "D0"
+      },
+      {
+        "from": "D0",
+        "to": "M1",
+        "label": "新预外呼接入"
+      },
+      {
+        "from": "D0",
+        "to": "A-OLD",
+        "label": "原已发生接听事实到达或原结果需核对。",
+        "path_id": "ALT-21012-OLD"
+      },
+      {
+        "from": "A-OLD",
+        "to": "E-OLD"
+      },
+      {
+        "from": "M1",
+        "to": "D1"
+      },
+      {
+        "from": "D1",
+        "to": "M2",
+        "label": "本人资格和模式互斥通过"
+      },
+      {
+        "from": "D1",
+        "to": "A-MODE",
+        "label": "本人资格不满足或已在人工外呼模式。",
+        "path_id": "ALT-21012-MODE"
+      },
+      {
+        "from": "A-MODE",
+        "to": "E-MODE"
+      },
+      {
+        "from": "M2",
+        "to": "D2"
+      },
+      {
+        "from": "D2",
+        "to": "M-ROSTER",
+        "label": "当前新任务满足分配前置条件"
+      },
+      {
+        "from": "D2",
+        "to": "A-ADMISSION",
+        "label": "当前尚未承接的新安排不通过或必要依据未知。",
+        "path_id": "ALT-21012-ADMISSION"
+      },
+      {
+        "from": "A-ADMISSION",
+        "to": "E-ADMISSION"
+      },
+      {
+        "from": "M3",
+        "to": "D3"
+      },
+      {
+        "from": "D3",
+        "to": "M4",
+        "label": "本席有准确来话且选择接听"
+      },
+      {
+        "from": "D3",
+        "to": "A-RINGING",
+        "label": "暂无来话，或仅电话分配/响铃但本席尚未接听。",
+        "path_id": "ALT-21012-RINGING"
+      },
+      {
+        "from": "A-RINGING",
+        "to": "E-RINGING"
+      },
+      {
+        "from": "M4",
+        "to": "M5"
+      },
+      {
+        "from": "M5",
+        "to": "D5"
+      },
+      {
+        "from": "D5",
+        "to": "M6",
+        "label": "确证本人接听、身份、原事项及时点"
+      },
+      {
+        "from": "D5",
+        "to": "A-MISSED",
+        "label": "确证该席未成功接听、接入失败或实际接听人另有其人。",
+        "path_id": "ALT-21012-MISSED"
+      },
+      {
+        "from": "A-MISSED",
+        "to": "E-MISSED"
+      },
+      {
+        "from": "D5",
+        "to": "A-UNKNOWN",
+        "label": "实际接听结果、准确身份或真实时点不能确认。",
+        "path_id": "ALT-21012-UNKNOWN"
+      },
+      {
+        "from": "A-UNKNOWN",
+        "to": "E-UNKNOWN"
+      },
+      {
+        "from": "M6",
+        "to": "D6"
+      },
+      {
+        "from": "D6",
+        "to": "M7",
+        "label": "当前有读取权"
+      },
+      {
+        "from": "D6",
+        "to": "A-VISIBILITY",
+        "label": "原接听事实已证但当前读权不具备或未知。",
+        "path_id": "ALT-21012-VISIBILITY"
+      },
+      {
+        "from": "A-VISIBILITY",
+        "to": "E-VISIBILITY"
+      },
+      {
+        "from": "M7",
+        "to": "COMPLETE"
+      },
+      {
+        "from": "M-ROSTER",
+        "to": "D-ROSTER"
+      },
+      {
+        "from": "D-ROSTER",
+        "to": "M3",
+        "label": "取得可用且有权的候选"
+      },
+      {
+        "from": "D-ROSTER",
+        "to": "A-ADMISSION",
+        "label": "无可用或读取/资格待核",
+        "path_id": "ALT-21012-ADMISSION"
+      }
+    ]
+  }
+}

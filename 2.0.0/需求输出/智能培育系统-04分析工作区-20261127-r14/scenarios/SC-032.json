@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-032",
+  "name": "整理并推送企微移交包",
+  "summary": "在原任务内整理关联回访，按本轮双 ID 推送或重推移交包，首次成功才开始计时。",
+  "actors": [
+    "本轮承接坐席",
+    "智能培育系统",
+    "企业微信"
+  ],
+  "trigger": "已确定本轮承接坐席且具备推送前提",
+  "preconditions": [
+    "已确定本轮承接坐席。原需查好友的分支已确认好友关系，或已明确非好友并从原轮确认已添加。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "整理原培育任务的关联回访记录及本轮承接关系。",
+      "rule_ids": [
+        "BR-045"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按原培育任务 ID 和本次企微回访 ID 组织移交包，保留原轮关联，并向企业微信推送。",
+      "rule_ids": [
+        "BR-045"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "企业微信",
+      "action": "提供可核对本次推送成功或失败的事实。",
+      "rule_ids": [
+        "BR-047"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "首次推送成功后登记跟进起点，进入待企微完成回包。",
+      "rule_ids": [
+        "BR-047"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 3,
+      "condition": "推送失败或尚无本轮推送成功事实",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原任务、原轮、企微回访 ID 和已选坐席，提供同轮重推。首次推送仍未成功时尚未开始跟进计时。"
+      ],
+      "rule_ids": [
+        "BR-047"
+      ],
+      "id": "ALT-01"
+    }
+  ],
+  "postconditions": [
+    "推送结果可按两个 ID 追溯，本轮计时只基于已确认成功的推送。"
+  ],
+  "acceptance_points": [
+    "AC-131 按原任务关联回访生成移交包，携带原培育任务 ID 及本轮企微回访记录 ID。原型由本轮承接坐席在培育工作台模拟推送。",
+    "AC-132 连续两轮企微时，新一轮复用合格坐席，而移交包以该新轮实际的回访记录 ID 识别。",
+    "AC-133 推送失败保留当前任务、轮次和企微回访编号，可重试。7 天计时从本轮首次推送成功时启动。"
+  ],
+  "acceptance_ids": [
+    "AC-131",
+    "AC-132",
+    "AC-133"
+  ],
+  "source_story_ids": [
+    "US-040"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-109",
+    "inputs/source-index.json#SRC-110"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "企业微信",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-03",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-03",
+        "type": "start",
+        "label": "已确定本轮承接坐席且具备推送前提",
+        "order": 1
+      },
+      {
+        "id": "N-REQUEST",
+        "lane_id": "L-03",
+        "type": "action",
+        "label": "在培育工作台发起本轮移交包推送。",
+        "order": 2
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "整理原培育任务的关联回访记录及本轮承接关系。",
+        "step_ref": 1,
+        "order": 3
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "按原培育任务 ID 和本次企微回访 ID 组织移交包，保留原轮关联，并向企业微信推送。",
+        "step_ref": 2,
+        "order": 4
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "label": "提供可核对本次推送成功或失败的事实。",
+        "step_ref": 3,
+        "order": 5
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "label": "是否已有可核对的本轮推送成功事实？",
+        "order": 6
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留原任务、原轮、企微回访 ID 和已选坐席，提供同轮重推。首次推送仍未成功时尚未开始跟进计时。",
+        "order": 7
+      },
+      {
+        "id": "N-RETRY-CHOICE",
+        "lane_id": "L-03",
+        "type": "decision",
+        "label": "是否从原轮提交重推？",
+        "order": 8
+      },
+      {
+        "id": "N-RETRY",
+        "lane_id": "L-03",
+        "type": "action",
+        "label": "从原轮重推同一移交包，保留双 ID 及已选坐席。",
+        "order": 9
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-03",
+        "type": "end",
+        "label": "保留原轮等待重推；首次推送成功前计时未开始。",
+        "order": 10
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "首次推送成功后登记跟进起点，进入待企微完成回包。",
+        "step_ref": 4,
+        "order": 11
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "沿 SC-033 等待并处理本轮进展或完成回包。",
+        "order": 12
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-REQUEST"
+      },
+      {
+        "from": "N-REQUEST",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "本轮推送成功已确认"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-01-01",
+        "label": "推送失败或尚无本轮推送成功事实",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-RETRY-CHOICE"
+      },
+      {
+        "from": "N-RETRY-CHOICE",
+        "to": "N-RETRY",
+        "label": "承接坐席提交同轮重推"
+      },
+      {
+        "from": "N-RETRY",
+        "to": "N-02",
+        "label": "沿原任务、原轮和原回访编号重推"
+      },
+      {
+        "from": "N-RETRY-CHOICE",
+        "to": "N-ALT-01-END",
+        "label": "尚未提交重推"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": "评审原型由承接坐席在培育工作台执行模拟推送、查看失败和使用原轮重推。真实推送成功凭据及外部投递合同按 ISSUE-004 待核。"
+}

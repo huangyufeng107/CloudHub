@@ -1,0 +1,328 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-065",
+  "name": "交接至外部系统并核对受理结果",
+  "summary": "可从同一下发记录追溯原请求与外部受理结果；未知时原次核对，明确失败后按原次重试。",
+  "actors": [
+    "发送租户的智能培育系统",
+    "外部接收系统",
+    "发送租户有外部交接权限的人员"
+  ],
+  "trigger": "历史绑定的兼容配置明确要求外部系统对接且具有已核的发送依据",
+  "preconditions": [
+    "下发模板选择外部系统对接并指定相应外部接收系统。",
+    "真实外部接口证据在 ISSUE-005 核验。",
+    "历史绑定版本的交接传输兼容场景。当前模板和坐席一次手动下发使用 SC-061/SC-074，相关传输合同仍以原核验结论为准。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "发送租户的智能培育系统",
+      "action": "按已配置的外部对接方式准备本次请求，并保留可追溯的下发记录。经培育路径关联原培育任务。",
+      "rule_ids": [
+        "BR-080",
+        "BR-087"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "发送租户的智能培育系统",
+      "action": "向选定的外部接收系统发送请求，保持同次请求与下发记录的对应。",
+      "rule_ids": [
+        "BR-087"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外部接收系统",
+      "action": "在受理时返回该次业务受理结果。",
+      "rule_ids": [
+        "BR-087"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "发送租户的智能培育系统",
+      "action": "用该次受理回执确认外部交接成功，记录在原下发记录中。",
+      "rule_ids": [
+        "BR-087"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "发送租户有外部交接权限的人员",
+      "action": "从下发记录核对本次请求、受理回执和交接结果。",
+      "rule_ids": [
+        "BR-087"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "本次是外部对接直发",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 1,
+      "steps": [
+        "按模板从清洗后的原线索取请求字段，本次下发记录关联原线索。",
+        "本次直发不生成培育任务 ID。"
+      ],
+      "rule_ids": [
+        "BR-084",
+        "BR-087"
+      ],
+      "resume_step": 2,
+      "resume_label": "原线索请求字段已备妥",
+      "id": "ALT-01"
+    },
+    {
+      "condition": "未取得明确的请求结果",
+      "actor": "发送租户有外部交接权限的人员",
+      "after_step": 2,
+      "steps": [
+        "核对原次请求及外部受理事实；仍未知时维持待核对，不另开请求。"
+      ],
+      "rule_ids": [
+        "BR-087"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "condition": "有明确的发送失败依据",
+      "actor": "发送租户有外部交接权限的人员",
+      "after_step": 2,
+      "steps": [
+        "按原次请求办理重试，仍使用同一下发记录。"
+      ],
+      "rule_ids": [
+        "BR-087"
+      ],
+      "resume_step": 3,
+      "resume_label": "同次请求取得后续受理回执",
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "只有对应受理回执构成外部接口交接成功；接收流水和门店实收采用各自证据。"
+  ],
+  "acceptance_points": [
+    "AC-214 直发时按模板从清洗后的线索读取请求字段；下发记录关联原线索，不生成培育任务 ID。经培育路径保留与原任务的可追溯关系。",
+    "AC-215 可从下发记录追溯本次请求及其结果。该次接口受理回执到达时才认定外部接口交接成功。",
+    "AC-216 结果未知时先核对原请求，未确认失败时保持待核对；明确失败后沿原次请求重试，仍追溯同一下发记录。外部接口受理不替代本系统接收流水或门店实收。"
+  ],
+  "acceptance_ids": [
+    "AC-214",
+    "AC-215",
+    "AC-216"
+  ],
+  "source_story_ids": [
+    "US-065"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/source-index.json#SRC-001",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D02",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "发送租户的智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "发送租户有外部交接权限的人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-03",
+        "name": "外部接收系统",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "历史绑定的兼容配置明确要求外部系统对接且具有已核的发送依据"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按已配置的外部对接方式准备本次请求，并保留可追溯的下发记录。经培育路径关联原培育任务。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "按模板从清洗后的原线索取请求字段，本次下发记录关联原线索。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "本次直发不生成培育任务 ID。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "向选定的外部接收系统发送请求，保持同次请求与下发记录的对应。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "核对原次请求及外部受理事实；仍未知时维持待核对，不另开请求。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "按原次请求办理重试，仍使用同一下发记录。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 11,
+        "label": "在受理时返回该次业务受理结果。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "用该次受理回执确认外部交接成功，记录在原下发记录中。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 13,
+        "label": "从下发记录核对本次请求、受理回执和交接结果。",
+        "step_ref": 5
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 14,
+        "label": "只有对应受理回执构成外部接口交接成功；接收流水和门店实收采用各自证据。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "本次是外部对接直发",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-02",
+        "label": "原线索请求字段已备妥"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "未取得明确的请求结果",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "label": "有明确的发送失败依据",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-03",
+        "label": "同次请求取得后续受理回执"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05"
+      },
+      {
+        "from": "N-05",
+        "to": "N-END"
+      }
+    ]
+  }
+}

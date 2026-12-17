@@ -1,0 +1,331 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-062",
+  "scenario_id": "SC-062",
+  "name": "每轮先判下发并按审核开关办理时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "已配置的外部接收系统",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位任务、正式完成轮次、策略路径和绑定模板版本，取得本轮对应渠道事实。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "已转 AI 时检查原任务绑定的下发模板版本是否配置 AI 条件；有配置则等待同轮且关联原预外呼的 AI 最终结果，按 AI 条件和字段取值；明确未命中按原后续培育走。未转 AI 继续原预外呼规则，不借用其它轮或人工数据代替 AI 数据。 确认转 AI 且原绑定模板没有配置 AI 条件时，进入本租户分配审核下的“待管理员判断”独立队列；不自动下发、不进入下发审核、不提前继续培育。管理处置动作及后续选择不在本次原型冻结范围。 重复、跨轮或未与原呼叫匹配的回调不得产生重复下发或跨轮处理。原型只模拟回调；真实订阅、认证、事件标识与同源可关联性留生产联调，不把机器人接通事件视为直接给出转接原因。 企微按正式完成回包办理。系统按意向和低质配置判定下发，门店填写数量不作为是否进入判定的前置条件。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "命中后暂停续培，以原任务、轮次和模板版本生成或复用一笔下发事项，记录命中业务类型、目标渠道、审核要求和依据。读取本轮正式意向门店，后续补充确认仍沿原事项。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "对非空门店按稳定编码和来源去重，保留前导零。对完整集合核对门店、发送权限、字段及原请求；内部逐店解析有权租户，外部核对模板指定的接收应用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "向命中类型所绑定的一个外部应用传递全部经核验门店编码及适用字段，关联原任务、轮次、版本和原请求。演示使用逻辑请求。",
+      "type": "request",
+      "api_id": "API-015",
+      "condition": "外部目标、集合非空、全量核对通过且免审或已获有效审批",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回可归属原请求和实际目标的模拟结果；生产能力和结果粒度待联调。",
+      "type": "response",
+      "api_id": "API-015",
+      "condition": "实际已提交、取得应用回复",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按实际证据分别登记提交、受理、失败或待核。门店集合为 A、B 且只取得应用受理单时，计一次应用受理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "使用本轮已归档的适用回包事实。企微轮的通话状态和通话标签不适用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本轮为企微且已有归档的有效完成回包"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留当前轮待处理。补齐后沿原轮重判，暂不进入后续培育。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发规则缺少影响判定的适用字段"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "将已完成轮次交给当前父策略直属后续组，按原规则判断续培、兜底、转冷或结束。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发明确未命中且存在可继续判断的后续组"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按无后续去向结束，记录原轮及结束原因。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发明确未命中且无后续组或无可获选后续规则"
+    },
+    {
+      "step": 12,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "登记或保留同一笔「下发待确认」，标明本轮未选门店。实际提交与成功回执均为零。经 SC-074 确认后，在原事项上重新校验并续办。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原事项本轮没有意向门店"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "注明具体门店、字段、权限或绑定失效原因，保留原事项待核；不提交有效子集。修正后核对全部门店。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已有门店但全量校验未通过或必需字段、接收应用不可核验"
+    },
+    {
+      "step": 14,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原次请求及真实失败或待核状态，先核原次结果。重试沿既有交接合同及 ISSUE-005 待核边界，不新开另一条下发。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "自动下发明确失败或原请求结果尚未确认"
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "原事项交有权负责坐席提审（SC-100）；审批通过前不发送。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "全量校验通过且绑定类型开启审核"
+    },
+    {
+      "step": 16,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿本轮原事项自动进入 SC-063 的内部移交。接收方由本轮已核实门店解析。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "全量校验通过、免审且属于普通内部下发"
+    },
+    {
+      "step": 17,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "返回既有事项的当前状态。零门店待确认不重复登记；已提交的核对原请求和实际接收方。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原任务同轮已存在下发事项、申请、提交或回执"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "本轮为企微且已有归档的有效完成回包",
+      "after_main_step": 1,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "下发规则缺少影响判定的适用字段",
+      "after_main_step": 2,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "适用数据补齐"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "下发明确未命中且存在可继续判断的后续组",
+      "after_main_step": 2,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "下发明确未命中且无后续组或无可获选后续规则",
+      "after_main_step": 2,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "原事项本轮没有意向门店",
+      "after_main_step": 3,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "condition": "已有门店但全量校验未通过或必需字段、接收应用不可核验",
+      "after_main_step": 4,
+      "message_steps": [
+        13
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ]
+    },
+    {
+      "id": "PATH-07",
+      "condition": "自动下发明确失败或原请求结果尚未确认",
+      "after_main_step": 7,
+      "message_steps": [
+        14
+      ],
+      "source_alternate_ids": [
+        "ALT-07"
+      ]
+    },
+    {
+      "id": "PATH-08",
+      "condition": "全量校验通过且绑定类型开启审核",
+      "after_main_step": 4,
+      "message_steps": [
+        15
+      ],
+      "source_alternate_ids": [
+        "ALT-08"
+      ]
+    },
+    {
+      "id": "PATH-09",
+      "condition": "全量校验通过、免审且属于普通内部下发",
+      "after_main_step": 4,
+      "message_steps": [
+        16
+      ],
+      "source_alternate_ids": [
+        "ALT-09"
+      ]
+    },
+    {
+      "id": "PATH-10",
+      "condition": "原任务同轮已存在下发事项、申请、提交或回执",
+      "after_main_step": 3,
+      "message_steps": [
+        17
+      ],
+      "source_alternate_ids": [
+        "ALT-10"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-204",
+    "AC-205",
+    "AC-206",
+    "AC-207",
+    "AC-253",
+    "AC-254",
+    "AC-551",
+    "AC-552",
+    "AC-553",
+    "AC-570",
+    "AC-571"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005",
+    "ISSUE-012",
+    "ISSUE-014"
+  ],
+  "notes": [
+    "同轮下发判定缺少必要业务事实时沿原轮待处理。命中后的空门店已有办理事项，状态为「下发待确认」，实际提交和成功回执均为零。",
+    "G2 已确认一个指定应用承载整组门店，生产拆包、幂等键及回执格式待合同联调。应用级受理只计应用受理，门店实收另需可关联凭据。",
+    "接入直发沿接入策略及清洗后的原来件意向门店办理；旧在途任务、旧交接凭据按实际绑定版本追溯。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-062.json"
+  ]
+}

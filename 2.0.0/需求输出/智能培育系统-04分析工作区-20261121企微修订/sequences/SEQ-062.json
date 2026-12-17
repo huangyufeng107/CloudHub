@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-062",
+  "scenario_id": "SC-062",
+  "name": "每轮先用绑定下发模板判定待下发时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位原任务、已完成轮次、实际策略路径及绑定的下发模板版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取已完成的原轮适用回访结果、意向等级及适用通话事实。企微仅使用该轮已归档完成回包中的适用字段。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按任务绑定的下发模板评估两组的条件与规则顺序。支持与、或、非，缺省为与，非对整组与取反。汇总命中、明确未命中或缺少影响判断的适用事实。评审采用意向下发优先的跨组口径。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "仅在明确命中时登记原任务待下发，保存类型、命中规则、原轮次和绑定版本。停止后续培育及新轮开启。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "实际命中意向下发或低质线索下发"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "向 SEQ-074 提供原任务的待下发工作项，待负责坐席手动选择 1 发 1 或 1 发多并确认。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "命中下发规则并已登记待下发"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读同一企微轮已归档的有效完成回包作为适用证据。企微的通话状态及标签不适用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本轮为企微且已有归档的有效完成回包"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "仍缺影响判定结论的数据时保留原轮待处理，记录阻断条件。等适用事实补齐再判定。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发规则缺少影响判定的适用字段"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "下发明确未命中且可继续时，将已完成轮次交 SEQ-023 判定当前策略的直属后续组。沿用已取得的下发结论，只判断续培、转冷、兜底或结束。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发明确未命中且存在可继续判断的后续组"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "下发未命中且无可执行的后续规则或兜底时，将原任务按已完成轮次办结，保留实际路径和依据。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "未进入待下发且后续组无可执行动作"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "本轮为企微且已有归档的有效完成回包",
+      "after_main_step": 1,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "下发规则缺少影响判定的适用字段",
+      "after_main_step": 3,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "适用数据补齐"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "下发明确未命中且存在可继续判断的后续组",
+      "after_main_step": 3,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "下发明确未命中且无后续组或无可获选后续规则",
+      "after_main_step": 3,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-204",
+    "AC-205",
+    "AC-206",
+    "AC-207"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "有效企微进展继续停留该轮，完成回包按原轮归档后才进入本判定。",
+    "命中下发时保留原任务和原轮，按实际获选的意向或低质下发类型进入待下发，负责坐席选择 1 发 1 或 1 发多并确认。",
+    "评审采用先意向后低质的跨组冲突顺序，真实回包、话单和受理证据仍待核。",
+    "本时序消费 SEQ-033 已归档完成事实。下发判定为系统内判定，命中则登记待下发并交 SEQ-074。明确未命中后才允许执行直属后续组。"
+  ]
+}

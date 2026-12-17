@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-027",
+  "scenario_id": "SC-027",
+  "name": "为人工外呼自动选择承接坐席时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "先核对本租户、班次、接待限制及承接资格，只纳入在线且处于人工外呼模式的坐席。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按配置顺序逐级筛选上一层候选的最低当前负载、最少当日接待或最高评分，并列者全部保留。旧模板的在线步骤由固定资格执行，其余步骤保留相对顺序及原绑定版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "提交前再次复核在线人工外呼资格。唯一候选直接派发，最终并列时轮询。保存分配依据并交承接坐席在培育工作台办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "本次自动分配已执行，资格校验后无候选。保留原任务及轮次待分配，记录原因和独立分配失败流水。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "本次自动分配已执行，某个已配置步骤筛空候选。保留原任务及轮次待分配，记录该步骤、原因和独立分配失败流水。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "提交前所选坐席失去有效资格，或派发保存明确失败，保留原任务及轮次待分配并按本次失败尝试登记流水。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "选定坐席在提交前失去资格，或派发保存失败"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "资格核对后没有候选",
+      "after_main_step": 1,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "配置步骤筛空候选",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "选定坐席在提交前失去资格，或派发保存失败",
+      "after_main_step": 3,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-117",
+    "AC-118",
+    "AC-119",
+    "AC-120",
+    "AC-274"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "选人和逐级筛选由智能培育系统办理。正式在线状态来源、工作模式映射和同步时效继续按 ISSUE-003 待核。",
+    "未实际执行分配的普通等待沿原状态显示。已明确失败的分配尝试按 SEQ-078 登记。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116"
+  ]
+}

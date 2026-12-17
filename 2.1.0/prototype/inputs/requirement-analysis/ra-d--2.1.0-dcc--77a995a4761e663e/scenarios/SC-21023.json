@@ -1,0 +1,291 @@
+{
+  "id": "SC-21023",
+  "name": "待分配任务的人工选择与资格核对",
+  "file": "scenarios/SC-21023.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21015"
+  ],
+  "primary_story_ids": [
+    "US-21015"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21010",
+    "US-21012",
+    "US-21013"
+  ],
+  "ui_surface": "required",
+  "change_type": "new",
+  "domain": "全局任务分配",
+  "trigger": "需培育的普通任务已进入待分配，有权管理员查看并选择坐席。",
+  "expected_result": "分配成功后在原任务上记录实际归属；无法分配保留原记录和等待原因。",
+  "reuse_scenario_ids": [
+    "SC-21007",
+    "SC-21009",
+    "SC-21011",
+    "SC-21012"
+  ],
+  "priority_basis": "用户本轮明确要求梳理等待及重新分配，需覆盖无坐席上线时的后台意图。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "本租户有权管理员",
+    "云呼叫系统",
+    "坐席"
+  ],
+  "source_acceptance_ids": [
+    "AC-21072"
+  ],
+  "source_refs": [],
+  "issue_ids": [],
+  "preconditions": [
+    "原任务在本租户待分配，操作者有对应分配权限。"
+  ],
+  "key_variants": [
+    "无合格坐席、坐席满额及数据待核时，保留原任务与对应原因。",
+    "已受理或结果未知时沿同次请求核对。",
+    "管理员选择或提交时读取当前资格；仅查看或取消不产生承接。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "查看待分配任务并人工选择合格坐席"
+    }
+  ],
+  "boundaries": [
+    "原待分配任务保留原身份。已承接任务换人沿原转派权限及计量规则。",
+    "预外呼安排成功后仍以本人实际接听形成承接。"
+  ],
+  "ui_bearing": "在原业务名单及有权分配流程呈现等待原因和当前可用情况，实际承接后进入原坐席工作台。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户有权管理员",
+      "action": "有效来件建立待分配任务；有权管理员从任务分配或业务名单打开原任务。",
+      "system_response": "沿原任务记录本次查询或实际处理结果。",
+      "rule_ids": [
+        "BR-21032",
+        "BR-21036"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云呼叫系统",
+      "action": "核对原任务最新状态。已有受理或结果未知时，沿原请求核对。",
+      "system_response": "沿原任务记录本次查询或实际处理结果。",
+      "rule_ids": [
+        "BR-21032",
+        "BR-21036"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本租户有权管理员",
+      "action": "查看本租户坐席的排班、作业资格、上线方式和可新增量，选择合格坐席。",
+      "system_response": "沿原任务记录本次查询或实际处理结果。",
+      "rule_ids": [
+        "BR-21032",
+        "BR-21036"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "本租户有权管理员",
+      "action": "提交选择前复核任务、权限及所选坐席当前资格；同次操作沿原结果查询。",
+      "system_response": "沿原任务记录本次查询或实际处理结果。",
+      "rule_ids": [
+        "BR-21032",
+        "BR-21036"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云呼叫系统",
+      "action": "人工外呼分配成功后形成本人待办，并按有效承接计量。预外呼安排仍以本人实际接听为承接依据。",
+      "system_response": "沿原任务记录本次查询或实际处理结果。",
+      "rule_ids": [
+        "BR-21032",
+        "BR-21036"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云呼叫系统",
+      "action": "没有合格坐席时保留原待分配任务。下次从同一任务核对最新排班、权限、作业方式和接收量。",
+      "system_response": "沿原任务记录本次查询或实际处理结果。",
+      "rule_ids": [
+        "BR-21032",
+        "BR-21036"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21023-ORIGINAL",
+      "path_id": "ALT-21023-ORIGINAL",
+      "condition": "任务已有明确分派、已受理执行或合法终局。",
+      "steps": [
+        "沿原分派、执行或终局继续核对当前事实。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-STATE-UNKNOWN",
+      "path_id": "ALT-21023-STATE-UNKNOWN",
+      "condition": "任务当前状态、原操作结果未知，或已有受理中分配请求。",
+      "steps": [
+        "先核同次已受理请求或原结果，得到明确结果后判断可否恢复。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-NO-ROSTER",
+      "path_id": "ALT-21023-NO-ROSTER",
+      "condition": "本租户当前没有合格值班坐席。",
+      "steps": [
+        "保留原待分配任务及无可用坐席原因。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-NO-QUAL",
+      "path_id": "ALT-21023-NO-QUAL",
+      "condition": "本次所选坐席不符合当前作业资格。",
+      "steps": [
+        "提示具体限制，保留原待分配。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-DATA",
+      "path_id": "ALT-21023-DATA",
+      "condition": "本次资格、排班或日量依据未知。",
+      "steps": [
+        "提示需要核对，保留原任务。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-FULL",
+      "path_id": "ALT-21023-FULL",
+      "condition": "当前可接坐席无剩余接收量。",
+      "steps": [
+        "显示接收量已满，保留原任务供有权管理员下次办理。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-MANUAL",
+      "path_id": "ALT-21023-MANUAL",
+      "condition": "有权管理员为当前等待任务选择合格坐席。",
+      "steps": [
+        "根据本次有效结果更新原任务的实际分派状态。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-MANUAL-DENY",
+      "path_id": "ALT-21023-MANUAL-DENY",
+      "condition": "操作者没有当前任务的分配权限。",
+      "steps": [
+        "限制分配操作，仅提供授权范围内的反馈。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-CHANGED",
+      "path_id": "ALT-21023-CHANGED",
+      "condition": "分配提交前原任务或所选坐席资格已变。",
+      "steps": [
+        "依据最新状态拒绝本次无效操作，原任务仍可办理。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-FAIL",
+      "path_id": "ALT-21023-FAIL",
+      "condition": "当前人工分配已取得明确失败结果。",
+      "steps": [
+        "保留原待分配任务和失败原因。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-RESULT-UNKNOWN",
+      "path_id": "ALT-21023-RESULT-UNKNOWN",
+      "condition": "分派提交结果未知。",
+      "steps": [
+        "保留同次请求并核对原结果，等待可信状态回读。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21023-MANUAL-VIEW",
+      "path_id": "ALT-21023-MANUAL-VIEW",
+      "condition": "管理员查看候选或取消尚未提交的编辑。",
+      "steps": [
+        "保留原待分配任务或已确认的实际分派状态。"
+      ],
+      "rule_ids": [
+        "BR-21017"
+      ]
+    }
+  ],
+  "postconditions": [
+    "已确认的真实分派或待分配状态保留在原任务。"
+  ],
+  "acceptance_points": [
+    "有权管理员在原任务分配入口可选择符合当前排班、作业资格、上线模式和接收量的坐席。",
+    "无可用或满额时保留原任务。人工外呼有效分派后进入本人待办，预外呼以实际接听承接。"
+  ],
+  "flow_analysis_status": "structured_business_flow",
+  "waiting_decision_status": "manual_assignment",
+  "summary": "管理员从原待分配任务选择符合资格的坐席，提交前复核，缺可用坐席则保留原待分配记录。",
+  "business_goal": "有权管理员可核对并手动安排原任务。"
+}

@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-077",
+  "scenario_id": "SC-096",
+  "name": "文件导入批次按选定规则进入培育模板时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "type": "request",
+      "message": "在导入批次选择二级分类和文件，进入校验预览。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "按所选分类原列映射、字段名及原支持的别名预览，不读取外部业务编码。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "type": "request",
+      "message": "核对并确认当前有效分配规则后提交；无规则或版本已变化时不允许提交。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "确认提交后按所选二级分类复核原文件行。保留失败行号、原因及已有标识。有有效行时登记原批次及有效记录。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "已受理有效行按其固定规则与模板处理，不执行外部报文字段转换。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "按已保存批次及实际文件行回显关联来件、真实任务编号及办理结果。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "按失败行分别登记独立导入失败流水，保留原行号、原因及可取得关联，继续处理有效行。",
+      "api_id": null,
+      "condition": "部分文件行明确失败，仍有有效行"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "确认已按原文件行逐条登记导入失败流水。全部行失败时不创建空批次。",
+      "api_id": null,
+      "condition": "全部文件行校验失败"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "如果此前已合法提交且已写入原记录，但实际执行时确认规则不可用，沿原次保留真实批次和已登记的行并追溯明确失败；未提交不产生流水。",
+      "api_id": null,
+      "condition": "没有可用分配规则或本批未正确选定"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "保留原批次及原文件行，记录此次明确的分配或保存失败原因和独立流水。正常过滤和待核保留各自状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "有效行使用所选规则后明确分配失败或处理保存失败"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示重新选择，保留名单原输入，不写批次或失败流水。",
+      "type": "response",
+      "api_id": null,
+      "condition": "提交前未选有效规则、规则与分类不符或版本已变化"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "部分文件行明确失败，仍有有效行",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "继续办理有效记录"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "全部文件行校验失败",
+      "after_main_step": 4,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "没有可用分配规则或本批未正确选定",
+      "after_main_step": 5,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "有效行使用所选规则后明确分配失败或处理保存失败",
+      "after_main_step": 5,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "继续处理其它已符合条件的事项"
+    },
+    {
+      "id": "PATH-05",
+      "condition": "提交前未选有效规则、规则与分类不符或版本已变化",
+      "after_main_step": 3,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": []
+    }
+  ],
+  "acceptance_ids": [
+    "AC-276",
+    "AC-277",
+    "AC-526",
+    "AC-567"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "批次按所选规则进入绑定的培育模板，批次页不再手工分配。",
+    "文件校验与按规则处理由智能培育系统办理。明确失败由 SEQ-078 登记，正常过滤及待核保留各自业务状态。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116",
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218"
+  ]
+}

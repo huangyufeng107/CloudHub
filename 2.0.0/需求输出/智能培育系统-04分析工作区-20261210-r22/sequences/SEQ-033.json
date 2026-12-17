@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-033",
+  "scenario_id": "SC-033",
+  "name": "接收企微回包并按完成结果推进时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "企业微信",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按逻辑接口回传原培育任务 ID、本次企微回访 ID 及当次进展或完成信息。",
+      "type": "event",
+      "api_id": "API-012",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按双 ID 核对原任务、本次企微回访、当前轮次、成功推送凭据及原次处理记录。区分有效新进展、首次有效完成、不可受理及已处理或迟到。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "将首次有效完成回包归档原任务和企微轮次，停止该轮计时，沿 SEQ-062 判下发。命中且零门店登记原轮下发待确认，重复或迟到回包复用原事实。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "收到可关联原轮的有效完成回包，本次尚未推进"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "将有效新进展及系统收到时间归档到原轮。清除当前异常并重算，保留原任务、轮次和策略路径，继续等待有效完成。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "匹配正在办理的原企微轮的有效进展"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "双 ID 缺失或无法归到当前企微轮、字段无效时保留原轮的结果、跟进计时及策略路径。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "缺 ID、ID 组合无法对应当前回访或回包字段无效"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "对重复进展、同一已处理的完成或迟到旧轮结果沿原次核对。保留当前有效跟进起点、提醒及策略路径，不再次触发下发或开启新轮。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "重复进展、同一次完成已处理或迟到材料属于已完结原轮"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "匹配正在办理的原企微轮的有效进展",
+      "after_main_step": 2,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "缺 ID、ID 组合无法对应当前回访或回包字段无效",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "重复进展、同一次完成已处理或迟到材料属于已完结原轮",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-134",
+    "AC-135",
+    "AC-136"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "评审原型在培育工作台由当前承接坐席使用「模拟进展回包」及「模拟完成回包」。原任务、原轮、企微回访 ID、归档与路由均按实际演示核对。",
+    "首次有效完成消费本轮适用回包字段。企微的通话状态和标签不适用。旧模板按原绑定版办理。",
+    "API-012 保持逻辑合同。实际回包结构、有效完成标识、投递事件键及乱序规则待 ISSUE-004。",
+    "S5 按 G2 批准的逻辑接口和本地模拟结果描述。项目实际回包鉴权、事件去重键和事件顺序样例继续待核。",
+    "已归档的有效完成回包沿 SEQ-062 办理。原轮存在下发待确认时继续同一事项，结果未核实不新增成功凭据。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-033.json"
+  ]
+}

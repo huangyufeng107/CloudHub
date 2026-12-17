@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-027",
+  "name": "为人工外呼自动选择承接坐席",
+  "summary": "在合格候选中按负载、当日接待或轮询选人；没有合格坐席时保留本轮待分配",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "人工外呼轮次进入选人",
+  "preconditions": [
+    "本轮进入人工外呼，当前配置的一种选人方式及候选资格可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "取得当前人工外呼动作的合格候选。",
+      "rule_ids": [
+        "BR-038"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按配置分别依据当前负载、当日接待量或轮询确定候选。",
+      "rule_ids": [
+        "BR-038"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "记录选中的坐席，使原人工外呼轮次可以办理。",
+      "rule_ids": [
+        "BR-038"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "没有合格候选",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留当前轮为待分配，交本租户管理员指定。"
+      ],
+      "rule_ids": [
+        "BR-039"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "配置负载最少或接待量最少且最少项出现并列",
+      "actor": "智能培育系统",
+      "steps": [
+        "只在达到最小值的并列候选中轮询，确定后继续当前轮。"
+      ],
+      "rule_ids": [
+        "BR-038"
+      ],
+      "resume_step": 3,
+      "resume_label": "已从并列候选确定人选",
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "有合格选人的轮次进入人工外呼办理，无合格坐席的轮次保持待分配。"
+  ],
+  "acceptance_points": [
+    "AC-117 配置“当前负载较少”时，按坐席已分配且未办结轮次的数量选人，待拨、拨打中和待回访均计入，办结后从当前负载移除。",
+    "AC-118 配置“当日接待较少”时，按当日已成功分配给坐席的人工外呼轮次计数，包括已办结轮次，同一轮重复事件只计一次。以两项指标排序不同的合格候选验证选人结果可不同。",
+    "AC-119 配置轮询时在合格候选坐席中轮流分配。当前负载或当日接待最少者并列时，只在并列候选中轮询。",
+    "AC-120 无合格坐席时，本轮保留待分配，由本租户管理员接手指定坐席。"
+  ],
+  "acceptance_ids": [
+    "AC-117",
+    "AC-118",
+    "AC-119",
+    "AC-120"
+  ],
+  "source_story_ids": [
+    "US-036"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-06-外呼执行",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-026",
+    "inputs/user-stories.md#req-tw-14-租户管理员指派坐席",
+    "inputs/source-index.json#SRC-037"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "人工外呼轮次进入选人"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "取得当前人工外呼动作的合格候选。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "保留当前轮为待分配，交本租户管理员指定。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "按配置分别依据当前负载、当日接待量或轮询确定候选。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "只在达到最小值的并列候选中轮询，确定后继续当前轮。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "记录选中的坐席，使原人工外呼轮次可以办理。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "有合格选人的轮次进入人工外呼办理，无合格坐席的轮次保持待分配。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "没有合格候选",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "配置负载最少或接待量最少且最少项出现并列",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-03",
+        "label": "已从并列候选确定人选"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

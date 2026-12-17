@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>坐席工作台队列规则说明</title>
+  <style>
+    :root {
+      color: #233349;
+      background: #f0f2f5;
+      font: 14px/1.65 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1120px; margin: 0 auto; padding: 26px 24px 36px; }
+    h1, h2, h3 { color: #1f2f42; line-height: 1.35; }
+    h1 { margin: 4px 0 6px; font-size: 25px; }
+    h2 { margin: 0 0 12px; font-size: 19px; }
+    h3 { margin: 16px 0 6px; font-size: 15px; }
+    p { margin: 0 0 8px; }
+    ul { margin: 6px 0 8px; padding-inline-start: 1.4em; }
+    li + li { margin-top: 4px; }
+    a { color: #0958d9; }
+    a:focus-visible, .table-scroll:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+    .location { color: #0958d9; font-size: 12px; font-weight: 600; }
+    .intro { color: #53647b; }
+    .contents { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .contents a {
+      padding: 4px 10px;
+      border: 1px solid #d5dfeb;
+      border-radius: 5px;
+      background: #fff;
+      text-decoration: none;
+    }
+    .contents a:hover { border-color: #91bfff; background: #f8fbff; }
+    .rule-section {
+      margin: 0 0 14px;
+      padding: 15px 18px;
+      border: 1px solid #dde4ed;
+      border-radius: 8px;
+      background: #fff;
+      scroll-margin-top: 12px;
+    }
+    .rule-section:target { border-color: #91bfff; }
+    .rule-section > :last-child { margin-bottom: 0; }
+    .table-scroll { overflow-x: auto; border: 1px solid #e3ebf5; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    .priority-table { min-width: 490px; }
+    th, td { padding: 7px 10px; border-bottom: 1px solid #e8edf4; vertical-align: top; }
+    thead { background: #f2f6fa; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    tbody th, .priority-table td:last-child { white-space: nowrap; }
+    code { padding: 1px 4px; border-radius: 3px; background: #f0f4f9; color: #33475e; }
+    .sources { color: #53647b; font-size: 13px; }
+    @media (max-width: 600px) {
+      main { padding: 18px 12px 24px; }
+      .rule-section { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="location">坐席工作台 / 培育作业 / 坐席作业</div>
+      <h1>坐席工作台队列规则说明</h1>
+      <p class="intro">适用于云培育中心 2.0.0 评审原型。队列以当前坐席有权查看的任务为来源，随分配、通话、回访、下发和审核状态更新。</p>
+    </header>
+    <nav class="contents" aria-label="规则说明目录">
+      <a href="#priority">判定顺序</a>
+      <a href="#pending-followup">待跟进</a>
+      <a href="#following">跟进中</a>
+      <a href="#followed">已跟进</a>
+      <a href="#pending-delivery">待下发</a>
+      <a href="#sent">已下发</a>
+      <a href="#visibility">可见范围与计数</a>
+      <a href="#samples">模拟数据</a>
+    </nav>
+
+    <section id="priority" class="rule-section" aria-labelledby="priority-title">
+      <h2 id="priority-title">队列判定顺序</h2>
+      <p>先确定本人可见任务，再结合下发状态、通话状态和培育状态逐条判断。各任务取下表第一条满足的条件。</p>
+      <div class="table-scroll" role="region" aria-label="队列判定顺序表" tabindex="0">
+        <table class="priority-table">
+          <thead><tr><th scope="col">顺序</th><th scope="col">当前任务条件</th><th scope="col">归入队列</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>下发状态为「已下发」。</td><td>已下发</td></tr>
+            <tr><th scope="row">2</th><td>本次通话已进入外呼执行或预外呼已接听，通话状态为 <code>active</code>。</td><td>跟进中</td></tr>
+            <tr><th scope="row">3</th><td>正在请求拨号，通话状态为 <code>requested</code>，且当前记录的接触结果为「未接听」。</td><td>已跟进</td></tr>
+            <tr><th scope="row">4</th><td>正在请求拨号，通话状态为 <code>requested</code>，其余情况。</td><td>待跟进</td></tr>
+            <tr><th scope="row">5</th><td>通话结束待填写回访，通话状态为 <code>aftercall</code>。</td><td>已跟进</td></tr>
+            <tr><th scope="row">6</th><td>下发状态为「下发待确认」「下发待核对」或「待下发」。</td><td>待下发</td></tr>
+            <tr><th scope="row">7</th><td>下发状态为「待下发审核」，或任务状态为「已完成」「已结束」。</td><td>已跟进</td></tr>
+            <tr><th scope="row">8</th><td>培育任务处于「待处理」，且已记录待处理所对应的回访轮次。</td><td>已跟进</td></tr>
+            <tr><th scope="row">9</th><td>培育任务状态为「待AI外呼」或「待企微培育」。</td><td>跟进中</td></tr>
+            <tr><th scope="row">10</th><td>其余本人可见任务，例如新分配待办理、预约下次跟进、已归属本人的待预外呼。</td><td>待跟进</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pending-followup" class="rule-section" aria-labelledby="pending-followup-title">
+      <h2 id="pending-followup-title">待跟进</h2>
+      <ul>
+        <li>人工外呼自动分配成功或经管理员指派后，待拨打的任务归负责坐席。分配先核对租户工作时间，再核对当天有效排班及承接资格，符合条件的离线坐席也可接收任务。</li>
+        <li>人工外呼首次请求拨号时显示「等待拨出」。确认拨出后进入「跟进中」。拨号请求失败时恢复原待办，未接听后的重拨失败则回到待填回访。</li>
+        <li>保存本轮回访后，若业务继续由本人跟进，任务按新的办理状态或下次跟进时间重新分队列。</li>
+      </ul>
+      <h3>跟进安排筛选与排序</h3>
+      <p>「全部安排」显示本队列的全部可见任务。待交接的任务优先归为「待承接」。其余任务按下次跟进日期分为未安排、今日、逾期和未来，日期以北京时间为准。</p>
+      <p>排序先显示正在申请拨号的任务，再按逾期、今日、未安排、待承接、未来排列。同组按下次跟进时间从早到晚。</p>
+    </section>
+
+    <section id="following" class="rule-section" aria-labelledby="following-title">
+      <h2 id="following-title">跟进中</h2>
+      <ul>
+        <li>人工外呼确认拨出、预外呼实际接听后，任务进入「跟进中」。人工呼叫在客户接通前也可处于该队列，是否接通由通话记录判断。</li>
+        <li>预外呼等待接听时显示在来电卡片。实际接听确认承接人，并显示在本人「跟进中」。本次模拟来电未接听时保留原轮，等待重试。</li>
+        <li>切到 AI 外呼或企微培育的待执行任务，基础队列归「跟进中」，实际展示仍按当前电话工作模式和本人归属判断。</li>
+        <li>完成通话后切到「已跟进」等待回访填写。企微或 AI 完成本轮后，按同轮结果再决定待处理、续培、下发或结束。</li>
+      </ul>
+    </section>
+
+    <section id="followed" class="rule-section" aria-labelledby="followed-title">
+      <h2 id="followed-title">已跟进</h2>
+      <ul>
+        <li>本次通话已结束、等待填写回访时即进入「已跟进」。本轮未接听后正在重拨且仍保留「未接听」记录时，也留在本队列，确认拨出后转入「跟进中」。</li>
+        <li>已完成或已结束的任务，以及已有回访轮次但因判定资料欠缺等原因处于「待处理」的培育任务，可在本队列核对。</li>
+        <li>已提交下发审核的任务显示「待下发审核」。驳回后退回「待下发」，下发成功后进入「已下发」。</li>
+        <li>列表依次优先展示待填回访、待下发审核、培育待处理及其余已跟进任务。</li>
+      </ul>
+    </section>
+
+    <section id="pending-delivery" class="rule-section" aria-labelledby="pending-delivery-title">
+      <h2 id="pending-delivery-title">待下发</h2>
+      <p>培育轮次完成后，先按原绑定模板判定意向下发、低质线索下发。命中时在原任务、原轮次建立或复用下发事项。缺少影响命中的回访或 AI 数据时保留原轮待处理，明确未命中后按原策略续培或结束。</p>
+      <div class="table-scroll" role="region" aria-label="待下发状态表" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">列表状态</th><th scope="col">触发条件与后续操作</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">下发待确认</th><td>规则已命中，本轮意向门店为空。负责坐席在原事项补充确认门店。</td></tr>
+            <tr><th scope="row">下发待核对</th><td>规则已命中，但门店身份、接收方、必填字段或线索归属待核。页面保留原因，核对齐备后沿原事项续办。</td></tr>
+            <tr><th scope="row">待下发</th><td>门店和下发资料核对通过，且模板要求审核，等待坐席提交审核。历史绑定版本可按原规则等待坐席确认或手动下发。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>普通培育下发按本轮的有效意向门店办理。全量校验通过且免审时，系统可直接提交下发。</li>
+        <li>接入直发使用清洗后确定的单一门店。开启审核时由坐席确认并提审。免审且校验通过时直接提交，目标或映射无效时等待处理。</li>
+        <li>还没有负责坐席时，事项进入管理员的「分配审核 / 待分配」，办理类型为「下发办理」。指派后在承接坐席的「待下发」显示原状态。</li>
+        <li>坐席提审后进入「已跟进」。已提交审核的事项经驳回后携带驳回原因返回本队列。</li>
+      </ul>
+    </section>
+
+    <section id="sent" class="rule-section" aria-labelledby="sent-title">
+      <h2 id="sent-title">已下发</h2>
+      <ul>
+        <li>免审自动下发完成、允许手动下发的事项提交成功，或管理员审核通过并完成实际发送后，原轮保存状态「已下发」。该状态优先于其他队列条件。</li>
+        <li>任务卡按已保存的下发事项显示结果。由系统自动模拟提交的记录显示「已自动下发（模拟）」。</li>
+        <li>发送明细从原任务、原轮次和实际下发记录读取，包含发送时间、办理人、门店和接收目标。目标受理、实际接收及多目标回执在下发记录中分别核对。</li>
+      </ul>
+    </section>
+
+    <section id="visibility" class="rule-section" aria-labelledby="visibility-title">
+      <h2 id="visibility-title">可见范围、列表字段与计数</h2>
+      <ul>
+        <li>只读取当前租户归本人坐席、具有任务编号且在授权范围内的任务。状态为「待接听」的记录由来电卡片处理。</li>
+        <li>未选择电话工作模式时，展示本人授权任务。人工或预外呼登录后按实际办理方式过滤。预外呼模式隐藏「待跟进」。接入直发及无法归入人工或预外呼方式的下发类事项可跨电话工作模式查看。</li>
+        <li>跟进类任务优先看当前通话或所需执行方式。已跟进与下发类任务优先按对应轮次的回访或完成记录识别办理方式。</li>
+        <li>卡片显示客户、号码、车系、意向等级、下次跟进时间、任务编号、轮次、执行方式和当前可用状态。搜索支持姓名、手机号、任务编号、原线索编码和轮次编号。</li>
+        <li>队列计数取当前工作模式下的可见任务数。关键词和「跟进安排」只过滤当前列表，队列计数据此保持原范围。跟进中、待下发和已下发沿当前任务数据的顺序展示。</li>
+      </ul>
+    </section>
+
+    <section id="samples" class="rule-section" aria-labelledby="samples-title">
+      <h2 id="samples-title">模拟数据生成规则</h2>
+      <ul>
+        <li><strong>人工外呼</strong> 在待跟进的空态使用「生成模拟任务」。原型按当前租户可用的分配规则、分类字段和培育模板校验，每批生成 3 条并分给本人。已有该模式样例或接收容量不足时限制生成。</li>
+        <li><strong>预外呼</strong> 从来电区域生成 3 条模拟预外呼任务，先进入等待来电。触发模拟来电并实际接听后才承接并进入跟进中。结束通话后进入已跟进。</li>
+        <li><strong>待下发</strong> 「生成待下发模拟线索」为当前坐席创建 2 条。意向下发样例门店留空，进入下发待确认，补齐后走免审。低质线索样例预置两家模拟门店，进入待下发并可提审。已有同版本未完成样例或待审核样例时隐藏按钮。</li>
+        <li><strong>已下发</strong> 办理上述样例并保存模拟发送结果后，原任务转入已下发。接收方为模拟接收端。</li>
+      </ul>
+    </section>
+
+    <footer class="sources">取自当前 2.0.0 评审原型。<a href="README.md">查看本版产品依据</a>。</footer>
+  </main>
+</body>
+</html>

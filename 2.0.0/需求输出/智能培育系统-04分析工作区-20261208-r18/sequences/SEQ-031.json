@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-031",
+  "scenario_id": "SC-031",
+  "name": "核对企微好友关系并处理查询异常时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "企业微信",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-03",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "承接坐席从培育工作台发起当前轮的好友核验。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按本轮承接坐席的有效企微账号及原线索手机号核验好友关系（逻辑请求）。",
+      "type": "request",
+      "api_id": "API-010",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回明确好友、明确非好友或查询失败、结果未知（逻辑结果）。",
+      "type": "response",
+      "api_id": "API-010",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "明确好友或坐席确认已添加后，保留原轮进入待推送，交 SEQ-032。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "登记本轮待添加好友，提供确认添加后的「重新推送企微培育任务」入口。",
+      "type": "response",
+      "api_id": null,
+      "condition": "明确为非好友"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原任务、轮次、企微回访 ID 和已选坐席，保持查询失败或结果未知。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "查询失败或无法明确好友关系"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "在原轮展示「重新查询好友关系」。",
+      "type": "response",
+      "api_id": null,
+      "condition": "查询失败或无法明确好友关系"
+    },
+    {
+      "step": 8,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "从查询失败或结果未知的原轮重新查询，沿用本人有效企微账号及原线索手机号。",
+      "type": "request",
+      "api_id": null,
+      "condition": "坐席从查询失败或结果未知的原轮重新查询"
+    },
+    {
+      "step": 9,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "已明确非好友后，确认已添加并从本轮提交「重新推送企微培育任务」。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已明确非好友，承接坐席确认添加后从原轮重新推送"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原任务、本轮和企微回访 ID，交 SEQ-032 办理本轮移交包推送。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已明确非好友，承接坐席确认添加后从原轮重新推送"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "明确为非好友",
+      "after_main_step": 3,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "查询失败或无法明确好友关系",
+      "after_main_step": 3,
+      "message_steps": [
+        6,
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "坐席从查询失败或结果未知的原轮重新查询",
+      "after_main_step": 3,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "按原轮重新发起逻辑好友查询，并按本次结果再次分流"
+    },
+    {
+      "id": "PATH-04",
+      "condition": "已明确非好友，承接坐席确认添加后从原轮重新推送",
+      "after_main_step": 3,
+      "message_steps": [
+        9,
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "确认已添加后进入同轮待推送"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-128",
+    "AC-129",
+    "AC-130"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "评审原型由本轮承接坐席选择模拟核验结果。查询失败和未知仅保留原轮供重查，明确非好友则由坐席确认添加后重推。",
+    "API-010 的生产身份映射、应用授权、好友或非好友的实际判据仍按 ISSUE-004 核验。本时序请求与结果属于 logical_mock。"
+  ]
+}

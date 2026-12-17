@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-146",
+  "scenario_id": "SC-146",
+  "name": "从预评级页签查询当前线索时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "本租户预评级服务",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "点击预评级页签。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "查询当前租户已配置且范围可用的预评级应用，锁定当前账号、任务和原线索。",
+      "type": "request",
+      "api_id": "API-025",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 3,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回可核对的原始预评级、评分及时间，或失败/无值。",
+      "type": "response",
+      "api_id": "API-025",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "复核当前对象后展示结果和状态，不改变业务评级与下发结论。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "显示当前原因且不写入新对象；不冒用示例分数。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "应用未配置、失效或旧请求返回"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "应用未配置、失效或旧请求返回",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-451",
+    "AC-452",
+    "AC-453",
+    "AC-454"
+  ],
+  "open_issue_ids": [
+    "ISSUE-015"
+  ],
+  "notes": [
+    "业务逻辑及本地原型证据；外部协议如有使用仍以接口核验状态为准。"
+  ]
+}

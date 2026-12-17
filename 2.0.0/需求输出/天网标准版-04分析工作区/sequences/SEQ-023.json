@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-023",
+  "scenario_id": "SC-023",
+  "name": "按事件判定并推进本次培育时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位本任务的绑定模板和当前触发事件，区分首轮与续轮。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取适用条件及可用字段，按表达式判断命中情况。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "达到判定条件时按配置顺序执行本轮动作，或进入配置的下一步。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "跳过仅依赖上一轮的条件，继续判断其余条件。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "首轮出现依赖上一轮的条件"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "若无剩余条件，本条不命中，继续判断下一条规则。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留当前轮，等原轮的适用数据补齐后重新判断。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "缺少会改变判定结果的字段"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按模板配置执行未命中去向，配置无下一步时转待处理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "规则未命中"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "首轮出现依赖上一轮的条件",
+      "after_main_step": 1,
+      "message_steps": [
+        4,
+        5
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "继续判断适用条件或下一条规则",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "缺少会改变判定结果的字段",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "对应轮次所需数据已补齐",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "规则未命中",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-107",
+    "AC-108",
+    "AC-109"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

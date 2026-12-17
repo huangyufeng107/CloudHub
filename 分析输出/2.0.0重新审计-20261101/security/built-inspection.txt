@@ -1,0 +1,284 @@
+
+### built-ledger function access( @ 37
+35:   }
+36:   function safe(fn){try{return ok(fn());}catch(e){return error(e);}}
+37:   function access(){const a=window.DSharedConfiguration?.active()?window.DSharedConfiguration.access():window.AppState?.effectiveAccess?.();requireThat(a?.valid,'NO_ACCESS','登录身份或当前业务范围不可用');return a;}
+38:   function bindings(){return window.BrandLeadStore?.fresh?.().bindings||fail('IDENTITY_MISSING','租户品牌关联未能可靠读取');}
+39:   function bind(tenantId){const b=bindings().find(x=>x.tenantId===tenantId);requireThat(b?.known,'IDENTITY_UNKNOWN','租户品牌及总部／门店身份待核');return b;}
+40:   function tenant(tenantId){return window.CloudCallRuntime?.tenant?.(tenantId)||window.CloudCallData?.tenants?.find(t=>t.tenantId===tenantId);}
+41:   function tenantValid(tenantId){const t=tenant(tenantId);return t?.status==='启用'&&window.CloudCallRuntime?.instance?.(t.enterpriseId)?.status==='RUNNING';}
+42:   function brandIds(a){const ids=a.roleCode==='SUPER_ADMIN'?(a.tenantIds||[]):[a.tenantId];return [...new Set(bindings().filter(b=>b.known&&ids.includes(b.tenantId)&&b.brandId).map(b=>b.brandId))];}
+43:   function brandAllowed(brandId,a=access()){return brandIds(a).includes(brandId);}
+44:   function canConfigure(brandId){try{const a=access();return ['SUPER_ADMIN','ADMIN'].includes(a.roleCode)&&(brandId?brandAllowed(brandId,a):brandIds(a).length>0);}catch(_){return false;}}
+45:   function configGuard(brandId){requireThat(canConfigure(brandId),'CONFIG_DENIED','仅有权超管或本品牌租户管理员可维护品牌共用配置');}
+46:   function nodeOf(s,ref,nodeId){const v=templateVersion(s,ref);return v.nodes.find(n=>n.nodeId===nodeId)||fail('NODE_MISSING','固定模板节点无法核定');}
+47:   function fourBaseTemplateVersion(s,ref){const t=s.templates.find(t=>t.templateId===ref?.templateId),v=t?.versions.find(v=>v.version===Number(ref?.version));return v||fail('VERSION_MISSING','关联的模板保存版本无法核定');}
+48:   const canonicalCategory=id=>window.CustomerBusiness?.canonicalType?.(id)||({'CAT-LEAD':'lead','CAT-ACTIVITY':'activity','CAT-AFTERSALES':'aftersales'}[id]||id);
+49:   function importSchema(id,categoryId,catalog){
+50:     const core=[{key:'name',label:'客户称呼',type:'text',required:true},{key:'phone',label:'客户号码',type:'phone',required:true},{key:'note',label:'联系备注',type:'text',required:false}];
+51:     if(!id||!categoryId)return core.concat((window.CustomerBusiness?.importedFields||[]).map(f=>({...clone(f),type:'text',required:false})));
+52:     const cfg=catalog||brandConfiguration(id),category=cfg.rows.find(c=>c.id===canonicalCategory(categoryId));
+53:     requireThat(category,'CATEGORY_MISSING','业务分类不存在');
+54:     // A missing importFields property belongs to the original immutable schema.
+55:     if(!Object.hasOwn(category,'importFields'))return importSchema();
+56:     const result=CustomerBusiness.importSchema(category.id,{...cfg.scope,brandId:id});
+57:     requireThat(result.ok,'IMPORT_FIELDS_UNAVAILABLE',result.message||'分类导入字段无法读取');
+58:     const fields=clone(core),ids=new Set(result.fields.map(f=>f.id)),targets=new Set();
+59:     for(const field of result.fields){
+
+### built-ledger function requestAllowed( @ 1317
+1315:   function fourReviewSummary(q,canHandoff=false){return {requestId:q.requestId,recordId:q.recordId||q.recordIds?.[0],kind:q.kind,status:q.status,at:q.at,message:q.message,sourceTenantId:q.sourceTenantId,canHandoff};}
+1316:   function fourReviewAuthorized(q,a){return q?.sourceTenantId===a.tenantId&&q.reviewAccountId===a.accountId&&!!q.reviewHandoffId;}
+1317:   function requestAllowed(q,a=access()){return fourBaseRequestAllowed(q,a)||fourReviewAuthorized(q,a);}
+1318:   function fourReviewOnly(q,a){return fourReviewAuthorized(q,a)&&!fourBaseRequestAllowed(q,a);}
+1319:   function fourReviewResponse(result,q,a){if(!q||!fourReviewOnly(q,a)||result.status==='failed')return result;return {...result,data:fourReviewSummary(q,false)};}
+1320:   function requestStatus(requestId){const result=fourBaseRequestStatus(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1321:   function reconcile(requestId){const result=fourBaseReconcile(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1322:   function reviewContext(id,options={}){return safe(()=>{const s=read(),a=access(),requests=s.requests.filter(q=>q.status==='unknown'&&(q.recordId===id||q.recordIds?.includes(id))&&(!options.requestId||q.requestId===options.requestId)&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a));requireThat(requests.length,'REVIEW_DENIED','没有本租户可核对的准确原请求');const r=recordById(s,id),canHandoff=fourPermission('handoffReview',r);return {recordId:id,requestId:options.requestId||(requests.length===1?requests[0].requestId:undefined),requests:requests.map(q=>fourReviewSummary(q,canHandoff)),people:canHandoff?fourPeople(a.tenantId):[],canHandoff};});}
+1323:   function myReviewWork(){return safe(()=>{const s=read(),a=access();return s.requests.filter(q=>q.status==='unknown'&&(q.recordId||q.recordIds?.length)&&fourReviewAuthorized(q,a)).map(q=>fourReviewSummary(q,fourPermission('handoffReview',recordById(s,q.recordId||q.recordIds[0]))));});}
+1324:   function handoffReview(id,input,opts={}){return commit('handoffReview',id,input,opts,(s,a)=>{
+1325:     const r=recordById(s,id),candidates=s.requests.filter(q=>(q.recordId===id||q.recordIds?.includes(id))&&q.status==='unknown'&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a)),q=candidates.find(q=>q.requestId===input.requestId)||(!input.requestId&&candidates.length===1?candidates[0]:null);
+1326:     requireThat(q,'REVIEW_REQUEST','请明确选择本租户有权核对的原请求');requireThat(fourPermission('handoffReview',r),'REVIEW_DENIED','没有核对事项交接资格');requireThat(String(input.reason||'').trim()&&fourPeople(a.tenantId).some(p=>p.accountId===input.accountId),'REVIEW_PERSON','请选择本租户核对人员并填写原因');
+1327:     if(opts.expectedRevision!==undefined)requireThat(Number(opts.expectedRevision)===r.revision,'STALE','业务或核对事项已变化，请重新读取');
+1328:     const e={eventId:uid('REVIEW'),at:now(),requestId:q.requestId,runId:r.runId,tenantId:a.tenantId,from:a.accountId,to:input.accountId,reason:input.reason};(r.reviewHandoffs||=[]).push(e);q.reviewAccountId=input.accountId;q.reviewHandoffId=e.eventId;r.revision++;return e;
+1329:   });}
+1330: 
+1331:   function pendingManualResults(s,r,a){return fourSegments(r).filter(seg=>!seg.contentSaved&&seg.ended&&fourNeedsHuman(seg)&&seg.tenantId===a.tenantId&&(seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId)===a.accountId).map(seg=>({recordId:r.recordId,segmentId:seg.segmentId,followupId:seg.followupId,roundId:seg.roundId,runId:seg.runId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,canSave:true}));}
+1332:   function myFollowupWork(){return safe(()=>{const a=access(),out=[];requireThat(a.roleCode!=='SUPER_ADMIN','FOLLOWUP_READ','监管身份不承担接听填写');for(const r of read().records)if(r.fourNodeSchema)for(const seg of fourSegments(r)){const actual=seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId;if(seg.tenantId===a.tenantId&&actual===a.accountId&&seg.ended&&fourNeedsHuman(seg)&&!seg.contentSaved)out.push({recordId:r.recordId,followupId:seg.followupId,segmentId:seg.segmentId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,businessCode:r.businessCode});}return out;});}
+1333:   function runContext(id){return safe(()=>{const s=read(),r=recordById(s,id);requireThat(visible(r,access()),'RECORD_DENIED','无权读取业务');const view=project(s,r,access());if(view.viewIdentity==='history')return {recordId:id,readOnly:true,history:true,run:null,runs:[],node:null,stage:null,arrangement:null};return {recordId:id,handlingMode:fourDirect(r)?'DIRECT':'TEMPLATE',directCycleId:r.directCycleId,directStatus:r.directStatus,run:clone(fourRun(r)),runs:clone(r.runs||[]),node:fourDirect(r)?null:fourNode(s,r),stage:clone(fourStage(r)),arrangement:clone(r.arrangement)};});}
+1334:   function timeline(id){return safe(()=>{const s=read(),r=recordById(s,id),view=project(s,r,access());return {record:view,stages:view.rounds||[],followups:(view.rounds||[]).flatMap(q=>q.segments||[]),calls:(view.rounds||[]).flatMap(q=>q.segments||[]).flatMap(seg=>(seg.calls||[]).map(call=>fourCallProjection(seg,call))),corrections:view.corrections||[],events:view.events||[],runs:view.runs||[],readOnly:view.readOnly};});}
+1335:   function project(s,r,a){requireThat(r.fourNodeSchema===FOUR_SCHEMA,'RECORD_SCHEMA','业务记录结构不符合当前四节点规范');if(fourDirect(r))return fourDirectProject(s,r,a);const view=fourBaseProject(s,r,a);view.handlingMode='TEMPLATE';
+1336:     view.fourNodeSchema=FOUR_SCHEMA;
+1337:     if(view.viewIdentity==='history'){
+1338:       const departed=r.departures.find(item=>item.tenantId===a.tenantId&&item.cutoffAt===view.cutoffAt),stage=r.rounds.find(item=>item.tenantId===a.tenantId&&item.number===departed?.roundNumber);let history=departed?.historySnapshot;
+1339:       requireThat(history?.schema===1&&history.tenantId===a.tenantId&&history.roundId===stage?.roundId,'HISTORY_SNAPSHOT','本方转出快照不完整');
+
+### built-ledger function requestStatus( @ 1320
+1318:   function fourReviewOnly(q,a){return fourReviewAuthorized(q,a)&&!fourBaseRequestAllowed(q,a);}
+1319:   function fourReviewResponse(result,q,a){if(!q||!fourReviewOnly(q,a)||result.status==='failed')return result;return {...result,data:fourReviewSummary(q,false)};}
+1320:   function requestStatus(requestId){const result=fourBaseRequestStatus(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1321:   function reconcile(requestId){const result=fourBaseReconcile(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1322:   function reviewContext(id,options={}){return safe(()=>{const s=read(),a=access(),requests=s.requests.filter(q=>q.status==='unknown'&&(q.recordId===id||q.recordIds?.includes(id))&&(!options.requestId||q.requestId===options.requestId)&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a));requireThat(requests.length,'REVIEW_DENIED','没有本租户可核对的准确原请求');const r=recordById(s,id),canHandoff=fourPermission('handoffReview',r);return {recordId:id,requestId:options.requestId||(requests.length===1?requests[0].requestId:undefined),requests:requests.map(q=>fourReviewSummary(q,canHandoff)),people:canHandoff?fourPeople(a.tenantId):[],canHandoff};});}
+1323:   function myReviewWork(){return safe(()=>{const s=read(),a=access();return s.requests.filter(q=>q.status==='unknown'&&(q.recordId||q.recordIds?.length)&&fourReviewAuthorized(q,a)).map(q=>fourReviewSummary(q,fourPermission('handoffReview',recordById(s,q.recordId||q.recordIds[0]))));});}
+1324:   function handoffReview(id,input,opts={}){return commit('handoffReview',id,input,opts,(s,a)=>{
+1325:     const r=recordById(s,id),candidates=s.requests.filter(q=>(q.recordId===id||q.recordIds?.includes(id))&&q.status==='unknown'&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a)),q=candidates.find(q=>q.requestId===input.requestId)||(!input.requestId&&candidates.length===1?candidates[0]:null);
+1326:     requireThat(q,'REVIEW_REQUEST','请明确选择本租户有权核对的原请求');requireThat(fourPermission('handoffReview',r),'REVIEW_DENIED','没有核对事项交接资格');requireThat(String(input.reason||'').trim()&&fourPeople(a.tenantId).some(p=>p.accountId===input.accountId),'REVIEW_PERSON','请选择本租户核对人员并填写原因');
+1327:     if(opts.expectedRevision!==undefined)requireThat(Number(opts.expectedRevision)===r.revision,'STALE','业务或核对事项已变化，请重新读取');
+1328:     const e={eventId:uid('REVIEW'),at:now(),requestId:q.requestId,runId:r.runId,tenantId:a.tenantId,from:a.accountId,to:input.accountId,reason:input.reason};(r.reviewHandoffs||=[]).push(e);q.reviewAccountId=input.accountId;q.reviewHandoffId=e.eventId;r.revision++;return e;
+1329:   });}
+1330: 
+1331:   function pendingManualResults(s,r,a){return fourSegments(r).filter(seg=>!seg.contentSaved&&seg.ended&&fourNeedsHuman(seg)&&seg.tenantId===a.tenantId&&(seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId)===a.accountId).map(seg=>({recordId:r.recordId,segmentId:seg.segmentId,followupId:seg.followupId,roundId:seg.roundId,runId:seg.runId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,canSave:true}));}
+1332:   function myFollowupWork(){return safe(()=>{const a=access(),out=[];requireThat(a.roleCode!=='SUPER_ADMIN','FOLLOWUP_READ','监管身份不承担接听填写');for(const r of read().records)if(r.fourNodeSchema)for(const seg of fourSegments(r)){const actual=seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId;if(seg.tenantId===a.tenantId&&actual===a.accountId&&seg.ended&&fourNeedsHuman(seg)&&!seg.contentSaved)out.push({recordId:r.recordId,followupId:seg.followupId,segmentId:seg.segmentId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,businessCode:r.businessCode});}return out;});}
+1333:   function runContext(id){return safe(()=>{const s=read(),r=recordById(s,id);requireThat(visible(r,access()),'RECORD_DENIED','无权读取业务');const view=project(s,r,access());if(view.viewIdentity==='history')return {recordId:id,readOnly:true,history:true,run:null,runs:[],node:null,stage:null,arrangement:null};return {recordId:id,handlingMode:fourDirect(r)?'DIRECT':'TEMPLATE',directCycleId:r.directCycleId,directStatus:r.directStatus,run:clone(fourRun(r)),runs:clone(r.runs||[]),node:fourDirect(r)?null:fourNode(s,r),stage:clone(fourStage(r)),arrangement:clone(r.arrangement)};});}
+1334:   function timeline(id){return safe(()=>{const s=read(),r=recordById(s,id),view=project(s,r,access());return {record:view,stages:view.rounds||[],followups:(view.rounds||[]).flatMap(q=>q.segments||[]),calls:(view.rounds||[]).flatMap(q=>q.segments||[]).flatMap(seg=>(seg.calls||[]).map(call=>fourCallProjection(seg,call))),corrections:view.corrections||[],events:view.events||[],runs:view.runs||[],readOnly:view.readOnly};});}
+1335:   function project(s,r,a){requireThat(r.fourNodeSchema===FOUR_SCHEMA,'RECORD_SCHEMA','业务记录结构不符合当前四节点规范');if(fourDirect(r))return fourDirectProject(s,r,a);const view=fourBaseProject(s,r,a);view.handlingMode='TEMPLATE';
+1336:     view.fourNodeSchema=FOUR_SCHEMA;
+1337:     if(view.viewIdentity==='history'){
+1338:       const departed=r.departures.find(item=>item.tenantId===a.tenantId&&item.cutoffAt===view.cutoffAt),stage=r.rounds.find(item=>item.tenantId===a.tenantId&&item.number===departed?.roundNumber);let history=departed?.historySnapshot;
+1339:       requireThat(history?.schema===1&&history.tenantId===a.tenantId&&history.roundId===stage?.roundId,'HISTORY_SNAPSHOT','本方转出快照不完整');
+1340:       if(history){view.fields=clone(history.fields);view.categorySnapshot=clone(history.categorySnapshot);view.categoryName=history.categorySnapshot.name||history.categorySnapshot.categoryDefinition?.label||view.categoryName;view.categoryId=history.categorySnapshot.categoryId||history.categorySnapshot.categoryRef?.categoryId||history.categorySnapshot.categoryDefinition?.id||view.categoryId;view.historySnapshot=clone(history);view.currentValues={IMPORT:clone(history.fields),FOLLOWUP:clone(history.followupValues)};}
+1341:     }
+1342:     if(view.viewIdentity!=='history'){view.executionPriority=fourPriority(r,fourNode(s,r));view.executionQueuedAt=fourQueuedAt(r);view.executionQueueSequence=r.executionQueueSequence||0;view.run=clone(fourRun(r));view.arrangement=clone(r.arrangement);view.currentValues={IMPORT:clone(r.fields),FOLLOWUP:clone(r.followupValues)};view.statistics={activities:fourSegments(r).length,completed:fourSegments(r).filter(f=>f.archived&&f.completedFollowup).length,dials:fourSegments(r).flatMap(f=>f.calls||[]).filter(c=>c.dialed).length,connected:fourSegments(r).flatMap(f=>f.calls||[]).filter(c=>c.dialed&&c.customerAnswered===true).length,notExecuted:fourSegments(r).filter(f=>f.startFailure&&!f.calls.some(c=>c.dialed)).length};
+
+### built-ledger function reconcile( @ 1321
+1319:   function fourReviewResponse(result,q,a){if(!q||!fourReviewOnly(q,a)||result.status==='failed')return result;return {...result,data:fourReviewSummary(q,false)};}
+1320:   function requestStatus(requestId){const result=fourBaseRequestStatus(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1321:   function reconcile(requestId){const result=fourBaseReconcile(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1322:   function reviewContext(id,options={}){return safe(()=>{const s=read(),a=access(),requests=s.requests.filter(q=>q.status==='unknown'&&(q.recordId===id||q.recordIds?.includes(id))&&(!options.requestId||q.requestId===options.requestId)&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a));requireThat(requests.length,'REVIEW_DENIED','没有本租户可核对的准确原请求');const r=recordById(s,id),canHandoff=fourPermission('handoffReview',r);return {recordId:id,requestId:options.requestId||(requests.length===1?requests[0].requestId:undefined),requests:requests.map(q=>fourReviewSummary(q,canHandoff)),people:canHandoff?fourPeople(a.tenantId):[],canHandoff};});}
+1323:   function myReviewWork(){return safe(()=>{const s=read(),a=access();return s.requests.filter(q=>q.status==='unknown'&&(q.recordId||q.recordIds?.length)&&fourReviewAuthorized(q,a)).map(q=>fourReviewSummary(q,fourPermission('handoffReview',recordById(s,q.recordId||q.recordIds[0]))));});}
+1324:   function handoffReview(id,input,opts={}){return commit('handoffReview',id,input,opts,(s,a)=>{
+1325:     const r=recordById(s,id),candidates=s.requests.filter(q=>(q.recordId===id||q.recordIds?.includes(id))&&q.status==='unknown'&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a)),q=candidates.find(q=>q.requestId===input.requestId)||(!input.requestId&&candidates.length===1?candidates[0]:null);
+1326:     requireThat(q,'REVIEW_REQUEST','请明确选择本租户有权核对的原请求');requireThat(fourPermission('handoffReview',r),'REVIEW_DENIED','没有核对事项交接资格');requireThat(String(input.reason||'').trim()&&fourPeople(a.tenantId).some(p=>p.accountId===input.accountId),'REVIEW_PERSON','请选择本租户核对人员并填写原因');
+1327:     if(opts.expectedRevision!==undefined)requireThat(Number(opts.expectedRevision)===r.revision,'STALE','业务或核对事项已变化，请重新读取');
+1328:     const e={eventId:uid('REVIEW'),at:now(),requestId:q.requestId,runId:r.runId,tenantId:a.tenantId,from:a.accountId,to:input.accountId,reason:input.reason};(r.reviewHandoffs||=[]).push(e);q.reviewAccountId=input.accountId;q.reviewHandoffId=e.eventId;r.revision++;return e;
+1329:   });}
+1330: 
+1331:   function pendingManualResults(s,r,a){return fourSegments(r).filter(seg=>!seg.contentSaved&&seg.ended&&fourNeedsHuman(seg)&&seg.tenantId===a.tenantId&&(seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId)===a.accountId).map(seg=>({recordId:r.recordId,segmentId:seg.segmentId,followupId:seg.followupId,roundId:seg.roundId,runId:seg.runId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,canSave:true}));}
+1332:   function myFollowupWork(){return safe(()=>{const a=access(),out=[];requireThat(a.roleCode!=='SUPER_ADMIN','FOLLOWUP_READ','监管身份不承担接听填写');for(const r of read().records)if(r.fourNodeSchema)for(const seg of fourSegments(r)){const actual=seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId;if(seg.tenantId===a.tenantId&&actual===a.accountId&&seg.ended&&fourNeedsHuman(seg)&&!seg.contentSaved)out.push({recordId:r.recordId,followupId:seg.followupId,segmentId:seg.segmentId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,businessCode:r.businessCode});}return out;});}
+1333:   function runContext(id){return safe(()=>{const s=read(),r=recordById(s,id);requireThat(visible(r,access()),'RECORD_DENIED','无权读取业务');const view=project(s,r,access());if(view.viewIdentity==='history')return {recordId:id,readOnly:true,history:true,run:null,runs:[],node:null,stage:null,arrangement:null};return {recordId:id,handlingMode:fourDirect(r)?'DIRECT':'TEMPLATE',directCycleId:r.directCycleId,directStatus:r.directStatus,run:clone(fourRun(r)),runs:clone(r.runs||[]),node:fourDirect(r)?null:fourNode(s,r),stage:clone(fourStage(r)),arrangement:clone(r.arrangement)};});}
+1334:   function timeline(id){return safe(()=>{const s=read(),r=recordById(s,id),view=project(s,r,access());return {record:view,stages:view.rounds||[],followups:(view.rounds||[]).flatMap(q=>q.segments||[]),calls:(view.rounds||[]).flatMap(q=>q.segments||[]).flatMap(seg=>(seg.calls||[]).map(call=>fourCallProjection(seg,call))),corrections:view.corrections||[],events:view.events||[],runs:view.runs||[],readOnly:view.readOnly};});}
+1335:   function project(s,r,a){requireThat(r.fourNodeSchema===FOUR_SCHEMA,'RECORD_SCHEMA','业务记录结构不符合当前四节点规范');if(fourDirect(r))return fourDirectProject(s,r,a);const view=fourBaseProject(s,r,a);view.handlingMode='TEMPLATE';
+1336:     view.fourNodeSchema=FOUR_SCHEMA;
+1337:     if(view.viewIdentity==='history'){
+1338:       const departed=r.departures.find(item=>item.tenantId===a.tenantId&&item.cutoffAt===view.cutoffAt),stage=r.rounds.find(item=>item.tenantId===a.tenantId&&item.number===departed?.roundNumber);let history=departed?.historySnapshot;
+1339:       requireThat(history?.schema===1&&history.tenantId===a.tenantId&&history.roundId===stage?.roundId,'HISTORY_SNAPSHOT','本方转出快照不完整');
+1340:       if(history){view.fields=clone(history.fields);view.categorySnapshot=clone(history.categorySnapshot);view.categoryName=history.categorySnapshot.name||history.categorySnapshot.categoryDefinition?.label||view.categoryName;view.categoryId=history.categorySnapshot.categoryId||history.categorySnapshot.categoryRef?.categoryId||history.categorySnapshot.categoryDefinition?.id||view.categoryId;view.historySnapshot=clone(history);view.currentValues={IMPORT:clone(history.fields),FOLLOWUP:clone(history.followupValues)};}
+1341:     }
+1342:     if(view.viewIdentity!=='history'){view.executionPriority=fourPriority(r,fourNode(s,r));view.executionQueuedAt=fourQueuedAt(r);view.executionQueueSequence=r.executionQueueSequence||0;view.run=clone(fourRun(r));view.arrangement=clone(r.arrangement);view.currentValues={IMPORT:clone(r.fields),FOLLOWUP:clone(r.followupValues)};view.statistics={activities:fourSegments(r).length,completed:fourSegments(r).filter(f=>f.archived&&f.completedFollowup).length,dials:fourSegments(r).flatMap(f=>f.calls||[]).filter(c=>c.dialed).length,connected:fourSegments(r).flatMap(f=>f.calls||[]).filter(c=>c.dialed&&c.customerAnswered===true).length,notExecuted:fourSegments(r).filter(f=>f.startFailure&&!f.calls.some(c=>c.dialed)).length};
+1343:       if(a.tenantId===r.ownerTenantId&&a.roleCode!=='SUPER_ADMIN'){view.permissions.abandon=fourPermission('abandon',r)&&['ACTIVE','ABANDONING'].includes(fourRun(r).status);view.permissions.reopen=fourPermission('reopen',r)&&['ENDED','ABANDONED'].includes(fourRun(r).status);view.permissions.correctValues=fourPermission('correctValues',r);view.permissions.handoffReview=fourPermission('handoffReview',r);if(fourRun(r).status!=='ACTIVE')for(const key of ['start','assign','advance','transfer'])view.permissions[key]=false;}}
+
+### built-ledger function commit( @ 148
+146:   function fourBaseRequestAllowed(q,a=access()){return q.actorAccountId===a.accountId&&q.sourceTenantId===a.tenantId||a.roleCode==='ADMIN'&&q.sourceTenantId===a.tenantId||a.roleCode==='SUPER_ADMIN'&&q.configuration===true&&brandAllowed(q.brandId,a);}
+147:   function requestView(q){return {kind:q.kind,status:q.status,at:q.at,result:q.status==='unknown'?null:clone(q.result),message:q.message,recordId:q.recordId||null};}
+148:   function commit(kind,recordId,payload,options,fn,beforeWrite){
+149:     options=options||{};
+150:     try{
+151:       const a=access(),s=read(),token=JSON.stringify(s),requestId=options.requestId||uid('REQ');
+152:       requireThat(!a.configurationOnly||['saveCategory','saveTemplate','deleteTemplate','saveRoute','saveRouting'].includes(kind),'EXECUTION_DENIED','配置权限不授予业务处理权限');
+153:       const integrated=parent.DBusinessLink.authorize(kind,payload,a);requireThat(integrated.ok,'INTEGRATED_PERMISSION',integrated.message);
+154:       const signature=JSON.stringify({kind,recordId,payload});
+155:       const previous=s.requests.find(q=>q.requestId===requestId);
+156:       if(previous){requireThat(fourBaseRequestAllowed(previous,a),'REQUEST_DENIED','核对责任不授予原业务动作重放或结果读取权限');requireThat(previous.signature===signature,'REQUEST_CONFLICT','相同请求编号不能用于不同操作或内容');return {status:previous.status,requestId,at:previous.at,message:previous.message,data:previous.status==='unknown'?{requestId}:clone(previous.result),...(previous.status==='failed'?{error:{code:'MOCK_FAILED',message:previous.message}}:{})};}
+157:       if(recordId&&!['event','handoffReview','abandon'].includes(kind))requireThat(!pending(s,recordId),'PENDING','本条办理待核，不能另次重办');
+158:       else if(!recordId) requireThat(!s.requests.some(q=>q.status==='unknown'&&q.actorAccountId===a.accountId&&q.sourceTenantId===a.tenantId&&q.kind===kind),'PENDING','同类办理结果待核，请先核对原请求');
+159:       const next=clone(s),result=fn(next,a),brandId=result?.brandId||payload.brandId||next.records.find(r=>r.recordId===recordId)?.brandId;
+160:       // Only a committed explicit action changes these timestamps. Reads and
+161:       // repeated request receipts leave the stored records untouched.
+162:       const listSavedAt=now();
+163:       for (const name of ['records','templates','categories','batches']) for (const row of next[name] || []) {
+164:         const idKey={records:'recordId',templates:'templateId',categories:'categoryId',batches:'batchId'}[name];
+165:         const previous=(s[name] || []).find(item=>item[idKey]===row[idKey]);
+166:         if (!previous || JSON.stringify(previous)!==JSON.stringify(row)) row.updatedAt=listSavedAt;
+167:       }
+168:       const outcome=options.outcome||'success';
+169:       const shouldCommit=!['fail','unknown-uncommitted','unknown-pending'].includes(outcome);
+170:       const saved=shouldCommit?next:clone(s),status=String(outcome).startsWith('unknown')?'unknown':outcome==='fail'?'failed':'success';
+
+### built-ledger function project( @ 1335
+1333:   function runContext(id){return safe(()=>{const s=read(),r=recordById(s,id);requireThat(visible(r,access()),'RECORD_DENIED','无权读取业务');const view=project(s,r,access());if(view.viewIdentity==='history')return {recordId:id,readOnly:true,history:true,run:null,runs:[],node:null,stage:null,arrangement:null};return {recordId:id,handlingMode:fourDirect(r)?'DIRECT':'TEMPLATE',directCycleId:r.directCycleId,directStatus:r.directStatus,run:clone(fourRun(r)),runs:clone(r.runs||[]),node:fourDirect(r)?null:fourNode(s,r),stage:clone(fourStage(r)),arrangement:clone(r.arrangement)};});}
+1334:   function timeline(id){return safe(()=>{const s=read(),r=recordById(s,id),view=project(s,r,access());return {record:view,stages:view.rounds||[],followups:(view.rounds||[]).flatMap(q=>q.segments||[]),calls:(view.rounds||[]).flatMap(q=>q.segments||[]).flatMap(seg=>(seg.calls||[]).map(call=>fourCallProjection(seg,call))),corrections:view.corrections||[],events:view.events||[],runs:view.runs||[],readOnly:view.readOnly};});}
+1335:   function project(s,r,a){requireThat(r.fourNodeSchema===FOUR_SCHEMA,'RECORD_SCHEMA','业务记录结构不符合当前四节点规范');if(fourDirect(r))return fourDirectProject(s,r,a);const view=fourBaseProject(s,r,a);view.handlingMode='TEMPLATE';
+1336:     view.fourNodeSchema=FOUR_SCHEMA;
+1337:     if(view.viewIdentity==='history'){
+1338:       const departed=r.departures.find(item=>item.tenantId===a.tenantId&&item.cutoffAt===view.cutoffAt),stage=r.rounds.find(item=>item.tenantId===a.tenantId&&item.number===departed?.roundNumber);let history=departed?.historySnapshot;
+1339:       requireThat(history?.schema===1&&history.tenantId===a.tenantId&&history.roundId===stage?.roundId,'HISTORY_SNAPSHOT','本方转出快照不完整');
+1340:       if(history){view.fields=clone(history.fields);view.categorySnapshot=clone(history.categorySnapshot);view.categoryName=history.categorySnapshot.name||history.categorySnapshot.categoryDefinition?.label||view.categoryName;view.categoryId=history.categorySnapshot.categoryId||history.categorySnapshot.categoryRef?.categoryId||history.categorySnapshot.categoryDefinition?.id||view.categoryId;view.historySnapshot=clone(history);view.currentValues={IMPORT:clone(history.fields),FOLLOWUP:clone(history.followupValues)};}
+1341:     }
+1342:     if(view.viewIdentity!=='history'){view.executionPriority=fourPriority(r,fourNode(s,r));view.executionQueuedAt=fourQueuedAt(r);view.executionQueueSequence=r.executionQueueSequence||0;view.run=clone(fourRun(r));view.arrangement=clone(r.arrangement);view.currentValues={IMPORT:clone(r.fields),FOLLOWUP:clone(r.followupValues)};view.statistics={activities:fourSegments(r).length,completed:fourSegments(r).filter(f=>f.archived&&f.completedFollowup).length,dials:fourSegments(r).flatMap(f=>f.calls||[]).filter(c=>c.dialed).length,connected:fourSegments(r).flatMap(f=>f.calls||[]).filter(c=>c.dialed&&c.customerAnswered===true).length,notExecuted:fourSegments(r).filter(f=>f.startFailure&&!f.calls.some(c=>c.dialed)).length};
+1343:       if(a.tenantId===r.ownerTenantId&&a.roleCode!=='SUPER_ADMIN'){view.permissions.abandon=fourPermission('abandon',r)&&['ACTIVE','ABANDONING'].includes(fourRun(r).status);view.permissions.reopen=fourPermission('reopen',r)&&['ENDED','ABANDONED'].includes(fourRun(r).status);view.permissions.correctValues=fourPermission('correctValues',r);view.permissions.handoffReview=fourPermission('handoffReview',r);if(fourRun(r).status!=='ACTIVE')for(const key of ['start','assign','advance','transfer'])view.permissions[key]=false;}}
+1344:     if(view.viewIdentity!=='history'){view.workState=fourWorkState(s,r,a);view.businessOutcome=clone(fourRun(r)?.businessOutcome||{code:fourRun(r)?.status==='ACTIVE'?'PENDING':'UNSPECIFIED',label:fourRun(r)?.status==='ACTIVE'?'待产生业务结论':'未设置业务结论'});if(a.tenantId===r.ownerTenantId&&a.roleCode!=='SUPER_ADMIN'){try{fourStartReady(s,r.recordId,{}, {},a);view.permissions.start=true;}catch(e){view.permissions.start=false;view.reasons.start=e.message;}view.permissions.startMany=view.permissions.start&&['AI','PREDICTIVE'].includes(fourNode(s,r).methods?.[0]);view.permissions.reclassify=a.roleCode==='ADMIN'&&['ENDED','ABANDONED'].includes(fourRun(r)?.status)&&fourLine(r.categoryId,r.categorySnapshot?.categoryDefinition)&&!pending(s,r.recordId);view.permissions.contactPolicy=a.roleCode==='ADMIN';}}else view.workState={code:'HISTORY',label:'本方历史',nextAction:'openRecord',reason:'仅查看本方截止历史'};
+1345:     return view;
+1346:   }
+1347:   function catalogs(brandId){const result=fourBaseCatalogs(brandId);if(result.status==='success'){const a=access(),ids=brandIds(a);result.data.categories=(result.data.categories||[]).map(row=>({...row,allowDirectFollowup:row.versions?.at(-1)?.categoryDefinition?.allowDirectFollowup===true}));result.data.tenantChoices=bindings().filter(b=>b.known&&ids.includes(b.brandId)&&(!brandId||b.brandId===brandId)).map(b=>({tenantId:b.tenantId,brandId:b.brandId,kind:b.kind,name:tenant(b.tenantId)?.name||b.tenantId,enabled:tenantValid(b.tenantId)}));}return result;}
+1348: 
+1349: 
+1350:   function pendingTemplateRequests(s,t,categories){
+1351:     const runtimeKinds=new Set(['import','assign','assignMany','start','startMany','event','saveResult','advance','transfer','correctValues','abandon','reopen','reclassify','saveContactPolicy','handoffReview','completeDirect','resumeDirect','enableFlow']);
+1352:     const configurationKinds=new Set(['saveCategory','saveTemplate','deleteTemplate','saveRoute','saveRouting']);
+1353:     const requests=s.requests.filter(q=>q.configuration===true||configurationKinds.has(q.kind)||q.configuration!==false&&!runtimeKinds.has(q.kind));
+1354:     return allPendingTemplateRequests({...s,requests},t,categories);
+1355:   }
+1356:   function templateUsageRaw(s,t){
+1357:     const config=configurationReferences(t.brandId),references=[];
+
+### built-ledger function fourBaseRequestAllowed( @ 146
+144:   }
+145:   function recordById(s,id){return s.records.find(r=>r.recordId===id)||fail('RECORD_MISSING','业务记录不存在');}
+146:   function fourBaseRequestAllowed(q,a=access()){return q.actorAccountId===a.accountId&&q.sourceTenantId===a.tenantId||a.roleCode==='ADMIN'&&q.sourceTenantId===a.tenantId||a.roleCode==='SUPER_ADMIN'&&q.configuration===true&&brandAllowed(q.brandId,a);}
+147:   function requestView(q){return {kind:q.kind,status:q.status,at:q.at,result:q.status==='unknown'?null:clone(q.result),message:q.message,recordId:q.recordId||null};}
+148:   function commit(kind,recordId,payload,options,fn,beforeWrite){
+149:     options=options||{};
+150:     try{
+151:       const a=access(),s=read(),token=JSON.stringify(s),requestId=options.requestId||uid('REQ');
+152:       requireThat(!a.configurationOnly||['saveCategory','saveTemplate','deleteTemplate','saveRoute','saveRouting'].includes(kind),'EXECUTION_DENIED','配置权限不授予业务处理权限');
+153:       const integrated=parent.DBusinessLink.authorize(kind,payload,a);requireThat(integrated.ok,'INTEGRATED_PERMISSION',integrated.message);
+154:       const signature=JSON.stringify({kind,recordId,payload});
+155:       const previous=s.requests.find(q=>q.requestId===requestId);
+156:       if(previous){requireThat(fourBaseRequestAllowed(previous,a),'REQUEST_DENIED','核对责任不授予原业务动作重放或结果读取权限');requireThat(previous.signature===signature,'REQUEST_CONFLICT','相同请求编号不能用于不同操作或内容');return {status:previous.status,requestId,at:previous.at,message:previous.message,data:previous.status==='unknown'?{requestId}:clone(previous.result),...(previous.status==='failed'?{error:{code:'MOCK_FAILED',message:previous.message}}:{})};}
+157:       if(recordId&&!['event','handoffReview','abandon'].includes(kind))requireThat(!pending(s,recordId),'PENDING','本条办理待核，不能另次重办');
+158:       else if(!recordId) requireThat(!s.requests.some(q=>q.status==='unknown'&&q.actorAccountId===a.accountId&&q.sourceTenantId===a.tenantId&&q.kind===kind),'PENDING','同类办理结果待核，请先核对原请求');
+159:       const next=clone(s),result=fn(next,a),brandId=result?.brandId||payload.brandId||next.records.find(r=>r.recordId===recordId)?.brandId;
+160:       // Only a committed explicit action changes these timestamps. Reads and
+161:       // repeated request receipts leave the stored records untouched.
+162:       const listSavedAt=now();
+163:       for (const name of ['records','templates','categories','batches']) for (const row of next[name] || []) {
+164:         const idKey={records:'recordId',templates:'templateId',categories:'categoryId',batches:'batchId'}[name];
+165:         const previous=(s[name] || []).find(item=>item[idKey]===row[idKey]);
+166:         if (!previous || JSON.stringify(previous)!==JSON.stringify(row)) row.updatedAt=listSavedAt;
+167:       }
+168:       const outcome=options.outcome||'success';
+
+### built-ledger function fourReviewAuthorized( @ 1316
+1314:   function workContext(id){return safe(()=>{const s=read(),r=recordById(s,id),view=project(s,r,access());return {recordId:id,workState:clone(view.workState),businessOutcome:clone(view.businessOutcome),permissions:clone(view.permissions),revision:view.revision};});}
+1315:   function fourReviewSummary(q,canHandoff=false){return {requestId:q.requestId,recordId:q.recordId||q.recordIds?.[0],kind:q.kind,status:q.status,at:q.at,message:q.message,sourceTenantId:q.sourceTenantId,canHandoff};}
+1316:   function fourReviewAuthorized(q,a){return q?.sourceTenantId===a.tenantId&&q.reviewAccountId===a.accountId&&!!q.reviewHandoffId;}
+1317:   function requestAllowed(q,a=access()){return fourBaseRequestAllowed(q,a)||fourReviewAuthorized(q,a);}
+1318:   function fourReviewOnly(q,a){return fourReviewAuthorized(q,a)&&!fourBaseRequestAllowed(q,a);}
+1319:   function fourReviewResponse(result,q,a){if(!q||!fourReviewOnly(q,a)||result.status==='failed')return result;return {...result,data:fourReviewSummary(q,false)};}
+1320:   function requestStatus(requestId){const result=fourBaseRequestStatus(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1321:   function reconcile(requestId){const result=fourBaseReconcile(requestId),q=read().requests.find(q=>q.requestId===requestId);return fourReviewResponse(result,q,access());}
+1322:   function reviewContext(id,options={}){return safe(()=>{const s=read(),a=access(),requests=s.requests.filter(q=>q.status==='unknown'&&(q.recordId===id||q.recordIds?.includes(id))&&(!options.requestId||q.requestId===options.requestId)&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a));requireThat(requests.length,'REVIEW_DENIED','没有本租户可核对的准确原请求');const r=recordById(s,id),canHandoff=fourPermission('handoffReview',r);return {recordId:id,requestId:options.requestId||(requests.length===1?requests[0].requestId:undefined),requests:requests.map(q=>fourReviewSummary(q,canHandoff)),people:canHandoff?fourPeople(a.tenantId):[],canHandoff};});}
+1323:   function myReviewWork(){return safe(()=>{const s=read(),a=access();return s.requests.filter(q=>q.status==='unknown'&&(q.recordId||q.recordIds?.length)&&fourReviewAuthorized(q,a)).map(q=>fourReviewSummary(q,fourPermission('handoffReview',recordById(s,q.recordId||q.recordIds[0]))));});}
+1324:   function handoffReview(id,input,opts={}){return commit('handoffReview',id,input,opts,(s,a)=>{
+1325:     const r=recordById(s,id),candidates=s.requests.filter(q=>(q.recordId===id||q.recordIds?.includes(id))&&q.status==='unknown'&&q.sourceTenantId===a.tenantId&&requestAllowed(q,a)),q=candidates.find(q=>q.requestId===input.requestId)||(!input.requestId&&candidates.length===1?candidates[0]:null);
+1326:     requireThat(q,'REVIEW_REQUEST','请明确选择本租户有权核对的原请求');requireThat(fourPermission('handoffReview',r),'REVIEW_DENIED','没有核对事项交接资格');requireThat(String(input.reason||'').trim()&&fourPeople(a.tenantId).some(p=>p.accountId===input.accountId),'REVIEW_PERSON','请选择本租户核对人员并填写原因');
+1327:     if(opts.expectedRevision!==undefined)requireThat(Number(opts.expectedRevision)===r.revision,'STALE','业务或核对事项已变化，请重新读取');
+1328:     const e={eventId:uid('REVIEW'),at:now(),requestId:q.requestId,runId:r.runId,tenantId:a.tenantId,from:a.accountId,to:input.accountId,reason:input.reason};(r.reviewHandoffs||=[]).push(e);q.reviewAccountId=input.accountId;q.reviewHandoffId=e.eventId;r.revision++;return e;
+1329:   });}
+1330: 
+1331:   function pendingManualResults(s,r,a){return fourSegments(r).filter(seg=>!seg.contentSaved&&seg.ended&&fourNeedsHuman(seg)&&seg.tenantId===a.tenantId&&(seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId)===a.accountId).map(seg=>({recordId:r.recordId,segmentId:seg.segmentId,followupId:seg.followupId,roundId:seg.roundId,runId:seg.runId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,canSave:true}));}
+1332:   function myFollowupWork(){return safe(()=>{const a=access(),out=[];requireThat(a.roleCode!=='SUPER_ADMIN','FOLLOWUP_READ','监管身份不承担接听填写');for(const r of read().records)if(r.fourNodeSchema)for(const seg of fourSegments(r)){const actual=seg.method==='MANUAL'?seg.assignedAccountId:seg.actualAnswerAccountId;if(seg.tenantId===a.tenantId&&actual===a.accountId&&seg.ended&&fourNeedsHuman(seg)&&!seg.contentSaved)out.push({recordId:r.recordId,followupId:seg.followupId,segmentId:seg.segmentId,method:seg.method,endedAt:seg.endedAt,expectedRevision:r.revision,businessCode:r.businessCode});}return out;});}
+1333:   function runContext(id){return safe(()=>{const s=read(),r=recordById(s,id);requireThat(visible(r,access()),'RECORD_DENIED','无权读取业务');const view=project(s,r,access());if(view.viewIdentity==='history')return {recordId:id,readOnly:true,history:true,run:null,runs:[],node:null,stage:null,arrangement:null};return {recordId:id,handlingMode:fourDirect(r)?'DIRECT':'TEMPLATE',directCycleId:r.directCycleId,directStatus:r.directStatus,run:clone(fourRun(r)),runs:clone(r.runs||[]),node:fourDirect(r)?null:fourNode(s,r),stage:clone(fourStage(r)),arrangement:clone(r.arrangement)};});}
+1334:   function timeline(id){return safe(()=>{const s=read(),r=recordById(s,id),view=project(s,r,access());return {record:view,stages:view.rounds||[],followups:(view.rounds||[]).flatMap(q=>q.segments||[]),calls:(view.rounds||[]).flatMap(q=>q.segments||[]).flatMap(seg=>(seg.calls||[]).map(call=>fourCallProjection(seg,call))),corrections:view.corrections||[],events:view.events||[],runs:view.runs||[],readOnly:view.readOnly};});}
+1335:   function project(s,r,a){requireThat(r.fourNodeSchema===FOUR_SCHEMA,'RECORD_SCHEMA','业务记录结构不符合当前四节点规范');if(fourDirect(r))return fourDirectProject(s,r,a);const view=fourBaseProject(s,r,a);view.handlingMode='TEMPLATE';
+1336:     view.fourNodeSchema=FOUR_SCHEMA;
+1337:     if(view.viewIdentity==='history'){
+1338:       const departed=r.departures.find(item=>item.tenantId===a.tenantId&&item.cutoffAt===view.cutoffAt),stage=r.rounds.find(item=>item.tenantId===a.tenantId&&item.number===departed?.roundNumber);let history=departed?.historySnapshot;
+
+### identity scripts
+36 /** Local supplier-account directory. No credentials or supplier requests. */
+(function () {
+  'use strict';
+  const data = window.CloudCallData;
+  if (!data ||
+40 /* Resource-only local scope: never grants SUPER_ADMIN or a business membership. */
+(function(){
+  'use strict';
+  const menuPages={'agents.manage':['PAGE-2210'
+43 /** 统一登录、租户、业务域、角色与 AliCti 账号工作上下文。 */
+(function () {
+  'use strict';
+
+  const data = () => window.CloudCallData || {};
+  const listeners = [];
+  const storageK
+73 /** Global local administration of AliCti account profiles. Supplier credentials are never entered here. */
+(function () {
+  'use strict';
+  const ui = Platform
+81 /** AliCti hybridGroup contract-shaped local simulator. No vendor call or real signature. */
+(function (root) {
+  'use strict';
+  const storageKey = 'alicti-hyb
+82 /** Tenant-owned links to existing provider queue snapshots. Official-shaped create/update requests are simulated locally; no network calls. */
+(function () {
+ 
+85 /** Tenant-scoped outbound calling groups conforming to AliCti agentGroup API contracts.
+ * Full support for 9 official AliCti agentGroup APIs with tenant isola
+89 /** 技能管理：已有成员和业务引用的统一查询入口。 */
+(function(){
+  'use strict';
+  const ui=PlatformUI,esc=ui.escape,data=CloudCallData,pageSize=8;
+  let view='plans',page=1,listCont
+92 /** Import supplier-listed numbers into local management. No supplier mutation. */
+(function(){
+  'use strict';
+  const data=CloudCallData,ui=PlatformUI,esc=ui.
+93 /** Numbers belong to the sole tenant of their AliCti account; supplier permissions remain separate. */
+(function(){
+  'use strict';
+  const ui=PlatformUI,esc=u
+97 /** Local prototype of enterpriseTime CRUD and task references. No calendar execution engine. */
+(function(root){
+  'use strict';
+  const storageKey='alicti-tim
+98 /** Supplier time conditions for the account’s sole business tenant. */
+(function () {
+  'use strict';
+  const ui = PlatformUI, esc = ui.escape, layerId = 'time
+115 /** exten API-shaped local demo; tenant ownership follows its enterprise account. No provider calls. */
+(function(root){
+  'use strict';
+  const storageKey='ali
+116 /** Tenant-scoped softphone resources. Passwords exist only in the open input. */
+(function () {
+  'use strict';
+  const ui = PlatformUI, esc = ui.escape, layer
+117 /** Local softphone configuration. A saved empty value explicitly means unconfigured. */
+(function (root) {
+  'use strict';
+  const storageKey = 'alicti-seat-ph
+
+### source identity
+modelEmbeddedExactly=false
+executionEmbeddedExactly=true

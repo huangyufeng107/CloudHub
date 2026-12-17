@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210103",
+  "name": "客户等待超过阈值后产生告警",
+  "summary": "新增可靠等待计算、告警去重与通知；起点、渠道及实时事件待补。",
+  "actors": [
+    "有权主管／坐席",
+    "培育平台",
+    "外呼供应商"
+  ],
+  "trigger": "客户仍处等待且达到已确认告警阈值",
+  "preconditions": [
+    "可取得确认的等待规则和单通实时起止事件。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "外呼供应商",
+      "action": "提供同通客户接听、双方接听或结束证据",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "按单通核对事件与是否仍在等待",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "有权主管／坐席",
+      "action": "经确认渠道接收本租户有据告警",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210103-1",
+      "condition": "已解除、未到阈值或重复",
+      "steps": [
+        "结束或继续观察，重复使用原告警"
+      ]
+    },
+    {
+      "id": "ALT-210103-2",
+      "condition": "关联、时间或通知结果未知",
+      "steps": [
+        "留存待核依据或未送达结果"
+      ]
+    }
+  ],
+  "postconditions": [
+    "有权对象能核对本次告警及处理状态，不自动扩展呼中处置。"
+  ],
+  "acceptance_points": [
+    "在等待定义、阈值和可靠起止事件均已确认的验收场景下，达到阈值且仍满足告警条件时，为原通话产生可追溯的告警；可核对原通话、等待依据、阈值、发生时间及通知结果。",
+    "告警仅向已确认的本租户有权接收对象、通过已确认渠道发送；重复同次事件不生成重复业务告警，是否需要重复提醒及其规则保持待决，不默认启用。",
+    "原提示音选择和预外呼转AI结果处理继续按原条件运行；本故事产生提醒不自动新增挂断、回呼或转AI动作，自动处置若纳入须另有明确范围和已核验契约。",
+    "缺少单通关联、事件时间或出现冲突时显示等待事实待核，不以接收时间或状态快照伪装精确等待时长；桥接、结束或其他已确认解除条件到达后不继续按原未解除状态产生新告警。"
+  ],
+  "source_story_ids": [
+    "US-210103"
+  ],
+  "source_acceptance_ids": [
+    "AC-210109",
+    "AC-210110",
+    "AC-210111",
+    "AC-210112"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210106",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108"
+  ],
+  "issue_ids": [
+    "ISSUE-210103",
+    "ISSUE-210108",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "lead",
+        "name": "有权主管／坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      },
+      {
+        "id": "cti",
+        "name": "外呼供应商",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "cti",
+        "type": "start",
+        "order": 1,
+        "label": "客户仍处等待且达到已确认告警阈值"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "cti",
+        "type": "action",
+        "order": 2,
+        "label": "提供同通客户接听、双方接听或结束证据",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "按单通核对事件与是否仍在等待",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "仍在等待且首次达到阈值？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "lead",
+        "type": "action",
+        "order": 5,
+        "label": "经确认渠道接收本租户有据告警",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "lead",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "结束或继续观察，重复使用原告警"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "留存待核依据或未送达结果"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "已解除、未到阈值或重复",
+        "type": "alternate",
+        "path_id": "ALT-210103-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "关联、时间或通知结果未知",
+        "type": "alternate",
+        "path_id": "ALT-210103-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  }
+}

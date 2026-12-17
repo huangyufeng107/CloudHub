@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-061",
+  "scenario_id": "SC-061",
+  "name": "配置并引用下发模板时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有模板配置权限的业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从独立「下发配置」维护模板，或在培育策略弹窗引用已有模板、编辑或新建。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "独立配置意向、低质两类的审核开关、数量方式及目标类型。外部组选系统，内部接收对象在坐席办理时确认。 意向和低质下发分别维护人工／预外呼、AI 外呼两类页签，各自区分判定条件和下发字段。从当前二级分类启用的填写字段选择下发字段，可填指定下发值并标记接收方必填，同一渠道目标字段不能重复。接收对象、审核、发送数量沿原类型配置。 非空指定值优先；留空时，人工／预外呼只取原任务本轮唯一可核对的已保存填写，不回退首批来件或前轮；AI 取本轮 AI 话单状态、非负整数秒或当前租户类型及分类下同一供应商的已启用标签，不读坐席填写。 未配置字段的历史模板继续原来件映射，在途任务保留原绑定版本。接入直发仍要求手填固定值、按原来件门店办理；企微既有口径不变。真实供应商映射、字段必填合同和生产验收不在本轮。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "校验权限、数量方式、目标类型及适用配置，校验通过才保存模板及版本或引用。取消时保留调用前草稿。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次引用或配置校验通过"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "保留在途任务此前绑定的模板版本。更新后的模板供后续新建任务使用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "模板更新时已有绑定任务"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "指出无效配置或权限原因，保留原有效配置及当前草稿。",
+      "type": "response",
+      "api_id": null,
+      "condition": "数量方式、通道或适用配置未明确、不可用或越权"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "模板更新时已有绑定任务",
+      "after_main_step": 3,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "数量方式、通道或适用配置未明确、不可用或越权",
+      "after_main_step": 3,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-201",
+    "AC-202",
+    "AC-203",
+    "AC-251",
+    "AC-254",
+    "AC-257",
+    "AC-308",
+    "AC-309",
+    "AC-485",
+    "AC-486",
+    "AC-490",
+    "AC-491",
+    "AC-492",
+    "AC-542",
+    "AC-543",
+    "AC-545"
+  ],
+  "open_issue_ids": [
+    "ISSUE-014"
+  ],
+  "notes": [
+    "新任务绑定已生效版本，在途任务使用原绑定。负责坐席在普通内部下发时按绑定方式选目标。外部演示系统来自本地目录，「应用接入」目标目录供后续对接（ISSUE-016）。",
+    "核对历史绑定版本。外部系统目前来自演示配置，「应用接入」授权目标目录和实际交接合同待对接。",
+    "正式保存或启用执行完整业务校验；保存草稿按SC-150/151/152只校验最小业务要求。停用普通保存不启用，在途原绑定版本不变。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201",
+    "inputs/raw/r10-user-confirmations.md",
+    "inputs/raw/r10-prototype-evidence.md",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212"
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-147",
+  "scenario_id": "SC-147",
+  "name": "查看客户档案培育历程时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有权业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "打开当前客户档案培育历程。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "重新核验租户、企业、手机号及客户关系，从已受理业务和已保存记录筛选有权任务。孤立话单不建档。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "在有权任务中按保存时间比较正式回访；唯一末次回访提供同一条时间、意向、车系和门店，缺值或不唯一不猜测。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回客户摘要和按创建时间倒序的任务、回访轮次及记录数。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在档案内展开所选任务的回访与下发。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "复核客户与该任务的归属和权限，读取版本、保存时的回访字段及逐目标下发事实和匹配回执。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回该任务的原填写与下发事实；待审核、待下发不计成功。读取不触发下发。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "不新建档案、不展示越权记录；按授权显示空态。切换客户或租户时重新核验。",
+      "type": "response",
+      "api_id": null,
+      "condition": "越权、无可靠客户关系或只有孤立话单"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "不返回旧客户或其他租户的任务明细；按当前授权显示空态。",
+      "type": "response",
+      "api_id": null,
+      "condition": "展开时归属或授权已变化"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "越权、无可靠客户关系或只有孤立话单",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "展开时归属或授权已变化",
+      "after_main_step": 6,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": []
+    }
+  ],
+  "acceptance_ids": [
+    "AC-455",
+    "AC-456",
+    "AC-457",
+    "AC-554",
+    "AC-555",
+    "AC-556",
+    "AC-557",
+    "AC-558"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "业务逻辑及本地原型证据；外部协议如有使用仍以接口核验状态为准。",
+    "完全消费本系统已保存的事实。已发生的模拟失败及原单重试可用于验证档案只读投影，但查询不执行任何重试或外部调用。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216"
+  ]
+}

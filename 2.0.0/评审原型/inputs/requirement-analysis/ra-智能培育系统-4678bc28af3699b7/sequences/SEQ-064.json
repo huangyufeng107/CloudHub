@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-064",
+  "scenario_id": "SC-064",
+  "name": "接收本系统移交并建立本租户任务时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "接收租户的智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "接收租户有相应权限的业务人员",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对实际接收租户和原请求，保存发送租户、任务、轮次及该接收方对应的门店清单。零门店处于下发待确认时没有接收请求。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "有接收办理权限的人员确认移交记录属于当前租户，提交本次接收确认。",
+      "type": "request",
+      "api_id": null,
+      "condition": "实际收到本租户的独立移交"
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "为实际接收租户登记独立流水，重复确认复用同一流水。同一总部承接多家门店明细时只记该总部一次接收。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已核本租户及实际目标"
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留本租户待确认接收，已有发送任务状态不改变本目标的接收事实。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "未生成接收流水单号"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "从导入批次的内部接收记录，为已确认的本租户流水选择可用分配规则和同二级分类的培育策略。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本租户已登记接收流水"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按所选本租户配置建立任务并进入本租户培育，保存绑定版本、接收流水、原发送任务及原轮次。同一流水重复或并发提交返回原任务。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "未生成接收流水单号",
+      "after_main_step": 3,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-211",
+    "AC-212",
+    "AC-213",
+    "AC-256"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "按实际接收目标独立确认接收。有接收流水方可建立本租户培育任务。正式生产目录和对端接收证据待核。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-064.json"
+  ]
+}

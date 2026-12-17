@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-074",
+  "scenario_id": "SC-074",
+  "name": "由负责坐席选择一种方式确认下发时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "查询本人待下发任务和绑定模板",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回原待下发任务和可选方式，含按意向门店、按最近城市和一发三",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交单选下发方式和手动确认",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "校验负责坐席、待下发状态、所选方式及该任务是否已下发",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "在同次办理保存单条模拟下发确认和任务结束状态，保留办理人、所用方式、原轮及绑定版本",
+      "type": "internal",
+      "api_id": null,
+      "condition": "校验通过且本任务尚未下发"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回任务已结束及本次模拟下发结果",
+      "type": "response",
+      "api_id": null,
+      "condition": "单次确认结果已保存"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示该任务已经确认下发，保留原确认结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示权限、任务状态或方式校验问题，保留原办理上下文",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示保存失败，保持此前任务状态及可核对原因",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "当前任务已确认下发或请求重复",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "权限不足、任务非待下发或下发方式校验失败",
+      "after_main_step": 4,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "提交结果未保存成功",
+      "after_main_step": 5,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-245",
+    "AC-246"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "演示使用逻辑模拟结果。按最近城市与一发三的实际选店策略、对接合同及真实受理结果待进一步核验。",
+    "按意向门店优先使用本轮回访的意向门店，缺值时使用原来件字段。外部受理和门店实收沿各自证据核对。"
+  ]
+}

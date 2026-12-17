@@ -1,0 +1,259 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-040",
+  "name": "在未开展培育时发起直接下发",
+  "summary": "使用引用的下发配置进入唯一选中的交接方式，保留对应的线索或任务关联",
+  "actors": [
+    "智能培育系统",
+    "发送租户的智能培育系统"
+  ],
+  "trigger": "培育模板命中不经培育直接下发动作",
+  "preconditions": [
+    "天网来件命中培育模板的不经培育直发动作。",
+    "本次所用培育模板已引用下发配置。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "读取本次直发触发条件及培育模板所引用的下发配置，确定唯一选中的交接方式。",
+      "rule_ids": [
+        "BR-080",
+        "BR-084"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "发送租户的智能培育系统",
+      "action": "按本系统移交直发建立发送租户任务 ID，跳过本次培育动作，直接结束任务。",
+      "rule_ids": [
+        "BR-084"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "发送租户的智能培育系统",
+      "action": "把已结束的发送方任务交给同品牌租户移交路径。",
+      "rule_ids": [
+        "BR-080",
+        "BR-084"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "下发模板选择外部系统对接",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 1,
+      "steps": [
+        "从清洗后的原线索按模板取请求字段。",
+        "该下发直接关联原线索，交给外部接口受理流程；本次不建培育任务、不生成培育回访或话单。"
+      ],
+      "rule_ids": [
+        "BR-080",
+        "BR-084"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "下发模板选择生成下载包",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 1,
+      "steps": [
+        "从清洗后的原线索按模板取文件字段。",
+        "该下发直接关联原线索，交给包生成流程；本次不建培育任务、不生成培育回访或话单。"
+      ],
+      "rule_ids": [
+        "BR-080",
+        "BR-084"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "沿唯一配置的交接方式继续。三种直发均跳过本次培育，也不产生本次回访或话单。"
+  ],
+  "acceptance_points": [
+    "AC-111 命中不经培育直接下发时，按引用的下发配置处理；不生成本次培育回访和话单。",
+    "AC-112 直发选择本系统移交时，发送租户先生成培育任务 ID，跳过培育动作，任务结束后才移交。选择外部系统或下载包时，下发记录直接关联原线索，且不生成培育任务 ID。"
+  ],
+  "acceptance_ids": [
+    "AC-111",
+    "AC-112"
+  ],
+  "source_story_ids": [
+    "US-034",
+    "US-063",
+    "US-065",
+    "US-066"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#本系统移交的跨租户流转",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03B",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D02",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D04"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "发送租户的智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "培育模板命中不经培育直接下发动作"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "读取本次直发触发条件及培育模板所引用的下发配置，确定唯一选中的交接方式。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "从清洗后的原线索按模板取请求字段。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "该下发直接关联原线索，交给外部接口受理流程；本次不建培育任务、不生成培育回访或话单。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "从清洗后的原线索按模板取文件字段。"
+      },
+      {
+        "id": "N-ALT-02-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "该下发直接关联原线索，交给包生成流程；本次不建培育任务、不生成培育回访或话单。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "按本系统移交直发建立发送租户任务 ID，跳过本次培育动作，直接结束任务。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 11,
+        "label": "把已结束的发送方任务交给同品牌租户移交路径。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 12,
+        "label": "沿唯一配置的交接方式继续。三种直发均跳过本次培育，也不产生本次回访或话单。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "下发模板选择外部系统对接",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "下发模板选择生成下载包",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-02"
+      },
+      {
+        "from": "N-ALT-02-02",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

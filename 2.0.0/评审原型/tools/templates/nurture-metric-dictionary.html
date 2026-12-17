@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>培育报表指标字典 · 2.0.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#1f3448;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,select,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #2874bd;outline-offset:2px}
+header{background:white;border-bottom:1px solid #dce3ea}header>div,main{max-width:1240px;padding:24px 30px;margin:auto}header>div{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1{font-size:25px;margin:0}.modes{display:flex;gap:4px;background:#f0f3f7;padding:4px;border-radius:7px}.modes button{border:0;background:transparent;color:#42576c;border-radius:5px;padding:6px 16px}.modes [aria-pressed=true]{background:white;color:#135ba6;font-weight:600;box-shadow:0 1px 3px #15294026}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}aside,article,details{background:white;border:1px solid #dce3ea;border-radius:8px}aside{padding:16px}.fields{display:grid;gap:9px}label{display:grid;gap:3px;font-size:13px;color:#4c6073}select,input{width:100%;min-height:36px;border:1px solid #c2cfdb;border-radius:5px;padding:4px 8px;background:white;color:inherit}#count{font-size:13px;color:#54677b;margin:16px 0 6px}nav{max-height:58vh;overflow:auto}nav button{display:flex;width:100%;align-items:baseline;gap:12px;border:0;background:transparent;color:#25394f;text-align:left;padding:7px 8px;border-radius:4px}nav button:hover{background:#f1f6fa}nav button[aria-current=true]{background:#e9f3ff;color:#125daa;font-weight:600}.id{font:13px ui-monospace,monospace;color:#64768c}article{padding:24px 28px}.path{margin:0 0 5px;color:#586c80;font-size:14px}h2{font-size:24px;margin:0 0 13px}h3{font-size:15px;margin:17px 0 3px;color:#334e66}p{margin:3px 0 8px;overflow-wrap:anywhere}.meaning{font-size:17px}.example{margin:16px 0;padding:10px 16px;background:#f2f7fd;border-left:3px solid #71a7df}.example h3{margin:0 0 2px}.support{margin-top:19px;border-top:1px solid #e4eaf1;padding-top:9px}.support h3{margin:0 0 2px}details{margin-top:14px;padding:11px 17px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}#empty-list{font-size:13px}.ref{font-family:ui-monospace,monospace;font-size:13px;color:#455a70}#reset{border:1px solid #b7c7d8;border-radius:5px;background:white;padding:5px 12px;color:#145fa9}
+@media(max-width:760px){header>div,main{padding:14px}main{grid-template-columns:minmax(0,1fr);gap:12px}nav{max-height:20vh}.fields{grid-template-columns:1fr 1.2fr}article{padding:17px}h1{font-size:21px}}
+</style></head>
+<body><header><div><h1>培育报表指标字典 <small style="font-size:14px;color:#63758a">2.0.0</small></h1><div class="modes" role="group" aria-label="阅读视角"><button id="audience-ops" type="button" aria-pressed="true">运营释义</button><button id="audience-dev" type="button" aria-pressed="false">开发口径</button></div></div></header>
+<main><aside><div class="fields"><label>报表范围<select id="page-filter"><option value="all">全部报表</option><option value="task">任务概览和日报</option><option value="tracking">下发回执跟踪</option><option value="seat">坐席报表</option><option value="business">培育业务成效</option><option value="comparison">分配规则效果对比</option></select></label><label>查找指标<input type="search" id="lookup" placeholder="输入指标名或编号" autocomplete="off"></label></div><p id="count" role="status"></p><nav id="items" aria-label="指标目录"></nav></aside><section><article id="metric-detail" aria-live="polite"></article><details><summary>共用统计口径与数据范围</summary><div id="common"></div></details></section></main>
+<script type="application/json" id="facts">__METRIC_DATA__</script>
+<script>
+(() => {
+  'use strict';
+  const {items,common}=JSON.parse(document.getElementById('facts').textContent);
+  const get=id=>document.getElementById(id);
+  const pages={task:'FT',tracking:'D',business:'B',comparison:'R',seat:'S',all:'FTSBDR'};
+  const loc=new URL(location.href);
+  const initial=loc.searchParams.get('page');
+  const page=get('page-filter'),search=get('lookup'),nav=get('items'),detail=get('metric-detail');
+  page.value=Object.hasOwn(pages,initial)?initial:'all';
+  let active=location.hash.slice(1),audience=loc.searchParams.get('audience')==='dev'?'dev':'ops';
+  function node(tag,value,style){
+    const n=document.createElement(tag);if(value)n.textContent=value;if(style)n.className=style;return n;
+  }
+  function field(parent,title,value){parent.append(node('h3',title),node('p',value));}
+  function remember(){
+    const url=new URL(location.href);url.searchParams.set('page',page.value);url.searchParams.set('audience',audience);url.hash=active;
+    try{history.replaceState(null,'',url.href);}catch(_){}
+  }
+  function draw(){
+    const query=search.value.trim().toLowerCase();
+    const rows=items.filter(r=>pages[page.value].includes(r.id[0])&&(!query||[r.id,r.name,r.group].some(v=>v.toLowerCase().includes(query))));
+    const r=rows.find(item=>item.id===active)||rows[0];
+    active=r?r.id:'';remember();
+    get('audience-ops').setAttribute('aria-pressed',String(audience==='ops'));get('audience-dev').setAttribute('aria-pressed',String(audience==='dev'));
+    get('count').textContent='共 '+rows.length+' 项';nav.replaceChildren();detail.replaceChildren();detail.dataset.metricId=active;
+    for(const item of rows){const b=node('button');b.type='button';b.dataset.metricId=item.id;b.setAttribute('aria-current',String(active===item.id));b.append(node('span',item.id,'id'),node('span',item.name));nav.append(b);}
+    if(!r){
+      detail.append(node('h2','没有匹配的指标'),node('p','可更换关键词，或清空条件查看全部指标。'));
+      const reset=node('button','清空条件');reset.id='reset';reset.onclick=()=>{search.value='';page.value='all';draw();search.focus();};detail.append(reset);return;
+    }
+    detail.append(node('p',r.group+'  /  '+r.id,'path'),node('h2',r.name),node('p',r.meaning,'meaning'));
+    if(audience==='ops'){
+      const ex=node('div','','example');field(ex,'例子',r.example);detail.append(ex);
+      field(detail,'统计时间',r.time);
+      const support=node('div','','support');field(support,'读数时留意',r.edge);support.append(node('p','原型数据依据 · '+r.support,'path'));detail.append(support);
+    }else{
+      for(const [label,key] of [['原始记录与字段','source'],['计算与去重','calculation'],['统计时间','time'],['边界与缺数','edge'],['验收样例','acceptance']])field(detail,label,r[key]);
+      detail.append(node('p','原型数据依据 · '+r.support,'support'),node('p',r.ref,'ref'));
+    }
+  }
+  nav.onclick=ev=>{const b=ev.target.closest('button[data-metric-id]');if(b){active=b.dataset.metricId;draw();nav.querySelector('[aria-current=true]')?.focus({preventScroll:true});}};
+  page.onchange=draw;search.oninput=draw;
+  get('audience-ops').onclick=()=>{audience='ops';draw();};get('audience-dev').onclick=()=>{audience='dev';draw();};
+  for(const line of common)get('common').append(node('p',line));
+  draw();
+})();
+</script></body></html>

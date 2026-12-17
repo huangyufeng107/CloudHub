@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-073",
+  "scenario_id": "SC-073",
+  "name": "选择接入层或父策略试跑并核对去向时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "分配规则配置人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交分配规则 ID 与版本、来件样例、在途和同号窗口情形。选接入层，或指定父策略并提供本轮结果。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按当前配置模拟清洗并判定指定策略组。选用真实在途任务时沿其绑定版本与当前策略路径。只在该组比较优先级，组合时略过「不限」行。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回规则及版本、策略组、路径、所用条件和取值、命中及实际获选、跳过或暂缓原因、兜底与目标。展示在途或同号结果，保持试跑前后的所有业务记录与配置一致。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "记录影响本组优先判断的缺值条件及取值。标记较低优先级的命中项和兜底暂缓，带回待处理原因。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "模拟执行当前组选定的末位兜底，并整理兜底动作及对应目标。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "记录无法定位的父策略或在途任务绑定版本，准备返回具体定位提示并保留业务数据。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "当前组高优先级条件缺少影响判断的数据",
+      "after_main_step": 2,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "展示本次判定"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "当前组普通策略均明确未命中",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "返回只读兜底结果"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "父策略或在途任务绑定版本无法核对",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "返回提示"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-243",
+    "AC-244"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "在途样例只按已绑定版本及当前策略路径判定。",
+    "外呼及转冷目标以配置与模拟数据展示。试跑不读取外部任务目录、不下发，也不写入任务、来件、配置或下发记录。"
+  ]
+}

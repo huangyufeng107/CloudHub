@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-024",
+  "name": "记录培育任务的结束原因",
+  "summary": "确认本轮下发判断后记录叶子完成、明确结束、成功下发或成功转冷的实际结案原因。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "已完成轮次并获得下发判断，或接入、续育及交接办理具备明确结案依据",
+  "preconditions": [
+    "任务和相关触发轮次、实际办理结果可追溯。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "核对结案依据。明确不下发且无续培去向时可结案；命中下发后按该路径的实际办理凭据收口。零门店产生的下发待确认事项保留在原任务，不能作为已提交、成功或结案凭据。",
+      "rule_ids": [
+        "BR-035",
+        "BR-098",
+        "BR-100",
+        "BR-081"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按原任务记录结束原因、实际策略和轮次，停止后续培育。旧版本按其绑定规则收口。",
+      "rule_ids": [
+        "BR-035",
+        "BR-092",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保留本任务办理及可核对的下发结果或转冷接续关系。",
+      "rule_ids": [
+        "BR-035",
+        "BR-093",
+        "BR-095"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "本轮命中下发但对应路径仍待有效结果",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原任务和原轮次，等待相应的坐席触发或自动下发结果，停止新轮。"
+      ],
+      "rule_ids": [
+        "BR-095"
+      ]
+    }
+  ],
+  "postconditions": [
+    "结束记录可追溯原任务、策略、轮次与有效下发结果或转冷去向。"
+  ],
+  "acceptance_points": [
+    "AC-110 完成叶子且无后续去向、明示结束或转冷成功时记录任务结束及原因。下发规则命中后暂停续培并登记本轮下发事项。未选意向门店时进入「下发待确认」；门店、目标及字段齐全后按审核设置办理。已实际下发的任务终止后续培育。"
+  ],
+  "acceptance_ids": [
+    "AC-110"
+  ],
+  "source_story_ids": [
+    "US-034"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-106",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-114",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "已完成轮次并获得下发判断，或接入、续育及交接办理具备明确结案依据"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "核对结案依据。明确不下发且无续培去向时可结案；命中下发后按该路径的实际办理凭据收口。零门店产生的下发待确认事项保留在原任务，不能作为已提交、成功或结案凭据。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "保留原任务和原轮次，等待相应的坐席触发或自动下发结果，停止新轮。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "按原任务记录结束原因、实际策略和轮次，停止后续培育。旧版本按其绑定规则收口。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "保留本任务办理及可核对的下发结果或转冷接续关系。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "已有确认的结束依据"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "本轮命中下发但对应路径仍待有效结果",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

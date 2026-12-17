@@ -1,0 +1,791 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-011",
+  "name": "按在途与固定窗口清洗外部来件",
+  "summary": "清洗统一读同一套字段；映射失败造成必填缺失时按原规则拒绝并保留原因。原在途和固定窗口口径不变。",
+  "actors": [
+    "智能培育系统",
+    "负责核对来件结果的业务人员",
+    "外部历史系统"
+  ],
+  "trigger": "天网来件已登记并需执行适用分配规则",
+  "preconditions": [
+    "接入已校验并登记租户、品牌、二级分类及来件明确指定的分配规则 ID 和版本。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按本分类定义对已转换的字段做基础校验；当前规则缺少必填外部字段时记为缺失，不读取其他规则。",
+      "rule_ids": [
+        "BR-009",
+        "BR-266"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按配置判断流入条件，记录字段取值和判断结果。",
+      "rule_ids": [
+        "BR-011",
+        "BR-012"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "先核对同源在途，唯一命中时接续。无同源且流入放行时，按当前规则的开关决定是否跨规则过滤异源同号。",
+      "rule_ids": [
+        "BR-090"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "按所选规则的稳定 ID 与首条实际建任务的留资时间判断固定同号窗口。判断是否独立建任务或关联窗口首条任务。",
+      "rule_ids": [
+        "BR-091"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "智能培育系统",
+      "action": "放行后匹配目标培育模板，交建任务环节。",
+      "rule_ids": [
+        "BR-012",
+        "BR-015"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "负责核对来件结果的业务人员",
+      "action": "从导入批次核对版本、异源开关去向、窗口起点、线索编码及首条任务关联。",
+      "rule_ids": [
+        "BR-011",
+        "BR-090",
+        "BR-091"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "保留的历史清洗节点要求本系统历史",
+      "actor": "智能培育系统",
+      "steps": [
+        "在授权范围内按配置读取回访及话单，区分查有、无历史和缺依据。执行该节点配置的去向。"
+      ],
+      "rule_ids": [
+        "BR-013"
+      ],
+      "resume_step": 3,
+      "resume_label": "历史保留配置允许继续"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "保留节点需要外部历史，且可得到有效查询答复",
+      "actor": "智能培育系统",
+      "steps": [
+        "智能培育系统按保留的历史节点配置发起查询。",
+        "外部历史系统返回查有或查无。",
+        "智能培育系统登记查询结果及证据，按历史节点去向继续办理。"
+      ],
+      "rule_ids": [
+        "BR-014"
+      ],
+      "resume_step": 3,
+      "resume_label": "历史保留配置允许继续"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 2,
+      "condition": "保留节点需要外部历史，外部未接入，该结果配置为继续清洗",
+      "actor": "智能培育系统",
+      "steps": [
+        "记录未接入，按对应配置进入后续清洗节点。"
+      ],
+      "rule_ids": [
+        "BR-014"
+      ],
+      "resume_step": 3,
+      "resume_label": "按配置继续清洗"
+    },
+    {
+      "id": "ALT-13",
+      "after_step": 2,
+      "condition": "保留节点需要外部历史，外部未接入，该结果配置为其他去向",
+      "actor": "智能培育系统",
+      "steps": [
+        "记录未接入并执行业务节点已配置的去向。结束、过滤、待处理或待匹配时保留结果。配置送入培育模板时沿资格校验和任务关联流程办理。"
+      ],
+      "rule_ids": [
+        "BR-014"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对按配置办理的结果"
+    },
+    {
+      "id": "ALT-07",
+      "after_step": 2,
+      "condition": "保留节点已发起外部历史查询，查询失败，该结果配置为继续清洗",
+      "actor": "智能培育系统",
+      "steps": [
+        "记录查询失败，按对应配置进入后续清洗节点。"
+      ],
+      "rule_ids": [
+        "BR-014"
+      ],
+      "resume_step": 3,
+      "resume_label": "按配置继续清洗"
+    },
+    {
+      "id": "ALT-14",
+      "after_step": 2,
+      "condition": "保留节点已发起外部历史查询，查询失败，该结果配置为其他去向",
+      "actor": "智能培育系统",
+      "steps": [
+        "记录查询失败并执行业务节点已配置的去向。结束、过滤、待处理或待匹配时保留结果。配置送入培育模板时沿资格校验和任务关联流程办理。"
+      ],
+      "rule_ids": [
+        "BR-014"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对按配置办理的结果"
+    },
+    {
+      "id": "ALT-04",
+      "after_step": 3,
+      "condition": "流入去向为过滤且没有同源在途任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "保存过滤结果和原因，保留原来件。"
+      ],
+      "rule_ids": [
+        "BR-011"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对过滤结果"
+    },
+    {
+      "id": "ALT-05",
+      "after_step": 3,
+      "condition": "唯一命中同一来源应用及线索编号的在途任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "将本次来件关联原任务，原任务、轮次和配置版本继续使用。"
+      ],
+      "rule_ids": [
+        "BR-090",
+        "BR-031"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对接续结果"
+    },
+    {
+      "id": "ALT-06",
+      "after_step": 3,
+      "condition": "流入放行且无同源在途，所选规则开启过滤并命中异源同号在途",
+      "actor": "智能培育系统",
+      "steps": [
+        "仅记录并过滤本次来件。按同租户及品牌跨规则核对，待下发也属于在途。"
+      ],
+      "rule_ids": [
+        "BR-090"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对仅记录及过滤原因"
+    },
+    {
+      "id": "ALT-08",
+      "after_step": 4,
+      "condition": "窗口内合格同号来件且本规则配置仅首条建任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留本次原生线索及来件，不另建培育任务，关联窗口首条的原任务及绑定版本。"
+      ],
+      "rule_ids": [
+        "BR-091"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对仅记录与窗口起点"
+    },
+    {
+      "id": "ALT-09",
+      "after_step": 5,
+      "condition": "无可用培育模板或影响判断的数据缺失",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留可见的待匹配或待处理状态和原因，等待有权人员核对。"
+      ],
+      "rule_ids": [
+        "BR-015"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对待办结果"
+    },
+    {
+      "id": "ALT-10",
+      "after_step": 3,
+      "condition": "同一来源线索命中多笔在途任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留来件及命中依据并转待处理，随后核对原任务。"
+      ],
+      "rule_ids": [
+        "BR-031",
+        "BR-090"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对待处理原因"
+    },
+    {
+      "id": "ALT-11",
+      "after_step": 1,
+      "condition": "分类导入字段的基础校验失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "记录缺失或不合法的字段及原因，过滤本次来件。"
+      ],
+      "rule_ids": [
+        "BR-009",
+        "BR-011",
+        "BR-266"
+      ],
+      "resume_step": 6,
+      "resume_label": "核对基础校验失败结果"
+    },
+    {
+      "id": "ALT-12",
+      "after_step": 4,
+      "condition": "原任务已完成下发后迟到的同窗来件（演示口径待评审）",
+      "actor": "智能培育系统",
+      "steps": [
+        "演示留待处理并记录原因，不追加到已确认下发。正式迟到件归属边界待核。"
+      ],
+      "rule_ids": [
+        "BR-091",
+        "BR-083"
+      ]
+    }
+  ],
+  "postconditions": [
+    "来件分别保留过滤、关联原任务、接续、待处理或新建轨迹。可核对本地和传入编码、规则版本以及窗口起点。"
+  ],
+  "acceptance_points": [
+    "AC-025 按租户和品牌先查同一来源应用及来源线索编号的在途任务并接续，与开关无关。在途过滤开关按入参指定规则独立配置，初始开启。开启时异源同号命中跨规则在途任务则仅记录并过滤；待下发也属于在途。关闭时异源同号继续当前规则的同号判断。",
+    "AC-026 同号窗口以同租户、品牌和分配规则稳定 ID 隔离，同一规则跨版本沿用，以首笔实际建任务的来件留资时间为起点。支持 5、10、15、30、60、90、120 分钟及 1、3 天。首条建任务模式下，窗口内通过前置过滤的后续原生来件关联同一任务，无需另建。独立建任务模式沿配置办理。达到边界按新窗口。评审原型的已下发后同窗新增来件转待处理并留原因。",
+    "AC-027 流入不通过或被过滤的来件保留状态和原因。缺少影响判定的数据留待处理。无可用模板或节点未形成去向的来件保留清洗明细，按适用配置处理。",
+    "AC-028 按配置在授权范围内使用线索编码或规范化手机号和时间范围核对本系统历史。命中时可追溯所选历史任务、回访和该回访关联话单，按配置读取回访结果、通话状态和意向等级。",
+    "AC-029 本系统历史的命中、未命中、无历史和影响判定的数据缺失各按配置执行，轨迹记录所用证据和结果。",
+    "AC-030 分配节点需要外部历史且外部系统已接入时，由本系统主动调用外部接口读取。节点轨迹区分查到记录、查无记录、未接入和查询失败，各按对应配置处理。原型验收可模拟这四种结果。",
+    "AC-566 已显式配置编码的字段只读取该编码；规则 A 只收到规则 B 的编码时不得串用，若缺的是必填项，沿原校验保留缺失原因且不建业务。同一来源重送原请求继续复用原结果。"
+  ],
+  "acceptance_ids": [
+    "AC-025",
+    "AC-026",
+    "AC-027",
+    "AC-028",
+    "AC-029",
+    "AC-030",
+    "AC-566"
+  ],
+  "source_story_ids": [
+    "US-011",
+    "US-012",
+    "US-009"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-04-线索导入清洗与培育模板匹配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-INTAKE.json#TC-I04A",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-INTAKE.json#TC-I04B",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-INTAKE.json#TC-I04C",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-INTAKE.json#TC-I05",
+    "inputs/source-index.json#SRC-038",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-108",
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218"
+  ],
+  "open_issue_ids": [
+    "ISSUE-002"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "负责核对来件结果的业务人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-03",
+        "name": "外部历史系统",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "天网来件已登记并需执行适用分配规则"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "校验当前规则转换后的字段",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "基础校验是否通过"
+      },
+      {
+        "id": "N-ALT-11-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "记录缺失或不合法的字段及原因，过滤本次来件。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "按配置判断流入条件，记录字段取值和判断结果。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 6,
+        "label": "当前步骤按已保存配置进入哪一段处理？"
+      },
+      {
+        "id": "N-HISTORY-CONTINUE",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "继续处理来自哪个条件或历史结果？"
+      },
+      {
+        "id": "N-HISTORY-OTHER",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 8,
+        "label": "外部历史的实际结果是什么？"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "在授权范围内按配置读取回访及话单，区分查有、无历史和缺依据。执行该节点配置的去向。"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "智能培育系统按保留的历史节点配置发起查询。"
+      },
+      {
+        "id": "N-ALT-02-02",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 11,
+        "label": "外部历史系统返回查有或查无。"
+      },
+      {
+        "id": "N-ALT-02-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "智能培育系统登记查询结果及证据，按历史节点去向继续办理。"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 13,
+        "label": "记录未接入，按对应配置进入后续清洗节点。"
+      },
+      {
+        "id": "N-ALT-13-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 14,
+        "label": "记录未接入并执行业务节点已配置的去向。结束、过滤、待处理或待匹配时保留结果。配置送入培育模板时沿资格校验和任务关联流程办理。"
+      },
+      {
+        "id": "N-ALT-07-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 15,
+        "label": "记录查询失败，按对应配置进入后续清洗节点。"
+      },
+      {
+        "id": "N-ALT-14-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 16,
+        "label": "记录查询失败并执行业务节点已配置的去向。结束、过滤、待处理或待匹配时保留结果。配置送入培育模板时沿资格校验和任务关联流程办理。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 17,
+        "label": "先核对同源在途，唯一命中时接续。无同源且流入放行时，按当前规则的开关决定是否跨规则过滤异源同号。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 18,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-04-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 19,
+        "label": "保存过滤结果和原因，保留原来件。"
+      },
+      {
+        "id": "N-ALT-10-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 20,
+        "label": "保留来件及命中依据并转待处理，随后核对原任务。"
+      },
+      {
+        "id": "N-ALT-05-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 21,
+        "label": "将本次来件关联原任务，原任务、轮次和配置版本继续使用。"
+      },
+      {
+        "id": "N-ALT-06-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 22,
+        "label": "仅记录并过滤本次来件。按同租户及品牌跨规则核对，待下发也属于在途。"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 23,
+        "label": "按所选规则的稳定 ID 与首条实际建任务的留资时间判断固定同号窗口。判断是否独立建任务或关联窗口首条任务。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D04",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 24,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-08-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 25,
+        "label": "保留本次原生线索及来件，不另建培育任务，关联窗口首条的原任务及绑定版本。"
+      },
+      {
+        "id": "N-ALT-12-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "演示留待处理并记录原因，不追加到已确认下发。正式迟到件归属边界待核。",
+        "order": 26
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 27,
+        "label": "放行后匹配目标培育模板，交建任务环节。",
+        "step_ref": 5
+      },
+      {
+        "id": "N-D05",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 28,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-09-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 29,
+        "label": "保留可见的待匹配或待处理状态和原因，等待有权人员核对。"
+      },
+      {
+        "id": "N-06",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 30,
+        "label": "从导入批次核对版本、异源开关去向、窗口起点、线索编码及首条任务关联。",
+        "step_ref": 6
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 31,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-HISTORY-CONTINUE",
+        "label": "进入后续清洗及在途判断"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-HISTORY-OTHER",
+        "label": "外部历史异常按已配置的其他去向办理"
+      },
+      {
+        "from": "N-HISTORY-CONTINUE",
+        "to": "N-03",
+        "label": "新版流入去向已判定"
+      },
+      {
+        "from": "N-HISTORY-CONTINUE",
+        "to": "N-ALT-01-01",
+        "label": "保留的历史清洗节点要求本系统历史",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "历史保留配置允许继续"
+      },
+      {
+        "from": "N-HISTORY-CONTINUE",
+        "to": "N-ALT-02-01",
+        "label": "保留节点需要外部历史，且可得到有效查询答复",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-02"
+      },
+      {
+        "from": "N-ALT-02-02",
+        "to": "N-ALT-02-03"
+      },
+      {
+        "from": "N-ALT-02-03",
+        "to": "N-03",
+        "label": "历史保留配置允许继续"
+      },
+      {
+        "from": "N-HISTORY-CONTINUE",
+        "to": "N-ALT-03-01",
+        "label": "保留节点需要外部历史，外部未接入，该结果配置为继续清洗",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-03",
+        "label": "按配置继续清洗"
+      },
+      {
+        "from": "N-HISTORY-OTHER",
+        "to": "N-ALT-13-01",
+        "label": "保留节点需要外部历史，外部未接入，该结果配置为其他去向",
+        "path_id": "ALT-13"
+      },
+      {
+        "from": "N-ALT-13-01",
+        "to": "N-06",
+        "label": "核对按配置办理的结果"
+      },
+      {
+        "from": "N-HISTORY-CONTINUE",
+        "to": "N-ALT-07-01",
+        "label": "保留节点已发起外部历史查询，查询失败，该结果配置为继续清洗",
+        "path_id": "ALT-07"
+      },
+      {
+        "from": "N-ALT-07-01",
+        "to": "N-03",
+        "label": "按配置继续清洗"
+      },
+      {
+        "from": "N-HISTORY-OTHER",
+        "to": "N-ALT-14-01",
+        "label": "保留节点已发起外部历史查询，查询失败，该结果配置为其他去向",
+        "path_id": "ALT-14"
+      },
+      {
+        "from": "N-ALT-14-01",
+        "to": "N-06",
+        "label": "核对按配置办理的结果"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-04-01",
+        "label": "流入去向为过滤且没有同源在途任务",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-ALT-04-01",
+        "to": "N-06",
+        "label": "核对过滤结果"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "流入放行，未触发在途过滤"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-05-01",
+        "label": "唯一命中同一来源应用及线索编号的在途任务",
+        "path_id": "ALT-05"
+      },
+      {
+        "from": "N-ALT-05-01",
+        "to": "N-06",
+        "label": "核对接续结果"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-06-01",
+        "label": "流入放行且无同源在途，所选规则开启过滤并命中异源同号在途",
+        "path_id": "ALT-06"
+      },
+      {
+        "from": "N-ALT-06-01",
+        "to": "N-06",
+        "label": "核对仅记录及过滤原因"
+      },
+      {
+        "from": "N-04",
+        "to": "N-D04"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-05",
+        "label": "窗口动作允许继续"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-08-01",
+        "label": "窗口内合格同号来件且本规则配置仅首条建任务",
+        "path_id": "ALT-08"
+      },
+      {
+        "from": "N-ALT-08-01",
+        "to": "N-06",
+        "label": "核对共享任务和窗口起点"
+      },
+      {
+        "from": "N-05",
+        "to": "N-D05"
+      },
+      {
+        "from": "N-D05",
+        "to": "N-06",
+        "label": "匹配适用模板"
+      },
+      {
+        "from": "N-D05",
+        "to": "N-ALT-09-01",
+        "label": "无可用培育模板或影响判断的数据缺失",
+        "path_id": "ALT-09"
+      },
+      {
+        "from": "N-ALT-09-01",
+        "to": "N-06",
+        "label": "核对待办结果"
+      },
+      {
+        "from": "N-06",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "基础校验通过"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-11-01",
+        "label": "分类导入字段的基础校验失败",
+        "path_id": "ALT-11"
+      },
+      {
+        "from": "N-ALT-11-01",
+        "to": "N-06",
+        "label": "核对基础校验失败结果"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-10-01",
+        "label": "同一来源线索命中多笔在途任务",
+        "path_id": "ALT-10"
+      },
+      {
+        "from": "N-ALT-10-01",
+        "to": "N-06",
+        "label": "核对待处理原因"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-12-01",
+        "label": "原任务已完成下发后迟到的同窗来件（演示口径待评审）",
+        "path_id": "ALT-12"
+      },
+      {
+        "from": "N-ALT-12-01",
+        "to": "N-06",
+        "label": "核对迟到件",
+        "path_id": "ALT-12"
+      }
+    ]
+  }
+}

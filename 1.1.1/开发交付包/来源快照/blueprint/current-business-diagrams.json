@@ -1,0 +1,4480 @@
+{
+  "businessFlows": [
+    {
+      "schema_version": "1.0",
+      "project_version": "1.1.1",
+      "id": "SC-008",
+      "name": "管理员新增业务数据接口条目",
+      "summary": "超管配置名称、预置取数能力、可用租户及状态，系统生成稳定标识。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。",
+      "actors": [
+        "超管／本租户专用接口管理员",
+        "云外呼平台"
+      ],
+      "trigger": "需要为租户字段提供一个新的业务数据查询入口。",
+      "preconditions": [
+        "超管统一维护字典及租户授权；租户管理员仅维护本租户专用条目，共享条目只读，不可操作其他租户或跨租户授权。",
+        "目标取数能力已由研发接入并预置为可选择项；字典新增不承担技术对接。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "发起本次新增操作。",
+          "system_response": "平台进入相应维护内容。",
+          "rule_ids": [
+            "BR-023"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "呈现名称、预置取数能力、可用租户、启用状态四项配置。",
+          "system_response": "展示可选择的预置能力，技术参数由研发维护；内部标识无需填写。",
+          "rule_ids": [
+            "BR-023",
+            "BR-034"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "填写名称、选择预置能力、超管勾选租户，租户管理员自动固定本租户、设置状态后提交。",
+          "system_response": "本次输入仅在选择提交后进入保存处理。",
+          "rule_ids": [
+            "BR-023",
+            "BR-034"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "校验名称必填、60字和全局不重名后，生成稳定标识并保存四项配置；允许同能力建立不同条目。",
+          "system_response": "保存条目与预置能力的绑定，以及租户范围和状态；形成可判断的保存结果。",
+          "rule_ids": [
+            "BR-023",
+            "BR-034"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "显示新增条目保存成功，纳入统一字典维护。",
+          "system_response": "成功仅说明本次条目配置保存，不证明外部接口已完成对接。",
+          "rule_ids": [
+            "BR-023",
+            "BR-024"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-SC008-CANCEL",
+          "condition": "操作者在提交前取消本次新增。",
+          "steps": [
+            "结束本次操作，不提交此次新增保存。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC008-CANCEL"
+          ]
+        },
+        {
+          "id": "ALT-SC008-FAIL",
+          "condition": "本次新增保存未成功。",
+          "steps": [
+            "平台明确反馈本次操作未完成，不显示新增成功。",
+            "本场景不规定未知超时结果的补偿、重试或恢复策略。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC008-FAIL"
+          ]
+        }
+      ],
+      "postconditions": [
+        "成功路径形成新接口字典条目；条目的实际使用仍受启停状态及可用租户约束。",
+        "登记结果不表示已经完成NEV／ICE接口实现、认证或联调。",
+        "取消及保存失败分支不呈现新增成功。"
+      ],
+      "acceptance_points": [
+        "AC-105／AC-106：超管仅填名称、选预置能力、勾租户、设状态；系统生成内部标识。",
+        "AC-127：新增保存成功形成独立条目结果，使用仍受条目状态及租户授权约束。",
+        "AC-131：本操作不删除既有条目、引用配置或历史数据。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "source_story_ids": [
+        "US-013"
+      ],
+      "source_acceptance_ids": [
+        "AC-105",
+        "AC-106",
+        "AC-127",
+        "AC-131",
+        "AC-156"
+      ],
+      "open_item_ids": [],
+      "notes": [
+        "四项登记属性与系统生成内部标识已由SRC-145确认；真实接入能力仍待核验。",
+        "能力缺失时需研发先接入；不向超管开放技术参数或接口测试。",
+        "接口名称必填，去掉首尾空格后最多60字，全局不重名且英文不区分大小写；同一预置取数能力允许多个不同名称的条目，各自维护租户授权及启停。当前无字段、归档、业务记录或未完成通话来源引用时允许更换取数能力；已有引用或无法完整核对时固定。保存时重查引用，失败保留输入和原配置。",
+        "SRC184开发评审七项：填写方式拆为接口取数（单选）和接口取数（多选），由字段决定；默认本次意向车系仍单选，管理员可按评审调整；分类仍只放一个意向车系字段。 通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。 接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。 条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。 通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。 坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。 当前为沿SRC155授权的本地模拟和需求草稿；旧交付/来源快照及已发布v1.1.1标签不变，需重新复核正式交付，不宣称真实接口或新G3通过。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "admin",
+            "name": "超管／本租户专用接口管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#admin"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "N-START",
+            "lane_id": "admin",
+            "type": "start",
+            "order": 1,
+            "label": "发起本次新增",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-START"
+            ]
+          },
+          {
+            "id": "N-REQUEST",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 2,
+            "label": "进入新增操作",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-REQUEST"
+            ]
+          },
+          {
+            "id": "N-PRESENT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 3,
+            "label": "呈现四项配置与预置能力",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-PRESENT"
+            ]
+          },
+          {
+            "id": "N-INPUT",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 4,
+            "label": "填名称、选能力、勾租户、设状态",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-INPUT"
+            ]
+          },
+          {
+            "id": "N-SUBMIT",
+            "lane_id": "admin",
+            "type": "decision",
+            "order": 5,
+            "label": "提交本次操作？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SUBMIT"
+            ]
+          },
+          {
+            "id": "N-CANCEL",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 6,
+            "label": "取消，未提交保存",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-CANCEL"
+            ]
+          },
+          {
+            "id": "N-SAVE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "生成内部标识并保存配置",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVE"
+            ]
+          },
+          {
+            "id": "N-SAVED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 7,
+            "label": "保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVED"
+            ]
+          },
+          {
+            "id": "N-FAIL",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 8,
+            "label": "反馈未完成保存",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-FAIL"
+            ]
+          },
+          {
+            "id": "N-DONE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 9,
+            "label": "明确新增成功",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-DONE"
+            ]
+          },
+          {
+            "id": "N-SUCCESS",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 10,
+            "label": "新增完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SUCCESS"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "N-START",
+            "to": "N-REQUEST"
+          },
+          {
+            "from": "N-REQUEST",
+            "to": "N-PRESENT"
+          },
+          {
+            "from": "N-PRESENT",
+            "to": "N-INPUT"
+          },
+          {
+            "from": "N-INPUT",
+            "to": "N-SUBMIT"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-SAVE",
+            "label": "提交"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-CANCEL",
+            "label": "取消",
+            "path_id": "ALT-SC008-CANCEL",
+            "type": "alternate"
+          },
+          {
+            "from": "N-SAVE",
+            "to": "N-SAVED"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-DONE",
+            "label": "成功"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-FAIL",
+            "label": "未成功",
+            "path_id": "ALT-SC008-FAIL",
+            "type": "failure"
+          },
+          {
+            "from": "N-DONE",
+            "to": "N-SUCCESS"
+          }
+        ]
+      },
+      "business_rule_ids": [
+        "BR-034"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-008"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "project_version": "1.1.1",
+      "id": "SC-009",
+      "name": "管理员编辑接口条目",
+      "summary": "修改名称及未引用条目的能力；已有实际或保留引用则能力固定，保存时重查。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。",
+      "actors": [
+        "超管／本租户专用接口管理员",
+        "云外呼平台"
+      ],
+      "trigger": "需要调整已有接口条目的可编辑配置。",
+      "preconditions": [
+        "超管统一维护字典及租户授权；租户管理员仅维护本租户专用条目，共享条目只读，不可操作其他租户或跨租户授权。",
+        "本次编辑所针对的已有接口字典条目已明确。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "发起本次编辑操作。",
+          "system_response": "平台进入相应维护内容。",
+          "rule_ids": [
+            "BR-023"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "呈现已有条目的接口名称及当前配置。",
+          "system_response": "名称可改；当前无引用时能力可选，有引用或无法核对时固定，技术参数由研发预置。",
+          "rule_ids": [
+            "BR-023",
+            "BR-034"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "修改接口名称；未被引用时可更换取数能力，然后选择提交。",
+          "system_response": "本次输入仅在选择提交后进入保存处理。",
+          "rule_ids": [
+            "BR-023",
+            "BR-034"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "重查当前实际及保留引用；无引用才允许更换能力，沿内部标识保存编辑，冲突或失败保留原配置和输入。",
+          "system_response": "保持已有字段的条目引用，形成可判断的保存结果。",
+          "rule_ids": [
+            "BR-023",
+            "BR-034"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "显示本次编辑保存成功，条目及原引用关系保留。",
+          "system_response": "成功仅说明本次条目配置保存，不证明外部接口已完成对接。",
+          "rule_ids": [
+            "BR-023",
+            "BR-024"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-SC009-CANCEL",
+          "condition": "操作者在提交前取消本次编辑。",
+          "steps": [
+            "结束本次操作，不提交此次编辑保存。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC009-CANCEL"
+          ]
+        },
+        {
+          "id": "ALT-SC009-FAIL",
+          "condition": "本次编辑保存未成功。",
+          "steps": [
+            "平台明确反馈本次操作未完成，不显示编辑成功。",
+            "本场景不规定未知超时结果的补偿、重试或恢复策略。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC009-FAIL"
+          ]
+        }
+      ],
+      "postconditions": [
+        "成功路径形成同一条目本次编辑的已保存结果；既有条目和引用配置保留。",
+        "启停及租户授权由相应独立操作承接，不因本次编辑自动改变。",
+        "取消及保存失败分支不呈现编辑成功。",
+        "已引用条目不能通过本次编辑换绑取数能力。"
+      ],
+      "acceptance_points": [
+        "AC-128：名称可改且引用保留；已引用能力固定，换能力新增条目再调整字段引用。",
+        "AC-131：条目及历史信息保留；取消或失败不呈现编辑成功。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "source_story_ids": [
+        "US-017"
+      ],
+      "source_acceptance_ids": [
+        "AC-128",
+        "AC-131",
+        "AC-156"
+      ],
+      "open_item_ids": [],
+      "notes": [
+        "接口名称可改且改名不破坏已有引用已确认。",
+        "启停与租户授权分别沿SC-010/011，不以编辑场景吞并其业务结果。",
+        "接口名称必填，去掉首尾空格后最多60字，全局不重名且英文不区分大小写；同一预置取数能力允许多个不同名称的条目，各自维护租户授权及启停。当前无字段、归档、业务记录或未完成通话来源引用时允许更换取数能力；已有引用或无法完整核对时固定。保存时重查引用，失败保留输入和原配置。",
+        "SRC184开发评审七项：填写方式拆为接口取数（单选）和接口取数（多选），由字段决定；默认本次意向车系仍单选，管理员可按评审调整；分类仍只放一个意向车系字段。 通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。 接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。 条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。 通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。 坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。 当前为沿SRC155授权的本地模拟和需求草稿；旧交付/来源快照及已发布v1.1.1标签不变，需重新复核正式交付，不宣称真实接口或新G3通过。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "admin",
+            "name": "超管／本租户专用接口管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#admin"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "N-START",
+            "lane_id": "admin",
+            "type": "start",
+            "order": 1,
+            "label": "发起本次编辑",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-START"
+            ]
+          },
+          {
+            "id": "N-REQUEST",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 2,
+            "label": "进入编辑操作",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-REQUEST"
+            ]
+          },
+          {
+            "id": "N-PRESENT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 3,
+            "label": "呈现条目信息\n无引用可换能力，有引用固定",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-PRESENT"
+            ]
+          },
+          {
+            "id": "N-INPUT",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 4,
+            "label": "修改名称或未引用能力",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-INPUT"
+            ]
+          },
+          {
+            "id": "N-SUBMIT",
+            "lane_id": "admin",
+            "type": "decision",
+            "order": 5,
+            "label": "提交本次操作？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SUBMIT"
+            ]
+          },
+          {
+            "id": "N-CANCEL",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 6,
+            "label": "取消，未提交保存",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-CANCEL"
+            ]
+          },
+          {
+            "id": "N-SAVE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "重查引用及名称规则\n沿稳定标识保存编辑",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVE"
+            ]
+          },
+          {
+            "id": "N-SAVED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 7,
+            "label": "保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVED"
+            ]
+          },
+          {
+            "id": "N-FAIL",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 8,
+            "label": "反馈未完成保存",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-FAIL"
+            ]
+          },
+          {
+            "id": "N-DONE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 9,
+            "label": "编辑成功，原引用保留",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-DONE"
+            ]
+          },
+          {
+            "id": "N-SUCCESS",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 10,
+            "label": "编辑完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SUCCESS"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "N-START",
+            "to": "N-REQUEST"
+          },
+          {
+            "from": "N-REQUEST",
+            "to": "N-PRESENT"
+          },
+          {
+            "from": "N-PRESENT",
+            "to": "N-INPUT"
+          },
+          {
+            "from": "N-INPUT",
+            "to": "N-SUBMIT"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-SAVE",
+            "label": "提交"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-CANCEL",
+            "label": "取消",
+            "path_id": "ALT-SC009-CANCEL",
+            "type": "alternate"
+          },
+          {
+            "from": "N-SAVE",
+            "to": "N-SAVED"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-DONE",
+            "label": "成功"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-FAIL",
+            "label": "未成功",
+            "path_id": "ALT-SC009-FAIL",
+            "type": "failure"
+          },
+          {
+            "from": "N-DONE",
+            "to": "N-SUCCESS"
+          }
+        ]
+      },
+      "business_rule_ids": [
+        "BR-034"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-009"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "project_version": "1.1.1",
+      "id": "SC-010",
+      "name": "管理员调整接口启停状态",
+      "summary": "同一可用性调整意图下保留启用、停用两个分支及各自结果。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。",
+      "actors": [
+        "超管／本租户专用接口管理员",
+        "云外呼平台"
+      ],
+      "trigger": "需要明确将已有条目设为启用或停用。",
+      "preconditions": [
+        "超管统一维护字典及租户授权；租户管理员仅维护本租户专用条目，共享条目只读，不可操作其他租户或跨租户授权。",
+        "本次调整所针对的已有条目已明确；本次操作指定启用或停用目标。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "发起对已有条目的启停状态调整。",
+          "system_response": "平台呈现当前条目的启停信息。",
+          "rule_ids": [
+            "BR-023"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "呈现本次条目状态与维护对象。",
+          "system_response": "供操作者明确本次目标，不预设盲目反转。",
+          "rule_ids": [
+            "BR-024"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "明确选择本次目标状态为启用或停用，并提交该目标。",
+          "system_response": "本次提交携带明确的启用或停用意图。",
+          "rule_ids": [
+            "BR-023",
+            "BR-024"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "保存本次指定的启用或停用状态。",
+          "system_response": "判断本次状态保存是否成功。",
+          "rule_ids": [
+            "BR-024"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "按成功保存的目标分别显示启用或停用结果，保留已引用条目和配置。",
+          "system_response": "启用不扩大租户范围、不自动恢复未提交旧值；旧值在SC-013重查确认。停用保留引用与历史，未提交值不可有效提交，在途不新选。",
+          "rule_ids": [
+            "BR-023",
+            "BR-024",
+            "BR-036"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-SC010-CANCEL",
+          "condition": "操作者在提交前取消启停调整。",
+          "steps": [
+            "结束本次操作，不提交本次启停状态变更。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC010-CANCEL"
+          ]
+        },
+        {
+          "id": "ALT-SC010-FAIL",
+          "condition": "本次指定状态未保存成功。",
+          "steps": [
+            "平台反馈本次状态调整未完成，不显示本次启用或停用成功。",
+            "未知超时结果、在途及未提交数据的处理不由本场景补定。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC010-FAIL"
+          ]
+        }
+      ],
+      "postconditions": [
+        "启用成功分支形成明确的启用状态；可用租户配置继续约束使用。",
+        "停用成功分支形成明确的停用状态；已引用条目和字段配置保留。",
+        "取消或保存失败路径不呈现本次启停成功；不增加删除或自动恢复未提交数据的行为。"
+      ],
+      "acceptance_points": [
+        "AC-129：启用为独立目标操作，启用后不扩大租户授权。",
+        "AC-130：停用保留引用和历史；未提交值显示来源不可用且不有效提交，在途结果不新选，选填可清除后保存。",
+        "AC-131：启停不自动删除既有引用配置或历史已保存数据。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "source_story_ids": [
+        "US-018",
+        "US-019"
+      ],
+      "source_acceptance_ids": [
+        "AC-129",
+        "AC-130",
+        "AC-131",
+        "AC-156"
+      ],
+      "open_item_ids": [
+        "ISSUE-11105"
+      ],
+      "notes": [
+        "启用和停用保留独立状态结果；不盲目反转目标状态。",
+        "停用后未提交值显示来源不可用并暂停有效提交，在途结果不新选；选填可清除后保存。",
+        "重新启用仅恢复来源资格；未提交旧值在SC-013按当前条件重查并经客服确认，实际外部契约仍待核验。",
+        "当前Mapping车系和其他启用接口字段均受实时启停/租户授权约束；通话配置版隔离不绕过资格，原plannedStoreName文本不依赖外部来源。",
+        "SRC184开发评审七项：填写方式拆为接口取数（单选）和接口取数（多选），由字段决定；默认本次意向车系仍单选，管理员可按评审调整；分类仍只放一个意向车系字段。 通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。 接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。 条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。 通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。 坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。 当前为沿SRC155授权的本地模拟和需求草稿；旧交付/来源快照及已发布v1.1.1标签不变，需重新复核正式交付，不宣称真实接口或新G3通过。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "admin",
+            "name": "超管／本租户专用接口管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#admin"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "N-START",
+            "lane_id": "admin",
+            "type": "start",
+            "order": 1,
+            "label": "发起启停状态调整",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-START"
+            ]
+          },
+          {
+            "id": "N-REQUEST",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 2,
+            "label": "选择本次条目",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-REQUEST"
+            ]
+          },
+          {
+            "id": "N-PRESENT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 3,
+            "label": "呈现当前启停信息",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-PRESENT"
+            ]
+          },
+          {
+            "id": "N-TARGET",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 4,
+            "label": "明确启用或停用目标",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-TARGET"
+            ]
+          },
+          {
+            "id": "N-SUBMIT",
+            "lane_id": "admin",
+            "type": "decision",
+            "order": 5,
+            "label": "提交目标状态？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SUBMIT"
+            ]
+          },
+          {
+            "id": "N-CANCEL",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 6,
+            "label": "取消，未提交调整",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-CANCEL"
+            ]
+          },
+          {
+            "id": "N-SAVE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "保存指定目标状态",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVE"
+            ]
+          },
+          {
+            "id": "N-SAVED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 7,
+            "label": "状态保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVED"
+            ]
+          },
+          {
+            "id": "N-FAIL",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 8,
+            "label": "反馈状态调整未完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-FAIL"
+            ]
+          },
+          {
+            "id": "N-TARGET-RESULT",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 9,
+            "label": "本次保存的目标？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-TARGET-RESULT"
+            ]
+          },
+          {
+            "id": "N-ENABLED",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 10,
+            "label": "启用不扩大授权；旧值仍须重查确认",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-ENABLED"
+            ]
+          },
+          {
+            "id": "N-END-ENABLED",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 11,
+            "label": "本次启用完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-END-ENABLED"
+            ]
+          },
+          {
+            "id": "N-DISABLED",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 12,
+            "label": "停用：保留引用与旧值显示，未提交\n值不作有效值，在途不新选",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-DISABLED"
+            ]
+          },
+          {
+            "id": "N-END-DISABLED",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 13,
+            "label": "本次停用完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-END-DISABLED"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "N-START",
+            "to": "N-REQUEST"
+          },
+          {
+            "from": "N-REQUEST",
+            "to": "N-PRESENT"
+          },
+          {
+            "from": "N-PRESENT",
+            "to": "N-TARGET"
+          },
+          {
+            "from": "N-TARGET",
+            "to": "N-SUBMIT"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-SAVE",
+            "label": "提交"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-CANCEL",
+            "label": "取消",
+            "path_id": "ALT-SC010-CANCEL",
+            "type": "alternate"
+          },
+          {
+            "from": "N-SAVE",
+            "to": "N-SAVED"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-TARGET-RESULT",
+            "label": "成功"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-FAIL",
+            "label": "未成功",
+            "path_id": "ALT-SC010-FAIL",
+            "type": "failure"
+          },
+          {
+            "from": "N-TARGET-RESULT",
+            "to": "N-ENABLED",
+            "label": "启用"
+          },
+          {
+            "from": "N-TARGET-RESULT",
+            "to": "N-DISABLED",
+            "label": "停用"
+          },
+          {
+            "from": "N-ENABLED",
+            "to": "N-END-ENABLED"
+          },
+          {
+            "from": "N-DISABLED",
+            "to": "N-END-DISABLED"
+          }
+        ]
+      },
+      "business_rule_ids": [
+        "BR-036"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-010"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "project_version": "1.1.1",
+      "id": "SC-011",
+      "name": "超管配置接口可用租户及撤销授权",
+      "summary": "管理接口条目与租户之间的使用范围。",
+      "actors": [
+        "超级管理员",
+        "云外呼平台"
+      ],
+      "trigger": "需要向指定租户开放接口，或取消该接口对某租户的使用授权。",
+      "preconditions": [
+        "当前操作者具有超管维护业务数据接口字典的权限。",
+        "本次配置针对同一个已明确的接口字典条目；超管勾选该条目的可用租户。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "超级管理员",
+          "action": "发起指定接口条目的可用租户配置。",
+          "system_response": "平台进入该接口的租户授权维护。",
+          "rule_ids": [
+            "BR-023"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "呈现该条目的已有可用租户配置。",
+          "system_response": "明确本次授权调整所针对的接口与租户范围。",
+          "rule_ids": [
+            "BR-024",
+            "BR-025"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "超级管理员",
+          "action": "调整可用租户勾选并提交本次配置。",
+          "system_response": "一次提交可包含开放及取消某些租户的授权。",
+          "rule_ids": [
+            "BR-024",
+            "BR-025"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "保存本次接口条目的可用租户配置。",
+          "system_response": "形成明确的授权范围保存结果。",
+          "rule_ids": [
+            "BR-024"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "若本次包含撤销授权，在撤销生效后停止该接口对对应租户的新查询和新选择；保留历史数据及字段配置，标记对应引用不可用。",
+          "system_response": "仅对应接口与租户：未提交值保留显示但不作有效值；在途结果不新选，选填可清除后保存；其它授权不受影响。",
+          "rule_ids": [
+            "BR-023",
+            "BR-025"
+          ]
+        },
+        {
+          "step": 6,
+          "actor": "云外呼平台",
+          "action": "显示本次可用租户配置保存结果。",
+          "system_response": "租户仅可引用已授权条目，成员权限不扩大；重新授权不自动恢复未提交旧值，需在SC-013重查确认。",
+          "rule_ids": [
+            "BR-024",
+            "BR-025",
+            "BR-036"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-SC011-CANCEL",
+          "condition": "操作者在提交前取消本次可用租户配置。",
+          "steps": [
+            "结束本次操作，不提交此次授权范围变更。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC011-CANCEL"
+          ]
+        },
+        {
+          "id": "ALT-SC011-FAIL",
+          "condition": "本次可用租户配置未保存成功。",
+          "steps": [
+            "平台反馈本次配置未完成，不显示授权范围保存成功。",
+            "不据失败提示假定未知超时结果或决定在途请求、未提交值的恢复方式。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC011-FAIL"
+          ]
+        },
+        {
+          "id": "ALT-SC011-NO-REVOKE",
+          "condition": "本次成功保存的调整不包含撤销授权。",
+          "steps": [
+            "保留本次已保存授权范围，跳过撤销影响处理。",
+            "直接呈现本次配置结果，租户实际使用仍受条目状态约束。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-SC011-NO-REVOKE"
+          ]
+        }
+      ],
+      "postconditions": [
+        "成功路径形成该接口条目的已保存可用租户范围。",
+        "若含撤销，生效后停止对应接口与租户的新查询和新选择；历史及配置保留，对应引用标记不可用。",
+        "本次授权调整不全局停用接口，不扩大成员字段配置权限，也不取消其它有效授权。",
+        "取消或保存失败不呈现本次授权成功；撤销已生效时的在途及未提交值按SRC-148处理。"
+      ],
+      "acceptance_points": [
+        "AC-107：超管可以勾选并保存接口条目的可用租户。",
+        "AC-108：租户新增字段引用时仅可选择已向本租户开放的条目，不自动取得字段配置权限。",
+        "AC-122：撤销生效后限制对应接口与租户的新查询和新选择，作用范围不扩散。",
+        "AC-123：历史及原引用配置保留；未提交值显示不可用不有效提交，在途不新选；选填可清除后保存，不禁用整个表单。"
+      ],
+      "source_story_ids": [
+        "US-014"
+      ],
+      "source_acceptance_ids": [
+        "AC-107",
+        "AC-108",
+        "AC-122",
+        "AC-123"
+      ],
+      "open_item_ids": [
+        "ISSUE-11105"
+      ],
+      "notes": [
+        "撤销只影响对应接口与租户，不扩大成员字段权限或取消其它租户授权。",
+        "撤权的在途及未提交值按SRC-148；重新授权后旧值在SC-013重查并人工确认，真实鉴权契约仍待核验。",
+        "当前Mapping车系和其他启用接口字段均受实时启停/租户授权约束；通话配置版隔离不绕过资格，原plannedStoreName文本不依赖外部来源。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "admin",
+            "name": "超级管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#admin"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "N-START",
+            "lane_id": "admin",
+            "type": "start",
+            "order": 1,
+            "label": "发起可用租户配置",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-START"
+            ]
+          },
+          {
+            "id": "N-REQUEST",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 2,
+            "label": "选择本次接口条目",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-REQUEST"
+            ]
+          },
+          {
+            "id": "N-PRESENT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 3,
+            "label": "呈现可用租户配置",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-PRESENT"
+            ]
+          },
+          {
+            "id": "N-SELECT",
+            "lane_id": "admin",
+            "type": "action",
+            "order": 4,
+            "label": "调整可用租户勾选",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SELECT"
+            ]
+          },
+          {
+            "id": "N-SUBMIT",
+            "lane_id": "admin",
+            "type": "decision",
+            "order": 5,
+            "label": "提交授权配置？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SUBMIT"
+            ]
+          },
+          {
+            "id": "N-CANCEL",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 6,
+            "label": "取消，未提交配置",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-CANCEL"
+            ]
+          },
+          {
+            "id": "N-SAVE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "保存可用租户范围",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVE"
+            ]
+          },
+          {
+            "id": "N-SAVED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 7,
+            "label": "授权配置保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SAVED"
+            ]
+          },
+          {
+            "id": "N-FAIL",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 8,
+            "label": "反馈配置未完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-FAIL"
+            ]
+          },
+          {
+            "id": "N-HAS-REVOKE",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 9,
+            "label": "本次包含撤销？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-HAS-REVOKE"
+            ]
+          },
+          {
+            "id": "N-REVOKE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 10,
+            "label": "撤销生效后停止新查选",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-REVOKE"
+            ]
+          },
+          {
+            "id": "N-RETAIN",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 11,
+            "label": "保留历史配置与旧值显示；未提交值\n不有效提交，在途不新选",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-RETAIN"
+            ]
+          },
+          {
+            "id": "N-RESULT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 12,
+            "label": "显示授权结果；重新授权后旧值须重\n查确认",
+            "step_ref": 6,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-RESULT"
+            ]
+          },
+          {
+            "id": "N-SUCCESS",
+            "lane_id": "admin",
+            "type": "end",
+            "order": 13,
+            "label": "可用租户配置完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#N-SUCCESS"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "N-START",
+            "to": "N-REQUEST"
+          },
+          {
+            "from": "N-REQUEST",
+            "to": "N-PRESENT"
+          },
+          {
+            "from": "N-PRESENT",
+            "to": "N-SELECT"
+          },
+          {
+            "from": "N-SELECT",
+            "to": "N-SUBMIT"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-SAVE",
+            "label": "提交"
+          },
+          {
+            "from": "N-SUBMIT",
+            "to": "N-CANCEL",
+            "label": "取消",
+            "path_id": "ALT-SC011-CANCEL",
+            "type": "alternate"
+          },
+          {
+            "from": "N-SAVE",
+            "to": "N-SAVED"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-HAS-REVOKE",
+            "label": "成功"
+          },
+          {
+            "from": "N-SAVED",
+            "to": "N-FAIL",
+            "label": "未成功",
+            "path_id": "ALT-SC011-FAIL",
+            "type": "failure"
+          },
+          {
+            "from": "N-HAS-REVOKE",
+            "to": "N-REVOKE",
+            "label": "包含撤销"
+          },
+          {
+            "from": "N-HAS-REVOKE",
+            "to": "N-RESULT",
+            "label": "不含撤销",
+            "path_id": "ALT-SC011-NO-REVOKE",
+            "type": "alternate"
+          },
+          {
+            "from": "N-REVOKE",
+            "to": "N-RETAIN"
+          },
+          {
+            "from": "N-RETAIN",
+            "to": "N-RESULT"
+          },
+          {
+            "from": "N-RESULT",
+            "to": "N-SUCCESS"
+          }
+        ]
+      },
+      "business_rule_ids": [
+        "BR-036"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-011"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SC-012",
+      "name": "配置Mapping车系及通用接口字段",
+      "summary": "本次车系接口取数，单选或多选沿字段配置，不手工维护候选；其他字段继续通用单上游条件映射。",
+      "status": "analysis_draft",
+      "scope_confirmation": "inputs/user-stories.md#SRC-141",
+      "actors": [
+        "具备既有分类／字段配置权\n限的管理员",
+        "云外呼平台"
+      ],
+      "trigger": "将本次意向车系配置为接口单选或调整通用取数字段",
+      "preconditions": [
+        "沿用v1.1.0字段/分类管理权限与当前租户上下文。",
+        "本次Mapping车系能力由研发预置，条目启用并向当前租户授权；只做结构模拟，真实主机和访问仍待核。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "具备既有分类／字段配置权\n限的管理员",
+          "action": "选择接口取数（单选）或接口取数（多选），填写字段名称并选择取数接口",
+          "system_response": null,
+          "rule_ids": [
+            "BR-026"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "按当前租户授权及状态展示Mapping及其他可用取数条目；普通字段仍读原定义",
+          "system_response": null,
+          "rule_ids": [
+            "BR-024",
+            "BR-026"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "具备既有分类／字段配置权\n限的管理员",
+          "action": "条件开启后从其他自定义字段选一个来源；每行手填上游取值字段名和下游入参名、设置必需性",
+          "system_response": null,
+          "rule_ids": [
+            "BR-026",
+            "BR-035"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "沿原字段入库机制校验接口来源/映射/无环/类型，反馈字段已保存但分类尚未生效",
+          "system_response": null,
+          "rule_ids": [
+            "BR-026",
+            "BR-034"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "具备既有分类／字段配置权\n限的管理员",
+          "action": "加入分类草稿，分别设置接口车系及原门店文本显示和必填，必需上游缺项由运营明确补齐",
+          "system_response": null,
+          "rule_ids": [
+            "BR-027",
+            "BR-035"
+          ]
+        },
+        {
+          "step": 6,
+          "actor": "云外呼平台",
+          "action": "另存分类，校验必需边及权限；配置仅后续新通话使用，不改当前通话及话后表单版本",
+          "system_response": null,
+          "rule_ids": [
+            "BR-027",
+            "BR-035"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-01201",
+          "condition": "取消本次编辑",
+          "steps": [
+            "字段入库前取消不提交字段变更；字段已入库后取消分类，仅放弃分类草稿，不删除已保存字段。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01201"
+          ]
+        },
+        {
+          "id": "ALT-01202",
+          "condition": "字段来源/映射/必需依赖无效或字段/分类保存未成功",
+          "steps": [
+            "字段定义或接口来源校验不通过时不入库，定位并保留编辑；不将接口车系候选改为管理员手工维护。",
+            "仅实际接口字段缺必需上游时提示来源名，管理员明确补齐分类草稿后再另存；不自动加字段或改必填。",
+            "字段已入库后分类保存失败保留草稿及字段，不虚构分类生效。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01202"
+          ]
+        },
+        {
+          "id": "ALT-01203",
+          "condition": "通用接口分支查询条件选择否",
+          "steps": [
+            "不展示或要求上游字段、取值属性和下游入参；运行时不传上游条件，仍受实际能力契约和授权约束。",
+            "本次Mapping车系默认使用无上游分支；原计划门店文本仍不改接口字段。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01203"
+          ]
+        }
+      ],
+      "postconditions": [
+        "车系接口绑定保存入字段库并另存分类后供下一通使用，当前通话及话后整版配置保留；原门店文本无车系依赖。",
+        "通用条件映射及现有普通字段继续；已入库字段不因取消分类删除。",
+        "无初始存量迁移；门店查询暂缓；Mapping真实接入及生产草稿未验证，G2/G3待确认。"
+      ],
+      "business_rule_ids": [
+        "BR-024",
+        "BR-026",
+        "BR-027",
+        "BR-034",
+        "BR-035"
+      ],
+      "acceptance_points": [
+        "本次意向车系改为“接口取数”，引用超管配置并授权的Mapping车系编码查询条目，默认单选且无上游条件；管理员不再手工维护该字段车系候选。通用接口条件映射继续，原计划到店门店仍普通文本，本期不启用接口门店选择。",
+        "字段按名称选择“取数接口”，稳定ID引用。配置是否使用其他字段；否无需映射。是时选择一个上游自定义字段、手动填写上游取值字段名，填写下游入参名并选择该条件必需／可选，可带默认且可改。超管仍四项，URL、鉴权与底层适配由研发维护。",
+        "本期不新建或启用接口意向门店字段供客服查选，不维护自定义门店候选库；门店使用原计划到店门店文本。本期无初始存量，不要求旧接口车系、单/多门店格式转换、数据迁移、回填或历史兼容验收；保留项目历史讨论、材料及实际旧文件。",
+        "本次接口车系与原门店文本分别沿通话开始固定的业务分类配置是否必填；车系必填需一个有效接口项，门店按原文本规则。未接通仍沿v1.1.0准确条件，不统一强制门店接口选择。",
+        "接口条件必需/可选与业务字段必填分别配置；本期车系无上游条件，原门店文本无车系依赖；分类必填沿当前通话配置版本，不受管理员新配置追溯改变。",
+        "通用接口字段最多一个直接上游，支持无环A→B→C；校验自身/循环/定义存在/属性类型，仅必需边要求分类加入且显示，可选不强制，不能自动补字段或改必填。本次Mapping车系无上游，原门店文本不配车系依赖；无初始存量迁移。",
+        "填写方式拆为接口取数（单选）和接口取数（多选），由字段决定；默认本次意向车系仍单选，管理员可按评审调整；分类仍只放一个意向车系字段。",
+        "接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。",
+        "条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。"
+      ],
+      "source_story_ids": [
+        "US-015"
+      ],
+      "source_acceptance_ids": [
+        "AC-109",
+        "AC-110",
+        "AC-111",
+        "AC-120",
+        "AC-121",
+        "AC-124",
+        "AC-151",
+        "AC-153",
+        "AC-154"
+      ],
+      "notes": [
+        "SRC167本次意向车系改为Mapping接口取数且按字段单选/多选，门店仍原plannedStoreName文本；code暂按官方relation_id字符串、name展示，媒体ID与状态独立快照；默认media_id10/car_state1，不传品牌/能源附加过滤。编码/范围为本轮实施假定待正式核对。无主机及真实调用，只做SRC155授权结构模拟；G2/G3待确认，无初始存量迁移。通话与话后处理固定开始时整版配置，新配置下一通生效；权限/接口授权实时校验。",
+        "拓扑保持稳定以复用既有确认场景；本轮更新各责任动作和实际取数源，不新增门店能力。",
+        "本期直接初始化当前Mapping接口车系按字段模式选择与原计划到店门店文本，不读取、转换或合并旧原型预置配置，不做历史配置或业务数据迁移，不保留旧预置关联的兼容告警与自动修补路径。当版新建字段标识在后续维护中保持稳定，各分类对当前字段的正常引用沿各自顺序、显示、必填及权限规则保存；普通自定义字段、有效通用上下游依赖和当前通话整版配置保护继续保留。旧资料仅作历史追溯，不作为本版运行输入。",
+        "配置时单选共同上游，新增/删除多行返回属性→下游入参，并逐行设置必需/可选；提交时核对全部映射及必需覆盖，分类依据任一必需行判断上游显示。",
+        "SRC184开发评审七项：填写方式拆为接口取数（单选）和接口取数（多选），由字段决定；默认本次意向车系仍单选，管理员可按评审调整；分类仍只放一个意向车系字段。 通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。 接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。 条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。 通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。 坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。 当前为沿SRC155授权的本地模拟和需求草稿；旧交付/来源快照及已发布v1.1.1标签不变，需重新复核正式交付，不宣称真实接口或新G3通过。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "user",
+            "name": "具备既有分类／字段配置权\n限的管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#user"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "START",
+            "lane_id": "user",
+            "type": "start",
+            "order": 10,
+            "label": "配置Mapping车系或通用字段",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#START"
+            ]
+          },
+          {
+            "id": "MODE",
+            "lane_id": "user",
+            "type": "action",
+            "order": 20,
+            "label": "选择接口单选/多选；填写字段信息",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#MODE"
+            ]
+          },
+          {
+            "id": "AVAILABLE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 30,
+            "label": "按当前租户及状态提供Mapping等取数接口",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#AVAILABLE"
+            ]
+          },
+          {
+            "id": "BIND",
+            "lane_id": "user",
+            "type": "action",
+            "order": 40,
+            "label": "排除自身选择来源；两端参数名手填",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#BIND"
+            ]
+          },
+          {
+            "id": "REQUIRED",
+            "lane_id": "user",
+            "type": "action",
+            "order": 120,
+            "label": "加入分类草稿；车系/原门店文本分别设置显示与必填",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#REQUIRED"
+            ]
+          },
+          {
+            "id": "SUBMIT",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 130,
+            "label": "是否提交本次配置？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SUBMIT"
+            ]
+          },
+          {
+            "id": "CHECK",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 140,
+            "label": "分类另存：任一映射必需则须显示共同上游；全部可选不强制",
+            "step_ref": 6,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CHECK"
+            ]
+          },
+          {
+            "id": "RESULT",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 150,
+            "label": "本次配置保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#RESULT"
+            ]
+          },
+          {
+            "id": "SAVED",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 160,
+            "label": "分类保存成功；新配置从后续通话生效",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVED"
+            ]
+          },
+          {
+            "id": "END",
+            "lane_id": "user",
+            "type": "end",
+            "order": 170,
+            "label": "分类配置保存；当前通话版本保持，下一通生效",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#END"
+            ]
+          },
+          {
+            "id": "FAIL",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 180,
+            "label": "说明校验、接口不可用或保存失败原\n因，保留本次编辑",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FAIL"
+            ]
+          },
+          {
+            "id": "FAILEND",
+            "lane_id": "user",
+            "type": "end",
+            "order": 190,
+            "label": "分类未保存，保留草稿及已入库字段",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FAILEND"
+            ]
+          },
+          {
+            "id": "CANCEL",
+            "lane_id": "user",
+            "type": "end",
+            "order": 220,
+            "label": "入库前取消，本次字段不提交",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CANCEL"
+            ]
+          },
+          {
+            "id": "USEUPSTREAM",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 50,
+            "label": "是否使用其他字段作为条件？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#USEUPSTREAM"
+            ]
+          },
+          {
+            "id": "MAP",
+            "lane_id": "user",
+            "type": "action",
+            "order": 60,
+            "label": "选择一个上游字段；新增/移除多行属性→入参，并逐项设必需/可选",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#MAP"
+            ]
+          },
+          {
+            "id": "INDEPENDENT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 60,
+            "label": "车系无上游，使用文档默认媒体和状态；门店仍文本",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#INDEPENDENT"
+            ]
+          },
+          {
+            "id": "FIELDSUBMIT",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 70,
+            "label": "是否保存字段到字段库？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FIELDSUBMIT"
+            ]
+          },
+          {
+            "id": "LIBRARYSAVE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 80,
+            "label": "字段入库：校验全部映射、参数名去重/支持范围、类型及必需参数覆盖",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LIBRARYSAVE"
+            ]
+          },
+          {
+            "id": "LIBRARYRESULT",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 90,
+            "label": "字段入库成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LIBRARYRESULT"
+            ]
+          },
+          {
+            "id": "LIBRARYSAVED",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 100,
+            "label": "反馈已入库，尚未保存分类",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LIBRARYSAVED"
+            ]
+          },
+          {
+            "id": "CONTINUE",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 110,
+            "label": "是否继续加入分类？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CONTINUE"
+            ]
+          },
+          {
+            "id": "LIBRARYFAIL",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 200,
+            "label": "字段未入库；保留编辑并定位问题",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LIBRARYFAIL"
+            ]
+          },
+          {
+            "id": "LIBRARYFAILEND",
+            "lane_id": "user",
+            "type": "end",
+            "order": 210,
+            "label": "修正字段后可再次保存入库",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LIBRARYFAILEND"
+            ]
+          },
+          {
+            "id": "CATEGORYCANCEL",
+            "lane_id": "user",
+            "type": "end",
+            "order": 230,
+            "label": "取消分类草稿；已入库字段保留",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CATEGORYCANCEL"
+            ]
+          },
+          {
+            "id": "LIBRARYEND",
+            "lane_id": "user",
+            "type": "end",
+            "order": 240,
+            "label": "仅字段入库，不改变分类",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LIBRARYEND"
+            ]
+          },
+          {
+            "id": "FIELDKIND",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 25,
+            "label": "配置接口字段还是其他普通字段？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FIELDKIND"
+            ]
+          },
+          {
+            "id": "LOCALCATALOG",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 26,
+            "label": "其他普通字段加载原定义与选项",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LOCALCATALOG"
+            ]
+          },
+          {
+            "id": "LOCALOPTIONS",
+            "lane_id": "user",
+            "type": "action",
+            "order": 27,
+            "label": "仅普通字段沿原选项维护；本次车系候选由接口提供",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LOCALOPTIONS"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "START",
+            "to": "MODE"
+          },
+          {
+            "from": "AVAILABLE",
+            "to": "BIND"
+          },
+          {
+            "from": "REQUIRED",
+            "to": "SUBMIT"
+          },
+          {
+            "from": "CHECK",
+            "to": "RESULT"
+          },
+          {
+            "from": "SAVED",
+            "to": "END"
+          },
+          {
+            "from": "FAIL",
+            "to": "FAILEND"
+          },
+          {
+            "from": "SUBMIT",
+            "to": "CHECK",
+            "label": "提交"
+          },
+          {
+            "from": "SUBMIT",
+            "to": "CATEGORYCANCEL",
+            "label": "取消",
+            "path_id": "ALT-01201",
+            "type": "alternate"
+          },
+          {
+            "from": "RESULT",
+            "to": "SAVED",
+            "label": "成功"
+          },
+          {
+            "from": "RESULT",
+            "to": "FAIL",
+            "label": "失败或引用不可用",
+            "path_id": "ALT-01202",
+            "type": "alternate"
+          },
+          {
+            "from": "BIND",
+            "to": "USEUPSTREAM"
+          },
+          {
+            "from": "USEUPSTREAM",
+            "to": "MAP",
+            "label": "是"
+          },
+          {
+            "from": "USEUPSTREAM",
+            "to": "INDEPENDENT",
+            "label": "否",
+            "path_id": "ALT-01203"
+          },
+          {
+            "from": "MAP",
+            "to": "FIELDSUBMIT"
+          },
+          {
+            "from": "INDEPENDENT",
+            "to": "FIELDSUBMIT"
+          },
+          {
+            "from": "FIELDSUBMIT",
+            "to": "LIBRARYSAVE",
+            "label": "保存"
+          },
+          {
+            "from": "FIELDSUBMIT",
+            "to": "CANCEL",
+            "label": "取消",
+            "path_id": "ALT-01201",
+            "type": "alternate"
+          },
+          {
+            "from": "LIBRARYSAVE",
+            "to": "LIBRARYRESULT"
+          },
+          {
+            "from": "LIBRARYRESULT",
+            "to": "LIBRARYSAVED",
+            "label": "成功"
+          },
+          {
+            "from": "LIBRARYRESULT",
+            "to": "LIBRARYFAIL",
+            "label": "失败",
+            "path_id": "ALT-01202",
+            "type": "alternate"
+          },
+          {
+            "from": "LIBRARYFAIL",
+            "to": "LIBRARYFAILEND"
+          },
+          {
+            "from": "LIBRARYSAVED",
+            "to": "CONTINUE"
+          },
+          {
+            "from": "CONTINUE",
+            "to": "REQUIRED",
+            "label": "是"
+          },
+          {
+            "from": "CONTINUE",
+            "to": "LIBRARYEND",
+            "label": "否"
+          },
+          {
+            "from": "MODE",
+            "to": "FIELDKIND"
+          },
+          {
+            "from": "FIELDKIND",
+            "to": "LOCALCATALOG",
+            "label": "其他普通字段"
+          },
+          {
+            "from": "LOCALCATALOG",
+            "to": "LOCALOPTIONS"
+          },
+          {
+            "from": "LOCALOPTIONS",
+            "to": "FIELDSUBMIT"
+          },
+          {
+            "from": "FIELDKIND",
+            "to": "AVAILABLE",
+            "label": "接口取数（含本次车系）"
+          }
+        ]
+      },
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-012"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SC-013",
+      "name": "接口单选车系并保存原门店文本",
+      "summary": "下拉查询Mapping车系，精确编码确认带入，门店文本继续。当前仅结构模拟，真实接入待核。",
+      "status": "analysis_draft",
+      "scope_confirmation": "inputs/user-stories.md#SRC-141",
+      "actors": [
+        "具有既有业务信息填写权限\n的客服／运营",
+        "云外呼平台",
+        "Mapping车系接口／其他实际启用接口数据源"
+      ],
+      "trigger": "客服在既有沟通记录中填写本次意向车系和计划到店门店信息。",
+      "preconditions": [
+        "具备本人当前租户/记录/通话业务填写权限，载入通话开始时固定配置版本。",
+        "Mapping车系接口绑定且向租户授权；原plannedStoreName仍文本；真实主机/响应待核，本轮结构模拟。",
+        "其他通用接口字段按本通配置处理，门店不调用API016。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "云外呼平台",
+          "action": "按本通固定整版配置载入表单及只读导入；默认填写页签，切换保值",
+          "system_response": null,
+          "rule_ids": [
+            "BR-028"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "Mapping车系接口／其他实际启用接口数据源",
+          "action": "平台核对实时来源资格后，Mapping接口按默认媒体10/状态1返回车系裸数组；API016门店不调用",
+          "system_response": null,
+          "rule_ids": [
+            "BR-026",
+            "BR-029"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "具有既有业务信息填写权限\n的客服／运营",
+          "action": "从完整成功车系候选单选、保留或清空，不自由创建；失败/空集分别提示并保留编辑",
+          "system_response": null,
+          "rule_ids": [
+            "BR-027"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "具有既有业务信息填写权限\n的客服／运营",
+          "action": "如需导入车系，客服明确确认按官方ID编码精确匹配",
+          "system_response": null,
+          "rule_ids": [
+            "BR-028"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "核对账号/租户/通话/编辑版本，精确匹配官方ID字符串并带入name及来源快照；不按媒体ID或同名猜测",
+          "system_response": null,
+          "rule_ids": [
+            "BR-028"
+          ]
+        },
+        {
+          "step": 6,
+          "actor": "具有既有业务信息填写权限\n的客服／运营",
+          "action": "自行填写原plannedStoreName文本；更换车系不改文本，导入门店不自动带入",
+          "system_response": null,
+          "rule_ids": [
+            "BR-029"
+          ]
+        },
+        {
+          "step": 7,
+          "actor": "Mapping车系接口／其他实际启用接口数据源",
+          "action": "仅另有实际启用的通用字段时，由对应数据源按其独立/单上游条件提供结果",
+          "system_response": null,
+          "rule_ids": [
+            "BR-024",
+            "BR-030",
+            "BR-035"
+          ]
+        },
+        {
+          "step": 8,
+          "actor": "云外呼平台",
+          "action": "核对来源、条件、请求版本和完整性；异常不当空，旧响应不写回，恢复须确认",
+          "system_response": null,
+          "rule_ids": [
+            "BR-025",
+            "BR-031",
+            "BR-033",
+            "BR-036"
+          ]
+        },
+        {
+          "step": 9,
+          "actor": "具有既有业务信息填写权限\n的客服／运营",
+          "action": "按字段控件选择或确认有效候选，取消保值；车系保持单选且不启用门店多选",
+          "system_response": null,
+          "rule_ids": [
+            "BR-031",
+            "BR-036"
+          ]
+        },
+        {
+          "step": 10,
+          "actor": "云外呼平台",
+          "action": "按本通固定整版配置和原通话条件校验；账号/接口授权实时校验，错误回填写定位并保留输入",
+          "system_response": null,
+          "rule_ids": [
+            "BR-027",
+            "BR-032"
+          ]
+        },
+        {
+          "step": 11,
+          "actor": "云外呼平台",
+          "action": "复用原保存：车系code/name与官方/媒体/状态快照；plannedStoreName每通/详情/汇总沿原规则，不新增跨通配对或空文本清空汇总",
+          "system_response": null,
+          "rule_ids": [
+            "BR-028",
+            "BR-037"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-01301",
+          "condition": "Mapping车系或其他实际接口来源停用/当前租户无授权",
+          "steps": [
+            "停止对应来源新查选，在途返回不供候选；未提交值保留显示但不作有效值。",
+            "原门店文本可继续填写；接口选填可清除，本通必填按原保存规则处理。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01301"
+          ]
+        },
+        {
+          "id": "ALT-01302",
+          "condition": "启用通用接口字段的必需上游缺失或未有效确认",
+          "steps": [
+            "不查询该下游，保留旧值待重选并提示补齐。",
+            "接口车系和原门店文本不因这条依赖自动失效；保存仍独立校验所有实际启用字段。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01302"
+          ]
+        },
+        {
+          "id": "ALT-01303",
+          "condition": "车系查询成功空集或异常/不完整/来源不可用",
+          "steps": [
+            "空集与查询异常分别提示，不自由创建车系候选、不用旧响应补齐；异常保留输入供重试。",
+            "原门店文本仍可填写；当前是否可完成按本通固定配置必填与接口有效性校验。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01303"
+          ]
+        },
+        {
+          "id": "ALT-01304",
+          "condition": "车系或其他启用接口查询异常或不完整",
+          "steps": [
+            "保留输入并提示重试，查全前不允许新选，不把异常当成功空集合或旧值失配。",
+            "造成当前需校验必填无法完成时不能正式保存，草稿规则不增加生产持久化承诺。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01304"
+          ]
+        },
+        {
+          "id": "ALT-01305",
+          "condition": "其他接口查询异常但本次必填及已填值仍有当前有效依据",
+          "steps": [
+            "不因任意一次查询失败一律禁存；按当前分类及有效值判断。",
+            "没有当前有效依据的值不能凭旧条件提交。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01305"
+          ]
+        },
+        {
+          "id": "ALT-01306",
+          "condition": "其他启用接口字段旧项在当前完整结果中确认不匹配",
+          "steps": [
+            "逐项保留待重选，不默删；已填无效项须处理或清除，不能静默过滤保存。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01306"
+          ]
+        },
+        {
+          "id": "ALT-01307",
+          "condition": "其他启用接口字段待重选或来源恢复项已重查匹配",
+          "steps": [
+            "仍须客服明确确认或重新选择才恢复，失败/不完整/不匹配不恢复。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01307"
+          ]
+        },
+        {
+          "id": "ALT-01308",
+          "condition": "其他启用接口字段完整查询成功但候选为空",
+          "steps": [
+            "提示无匹配结果，按字段原候选规则，不允许临时自由选项绕过来源。",
+            "选填可清除后保存，必填缺失阻止完成；搜索词/分页遗漏不直接证明旧值失配。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01308"
+          ]
+        },
+        {
+          "id": "ALT-01309",
+          "condition": "客服暂不提交",
+          "steps": [
+            "保留当前编辑，不产生正式保存结果；不新增独立草稿页。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01309"
+          ]
+        },
+        {
+          "id": "ALT-01310",
+          "condition": "分类必填缺失、接口车系不在有效选项、其他已填值无效或原保存条件不满足",
+          "steps": [
+            "先显示本次填写再定位问题，保留车系和原门店文本等全部输入。",
+            "未接通豁免仍沿v1.1.0准确条件，不把未知、呼入或仅坐席未接套入。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01310"
+          ]
+        },
+        {
+          "id": "ALT-01311",
+          "condition": "正式保存失败",
+          "steps": [
+            "保留本次输入和原状态，不显示成功；可在保留输入上重试。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01311"
+          ]
+        },
+        {
+          "id": "ALT-01312",
+          "condition": "保留当前有效接口车系或选填留空，不使用导入带入",
+          "steps": [
+            "已有当前有效依据的接口车系选择无需重复强制查询；来源启停、租户授权及账号／对象权限仍实时校验，失效值不能沿用。",
+            "门店保留原文本并按分类规则校验；导入原值保持只读，未经明确确认不自动写入。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01312"
+          ]
+        },
+        {
+          "id": "ALT-01313",
+          "condition": "其他启用接口字段已填上游无效、缺属性或映射/类型不兼容",
+          "steps": [
+            "提示具体配置或值问题，保留编辑；必需与可选已填无效均不当空。",
+            "不删参扩大查询；仅条件关闭或可选上游确实缺失时按无参范围处理。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01313"
+          ]
+        },
+        {
+          "id": "ALT-01314",
+          "condition": "取消或关闭其他实际启用接口字段的候选选择",
+          "steps": [
+            "丢弃暂选，不写当前表单，原值保持；过期结果不写回。",
+            "此路径不重新开放本期暂停的门店多选。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01314"
+          ]
+        },
+        {
+          "id": "ALT-01315",
+          "condition": "其他启用接口字段条件关闭，或可选上游未加入/隐藏/未填",
+          "steps": [
+            "不传该上游参数，按预置能力支持范围查询；仍核对来源、完整性及当前候选。",
+            "已填无效不适用此路径，不扩大到未知数据范围；接口车系与原门店文本不走此查询。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01315"
+          ]
+        }
+      ],
+      "postconditions": [
+        "每次保存唯一车系官方ID字符串code和当时name，同时保留relation_id、media_car_series_id、car_state来源快照；详情读当时值，后续改名不回写。plannedStoreName每通/详情/档案汇总沿原普通字段规则，不新增跨通配对或空文本清空汇总。原导入只读；无初始存量迁移/回填/旧格式兼容。",
+        "原导入只读，明确确认按官方ID精确匹配；未匹配保值，不猜同名/媒体ID。",
+        "未提交或保存未成功保留输入及原状态；生产草稿恢复待核。",
+        "新配置从下一通生效，当前通话沿同版保存；接口车系及其他接口实时来源资格仍校验。"
+      ],
+      "business_rule_ids": [
+        "BR-024",
+        "BR-025",
+        "BR-027",
+        "BR-028",
+        "BR-029",
+        "BR-030",
+        "BR-031",
+        "BR-032",
+        "BR-033",
+        "BR-035",
+        "BR-036",
+        "BR-037"
+      ],
+      "acceptance_points": [
+        "通话所有接口字段统一弹窗选择，单选radio/多选checkbox由字段配置决定；车系序号、名称、编码、勾选四列，名称与编码模糊查找；确认带回、取消保留原值，完整候选才允许新选。门店仍原plannedStoreName文本，不启用接口门店多选。",
+        "当前候选接口为GET /mapping/api/open/mapping-car-series/code，裸数组name、relation_id、car_state、media_car_series_id；code暂采用String(relation_id)、name展示，媒体ID与状态单独保留，不与DCC编码混用。默认media_id=10/car_state=1，不传brand_id/is_nev_car_type_flag；编码选择和范围为本轮实施假定，正式接入前核对，不补状态枚举。",
+        "门店使用原plannedStoreName文本；更换或清空接口车系不查询门店，不限制文本为NEV/ICE门店，不自动清空或改写门店文本。",
+        "车系接口尚无环境主机及真实响应，原型按净化契约使用合成数据展示加载/成功/空集/异常；不冒称线上接通。查询异常保留输入重试，成功空结果与异常分开，旧响应不得覆盖当前通话/租户/配置/编辑版本。门店接口继续暂缓，不作为本期车系接入阻断。",
+        "保留本次记录的原始意向车系和门店信息；本次填写不覆盖原导入值。",
+        "原导入只读；客服明确确认后，按导入车系编码与当前接口官方ID的字符串code精确匹配并带入。未匹配/过期/取消不改当前值；不以同名或媒体ID猜测。导入编码实际口径待正式核对，导入门店不自动写入原文本。",
+        "所配置上游值或查询映射变化后，传递使各下游旧条件请求及旧确认立即失效并保留已填显示；在完整新结果下逐项重判，仍匹配的原有效项可保留，失配项保留待重选，不默删或提交。无依赖字段不受无关车系变化影响。",
+        "待重选项不作为当前条件有效值提交或回传；重新匹配后须客服明确确认或选择才恢复。多选中有无效项须处理或移除，不静默过滤；此规则适用于依赖下游字段，不另加必填要求。",
+        "通用接口按所选上游属性及下游入参映射；可选未加入/隐藏/未填时不传，必需缺值停止，已填无效/属性类型/参数异常不当空放宽。Mapping车系默认独立查询文档默认媒体/状态范围；原门店文本不调用外部链，不要求DCC编码映射。",
+        "通用接口依赖链任一上游变化，作废传递下游的旧查询和旧条件确认并保留显示；完整新结果逐项判断，仍匹配原有效项可保留，失配待重选，待重选重匹配或来源恢复须确认。本期原计划到店门店文本无车系依赖，不因车系变更而失效。",
+        "包括本次车系在内实际启用接口查询异常导致本通配置必填无法完成时，保留全部当前输入供重试，不用自由选项绕过来源；原门店文本可继续填写。未接通原规则保持，生产草稿持久化/跨设备恢复契约未由模拟验证。",
+        "进行中通话及话后处理固定开始时整版分类、字段、必填、选项、依赖与接口绑定配置，保存使用同一版，新配置从下一通生效，不因新增必填/隐藏/删字段/改类型/选项/依赖而丢值或卡住收尾。账号权限及接口启停/租户授权实时校验。保存按原通话条件、本通模式下有效车系选择、原门店文本及其他字段校验；无初始存量兼容，生产草稿承诺不扩大。",
+        "通用接口查询条件必需时，上游须加入分类并显示且有效非空；未满足提示补齐，不查下游。可选条件上游未加入/隐藏/未填写时不传参数独立查询，有效值才传，已填无效不能作为空值放宽。关闭条件无需映射。条件必需性与分类字段必填分开，本期原计划到店门店文本不应用接口条件。",
+        "当前独立或关联条件的查询失败或不完整时保留输入并提示重试，查全后才允许新选择；不以此判旧值失配。已填值按当前条件依据和原保存规则校验，参数配置不匹配须明确报配置问题，不能回退为全部。",
+        "通用接口清空必需上游停止下游并保留待重选，可选清空切无该参数完整重判；待重选重匹配须确认，普通仍匹配有效项可保留。Mapping车系无上游；清空该车系不改原门店文本。",
+        "接口重新启用或租户重新获得授权后，尚未提交的来源不可用旧值须按当前条件重新查询，确认仍匹配并由客服明确确认或选择后才恢复有效；失败、部分失败或不匹配不能直接恢复。已保存历史不受影响。",
+        "每次保存唯一车系官方ID字符串code和当时name，同时保留relation_id、media_car_series_id、car_state来源快照；详情读当时值，后续改名不回写。plannedStoreName每通/详情/档案汇总沿原普通字段规则，不新增跨通配对或空文本清空汇总。原导入只读；无初始存量迁移/回填/旧格式兼容。",
+        "通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。",
+        "通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。"
+      ],
+      "source_story_ids": [
+        "US-016"
+      ],
+      "source_acceptance_ids": [
+        "AC-112",
+        "AC-113",
+        "AC-114",
+        "AC-115",
+        "AC-116",
+        "AC-117",
+        "AC-118",
+        "AC-119",
+        "AC-125",
+        "AC-126",
+        "AC-132",
+        "AC-133",
+        "AC-134",
+        "AC-135",
+        "AC-136",
+        "AC-137",
+        "AC-138",
+        "AC-152",
+        "AC-155"
+      ],
+      "notes": [
+        "SRC167本次意向车系改为Mapping接口取数且按字段单选/多选，门店仍原plannedStoreName文本；code暂按官方relation_id字符串、name展示，媒体ID与状态独立快照；默认media_id10/car_state1，不传品牌/能源附加过滤。编码/范围为本轮实施假定待正式核对。无主机及真实调用，只做SRC155授权结构模拟；G2/G3待确认，无初始存量迁移。通话与话后处理固定开始时整版配置，新配置下一通生效；权限/接口授权实时校验。",
+        "拓扑保持稳定以复用既有确认场景；本轮更新各责任动作和实际取数源，不新增门店能力。",
+        "查询时从同一有效上游已选记录取得所有映射属性；缺必需项停止，可选缺项只省略该键；完整参数集绑定请求与本通版本，任意被映射值变化淘汰旧响应。",
+        "SRC184开发评审七项：填写方式拆为接口取数（单选）和接口取数（多选），由字段决定；默认本次意向车系仍单选，管理员可按评审调整；分类仍只放一个意向车系字段。 通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。 接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。 条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。 通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。 坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。 当前为沿SRC155授权的本地模拟和需求草稿；旧交付/来源快照及已发布v1.1.1标签不变，需重新复核正式交付，不宣称真实接口或新G3通过。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "user",
+            "name": "具有既有业务信息填写权限\n的客服／运营",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#user"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          },
+          {
+            "id": "source",
+            "name": "Mapping车系接口／其他实际启用接口数据源",
+            "kind": "external_system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#source"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "START",
+            "lane_id": "user",
+            "type": "start",
+            "order": 1,
+            "label": "开始本次填写与保存",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#START"
+            ]
+          },
+          {
+            "id": "LOAD",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 2,
+            "label": "固定本通整版配置及完整参数列表；填写/导入页签保值",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LOAD"
+            ]
+          },
+          {
+            "id": "LOCALOPTIONS",
+            "lane_id": "source",
+            "type": "action",
+            "order": 3,
+            "label": "Mapping按默认10/1查询车系裸数组；门店不调用",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LOCALOPTIONS"
+            ]
+          },
+          {
+            "id": "LOCALREADY",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 4,
+            "label": "当前车系查询完整成功且有有效候选？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LOCALREADY"
+            ]
+          },
+          {
+            "id": "LOCALPICK",
+            "lane_id": "user",
+            "type": "action",
+            "order": 5,
+            "label": "下拉单选接口车系；不自由创建",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LOCALPICK"
+            ]
+          },
+          {
+            "id": "LOCALMISSING",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "空集/异常/来源不可用分别提示；保留输入供重试",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#LOCALMISSING"
+            ]
+          },
+          {
+            "id": "IMPORTASK",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 7,
+            "label": "是否明确确认按导入车系编码带入？",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#IMPORTASK"
+            ]
+          },
+          {
+            "id": "MATCHLOCAL",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 8,
+            "label": "按官方ID字符串精确匹配；核对通话/身份/编辑版本",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#MATCHLOCAL"
+            ]
+          },
+          {
+            "id": "MATCHOK",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 9,
+            "label": "编码匹配且当前上下文未过期？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#MATCHOK"
+            ]
+          },
+          {
+            "id": "IMPORTAPPLY",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 10,
+            "label": "带入官方code/name及媒体ID、状态快照",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#IMPORTAPPLY"
+            ]
+          },
+          {
+            "id": "IMPORTUNMATCHED",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 11,
+            "label": "未匹配或过期保值；不按同名或媒体ID猜测",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#IMPORTUNMATCHED"
+            ]
+          },
+          {
+            "id": "TEXTSTORE",
+            "lane_id": "user",
+            "type": "action",
+            "order": 12,
+            "label": "填写原plannedStoreName文本；导入门店不自动带入，车系变化不改文本",
+            "step_ref": 6,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#TEXTSTORE"
+            ]
+          },
+          {
+            "id": "HASGENERIC",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 13,
+            "label": "本分类另有实际启用的通用接口字段？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#HASGENERIC"
+            ]
+          },
+          {
+            "id": "CODES",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 14,
+            "label": "其他通用接口：从同一上游已选记录提取完整参数列表",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CODES"
+            ]
+          },
+          {
+            "id": "HASCODES",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 15,
+            "label": "必需参数齐全、全部已提供值有效？可选空值只省略对应键",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#HASCODES"
+            ]
+          },
+          {
+            "id": "NOCODES",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 16,
+            "label": "必需参数缺值：停止该下游，提示具体参数，旧值保留",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#NOCODES"
+            ]
+          },
+          {
+            "id": "INVALIDCODES",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 17,
+            "label": "已填上游无效或属性/参数/类型不符：定位问题，不删参放宽",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#INVALIDCODES"
+            ]
+          },
+          {
+            "id": "STOREAVAIL",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 18,
+            "label": "该通用接口对当前租户启用且授权？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#STOREAVAIL"
+            ]
+          },
+          {
+            "id": "STOREUNAVAILABLE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 19,
+            "label": "来源不可用：停止新选，保留旧值和配置，不作有效值",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#STOREUNAVAILABLE"
+            ]
+          },
+          {
+            "id": "STORES",
+            "lane_id": "source",
+            "type": "action",
+            "order": 20,
+            "label": "仅查询其他已配置通用接口；门店不调用",
+            "step_ref": 7,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#STORES"
+            ]
+          },
+          {
+            "id": "STORERESULT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 21,
+            "label": "核对完整参数集及来源/请求版本；任一条件变化淘汰旧响应",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#STORERESULT"
+            ]
+          },
+          {
+            "id": "STORESOK",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 22,
+            "label": "当前查询结果状态？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#STORESOK"
+            ]
+          },
+          {
+            "id": "STALESTORE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 23,
+            "label": "响应已过期：不供候选，不验证旧值，保留输入",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#STALESTORE"
+            ]
+          },
+          {
+            "id": "UNION",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 24,
+            "label": "完整成功后才提供去重候选",
+            "step_ref": 8,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#UNION"
+            ]
+          },
+          {
+            "id": "RECOVERYCHECK",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 25,
+            "label": "是否待重选/恢复项重查匹配？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#RECOVERYCHECK"
+            ]
+          },
+          {
+            "id": "RECOVERY",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 26,
+            "label": "匹配仍待客服确认，不自动恢复",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#RECOVERY"
+            ]
+          },
+          {
+            "id": "OLD",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 27,
+            "label": "完整新结果中已填原有效项仍匹配？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#OLD"
+            ]
+          },
+          {
+            "id": "KEEP",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 28,
+            "label": "仍匹配原有效项保留；显示筛选遗漏不代表失配",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#KEEP"
+            ]
+          },
+          {
+            "id": "PENDING",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 29,
+            "label": "失配项保留待重选，不默删或有效提交",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#PENDING"
+            ]
+          },
+          {
+            "id": "HASSTORES",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 30,
+            "label": "当前完整结果有候选？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#HASSTORES"
+            ]
+          },
+          {
+            "id": "SELECT",
+            "lane_id": "user",
+            "type": "action",
+            "order": 31,
+            "label": "按该实际通用字段控件选择候选；本期无门店多选",
+            "step_ref": 9,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SELECT"
+            ]
+          },
+          {
+            "id": "PICKCONFIRM",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 32,
+            "label": "确认本次通用字段选择？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#PICKCONFIRM"
+            ]
+          },
+          {
+            "id": "PICKCOMMIT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 33,
+            "label": "复核当前来源/条件后写入，恢复项须明确确认",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#PICKCOMMIT"
+            ]
+          },
+          {
+            "id": "PICKCANCEL",
+            "lane_id": "user",
+            "type": "action",
+            "order": 34,
+            "label": "取消丢弃暂选，原表单值保留",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#PICKCANCEL"
+            ]
+          },
+          {
+            "id": "EMPTY",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 35,
+            "label": "成功空结果：提示无匹配，选填可清除，必填按规则",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#EMPTY"
+            ]
+          },
+          {
+            "id": "TERR",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 36,
+            "label": "查询异常/不完整：保留输入，查全才新选，不判旧值失配",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#TERR"
+            ]
+          },
+          {
+            "id": "TREQUIRED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 37,
+            "label": "是否造成当前需校验的必填无法完成？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#TREQUIRED"
+            ]
+          },
+          {
+            "id": "TDRAFT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 38,
+            "label": "保留草稿供重试，当前缺项不可完成；生产草稿待核",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#TDRAFT"
+            ]
+          },
+          {
+            "id": "TOTHER",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 39,
+            "label": "不因一次异常一律禁存；仅有当前有效依据值可提交",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#TOTHER"
+            ]
+          },
+          {
+            "id": "FINALIZE",
+            "lane_id": "user",
+            "type": "action",
+            "order": 40,
+            "label": "核对本通固定配置下的车系、原门店文本及其他字段",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FINALIZE"
+            ]
+          },
+          {
+            "id": "COMMIT",
+            "lane_id": "user",
+            "type": "decision",
+            "order": 41,
+            "label": "是否提交本次业务信息？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#COMMIT"
+            ]
+          },
+          {
+            "id": "VALIDATE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 42,
+            "label": "沿本通配置版校验；账号与接口授权仍实时",
+            "step_ref": 10,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#VALIDATE"
+            ]
+          },
+          {
+            "id": "VALID",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 43,
+            "label": "满足当前有效值及原保存条件？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#VALID"
+            ]
+          },
+          {
+            "id": "SAVE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 44,
+            "label": "复用原保存：官方code/name及来源快照；门店文本原规则",
+            "step_ref": 11,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVE"
+            ]
+          },
+          {
+            "id": "SAVESUCCESS",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 45,
+            "label": "正式保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVESUCCESS"
+            ]
+          },
+          {
+            "id": "END",
+            "lane_id": "user",
+            "type": "end",
+            "order": 46,
+            "label": "本次保存完成；车系读快照，门店文本汇总沿原规则",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#END"
+            ]
+          },
+          {
+            "id": "EDITING",
+            "lane_id": "user",
+            "type": "end",
+            "order": 47,
+            "label": "暂不提交，保留当前编辑",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#EDITING"
+            ]
+          },
+          {
+            "id": "INVALID",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 48,
+            "label": "先回本次填写再定位问题，保留全部输入",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#INVALID"
+            ]
+          },
+          {
+            "id": "INVALIDEND",
+            "lane_id": "user",
+            "type": "end",
+            "order": 49,
+            "label": "未完成保存，修正后可再次提交",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#INVALIDEND"
+            ]
+          },
+          {
+            "id": "SAVEFAIL",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 50,
+            "label": "保存未成功：保留输入和原状态，不显示成功",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVEFAIL"
+            ]
+          },
+          {
+            "id": "SAVEFAILEND",
+            "lane_id": "user",
+            "type": "end",
+            "order": 51,
+            "label": "本次未完成，可从保留输入重试",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVEFAILEND"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "START",
+            "to": "LOAD"
+          },
+          {
+            "from": "LOAD",
+            "to": "LOCALOPTIONS"
+          },
+          {
+            "from": "LOCALOPTIONS",
+            "to": "LOCALREADY"
+          },
+          {
+            "from": "LOCALREADY",
+            "to": "LOCALPICK",
+            "label": "完整成功且有候选"
+          },
+          {
+            "from": "LOCALREADY",
+            "to": "LOCALMISSING",
+            "label": "空集／异常／不可用",
+            "path_id": "ALT-01303",
+            "type": "alternate"
+          },
+          {
+            "from": "LOCALMISSING",
+            "to": "TEXTSTORE"
+          },
+          {
+            "from": "LOCALPICK",
+            "to": "IMPORTASK"
+          },
+          {
+            "from": "IMPORTASK",
+            "to": "MATCHLOCAL",
+            "label": "明确确认"
+          },
+          {
+            "from": "IMPORTASK",
+            "to": "TEXTSTORE",
+            "label": "不带入，保留当前选择/留空",
+            "path_id": "ALT-01312",
+            "type": "alternate"
+          },
+          {
+            "from": "MATCHLOCAL",
+            "to": "MATCHOK"
+          },
+          {
+            "from": "MATCHOK",
+            "to": "IMPORTAPPLY",
+            "label": "匹配且当前有效"
+          },
+          {
+            "from": "MATCHOK",
+            "to": "IMPORTUNMATCHED",
+            "label": "未匹配/已过期"
+          },
+          {
+            "from": "IMPORTAPPLY",
+            "to": "TEXTSTORE"
+          },
+          {
+            "from": "IMPORTUNMATCHED",
+            "to": "TEXTSTORE"
+          },
+          {
+            "from": "TEXTSTORE",
+            "to": "HASGENERIC"
+          },
+          {
+            "from": "HASGENERIC",
+            "to": "FINALIZE",
+            "label": "无；本地填写直接校验"
+          },
+          {
+            "from": "HASGENERIC",
+            "to": "CODES",
+            "label": "有；仅处理这些通用字段"
+          },
+          {
+            "from": "CODES",
+            "to": "HASCODES"
+          },
+          {
+            "from": "HASCODES",
+            "to": "STOREAVAIL",
+            "label": "有效，或条件关闭/可选缺值",
+            "path_id": "ALT-01315",
+            "type": "alternate"
+          },
+          {
+            "from": "HASCODES",
+            "to": "NOCODES",
+            "label": "必需上游缺失",
+            "path_id": "ALT-01302",
+            "type": "alternate"
+          },
+          {
+            "from": "HASCODES",
+            "to": "INVALIDCODES",
+            "label": "已填无效/配置不符",
+            "path_id": "ALT-01313",
+            "type": "alternate"
+          },
+          {
+            "from": "NOCODES",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "INVALIDCODES",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "STOREAVAIL",
+            "to": "STORES",
+            "label": "可用"
+          },
+          {
+            "from": "STOREAVAIL",
+            "to": "STOREUNAVAILABLE",
+            "label": "不可用",
+            "path_id": "ALT-01301",
+            "type": "alternate"
+          },
+          {
+            "from": "STOREUNAVAILABLE",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "STORES",
+            "to": "STORERESULT"
+          },
+          {
+            "from": "STORERESULT",
+            "to": "STORESOK"
+          },
+          {
+            "from": "STORESOK",
+            "to": "STALESTORE",
+            "label": "来源/条件/版本已变"
+          },
+          {
+            "from": "STORESOK",
+            "to": "TERR",
+            "label": "异常或不完整",
+            "path_id": "ALT-01304",
+            "type": "alternate"
+          },
+          {
+            "from": "STORESOK",
+            "to": "UNION",
+            "label": "当前完整成功"
+          },
+          {
+            "from": "STALESTORE",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "UNION",
+            "to": "RECOVERYCHECK"
+          },
+          {
+            "from": "RECOVERYCHECK",
+            "to": "RECOVERY",
+            "label": "匹配且需确认",
+            "path_id": "ALT-01307",
+            "type": "alternate"
+          },
+          {
+            "from": "RECOVERYCHECK",
+            "to": "OLD",
+            "label": "否，核对普通已填项"
+          },
+          {
+            "from": "RECOVERY",
+            "to": "HASSTORES"
+          },
+          {
+            "from": "OLD",
+            "to": "KEEP",
+            "label": "无旧项或仍匹配"
+          },
+          {
+            "from": "OLD",
+            "to": "PENDING",
+            "label": "确实失配",
+            "path_id": "ALT-01306",
+            "type": "alternate"
+          },
+          {
+            "from": "KEEP",
+            "to": "HASSTORES"
+          },
+          {
+            "from": "PENDING",
+            "to": "HASSTORES"
+          },
+          {
+            "from": "HASSTORES",
+            "to": "SELECT",
+            "label": "有"
+          },
+          {
+            "from": "HASSTORES",
+            "to": "EMPTY",
+            "label": "完整空集合",
+            "path_id": "ALT-01308",
+            "type": "alternate"
+          },
+          {
+            "from": "EMPTY",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "SELECT",
+            "to": "PICKCONFIRM"
+          },
+          {
+            "from": "PICKCONFIRM",
+            "to": "PICKCOMMIT",
+            "label": "确认且当前依据有效"
+          },
+          {
+            "from": "PICKCONFIRM",
+            "to": "PICKCANCEL",
+            "label": "取消/关闭",
+            "path_id": "ALT-01314",
+            "type": "alternate"
+          },
+          {
+            "from": "PICKCOMMIT",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "PICKCANCEL",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "TERR",
+            "to": "TREQUIRED"
+          },
+          {
+            "from": "TREQUIRED",
+            "to": "TDRAFT",
+            "label": "是",
+            "path_id": "ALT-01304",
+            "type": "alternate"
+          },
+          {
+            "from": "TREQUIRED",
+            "to": "TOTHER",
+            "label": "否",
+            "path_id": "ALT-01305",
+            "type": "alternate"
+          },
+          {
+            "from": "TDRAFT",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "TOTHER",
+            "to": "FINALIZE"
+          },
+          {
+            "from": "FINALIZE",
+            "to": "COMMIT"
+          },
+          {
+            "from": "COMMIT",
+            "to": "VALIDATE",
+            "label": "提交"
+          },
+          {
+            "from": "COMMIT",
+            "to": "EDITING",
+            "label": "暂不提交",
+            "path_id": "ALT-01309",
+            "type": "alternate"
+          },
+          {
+            "from": "VALIDATE",
+            "to": "VALID"
+          },
+          {
+            "from": "VALID",
+            "to": "SAVE",
+            "label": "满足"
+          },
+          {
+            "from": "VALID",
+            "to": "INVALID",
+            "label": "不满足",
+            "path_id": "ALT-01310",
+            "type": "alternate"
+          },
+          {
+            "from": "INVALID",
+            "to": "INVALIDEND"
+          },
+          {
+            "from": "SAVE",
+            "to": "SAVESUCCESS"
+          },
+          {
+            "from": "SAVESUCCESS",
+            "to": "END",
+            "label": "成功"
+          },
+          {
+            "from": "SAVESUCCESS",
+            "to": "SAVEFAIL",
+            "label": "失败",
+            "path_id": "ALT-01311",
+            "type": "alternate"
+          },
+          {
+            "from": "SAVEFAIL",
+            "to": "SAVEFAILEND"
+          }
+        ]
+      },
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-013"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "project_version": "1.1.1",
+      "id": "SC-014",
+      "name": "删除未使用取数接口字典条目",
+      "summary": "超级管理员可在“客户管理→业务分类→取数接口字典”第三Tab，对无使用引用的接口条目发起并确认删除；该字典仍为全局维护，租户授权规则不变，租户管理员仅可维护本租户专用条目，共享条目由超管处理。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。",
+      "actors": [
+        "超管／本租户专用接口管理员",
+        "云外呼平台"
+      ],
+      "trigger": "有权人员需要清理未使用的取数接口字典条目",
+      "preconditions": [
+        "当前角色及企业/租户范围有效；删除不扩大权限。",
+        "只能在未使用且最终确认无引用时删除。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "进入“客户管理→业务分类→取数接口字典（第三Tab）”，选择目标并发起删除。",
+          "system_response": "核对当前对象、角色及租户范围；不自动提交删除。",
+          "rule_ids": [
+            "BR-041"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "核对目标的实际配置、依赖、业务数据及当前通话引用/来源保留。",
+          "system_response": "存在引用或无法确认时给出阻挡位置并结束；无使用时呈现明确删除确认。",
+          "rule_ids": [
+            "BR-039"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "超管／本租户专用接口管理员",
+          "action": "核对影响并明确确认删除。",
+          "system_response": "取消不提交；确认才进入最终校验。",
+          "rule_ids": [
+            "BR-040"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "重查权限及使用引用，尝试仅删除目标配置。",
+          "system_response": "并发变化或保存失败保留原对象；不级联、不改草稿/历史/通话版本。",
+          "rule_ids": [
+            "BR-039",
+            "BR-040"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "反馈目标删除成功，刷新当前列表。",
+          "system_response": "重新进入/刷新保持删除，其他配置和业务记录不变。",
+          "rule_ids": [
+            "BR-040"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-014-USED",
+          "condition": "存在使用引用、来源保留或引用状态无法可靠确认。",
+          "steps": [
+            "拒绝删除并列出可理解的位置/原因，不把预置身份当统一禁令，不清理其他对象。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-014-USED"
+          ]
+        },
+        {
+          "id": "ALT-014-CANCEL",
+          "condition": "用户在确认前取消。",
+          "steps": [
+            "保留原对象与草稿，不提交删除。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-014-CANCEL"
+          ]
+        },
+        {
+          "id": "ALT-014-FAIL",
+          "condition": "最终复核发现新引用/权限变化，或删除未能保存。",
+          "steps": [
+            "明确本次未删除，保持原对象/草稿，不自动重试或绕过引用。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-014-FAIL"
+          ]
+        }
+      ],
+      "postconditions": [
+        "成功仅目标持久删除，不级联、不补默认。",
+        "失败/取消/引用存在时保持原对象；通话、历史、其他租户/草稿不变。"
+      ],
+      "acceptance_points": [
+        "AC-139：超级管理员可在“客户管理→业务分类→取数接口字典”第三Tab，对无使用引用的接口条目发起并确认删除；该字典仍为全局维护，租户授权规则不变，租户管理员仅可维护本租户专用条目，共享条目由超管处理。",
+        "AC-140：任一当前字段定义引用该接口（含停用/隐藏/撤权租户中的实际配置）、实际已保存业务数据引用，或进行中/话后未保存通话需要保留其数据来源时，拒绝删除并说明租户、字段/记录或通话等位置。未定类型通话按冻结目录中仍可选类别的可见字段及全部依赖闭包保留来源，直至本通结果保存完成；不假称这些库存字段已经填写，不扫孤立的全字段库存。",
+        "AC-141：删除确认时再次核对权限、目标及引用；取消、引用新增、状态变化、读取无法确认或保存失败均不宣称删除成功，也不自动清理别的字段/分类/草稿。进行中通话和历史快照保持原样，不用删除冒充停用/撤权。",
+        "AC-142：删除成功后仅移除该未使用条目，刷新/重新进入不读回或自动补默认；不级联删除字段或分类。未初始化租户仅在字典可读且默认来源被明确删除时不生成该来源的默认Mapping字段/引用；停用、撤权或读取异常不当作删除，已有持久配置不重新投影。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "source_story_ids": [
+        "US-020"
+      ],
+      "source_acceptance_ids": [
+        "AC-139",
+        "AC-140",
+        "AC-141",
+        "AC-142",
+        "AC-156"
+      ],
+      "open_item_ids": [],
+      "notes": [
+        "本场景仅平台内部配置删除，不调用外部系统或新增外部API。",
+        "字典来源保留截止本通结果保存完成，线路挂断但话后待填仍受保护。",
+        "当前用户直接范围授权，设计草稿；G2/G3及真实Mapping/生产草稿缺口保持。",
+        "SRC184开发评审七项：填写方式拆为接口取数（单选）和接口取数（多选），由字段决定；默认本次意向车系仍单选，管理员可按评审调整；分类仍只放一个意向车系字段。 通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。 接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。 条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。 通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。 超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。 坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。 当前为沿SRC155授权的本地模拟和需求草稿；旧交付/来源快照及已发布v1.1.1标签不变，需重新复核正式交付，不宣称真实接口或新G3通过。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "operator",
+            "name": "超管／本租户专用接口管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#operator"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "START",
+            "lane_id": "operator",
+            "type": "start",
+            "order": 1,
+            "label": "选择待删除对象",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#START"
+            ]
+          },
+          {
+            "id": "REQUEST",
+            "lane_id": "operator",
+            "type": "action",
+            "order": 2,
+            "label": "在目标Tab发起删除",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#REQUEST"
+            ]
+          },
+          {
+            "id": "CHECK",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 3,
+            "label": "核对实际引用及通话来源保留",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CHECK"
+            ]
+          },
+          {
+            "id": "UNUSED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 4,
+            "label": "能确认未使用？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#UNUSED"
+            ]
+          },
+          {
+            "id": "BLOCK",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 5,
+            "label": "保留并说明引用/无法确认位置",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#BLOCK"
+            ]
+          },
+          {
+            "id": "CONFIRM",
+            "lane_id": "operator",
+            "type": "decision",
+            "order": 5,
+            "label": "确认删除目标？",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CONFIRM"
+            ]
+          },
+          {
+            "id": "CANCEL",
+            "lane_id": "operator",
+            "type": "end",
+            "order": 6,
+            "label": "取消，不删除",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CANCEL"
+            ]
+          },
+          {
+            "id": "DELETE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "重查权限/引用，仅删除目标",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#DELETE"
+            ]
+          },
+          {
+            "id": "SAVED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 7,
+            "label": "删除保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVED"
+            ]
+          },
+          {
+            "id": "FAIL",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 8,
+            "label": "失败保留原对象与草稿",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FAIL"
+            ]
+          },
+          {
+            "id": "RESULT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 9,
+            "label": "反馈成功，刷新不补默认",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#RESULT"
+            ]
+          },
+          {
+            "id": "DONE",
+            "lane_id": "operator",
+            "type": "end",
+            "order": 10,
+            "label": "目标删除完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#DONE"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "START",
+            "to": "REQUEST"
+          },
+          {
+            "from": "REQUEST",
+            "to": "CHECK"
+          },
+          {
+            "from": "CHECK",
+            "to": "UNUSED"
+          },
+          {
+            "from": "UNUSED",
+            "to": "BLOCK",
+            "label": "有引用或无法确认",
+            "path_id": "ALT-014-USED",
+            "type": "alternate"
+          },
+          {
+            "from": "UNUSED",
+            "to": "CONFIRM",
+            "label": "确认无使用"
+          },
+          {
+            "from": "CONFIRM",
+            "to": "CANCEL",
+            "label": "取消",
+            "path_id": "ALT-014-CANCEL",
+            "type": "alternate"
+          },
+          {
+            "from": "CONFIRM",
+            "to": "DELETE",
+            "label": "确认"
+          },
+          {
+            "from": "DELETE",
+            "to": "SAVED"
+          },
+          {
+            "from": "SAVED",
+            "to": "FAIL",
+            "label": "未保存/状态变化",
+            "path_id": "ALT-014-FAIL",
+            "type": "failure"
+          },
+          {
+            "from": "SAVED",
+            "to": "RESULT",
+            "label": "成功"
+          },
+          {
+            "from": "RESULT",
+            "to": "DONE"
+          }
+        ]
+      },
+      "business_rule_ids": [
+        "BR-039",
+        "BR-040",
+        "BR-041"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-014"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "project_version": "1.1.1",
+      "id": "SC-015",
+      "name": "删除自定义字段并保留通话快照",
+      "summary": "自定义字段删除只核对当前业务分类引用（含隐藏/停用）及其他当前字段的直接依赖；历史已保存字段值、独立归档定义和完整本通/话后字段快照只作保留影响，不阻止删除字段库定义。删除不改写快照、业务数据或草稿；本通继续按开始版保存，后续通话按新配置。权限/目标版本、当前引用或必要快照无法可靠核对、提交失败仍保留原对象，不自动补默认。取数接口的实时资格与来源保留规则不变。",
+      "actors": [
+        "本租户业务配置管理员",
+        "云外呼平台"
+      ],
+      "trigger": "有权管理员清理当前字段库定义",
+      "preconditions": [
+        "当前租户及成员维护权限有效。",
+        "当前分类和其他字段直接引用须解除，已有完整快照只作影响说明。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "本租户业务配置管理员",
+          "action": "进入“客户管理→业务分类→自定义字段Tab”，选择目标并发起删除。",
+          "system_response": "核对当前对象、角色及租户范围；不自动提交删除。",
+          "rule_ids": [
+            "BR-041"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "区分当前分类/其他字段直接引用与独立通话/归档快照。",
+          "system_response": "仅当前配置引用阻挡并列位置；只有快照时进入删除确认，说明历史和本通继续保留。",
+          "rule_ids": [
+            "BR-039"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "本租户业务配置管理员",
+          "action": "核对影响并明确确认删除。",
+          "system_response": "取消不提交；确认才进入最终校验。",
+          "rule_ids": [
+            "BR-040"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "重查权限、目标版本和当前配置引用，仅移除字段库定义。",
+          "system_response": "原子保存后历史、本通/话后和归档继续各自快照，快照变化不使确认过期；失败保留原定义。",
+          "rule_ids": [
+            "BR-039",
+            "BR-040"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "反馈目标删除成功，刷新当前列表。",
+          "system_response": "重新进入/刷新保持删除，其他配置和业务记录不变。",
+          "rule_ids": [
+            "BR-040"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-015-USED",
+          "condition": "当前分类/其他字段直接引用未解除，或权限/目标/必要依据无法核对。",
+          "steps": [
+            "阻挡并列当前配置位置；已保存通话和完整本通/归档快照仅作不阻挡的保留说明。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-015-USED"
+          ]
+        },
+        {
+          "id": "ALT-015-CANCEL",
+          "condition": "用户在确认前取消。",
+          "steps": [
+            "保留原对象与草稿，不提交删除。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-015-CANCEL"
+          ]
+        },
+        {
+          "id": "ALT-015-FAIL",
+          "condition": "最终复核发现新引用/权限变化，或删除未能保存。",
+          "steps": [
+            "明确本次未删除，保持原对象/草稿，不自动重试或绕过引用。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-015-FAIL"
+          ]
+        }
+      ],
+      "postconditions": [
+        "成功只移除该字段库定义，历史按保存时名称、类型、选项和值独立展示，当前通话及话后沿开始版继续保存，独立分类归档不变；不连删分类/接口，不自动补回默认字段，其他租户不受影响。",
+        "字段删除提交前重新核对租户、成员权限、目标配置版本及当前分类/依赖引用。取消、并发新增当前引用、核对失败或保存失败保留原定义/草稿；仅新增或更新完整通话快照不使删除确认失效，不清业务数据、不改本通版本或历史快照。"
+      ],
+      "acceptance_points": [
+        "AC-143：具备本租户业务配置权限的管理员可发起并确认删除当前字段库定义；六个统计预置字段及Mapping预置字段也适用，不按预置身份禁止。历史已经保存字段值不影响删除；仍存在的定义保持原类型/选项约束。",
+        "AC-144：自定义字段删除只核对当前业务分类引用（含隐藏/停用）及其他当前字段的直接依赖；历史已保存字段值、独立归档定义和完整本通/话后字段快照只作保留影响，不阻止删除字段库定义。删除不改写快照、业务数据或草稿；本通继续按开始版保存，后续通话按新配置。权限/目标版本、当前引用或必要快照无法可靠核对、提交失败仍保留原对象，不自动补默认。取数接口的实时资格与来源保留规则不变。",
+        "AC-145：字段删除提交前重新核对租户、成员权限、目标配置版本及当前分类/依赖引用。取消、并发新增当前引用、核对失败或保存失败保留原定义/草稿；仅新增或更新完整通话快照不使删除确认失效，不清业务数据、不改本通版本或历史快照。",
+        "AC-146：成功只移除该字段库定义，历史按保存时名称、类型、选项和值独立展示，当前通话及话后沿开始版继续保存，独立分类归档不变；不连删分类/接口，不自动补回默认字段，其他租户不受影响。"
+      ],
+      "source_story_ids": [
+        "US-021"
+      ],
+      "source_acceptance_ids": [
+        "AC-143",
+        "AC-144",
+        "AC-145",
+        "AC-146"
+      ],
+      "open_item_ids": [],
+      "notes": [
+        "本场景仅平台内部配置删除，不调用外部系统或新增外部API。",
+        "字典来源保留截止本通结果保存完成，线路挂断但话后待填仍受保护。",
+        "当前用户直接范围授权，设计草稿；G2/G3及真实Mapping/生产草稿缺口保持。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "operator",
+            "name": "本租户业务配置管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#operator"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "START",
+            "lane_id": "operator",
+            "type": "start",
+            "order": 1,
+            "label": "选择待删除对象",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#START"
+            ]
+          },
+          {
+            "id": "REQUEST",
+            "lane_id": "operator",
+            "type": "action",
+            "order": 2,
+            "label": "在目标Tab发起删除",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#REQUEST"
+            ]
+          },
+          {
+            "id": "CHECK",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 3,
+            "label": "核对当前配置引用，快照仅作保留说明",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CHECK"
+            ]
+          },
+          {
+            "id": "UNUSED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 4,
+            "label": "当前配置引用已解除？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#UNUSED"
+            ]
+          },
+          {
+            "id": "BLOCK",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 5,
+            "label": "保留并说明当前配置引用或核对问题",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#BLOCK"
+            ]
+          },
+          {
+            "id": "CONFIRM",
+            "lane_id": "operator",
+            "type": "decision",
+            "order": 5,
+            "label": "确认删除字段，保留通话快照？",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CONFIRM"
+            ]
+          },
+          {
+            "id": "CANCEL",
+            "lane_id": "operator",
+            "type": "end",
+            "order": 6,
+            "label": "取消，不删除",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CANCEL"
+            ]
+          },
+          {
+            "id": "DELETE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "重查权限/引用，仅删除目标",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#DELETE"
+            ]
+          },
+          {
+            "id": "SAVED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 7,
+            "label": "删除保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVED"
+            ]
+          },
+          {
+            "id": "FAIL",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 8,
+            "label": "失败保留原对象与草稿",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FAIL"
+            ]
+          },
+          {
+            "id": "RESULT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 9,
+            "label": "反馈成功，刷新不补默认",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#RESULT"
+            ]
+          },
+          {
+            "id": "DONE",
+            "lane_id": "operator",
+            "type": "end",
+            "order": 10,
+            "label": "目标删除完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#DONE"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "START",
+            "to": "REQUEST"
+          },
+          {
+            "from": "REQUEST",
+            "to": "CHECK"
+          },
+          {
+            "from": "CHECK",
+            "to": "UNUSED"
+          },
+          {
+            "from": "UNUSED",
+            "to": "BLOCK",
+            "label": "有当前引用/核对失败",
+            "path_id": "ALT-015-USED",
+            "type": "alternate"
+          },
+          {
+            "from": "UNUSED",
+            "to": "CONFIRM",
+            "label": "无当前引用，快照不阻挡"
+          },
+          {
+            "from": "CONFIRM",
+            "to": "CANCEL",
+            "label": "取消",
+            "path_id": "ALT-015-CANCEL",
+            "type": "alternate"
+          },
+          {
+            "from": "CONFIRM",
+            "to": "DELETE",
+            "label": "确认"
+          },
+          {
+            "from": "DELETE",
+            "to": "SAVED"
+          },
+          {
+            "from": "SAVED",
+            "to": "FAIL",
+            "label": "未保存/状态变化",
+            "path_id": "ALT-015-FAIL",
+            "type": "failure"
+          },
+          {
+            "from": "SAVED",
+            "to": "RESULT",
+            "label": "成功"
+          },
+          {
+            "from": "RESULT",
+            "to": "DONE"
+          }
+        ]
+      },
+      "business_rule_ids": [
+        "BR-039",
+        "BR-040",
+        "BR-041"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-015"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "project_version": "1.1.1",
+      "id": "SC-016",
+      "name": "逻辑删除业务分类",
+      "summary": "具备本租户业务配置权限的管理员可确认逻辑删除业务分类，不因历史通话、进行中/话后通话或已有业务引用而禁止。目标从当前配置列表和新业务可选项移除，持久标记已删除，不级联删除字段、接口或业务数据。",
+      "actors": [
+        "本租户业务配置管理员",
+        "云外呼平台"
+      ],
+      "trigger": "管理员需要停止某分类的新业务选用，同时保留既有业务继续处理。",
+      "preconditions": [
+        "在本租户具有原分类维护权限。",
+        "原分类/字段/refs可可靠读取归档；已有关联历史/通话不是禁删条件。"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "本租户业务配置管理员",
+          "action": "在业务分类Tab选择目标并发起逻辑删除。",
+          "system_response": "按原本租户权限展示退出新业务选择及旧业务保留说明，不自动提交。",
+          "rule_ids": [
+            "BR-041"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "核对权限与当前分类/字段/refs归档数据，说明已有使用的保留影响。",
+          "system_response": "历史/active/已有名单任务不拦删除；只有无权或无法可靠准备归档时拒绝。",
+          "rule_ids": [
+            "BR-040",
+            "BR-042"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "本租户业务配置管理员",
+          "action": "明确确认从新业务可选中移除并保留旧业务归档。",
+          "system_response": "取消不提交；确认才进入最终校验。",
+          "rule_ids": [
+            "BR-040"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "云外呼平台",
+          "action": "重查权限/配置版本，原子保存原分类及fields/refs归档并标记deleted。",
+          "system_response": "保存失败保原对象/草稿；不清历史和已有名单任务，不级联字段/接口。",
+          "rule_ids": [
+            "BR-040",
+            "BR-042"
+          ]
+        },
+        {
+          "step": 5,
+          "actor": "云外呼平台",
+          "action": "反馈逻辑删除成功，从当前配置/新业务选择移除。",
+          "system_response": "新建/新导入不能再选；历史与既有任务按归档继续，当前通话保持原版。",
+          "rule_ids": [
+            "BR-042"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-016-USED",
+          "condition": "权限无效，或当前分类/字段信息无法可靠读取归档。",
+          "steps": [
+            "拒绝本次逻辑删除并说明具体权限或归档问题；历史和通话引用本身不作为拒绝条件。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-016-USED"
+          ]
+        },
+        {
+          "id": "ALT-016-CANCEL",
+          "condition": "用户在确认前取消。",
+          "steps": [
+            "保留原分类和数据/草稿，不提交逻辑删除。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-016-CANCEL"
+          ]
+        },
+        {
+          "id": "ALT-016-FAIL",
+          "condition": "权限/目标配置版本变化，或归档和deleted标记未能原子保存。",
+          "steps": [
+            "明确逻辑删除未完成，保持原配置/业务/草稿；不得只移除新业务入口却丢失归档。"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-016-FAIL"
+          ]
+        }
+      ],
+      "postconditions": [
+        "分类已deleted并退出当前配置及新建/新导入可选，刷新不复活。",
+        "原分类名/字段/结果/refs归档保留，历史和已有名单任务继续，当前通话/话后仍原版。",
+        "字段/接口不级联；字段独立快照不阻挡字段库删除，接口来源保护保留，无恢复/清理/迁移UI。"
+      ],
+      "acceptance_points": [
+        "AC-147：具备本租户业务配置权限的管理员可确认逻辑删除业务分类，不因历史通话、进行中/话后通话或已有业务引用而禁止。目标从当前配置列表和新业务可选项移除，持久标记已删除，不级联删除字段、接口或业务数据。",
+        "AC-148：删除时归档该分类当时名称、编码、实际全部refs及其依赖闭包所需字段定义/选项，不复制整租户无关字段库存。历史记录仍按当时分类名称、字段和结果展示；删除前已有已导入名单/任务保留原业务分类并继续处理，不清空、迁移或降为未分类。新建/新导入不得再选择或提交已删除分类，不能凭任意已删除ID冒充已有业务上下文。",
+        "AC-149：确认提交前校验本租户权限、目标配置版本及归档可可靠读取/保存。取消、权限或配置版本变化、无法可靠归档/写入失败保留原分类、数据与草稿，不宣称成功；已有业务引用本身仅说明保留影响，不是不可删除条件。",
+        "AC-150：正在通话及话后仍按开始时整版配置完成；分类归档不改写原业务/通话/历史，新业务不再选已删分类。归档中的字段定义及refs独立供旧业务使用，不再阻止删除当前字段库定义；所需取数接口来源保留及实时授权仍按原规则。本期无恢复/归档清理/迁移UI。"
+      ],
+      "source_story_ids": [
+        "US-022"
+      ],
+      "source_acceptance_ids": [
+        "AC-147",
+        "AC-148",
+        "AC-149",
+        "AC-150"
+      ],
+      "open_item_ids": [],
+      "notes": [
+        "本场景只有分类逻辑删除，不调用外部接口、不引入新业务操作/ID。",
+        "已有业务使用可说明影响，但不作为删除准入；权限/配置版本及归档原子保存仍校验。",
+        "旧名单任务继续按原分类，当前通话同版；新业务不允许任意deleted ID冒充旧业务上下文。",
+        "field/interface仍是未用物理删除并保护归档引用；G2/G3及真实接口缺口不提升。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "operator",
+            "name": "本租户业务配置管理员",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#operator"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "START",
+            "lane_id": "operator",
+            "type": "start",
+            "order": 1,
+            "label": "选择待逻辑删除分类",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#START"
+            ]
+          },
+          {
+            "id": "REQUEST",
+            "lane_id": "operator",
+            "type": "action",
+            "order": 2,
+            "label": "在目标Tab发起删除",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#REQUEST"
+            ]
+          },
+          {
+            "id": "CHECK",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 3,
+            "label": "核对权限、归档与保留影响",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CHECK"
+            ]
+          },
+          {
+            "id": "UNUSED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 4,
+            "label": "权限与归档准备可确认？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#UNUSED"
+            ]
+          },
+          {
+            "id": "BLOCK",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 5,
+            "label": "说明权限/归档问题并保留",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#BLOCK"
+            ]
+          },
+          {
+            "id": "CONFIRM",
+            "lane_id": "operator",
+            "type": "decision",
+            "order": 5,
+            "label": "确认退出新业务选择？",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CONFIRM"
+            ]
+          },
+          {
+            "id": "CANCEL",
+            "lane_id": "operator",
+            "type": "end",
+            "order": 6,
+            "label": "取消，不删除",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CANCEL"
+            ]
+          },
+          {
+            "id": "DELETE",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 6,
+            "label": "归档原分类/字段并标记deleted",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#DELETE"
+            ]
+          },
+          {
+            "id": "SAVED",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 7,
+            "label": "归档与标记保存成功？",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#SAVED"
+            ]
+          },
+          {
+            "id": "FAIL",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 8,
+            "label": "失败保留原分类与业务",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#FAIL"
+            ]
+          },
+          {
+            "id": "RESULT",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 9,
+            "label": "新业务移除，旧业务继续",
+            "step_ref": 5,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#RESULT"
+            ]
+          },
+          {
+            "id": "DONE",
+            "lane_id": "operator",
+            "type": "end",
+            "order": 10,
+            "label": "逻辑删除完成",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#DONE"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "START",
+            "to": "REQUEST"
+          },
+          {
+            "from": "REQUEST",
+            "to": "CHECK"
+          },
+          {
+            "from": "CHECK",
+            "to": "UNUSED"
+          },
+          {
+            "from": "UNUSED",
+            "to": "BLOCK",
+            "label": "无权或无法可靠归档",
+            "path_id": "ALT-016-USED",
+            "type": "alternate"
+          },
+          {
+            "from": "UNUSED",
+            "to": "CONFIRM",
+            "label": "允许且归档可准备"
+          },
+          {
+            "from": "CONFIRM",
+            "to": "CANCEL",
+            "label": "取消",
+            "path_id": "ALT-016-CANCEL",
+            "type": "alternate"
+          },
+          {
+            "from": "CONFIRM",
+            "to": "DELETE",
+            "label": "确认"
+          },
+          {
+            "from": "DELETE",
+            "to": "SAVED"
+          },
+          {
+            "from": "SAVED",
+            "to": "FAIL",
+            "label": "未保存/配置或权限变化",
+            "path_id": "ALT-016-FAIL",
+            "type": "failure"
+          },
+          {
+            "from": "SAVED",
+            "to": "RESULT",
+            "label": "成功"
+          },
+          {
+            "from": "RESULT",
+            "to": "DONE"
+          }
+        ]
+      },
+      "business_rule_ids": [
+        "BR-039",
+        "BR-040",
+        "BR-041",
+        "BR-042"
+      ],
+      "current_field_delete_rule": "自定义字段删除只核对当前业务分类引用（含隐藏/停用）及其他当前字段的直接依赖；历史已保存字段值、独立归档定义和完整本通/话后字段快照只作保留影响，不阻止删除字段库定义。删除不改写快照、业务数据或草稿；本通继续按开始版保存，后续通话按新配置。权限/目标版本、当前引用或必要快照无法可靠核对、提交失败仍保留原对象，不自动补默认。取数接口的实时资格与来源保留规则不变。",
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-016"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SC-017",
+      "name": "查询待联系客户",
+      "summary": "坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。",
+      "status": "analysis_draft",
+      "scope_confirmation": "inputs/user-stories.md#SRC-184",
+      "actors": [
+        "坐席",
+        "云外呼平台"
+      ],
+      "trigger": "坐席需从本人待联系名单定位客户",
+      "preconditions": [
+        "已登录当前租户并有当前坐席名单权限"
+      ],
+      "main_flow": [
+        {
+          "step": 1,
+          "actor": "坐席",
+          "action": "输入名称、上次跟进时间、跟进次数范围并查询",
+          "system_response": null,
+          "rule_ids": [
+            "BR-044"
+          ]
+        },
+        {
+          "step": 2,
+          "actor": "云外呼平台",
+          "action": "校验当前租户本人范围与查询条件",
+          "system_response": null,
+          "rule_ids": [
+            "BR-044"
+          ]
+        },
+        {
+          "step": 3,
+          "actor": "云外呼平台",
+          "action": "按已保存沟通记录去重聚合时间/次数，组合筛选后分页",
+          "system_response": null,
+          "rule_ids": [
+            "BR-044"
+          ]
+        },
+        {
+          "step": 4,
+          "actor": "坐席",
+          "action": "浏览结果或重置条件，选择客户继续原联系流程",
+          "system_response": null,
+          "rule_ids": [
+            "BR-044"
+          ]
+        }
+      ],
+      "alternate_flows": [
+        {
+          "id": "ALT-01701",
+          "condition": "次数或时间范围无效",
+          "steps": [
+            "保留当前输入和原查询结果，提示并定位具体控件，修正后重试"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01701"
+          ]
+        },
+        {
+          "id": "ALT-01702",
+          "condition": "无匹配",
+          "steps": [
+            "显示空态，允许修改或重置条件"
+          ],
+          "source_refs": [
+            "blueprint/current-business-diagrams.json#ALT-01702"
+          ]
+        }
+      ],
+      "postconditions": [
+        "只展示当前租户本人合法待联系名单；不改变客户跟进和通话状态"
+      ],
+      "business_rule_ids": [
+        "BR-044"
+      ],
+      "acceptance_points": [
+        "待联系客户支持客户名称模糊、上次跟进时间起止、跟进次数最小最大组合查询；先过滤当前租户本人合法可联系名单再分页，查询/重置正确。",
+        "跟进次数按业务名单已保存沟通记录callId去重，纯拨号/导入/分配不计；上次跟进取最近保存时刻。0有效，最小/最大含端点，时间含所选分钟；非法范围保留草稿与原结果，未跟进客户无时间且次数为0。"
+      ],
+      "source_story_ids": [
+        "US-023"
+      ],
+      "source_acceptance_ids": [
+        "AC-157",
+        "AC-158"
+      ],
+      "notes": [
+        "新增查询条件是FUNC034同一查询的明细，不另拆分页/重置。"
+      ],
+      "flow_diagram": {
+        "lanes": [
+          {
+            "id": "agent",
+            "name": "坐席",
+            "kind": "actor",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#agent"
+            ]
+          },
+          {
+            "id": "platform",
+            "name": "云外呼平台",
+            "kind": "system",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#platform"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "START",
+            "lane_id": "agent",
+            "type": "start",
+            "order": 10,
+            "label": "定位待联系客户",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#START"
+            ]
+          },
+          {
+            "id": "INPUT",
+            "lane_id": "agent",
+            "type": "action",
+            "order": 20,
+            "label": "输入名称、上次跟进时间、跟进次数范围并查询",
+            "step_ref": 1,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#INPUT"
+            ]
+          },
+          {
+            "id": "CHECK",
+            "lane_id": "platform",
+            "type": "decision",
+            "order": 30,
+            "label": "权限与条件有效？",
+            "step_ref": 2,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#CHECK"
+            ]
+          },
+          {
+            "id": "QUERY",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 40,
+            "label": "已保存记录聚合；组合筛选后分页",
+            "step_ref": 3,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#QUERY"
+            ]
+          },
+          {
+            "id": "RESULT",
+            "lane_id": "agent",
+            "type": "action",
+            "order": 50,
+            "label": "浏览匹配名单；可重置查询",
+            "step_ref": 4,
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#RESULT"
+            ]
+          },
+          {
+            "id": "END",
+            "lane_id": "agent",
+            "type": "end",
+            "order": 60,
+            "label": "按原流程联系客户",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#END"
+            ]
+          },
+          {
+            "id": "ERROR",
+            "lane_id": "platform",
+            "type": "action",
+            "order": 70,
+            "label": "保留原结果/输入，定位问题",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#ERROR"
+            ]
+          },
+          {
+            "id": "STOP",
+            "lane_id": "platform",
+            "type": "end",
+            "order": 80,
+            "label": "修正后重试",
+            "source_refs": [
+              "blueprint/current-business-diagrams.json#STOP"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "START",
+            "to": "INPUT"
+          },
+          {
+            "from": "INPUT",
+            "to": "CHECK"
+          },
+          {
+            "from": "CHECK",
+            "to": "QUERY",
+            "label": "有效"
+          },
+          {
+            "from": "QUERY",
+            "to": "RESULT",
+            "path_id": "ALT-01702",
+            "label": "匹配或空集"
+          },
+          {
+            "from": "RESULT",
+            "to": "END"
+          },
+          {
+            "from": "CHECK",
+            "to": "ERROR",
+            "label": "无效",
+            "path_id": "ALT-01701"
+          },
+          {
+            "from": "ERROR",
+            "to": "STOP"
+          }
+        ]
+      },
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-business-diagrams.json#SC-017"
+      ]
+    }
+  ]
+}

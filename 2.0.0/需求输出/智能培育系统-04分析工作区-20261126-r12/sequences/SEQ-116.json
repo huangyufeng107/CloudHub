@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-116",
+  "scenario_id": "SC-116",
+  "name": "后台定时提交结束通话并校验归档质检结果时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统后台调度",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "智能质检 Agent（逻辑/模拟）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "type": "request",
+      "message": "触发后台执行，不打开任务或模型配置页面",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "收集本租户截止前已结束且归属明确的通话并按原通话去重",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "只读冻结有效智能质检关联与既有有效评分规则或内置版本",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-03",
+      "type": "request",
+      "message": "按API-026逻辑合同分批提交本次通话及可核对证据",
+      "api_id": "API-026",
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-03",
+      "to": "P-02",
+      "type": "response",
+      "message": "返回本次请求对应的细项、分值证据或无需质检原因",
+      "api_id": "API-026",
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "核对品牌租户、原请求、通话、任务、轮次、账号、Agent及评分版本",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "幂等保存有效质检明细或无需质检原因，失败不计分",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "保留后台处理原因，人员按既有质检明细权限查询结果",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "internal",
+      "message": "保留后台待处理原因，不恢复配置或人工执行页面",
+      "api_id": null,
+      "condition": "Agent不可用或原坐席归属待核"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "internal",
+      "message": "忽略重复或保留失败原因，不生成错误评分及人工重试入口",
+      "api_id": null,
+      "condition": "超时、空回包、错配、重复或判分无效"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "Agent不可用或原坐席归属待核",
+      "after_main_step": 3,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "超时、空回包、错配、重复或判分无效",
+      "after_main_step": 6,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "notes": [
+    "r10评审草案；无门禁或生产接口批准结论。",
+    "API-026仅为逻辑/本地模拟，不声明物理请求响应字段或生产定时参数。"
+  ],
+  "acceptance_ids": [
+    "AC-354",
+    "AC-355",
+    "AC-356",
+    "AC-403",
+    "AC-407",
+    "AC-408",
+    "AC-409",
+    "AC-420"
+  ],
+  "open_issue_ids": [
+    "ISSUE-017",
+    "ISSUE-019"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "review_status": "draft"
+}

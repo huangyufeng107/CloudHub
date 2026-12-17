@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-040",
+  "name": "接入后不经培育进入待下发",
+  "summary": "直发使用同一任务登记待下发，坐席后续确认下发结束任务。",
+  "actors": [
+    "智能培育系统",
+    "本租户管理员"
+  ],
+  "trigger": "新任务在接入判定时获选不经培育的下发动作",
+  "preconditions": [
+    "来件已匹配培育模板，任务有可用的下发模板版本。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "保留本次新建任务及所绑定的模板版本。",
+      "rule_ids": [
+        "BR-032",
+        "BR-084"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按所绑定的模板登记待下发，保留原来件。树形模板记录在接入层实际获选的普通策略。",
+      "rule_ids": [
+        "BR-084",
+        "BR-095",
+        "BR-033",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "转交待下发办理，由具备权限的负责坐席选一种方式并确认。",
+      "rule_ids": [
+        "BR-095"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "待下发任务尚未指派负责坐席",
+      "actor": "本租户管理员",
+      "steps": [
+        "在本租户指派一名可用坐席，保留原任务及其待下发状态。"
+      ],
+      "rule_ids": [
+        "BR-053",
+        "BR-095"
+      ],
+      "resume_step": 3,
+      "resume_label": "已明确负责坐席"
+    }
+  ],
+  "postconditions": [
+    "保留待下发任务和原来件关联。发生有效确认时才结束任务。"
+  ],
+  "acceptance_points": [
+    "AC-111 接入后命中直发可直接登记待下发并跳过外呼轮次。",
+    "AC-112 本次保留任务 ID 和模板版本，由 SC-074 的坐席办理形成结果。"
+  ],
+  "acceptance_ids": [
+    "AC-111",
+    "AC-112"
+  ],
+  "source_story_ids": [
+    "US-034",
+    "US-063",
+    "US-065",
+    "US-066"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#本系统移交的跨租户流转",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03B",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D02",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D04",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-106"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "本租户管理员",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "新任务在接入判定时获选不经培育的下发动作"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "保留本次新建任务及所绑定的模板版本。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "按所绑定的模板登记待下发，保留原来件。树形模板记录在接入层实际获选的普通策略。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 4,
+        "label": "是否已有负责坐席"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "在本租户指派一名可用坐席，保留原任务及其待下发状态。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "转交待下发办理，由具备权限的负责坐席选一种方式并确认。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 7,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "已有负责坐席"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "待下发任务尚未指派负责坐席",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "已明确负责坐席"
+      }
+    ]
+  }
+}

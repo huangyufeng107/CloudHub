@@ -1,0 +1,408 @@
+{
+  "id": "SC-21014",
+  "name": "按原事项计划接续并处理原坐席超时",
+  "file": "scenarios/SC-21014.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21017"
+  ],
+  "primary_story_ids": [
+    "US-21017"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "domain": "坐席作业",
+  "trigger": "本轮结果要求再次联系",
+  "expected_result": "客户约定时间优先，常规由原跟进人继续；",
+  "reuse_scenario_ids": [
+    "SC-21008"
+  ],
+  "priority_basis": "建议列入合并主线，待本轮G1确认。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "原跟进人",
+    "云呼叫系统"
+  ],
+  "business_goal": "原跟进人按原事项的后续计划继续办理",
+  "source_acceptance_ids": [
+    "AC-21053",
+    "AC-21054",
+    "AC-21088",
+    "AC-21089"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21024",
+    "inputs/source-index.json#SRC-21016",
+    "inputs/source-index.json#SRC-21055"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21002",
+    "US-21011"
+  ],
+  "preconditions": [
+    "上轮结果确定需要继续并在原事项记录下次动作和时间。",
+    "已定位准确线索、原事项、上轮办理和原跟进人。"
+  ],
+  "key_variants": [
+    "原事项保存计划及到期本身均不产生新承接或计量。",
+    "常规续办由原跟进人，已确认超时例外转 ；其他资格失效处理留 ISSUE-21009。",
+    "同日已有有效N/C保留原分类，跨日以真实实际开始及业务日判断。",
+    "人工真实开始的具体事件、到期展示及逾期阈值仍待核。",
+    "客户明确约定时间优先，原坐席达到适用超时换人条件后转 。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "在DCC原事项按下次计划及原跟进人接续作业"
+    }
+  ],
+  "boundaries": [
+    "电话和作业资格仍沿原权限。排班及日最大量的新增控制不另作已承接事项继续门槛。",
+    "预外呼计划和已接听的本人待办分开，计划到期不产生已接听记录。",
+    "资格失效只进入待处理，后续分派需沿原权限确认。"
+  ],
+  "issue_ids": [
+    "ISSUE-21009",
+    "ISSUE-21010",
+    "ISSUE-21016"
+  ],
+  "ui_bearing": "复用坐席本人作业及回访记录，具体到期提示与队列安排待页面阶段核对。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "云呼叫系统",
+      "action": "在原事项读取客户优先的正式回访计划、原跟进人及当前任务完成次数。",
+      "system_response": "客户明确约定优先于系统推荐；累计跟进以当前任务为单位。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21023",
+        "BR-21024",
+        "BR-21040",
+        "BR-21042"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云呼叫系统",
+      "action": "核对计划时点、前次办理状态、当前任务累计次数及原跟进人资格。",
+      "system_response": "原人符合资格且计划已到时可继续。需要更换跟进人时，由有权管理员沿原任务办理转派。",
+      "rule_ids": [
+        "BR-21013",
+        "BR-21018",
+        "BR-21024",
+        "BR-21040",
+        "BR-21042"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "云呼叫系统",
+      "action": "沿适用外呼方式提供续办入口，人工使用本人有权待办，预外呼沿系统电话安排。",
+      "system_response": "以原事项及原跟进人为续办依据，预外呼仍等实际接听。",
+      "rule_ids": [
+        "BR-21020",
+        "BR-21021",
+        "BR-21022",
+        "BR-21024"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "原跟进人",
+      "action": "沿本次适用方式实际继续办理，人工从待办发起，预外呼接听对应电话。",
+      "system_response": "核对真实开始事实。按钮点击、计划到期或电话响铃不能单独确认已开始。",
+      "rule_ids": [
+        "BR-21013",
+        "BR-21020",
+        "BR-21021",
+        "BR-21024"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云呼叫系统",
+      "action": "实际开始有据时在原事项关联一轮新跟进，按真实业务日核对已有有效N/C。",
+      "system_response": "沿首批规则仅当该事项在该坐席当日无有效分类时计C一次，已有有效分类保持。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21024"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21014-01",
+      "condition": "上一轮执行、重试或必需结果仍在处理或待核。",
+      "steps": [
+        "保留原计划和历史，先按原请求核对上轮结果。",
+        "上轮未收尾前保持待办事实，下一轮等待。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023",
+        "BR-21024"
+      ]
+    },
+    {
+      "id": "ALT-21014-02",
+      "condition": "上轮已收尾且次数允许，原资格明确失效，并且不适用已确认的超时换人规则。",
+      "steps": [
+        "保留原计划及归属，转有权人员处理资格或后续分派。",
+        "未经合法动作成功，保持原归属及有效计量。"
+      ],
+      "rule_ids": [
+        "BR-21018",
+        "BR-21024"
+      ]
+    },
+    {
+      "id": "ALT-21014-03",
+      "condition": "上轮已收尾且未证实次数达限或超时换人，计划未到时或其他续办条件不满足/待核。",
+      "steps": [
+        "保留原计划，按实际原因等待可办条件或核对。",
+        "继续资格按原规则处理，计划时间和页面查看不记实际开始。"
+      ],
+      "rule_ids": [
+        "BR-21013",
+        "BR-21018",
+        "BR-21024",
+        "BR-21026"
+      ]
+    },
+    {
+      "id": "ALT-21014-04",
+      "condition": "已尝试继续但实际开始事实尚未确认或身份、时点待核。",
+      "steps": [
+        "保留原计划和同次请求，只核对原事实。",
+        "无可信实际开始时不记本次C，不重造新跟进。"
+      ],
+      "rule_ids": [
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21024"
+      ]
+    },
+    {
+      "id": "ALT-21014-LIMIT",
+      "path_id": "ALT-21014-LIMIT",
+      "condition": "上轮已收尾，当前任务仍有人工续办意图且次数明确达到适用上限。",
+      "steps": [
+        "停止生成后续人工跟进安排，沿当前任务及已保存历史接续。"
+      ],
+      "rule_ids": [
+        "BR-21040",
+        "BR-21041"
+      ]
+    }
+  ],
+  "postconditions": [
+    "下次计划和新跟进均回链原事项，原历史可核对。",
+    "已实际开始则沿SC-21008登记或保持有效计量。本轮结束后转SC-21013。"
+  ],
+  "acceptance_points": [
+    "AC-21053: 在原事项上保留下次动作和约定时间。本轮结果独立归档，计划的保存或到期不计为新承接。",
+    "AC-21054: 常规继续跟进由原跟进人接续。达到适用的原坐席超时换人条件后，由本租户有权管理员办理原任务转派；后续话后仍记录本轮实际办理人。",
+    "AC-21088: 客户明确约定的回访时间优先于系统推荐时间，保存约定依据。到期实际办理仍核联系限制和当前作业条件，受阻时显示原因并保留原约定。",
+    "AC-21089: 原坐席达到适用超时换人条件且任务仍需继续时，以原任务发起重新分配，在同租户其他合格坐席中按当前当前任务与坐席资格选择。规则满足后读取当日班表，再核模式与可新增量；成功后更新实际归属，历史和任务跟进次数保持。无候选或满额则等待恢复，已受理或待核执行先核原事实。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "agent",
+        "name": "原跟进人",
+        "kind": "actor"
+      },
+      {
+        "id": "cloud",
+        "name": "云呼叫系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "cloud",
+        "type": "start",
+        "order": 1,
+        "label": "接续已保存的原事项计划"
+      },
+      {
+        "id": "plan",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 2,
+        "label": "在原事项读取客户优先的正式回访计划、原跟进人及当前任务完成次数。",
+        "step_ref": 1
+      },
+      {
+        "id": "check",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 3,
+        "label": "核对上轮收尾、当前次数上限、原人资格及回访时点，并判断适用的原坐席超时条件。",
+        "step_ref": 2
+      },
+      {
+        "id": "ready",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 4,
+        "label": "当前能否由原跟进人续办？"
+      },
+      {
+        "id": "entry",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 5,
+        "label": "沿适用方式提供续办入口",
+        "step_ref": 3
+      },
+      {
+        "id": "work",
+        "lane_id": "agent",
+        "type": "action",
+        "order": 6,
+        "label": "发起人工拨号或接听预外呼",
+        "step_ref": 4
+      },
+      {
+        "id": "started",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 7,
+        "label": "本次实际开始事实有据？"
+      },
+      {
+        "id": "record",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 8,
+        "label": "记新一轮并核同日有效计量",
+        "step_ref": 5
+      },
+      {
+        "id": "end",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 9,
+        "label": "本轮续办已开始"
+      },
+      {
+        "id": "settle",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 10,
+        "label": "先核对上轮待收尾事项"
+      },
+      {
+        "id": "invalid",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 11,
+        "label": "原资格失效待有权处理"
+      },
+      {
+        "id": "wait",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 12,
+        "label": "保留计划等待可办条件"
+      },
+      {
+        "id": "unknown",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 13,
+        "label": "沿同次请求核对实际开始"
+      },
+      {
+        "id": "limit",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 14,
+        "label": "停止生成后续人工跟进安排"
+      },
+      {
+        "id": "timeout",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 15
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "plan"
+      },
+      {
+        "from": "plan",
+        "to": "check"
+      },
+      {
+        "from": "check",
+        "to": "ready"
+      },
+      {
+        "from": "ready",
+        "to": "entry",
+        "label": "上轮收尾、次数允许、已到时且原人可办"
+      },
+      {
+        "from": "ready",
+        "to": "settle",
+        "label": "上轮仍待收尾",
+        "path_id": "ALT-21014-01"
+      },
+      {
+        "from": "ready",
+        "to": "invalid",
+        "label": "上轮已收尾且次数允许，原资格明确失效，并且不适用已确认的超时换人规则。",
+        "path_id": "ALT-21014-02"
+      },
+      {
+        "from": "ready",
+        "to": "wait",
+        "label": "上轮已收尾且未证实次数达限或超时换人，计划未到时或其他续办条件不满足/待核。",
+        "path_id": "ALT-21014-03"
+      },
+      {
+        "from": "entry",
+        "to": "work"
+      },
+      {
+        "from": "work",
+        "to": "started"
+      },
+      {
+        "from": "started",
+        "to": "record",
+        "label": "开始、身份及真实业务日有据"
+      },
+      {
+        "from": "started",
+        "to": "unknown",
+        "label": "实际开始或其依据未确认",
+        "path_id": "ALT-21014-04"
+      },
+      {
+        "from": "record",
+        "to": "end"
+      },
+      {
+        "from": "ready",
+        "to": "limit",
+        "label": "上轮已收尾，当前任务仍有人工续办意图且次数明确达到适用上限。",
+        "path_id": "ALT-21014-LIMIT"
+      }
+    ]
+  },
+  "flow_analysis_status": "structured_business_flow"
+}

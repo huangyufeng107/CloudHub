@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "云外呼平台",
+    "version": "1.2.0",
+    "objective": "以品牌共用业务分类关联主备用流转模板，统一业务数据导入、分配、人工节点处理与监管；线索为首个分类，保留总部↔门店既有规则。"
+  },
+  "actors": [
+    {
+      "name": "平台超级管理员",
+      "description": "管理品牌档案/租户归属和管理范围内品牌共用分类模板；按管理范围监管业务数据，默认不代处理。"
+    },
+    {
+      "name": "租户管理员",
+      "description": "管理本品牌共用分类模板；在本租户数据权限内导入、分配、处理、推进、转交与主动切备用。"
+    },
+    {
+      "name": "租户运营人员",
+      "description": "在当前负责租户有权业务范围内主动处理、推进、转交与切备用；配置共享不扩大数据范围。"
+    },
+    {
+      "name": "当前负责坐席",
+      "description": "对本人当前负责记录按资格主动处理、推进、转交与切备用。"
+    }
+  ],
+  "systems": [
+    {
+      "name": "云外呼平台",
+      "description": "本方品牌关联、归属与历轮结果可见边界"
+    },
+    {
+      "name": "AI执行侧",
+      "description": "已有处理方式的受理、结束及结果关联；本轮接口仍partial/missing，按SRC-221交研发补证。"
+    },
+    {
+      "name": "云呼叫执行侧",
+      "description": "预外呼与人工既有能力参照；真实单线索终止与接续契约待核"
+    }
+  ],
+  "scope": {
+    "in": [
+      "超管维护接入品牌资料",
+      "超管关联品牌与总部门店租户",
+      "当前负责租户开展一轮多方式培育",
+      "总部向同品牌门店分发线索",
+      "门店向同品牌总部上交线索",
+      "接收方查看线索基本信息及历轮结果",
+      "维护品牌共用业务分类及主备用模板关联",
+      "创建或修改品牌共用流转规则模板",
+      "按业务分类导入并定位业务数据",
+      "租户内分配业务记录至坐席或任务",
+      "人员按模板节点启动处理并确认推进",
+      "人工切换关联备用模板并接续",
+      "超管按品牌租户分类监管业务数据",
+      "业务人员在统一工作区查询及查看记录",
+      "创建业务租户并同次关联品牌"
+    ],
+    "out": [
+      "门店直接转其他门店",
+      "接收方额外确认接收",
+      "本轮未包含跨租户录音共享",
+      "上线前历史线索的补品牌、培育轮次初始化及迁移到新流转模型",
+      "按规则自动呼叫、自动节点推进或自动故障切备用",
+      "存量自动接管/迁移/绑定模板",
+      "独立模板发布、停用、删除及任意模板跳转",
+      "未经确认的非线索行业业务语义和新执行能力"
+    ]
+  },
+  "state_models": [
+    {
+      "id": "STATE-11201",
+      "name": "线索责任租户",
+      "states": [
+        "总部负责",
+        "门店负责"
+      ],
+      "transitions": [
+        "满足转交条件并总部下发成功：总部负责→门店负责",
+        "满足转交条件并门店上交成功：门店负责→总部负责"
+      ],
+      "notes": [
+        "转交前须结束该条执行且确认不再呼叫；失败/未知状态不得冒充成功。"
+      ]
+    },
+    {
+      "id": "STATE-11202",
+      "name": "历轮查看范围",
+      "states": [
+        "当前接收身份：基本信息及历轮结果",
+        "已转出身份：仅转出前已经发生的历史结果"
+      ],
+      "transitions": [
+        "转交成功：源租户进入转出历史范围，目标成为当前接收身份",
+        "同条线索再次转入：新增培育轮次，当前方可看此前历轮"
+      ]
+    },
+    {
+      "id": "STATE-11203",
+      "name": "同条线索执行段衔接",
+      "states": [
+        "人员可发起下一段",
+        "本段执行中",
+        "执行结束待保存结果",
+        "本段结果已保存",
+        "失败或状态待核"
+      ],
+      "transitions": [
+        "人员选择启动：可发起→执行中",
+        "取得明确结束结论：执行中→结束待保存",
+        "保存成功：结束待保存→结果已保存",
+        "上一段结束且结果保存：允许人员另次启动下一方式"
+      ],
+      "notes": [
+        "为产品状态表达，不冒充生产接口状态枚举；真实字段与事件顺序待核。"
+      ]
+    },
+    {
+      "id": "STATE-11204",
+      "name": "模板保存版本与实例绑定",
+      "states": [
+        "编辑中未保存",
+        "已保存可引用版本",
+        "新记录已固定版本"
+      ],
+      "transitions": [
+        "创建/修改保存通过：产生可识别新版本",
+        "新数据接收成功：固定分类配置版本、主备模板版本及起始节点"
+      ],
+      "notes": [
+        "实例不追随最新配置；不凭编辑保存自动运行，不新增发布生命周期。"
+      ]
+    },
+    {
+      "id": "STATE-11205",
+      "name": "人工节点办理",
+      "states": [
+        "节点待人员办理",
+        "本次处理已受理",
+        "结果待保存",
+        "可人工确认后续节点",
+        "已推进",
+        "办理结果待核",
+        "流程结束"
+      ],
+      "transitions": [
+        "人员启动+准入通过：待办理→本次处理已受理",
+        "实际结束及结果保存：供人员确认后续节点；不自动推进",
+        "人员确认+节点与动作校验通过：同次保存后续节点及必要归属/轮次",
+        "提交结果不明：办理待核，先核对同次结果"
+      ],
+      "notes": [
+        "执行结束、结果保存、归属和节点状态分别表达。不同处理/转交准入按BR-11227，不能混为全局保存条件。"
+      ]
+    },
+    {
+      "id": "STATE-11206",
+      "name": "主动切换备用",
+      "states": [
+        "关联主模板运行",
+        "备用切换待确认",
+        "关联备用模板接续",
+        "切换结果待核"
+      ],
+      "transitions": [
+        "当前负责方有权人员选择：主模板运行→待确认",
+        "映射/资格/无在途等校验通过并保存：待确认→备用接续",
+        "提交结果不明：切换待核，不重复生成切换"
+      ],
+      "notes": [
+        "主→关联备用；不自动回主。原节点执行段及历史不改写，切换本身不改变归属。"
+      ]
+    }
+  ],
+  "assumptions": [
+    "SRC207为本方品牌字段及逐步配置的产品方案，待G3整体评审。",
+    "执行侧真实关联/结束/保存/不再呼叫证明由研发联调补证；接口partial/missing保持。",
+    "前序v1.1.1正式批准已失效，当前模拟基底只作参考；实施前重新核对SRC208，不能把旧包当当前有效冻结。",
+    "SRC-221已确认本轮主备基数、预配接续及节点/权限方案；SRC-222页面字段和状态待G3整体评审，不冒称用户逐字段确认。",
+    "本轮仅规划新分类模板事实，不修改现有原型；需重新冻结后接入原型。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-185",
+    "inputs/source-index.json#SRC-187",
+    "inputs/source-index.json#SRC-188",
+    "inputs/source-index.json#SRC-189",
+    "inputs/source-index.json#SRC-191",
+    "inputs/source-index.json#SRC-193",
+    "inputs/source-index.json#SRC-194",
+    "inputs/source-index.json#SRC-195",
+    "inputs/source-index.json#SRC-204",
+    "inputs/source-index.json#SRC-205",
+    "inputs/source-index.json#SRC-206",
+    "inputs/source-index.json#SRC-207",
+    "inputs/source-index.json#SRC-208",
+    "inputs/source-index.json#SRC-210",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-222"
+  ],
+  "identity_rules": [
+    "新模型业务键为brandId+businessCategoryId+businessCode，同品牌同分类编码唯一，跨分类可同码；平台recordId稳定。",
+    "线索类保留同品牌线索编码唯一，不按手机号合并；字段名称为产品语义，正式协议待S4核验。",
+    "回流复用记录新增培育轮次，节点变更本身不等于新轮次。"
+  ],
+  "legacy_handling": {
+    "source_ref": "inputs/source-index.json#SRC-219",
+    "initialization_in_scope": false,
+    "history_query": "保留原查询",
+    "history_processing": "保留原处理",
+    "new_model_boundary": "仅机制启用后新进入的数据固定分类与主备版本并建模板实例；存量不补建。旧配置不按同名合并，重复可确证旧记录时保持旧模型。",
+    "unmatchable_old_identity": "无可靠编码时不按手机号或分类名称推断等同；不声明已实现跨旧模型自动查重。"
+  },
+  "product_structure": [
+    {
+      "name": "品牌档案",
+      "description": "账号与租户 → 品牌档案（PAGE-11201，承接）"
+    },
+    {
+      "name": "租户管理",
+      "description": "账号与租户 → 租户管理（PAGE-11202，含创建同次关联品牌P0）"
+    },
+    {
+      "name": "业务分类",
+      "description": "业务配置 → 业务分类（PAGE-11205，品牌共用字段与主备版本关联）"
+    },
+    {
+      "name": "流转规则模板",
+      "description": "业务配置 → 流转规则模板（PAGE-11206，节点及保存版本）"
+    },
+    {
+      "name": "业务数据",
+      "description": "业务管理 → 业务数据（PAGE-11203，统一台账、导入、分配及监管/业务视角）"
+    },
+    {
+      "name": "业务记录详情",
+      "description": "从业务数据进入PAGE-11204，承载节点办理与有权原历史；非独立菜单。"
+    }
+  ],
+  "version_relabel": {
+    "source_ref": "inputs/source-index.json#SRC-210",
+    "previous_label": "1.1.2",
+    "current_label": "1.2.0",
+    "scope_changed": false,
+    "stable_ids_preserved": true
+  },
+  "permission_matrix": [
+    {
+      "role": "平台超管",
+      "brand_configuration": "所管理品牌",
+      "regulatory_query": "所管理品牌/租户/分类",
+      "import_assign": "不因监管自动授予",
+      "process_advance_transfer_switch": "不因监管自动授予",
+      "source_refs": [
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-220"
+      ],
+      "status": "product_design_proposal"
+    },
+    {
+      "role": "租户管理员",
+      "brand_configuration": "本品牌共用分类/模板",
+      "business_query": "本租户有权当前/历史",
+      "import_assign": "本租户，沿原有导入/分配资格",
+      "process_advance_transfer_switch": "本租户有权当前记录",
+      "source_refs": [
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220"
+      ],
+      "status": "confirmed_intent_with_design_detail"
+    },
+    {
+      "role": "运营人员",
+      "brand_configuration": "未新增配置权",
+      "business_query": "本租户原有业务资格范围",
+      "import_assign": "未新增全租户导入/分配权",
+      "process_advance_transfer_switch": "本租户有权当前记录",
+      "source_refs": [
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220"
+      ],
+      "status": "confirmed_intent_with_design_detail"
+    },
+    {
+      "role": "当前负责坐席",
+      "brand_configuration": "未新增配置权",
+      "business_query": "本人有权当前/历史记录",
+      "import_assign": "未新增全租户导入/分配权",
+      "process_advance_transfer_switch": "本人当前负责记录",
+      "source_refs": [
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220"
+      ],
+      "status": "confirmed_intent_with_design_detail"
+    }
+  ]
+}

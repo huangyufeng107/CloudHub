@@ -1,0 +1,467 @@
+{
+  "id": "SC-21016",
+  "name": "控制同手机号多条留资的触达",
+  "file": "scenarios/SC-21016.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21019"
+  ],
+  "primary_story_ids": [
+    "US-21019"
+  ],
+  "ui_surface": "not_required",
+  "change_type": "iteration",
+  "trigger": "同手机号多条留资线索同时产生触达意图",
+  "expected_result": "分别保留线索并执行同号防骚扰，已有有效同号呼出安排时其他线索等待。",
+  "reuse_scenario_ids": [],
+  "priority_basis": "建议列入合并主线，待本轮G1确认。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "flow_analysis_status": "structured_business_flow",
+  "summary": "同租户同号多条留资保留各自 clueiD。已有有效呼出安排时，其他安排等待并在释放后重新核对。",
+  "business_goal": "保持独立业务并避免重复或并发骚扰",
+  "actors": [
+    "有权发起触达的坐席",
+    "本方触达控制责任"
+  ],
+  "inherited_story_ids": [],
+  "source_acceptance_ids": [
+    "AC-21058",
+    "AC-21059"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21024",
+    "inputs/source-index.json#SRC-21025"
+  ],
+  "issue_ids": [
+    "ISSUE-21010"
+  ],
+  "preconditions": [
+    "每条留资线索均有准确 clueiD 和当前可用于联系的号码，当前原触达意图与租户范围可核对。",
+    "沿 2.0 原型的同租户同号跨业务只允许一个有效呼出安排的设计。有效占用包含已受理、排队、通话、重拨和待核。",
+    "当前仅应用已明确的同号保护原则。额外频控、先后顺序、适用范围及实际来源证据留 ISSUE-21010 核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权发起触达的坐席",
+      "action": "对一条准确留资线索发起原业务允许的本次触达意图。",
+      "system_response": "保留该条 clueiD 与本次联系上下文。同号的其他线索仍各自独立。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21026"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本方触达控制责任",
+      "action": "核对当前租户、准确线索和拟触达号码。",
+      "system_response": "用该租户和同号范围判断占用。当前来源与联系号码无法确认时保持待核。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21026"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本方触达控制责任",
+      "action": "核对该租户同号已有有效呼出安排。",
+      "system_response": "已受理、排队、通话、重拨及待核均纳入占用。明确有占用时其他同号安排等待。",
+      "rule_ids": [
+        "BR-21026"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "本方触达控制责任",
+      "action": "在进入有效安排前，结合当前原业务资格复核最新同号占用。",
+      "system_response": "没有其他有效占用且原条件明确允许，才继续原触达流程。复核同时保留原联系、身份及资源约束。",
+      "rule_ids": [
+        "BR-21026"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "本方触达控制责任",
+      "action": "将本次结果交还原触达流程并保留准确线索上下文。",
+      "system_response": "同号条件允许仅表示可继续原合法操作。等待或待核结果保留原意图，其他同号线索继续独立。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21026"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21016-CONTEXT",
+      "path_id": "ALT-21016-CONTEXT",
+      "condition": "当前租户、准确留资主键或拟触达号码无法确认。",
+      "steps": [
+        "保留当前意图待核。",
+        "不凭手机号猜测线索，不因上下文未知放开同号保护。"
+      ],
+      "rule_ids": [
+        "BR-21019",
+        "BR-21026"
+      ]
+    },
+    {
+      "id": "ALT-21016-OCCUPIED",
+      "path_id": "ALT-21016-OCCUPIED",
+      "condition": "同租户同号存在有效安排，包括待核的原安排。",
+      "steps": [
+        "该条留资继续保留独立 clueiD，本次触达等待。",
+        "已有安排明确释放且本次意图仍有效时重新核对。未证释放时维持等待。"
+      ],
+      "rule_ids": [
+        "BR-21019",
+        "BR-21026"
+      ]
+    },
+    {
+      "id": "ALT-21016-RECHECK",
+      "path_id": "ALT-21016-RECHECK",
+      "condition": "已取得明确释放事实且本次原触达意图仍有效。",
+      "steps": [
+        "按当前准确上下文重新读取同号占用。",
+        "无其他有效占用仍须核原资格，出现新的占用或必要依据未知则继续等待或待核。"
+      ],
+      "rule_ids": [
+        "BR-21026"
+      ]
+    },
+    {
+      "id": "ALT-21016-UNKNOWN",
+      "path_id": "ALT-21016-UNKNOWN",
+      "condition": "同号占用、原意图状态或最终必要依据未知。",
+      "steps": [
+        "按原安排待核，保留已证占用。",
+        "不把未知等同无占用或已释放，不形成另一有效呼出安排。"
+      ],
+      "rule_ids": [
+        "BR-21026"
+      ]
+    },
+    {
+      "id": "ALT-21016-QUALIFICATION",
+      "path_id": "ALT-21016-QUALIFICATION",
+      "condition": "原触达意图已明确失效，或原业务触达资格明确不允许。",
+      "steps": [
+        "按原规则停止本次触达意图，保留该条留资身份。",
+        "同号保护结果不授原业务、电话、联系或资源资格。"
+      ],
+      "rule_ids": [
+        "BR-21026"
+      ]
+    }
+  ],
+  "postconditions": [
+    "所有同号留资仍按各自 clueiD 保存、办理与留结果。",
+    "同租户同号已有有效呼出安排时其他线索等待，待核安排保持占用。",
+    "明确释放且仍有原意图时重新核资格，不因一次检查或释放自动开始呼出。",
+    "继续触达须有真实原资格，当前任务量仍沿既有承接/继续事件口径核对。"
+  ],
+  "acceptance_points": [
+    "AC-21058: 同时存在同手机号的多条留资 clueiD 时，仍按各条线索培育，触达经过同号防骚扰策略。",
+    "AC-21059: 沿2.0同租户同号跨业务只允许一个有效呼出安排的设计。已有有效安排时其他同号线索等待后续资格判断。"
+  ],
+  "key_variants": [
+    "同号多条留资各自保留原主键。",
+    "存在有效占用等待，明确释放后复核。",
+    "当前身份、占用或资格未知时待核，原资格不通过时停止本次触达。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "在同号多条留资触达中复用原有效呼出安排保护"
+    }
+  ],
+  "boundaries": [
+    "本轮只明确原同号保护如何适用于多条留资，额外间隔、频次、优先顺序及跨范围策略待核。",
+    "不引入比例分派、冷线索激活、自动重推、新排队引擎或默认频控参数。",
+    "释放复核只决定原意图能否继续。本人承接、实际拨打和接听等事实仍沿原作业和计量场景。"
+  ],
+  "ui_bearing": "触达控制责任维持 not_required。原入口可反馈等待或待核，本场景不新增独立队列页面。",
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "seat",
+        "name": "有权发起触达的坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "control",
+        "name": "本方触达控制责任",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "seat",
+        "type": "start",
+        "label": "多条同号留资出现触达意图",
+        "order": 1
+      },
+      {
+        "id": "N_01",
+        "lane_id": "seat",
+        "type": "action",
+        "label": "选择准确留资并发起原意图",
+        "step_ref": 1,
+        "order": 2
+      },
+      {
+        "id": "N_02",
+        "lane_id": "control",
+        "type": "action",
+        "label": "核租户、clueiD及联系号码",
+        "step_ref": 2,
+        "order": 3
+      },
+      {
+        "id": "D_CONTEXT",
+        "lane_id": "control",
+        "type": "decision",
+        "label": "触达对象及同号范围明确？",
+        "order": 4
+      },
+      {
+        "id": "N_03",
+        "lane_id": "control",
+        "type": "action",
+        "label": "读取同租户同号有效占用",
+        "step_ref": 3,
+        "order": 5
+      },
+      {
+        "id": "D_OCCUPIED",
+        "lane_id": "control",
+        "type": "decision",
+        "label": "其他有效安排状态？",
+        "order": 7
+      },
+      {
+        "id": "WAIT",
+        "lane_id": "control",
+        "type": "action",
+        "label": "保独立线索并等待占用释放",
+        "order": 8
+      },
+      {
+        "id": "D_RELEASE",
+        "lane_id": "control",
+        "type": "decision",
+        "label": "释放及原意图是否可确认？",
+        "order": 9
+      },
+      {
+        "id": "RECHECK",
+        "lane_id": "control",
+        "type": "action",
+        "label": "按最新上下文复核同号安排",
+        "order": 10
+      },
+      {
+        "id": "D_RECHECK",
+        "lane_id": "control",
+        "type": "decision",
+        "label": "复核时其他占用状态？",
+        "order": 12
+      },
+      {
+        "id": "N_04",
+        "lane_id": "control",
+        "type": "action",
+        "label": "进入有效安排前复核原资格和占用",
+        "step_ref": 4,
+        "order": 13
+      },
+      {
+        "id": "D_FINAL",
+        "lane_id": "control",
+        "type": "decision",
+        "label": "当前原资格和同号条件是否允许？",
+        "order": 14
+      },
+      {
+        "id": "N_05",
+        "lane_id": "control",
+        "type": "action",
+        "label": "反馈原触达流程及准确上下文",
+        "step_ref": 5,
+        "order": 15
+      },
+      {
+        "id": "END_OK",
+        "lane_id": "control",
+        "type": "end",
+        "label": "继续原有权触达流程",
+        "order": 19
+      },
+      {
+        "id": "END_WAIT",
+        "lane_id": "control",
+        "type": "end",
+        "label": "仍有占用或未释放，保持等待",
+        "order": 17
+      },
+      {
+        "id": "END_UNKNOWN",
+        "lane_id": "control",
+        "type": "end",
+        "label": "必要依据未知，保留待核",
+        "order": 18
+      },
+      {
+        "id": "END_CONTEXT",
+        "lane_id": "control",
+        "type": "end",
+        "label": "当前触达身份待核",
+        "order": 6
+      },
+      {
+        "id": "END_INVALID",
+        "lane_id": "control",
+        "type": "end",
+        "label": "原意图已失效，本次结束",
+        "order": 11
+      },
+      {
+        "id": "END_DENIED",
+        "lane_id": "control",
+        "type": "end",
+        "label": "原资格不允许，停止本次触达",
+        "order": 16
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "N_01"
+      },
+      {
+        "from": "N_01",
+        "to": "N_02"
+      },
+      {
+        "from": "N_02",
+        "to": "D_CONTEXT"
+      },
+      {
+        "from": "D_CONTEXT",
+        "to": "N_03",
+        "label": "租户、原键与号码均明确"
+      },
+      {
+        "from": "D_CONTEXT",
+        "to": "END_CONTEXT",
+        "label": "必要触达上下文不可确认",
+        "path_id": "ALT-21016-CONTEXT"
+      },
+      {
+        "from": "N_03",
+        "to": "D_OCCUPIED"
+      },
+      {
+        "from": "D_OCCUPIED",
+        "to": "N_04",
+        "label": "明确无其他有效占用"
+      },
+      {
+        "from": "D_OCCUPIED",
+        "to": "WAIT",
+        "label": "已有有效占用，含待核安排",
+        "path_id": "ALT-21016-OCCUPIED"
+      },
+      {
+        "from": "D_OCCUPIED",
+        "to": "END_UNKNOWN",
+        "label": "占用读取未知，无法确认",
+        "path_id": "ALT-21016-UNKNOWN"
+      },
+      {
+        "from": "WAIT",
+        "to": "D_RELEASE"
+      },
+      {
+        "from": "D_RELEASE",
+        "to": "RECHECK",
+        "label": "明确释放且原意图仍有效",
+        "path_id": "ALT-21016-RECHECK"
+      },
+      {
+        "from": "D_RELEASE",
+        "to": "END_WAIT",
+        "label": "原意图仍有效但未证释放",
+        "path_id": "ALT-21016-OCCUPIED"
+      },
+      {
+        "from": "D_RELEASE",
+        "to": "END_INVALID",
+        "label": "原意图已明确失效",
+        "path_id": "ALT-21016-QUALIFICATION"
+      },
+      {
+        "from": "RECHECK",
+        "to": "D_RECHECK"
+      },
+      {
+        "from": "D_RECHECK",
+        "to": "N_04",
+        "label": "当前明确无其他有效占用"
+      },
+      {
+        "from": "D_RECHECK",
+        "to": "END_WAIT",
+        "label": "复核出现有效占用",
+        "path_id": "ALT-21016-OCCUPIED"
+      },
+      {
+        "from": "D_RECHECK",
+        "to": "END_UNKNOWN",
+        "label": "当前占用仍不可确认",
+        "path_id": "ALT-21016-UNKNOWN"
+      },
+      {
+        "from": "N_04",
+        "to": "D_FINAL"
+      },
+      {
+        "from": "D_FINAL",
+        "to": "N_05",
+        "label": "原资格通过且同号无有效占用"
+      },
+      {
+        "from": "D_FINAL",
+        "to": "END_DENIED",
+        "label": "原资格明确不通过",
+        "path_id": "ALT-21016-QUALIFICATION"
+      },
+      {
+        "from": "D_FINAL",
+        "to": "END_WAIT",
+        "label": "原资格通过但出现有效占用",
+        "path_id": "ALT-21016-OCCUPIED"
+      },
+      {
+        "from": "D_FINAL",
+        "to": "END_UNKNOWN",
+        "label": "无确定拒绝但必要依据未知",
+        "path_id": "ALT-21016-UNKNOWN"
+      },
+      {
+        "from": "N_05",
+        "to": "END_OK"
+      },
+      {
+        "from": "D_RELEASE",
+        "to": "END_UNKNOWN",
+        "label": "原意图是否仍有效不可确认",
+        "path_id": "ALT-21016-UNKNOWN"
+      }
+    ]
+  }
+}

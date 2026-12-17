@@ -1,0 +1,1910 @@
+{
+  "schema_version": "1.0",
+  "revision": "2.0.0 r8",
+  "granularity_version": "business-operation@2",
+  "reviewed_at": "2026-11-23T09:39:04+08:00",
+  "notes": [
+    "逐项复核业务对象、触发、操作、完成结果和验收来源。字段、步骤、权限、同次校验、分页、回滚和幂等沿原操作验收。",
+    "来件接收、清洗、创建任务、接续任务、批次文件提交和查失败流水各有独立结果。失败登记复用 FUNC-069。",
+    "人工外呼的在线资格和配置的逐级过滤同属一次自动选人。租户管理员的待办查询、正式指派分别归 FUNC-071、FUNC-040。检查评分和使用评分各沿 FUNC-060、FUNC-022。",
+    "培育规则保存、预评级查询、下发判定与直属续培分别归各自操作。执行目标选择、父任务条件字典和接入状态校验属于规则配置所需输入。",
+    "应用依赖配置、接入身份登记和已有授权调整有各自的生效结果。企微专用凭据与可用范围归 FUNC-058，平台真实凭据核验仍待处理。",
+    "模板保存、直发去向、完成轮下发判定、负责坐席确认、实际下发以及接收和建任务按各自独立结果验收。人工触发和系统触发复用实际通道的发送能力。",
+    "受理结果更新、原次未知核对和明确失败的原次重试各自验收。确认失败后登记或补记流水属 FUNC-069；已知失败重试使用已有流水及原请求。",
+    "原型使用逻辑接口及本地模拟。适用的真实接口、预评级生产口径、权威目录、自动下发参数和联调继续待核。"
+  ],
+  "retired_function_mappings": [
+    {
+      "function_id": "FUNC-039",
+      "operation": "审核本租户待审核事项",
+      "source_scenario_ids": [
+        "SC-038"
+      ],
+      "action_ids": [
+        "ACTION-2401"
+      ],
+      "status": "out_of_scope",
+      "source_refs": [
+        "inputs/source-index.json#SRC-037",
+        "scenarios/SC-038.json",
+        "inputs/source-index.json#SRC-115"
+      ],
+      "review": "租户管理员在分配审核按资格直接指派，归 FUNC-040。旧主管任务审核及页面按钮保留历史出处。"
+    },
+    {
+      "function_id": "FUNC-062",
+      "operation": "无写入试跑线索分配与培育配置",
+      "source_scenario_ids": [
+        "SC-073"
+      ],
+      "action_ids": [
+        "ACTION-4302"
+      ],
+      "status": "out_of_scope",
+      "retirement_revision": "2.0.0 r5",
+      "source_refs": [
+        "inputs/source-index.json#SRC-107",
+        "scenarios/SC-073.json"
+      ],
+      "review": "r5 撤下配置流程的样例试跑。保留历史编号供追溯，r6 的企微模拟回包由 ACTION-2108 验收对应回包功能。"
+    }
+  ],
+  "operation_mappings": [
+    {
+      "function_id": "FUNC-001",
+      "operation": "按智能培育系统的业务模块定位授权入口",
+      "business_object": "当前工作位置",
+      "completion_result": "获授权人员在当前租户定位工作台、规则配置、批次与接入入口。",
+      "source_scenario_ids": [
+        "SC-001"
+      ],
+      "acceptance_ids": [
+        "AC-001",
+        "AC-002"
+      ],
+      "action_ids": [
+        "ACTION-101"
+      ],
+      "page_ids": [
+        "PAGE-001"
+      ],
+      "background_result_page_ids": [],
+      "review": "原有点击导航属于通用交互，本期计入的是智能培育系统调整后的功能入口组合，供业务人员在其权限内定位功能。具体页面操作各自验收。"
+    },
+    {
+      "function_id": "FUNC-002",
+      "operation": "追溯一条天网来件的办理结果",
+      "business_object": "天网来件及后续记录",
+      "completion_result": "从批次来件追溯该线索对应的培育任务、轮次和下发结果，核对分配规则、绑定版本及编码关系。",
+      "source_scenario_ids": [
+        "SC-002",
+        "SC-009",
+        "SC-040",
+        "SC-022"
+      ],
+      "acceptance_ids": [
+        "AC-003",
+        "AC-004",
+        "AC-021",
+        "AC-104",
+        "AC-105",
+        "AC-106"
+      ],
+      "action_ids": [
+        "ACTION-4202"
+      ],
+      "page_ids": [
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [],
+      "review": "按一条已登记来件追溯实际办理去向和关联对象。FUNC-013 读取清洗节点、条件证据和匹配轨迹。完整培育任务路径归 FUNC-019，独立下发记录归 FUNC-050，失败流水查询归 FUNC-070。"
+    },
+    {
+      "function_id": "FUNC-003",
+      "operation": "按当前授权读取租户业务记录",
+      "business_object": "智能培育系统中的租户业务记录",
+      "completion_result": "按当前角色、租户和记录归属返回获授权的记录，越权时拒绝并保持原范围。",
+      "source_scenario_ids": [
+        "SC-003"
+      ],
+      "acceptance_ids": [
+        "AC-005",
+        "AC-006",
+        "AC-007"
+      ],
+      "action_ids": [
+        "ACTION-102"
+      ],
+      "page_ids": [
+        "PAGE-001"
+      ],
+      "background_result_page_ids": [],
+      "review": "只有一次租户范围内读取结果。权限核对、总部与门店隔离及拒绝反馈作为该操作组成；跨租户移交属于下发。"
+    },
+    {
+      "function_id": "FUNC-004",
+      "operation": "切换超管在智能培育系统中的租户视角",
+      "business_object": "智能培育系统中超管的当前租户视角",
+      "completion_result": "超管选取获授权的现有租户，切换后返回该租户的业务数据及当前视角。",
+      "source_scenario_ids": [
+        "SC-004"
+      ],
+      "acceptance_ids": [
+        "AC-008"
+      ],
+      "action_ids": [
+        "ACTION-103"
+      ],
+      "page_ids": [
+        "PAGE-001"
+      ],
+      "background_result_page_ids": [],
+      "review": "切换目标租户改变浏览上下文，与读取某条记录和跨租户移交任务具有不同触发及结果。"
+    },
+    {
+      "function_id": "FUNC-005",
+      "operation": "配置内部账号的作业能力",
+      "business_object": "内部账号的作业能力设置",
+      "completion_result": "保存作业账号的 AI 外呼、云呼叫或双开配置，纯管理账号按角色授予管理入口。",
+      "source_scenario_ids": [
+        "SC-005"
+      ],
+      "acceptance_ids": [
+        "AC-009",
+        "AC-010",
+        "AC-011",
+        "AC-012"
+      ],
+      "action_ids": [
+        "ACTION-201"
+      ],
+      "page_ids": [
+        "PAGE-002"
+      ],
+      "background_result_page_ids": [],
+      "review": "作业能力组合和纯管理账号按用途校验，均在同一次账号能力保存中验收。应用接入登记归 FUNC-064。"
+    },
+    {
+      "function_id": "FUNC-006",
+      "operation": "保存本租户坐席与内部账号绑定",
+      "business_object": "坐席和内部账号的有效绑定",
+      "completion_result": "按同租户有效关系保存坐席与内部账号双向一对一绑定，对冲突申请保留原绑定。",
+      "source_scenario_ids": [
+        "SC-006"
+      ],
+      "acceptance_ids": [
+        "AC-013",
+        "AC-014",
+        "AC-015"
+      ],
+      "action_ids": [
+        "ACTION-301"
+      ],
+      "page_ids": [
+        "PAGE-003"
+      ],
+      "background_result_page_ids": [],
+      "review": "提交绑定的结果是成立一项有效关系，账号和坐席的状态及重复、跨租户校验均从属于此次提交。"
+    },
+    {
+      "function_id": "FUNC-007",
+      "operation": "维护坐席选填的关联企微账号",
+      "business_object": "坐席资料中的企微关联",
+      "completion_result": "允许有权人员在坐席资料选填关联企微账号，留空也可保存，已填值可读回供本轮企微承接资格核对。",
+      "source_scenario_ids": [
+        "SC-007"
+      ],
+      "acceptance_ids": [
+        "AC-016",
+        "AC-017",
+        "AC-234"
+      ],
+      "action_ids": [
+        "ACTION-302"
+      ],
+      "page_ids": [
+        "PAGE-003"
+      ],
+      "background_result_page_ids": [],
+      "review": "该关系可独立维护并读回，与坐席和内部账号一对一绑定是两个结果。企微承接资格属于后续轮次。"
+    },
+    {
+      "function_id": "FUNC-008",
+      "operation": "设置天网接入适用业务分类",
+      "business_object": "天网接入配置与业务分类关系",
+      "completion_result": "按当前租户的分类目录选定二级业务分类，显示完整路径。同一分类支持多套分配规则，共用分类的导入字段。",
+      "source_scenario_ids": [
+        "SC-008"
+      ],
+      "acceptance_ids": [
+        "AC-018"
+      ],
+      "action_ids": [
+        "ACTION-4201"
+      ],
+      "page_ids": [
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [],
+      "review": "FUNC-008 保存接入所用分类；FUNC-009 保存该分类的导入字段映射。两项分别对应独立的保存对象与可核对结果，回访填写字段由 FUNC-024 承载。"
+    },
+    {
+      "function_id": "FUNC-009",
+      "operation": "保存二级业务分类的共用导入字段映射",
+      "business_object": "当前租户二级业务分类的共用导入字段映射",
+      "completion_result": "保存当前租户二级业务分类的统一导入字段映射和校验定义，供该分类的各来源、分配规则和文件导入读取。",
+      "source_scenario_ids": [
+        "SC-008"
+      ],
+      "acceptance_ids": [
+        "AC-018",
+        "AC-019"
+      ],
+      "action_ids": [
+        "ACTION-4001",
+        "ACTION-4101"
+      ],
+      "page_ids": [
+        "PAGE-040",
+        "PAGE-041"
+      ],
+      "background_result_page_ids": [],
+      "review": "保存统一字段映射产生独立配置结果。设置天网适用业务分类归 FUNC-008，文件名单校验和提交沿 FUNC-068，模板流入条件另由分配规则保存。"
+    },
+    {
+      "function_id": "FUNC-010",
+      "operation": "接收天网来件并复用原次处理状态",
+      "business_object": "天网来件接入请求",
+      "completion_result": "新来件必传分配规则 ID。规则须可用且归属当前租户和品牌，并与二级分类一致。登记实际规则 ID 与版本。同次请求重送返回原次状态或结果。",
+      "source_scenario_ids": [
+        "SC-009"
+      ],
+      "acceptance_ids": [
+        "AC-020",
+        "AC-021",
+        "AC-022"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [
+        "PAGE-042"
+      ],
+      "review": "FUNC-010 完成原请求的登记或原次状态读取。识别同次重送是接收操作的处理明细。后续清洗与模板匹配由 FUNC-012 办理。"
+    },
+    {
+      "function_id": "FUNC-011",
+      "operation": "按二级分类保存分配规则",
+      "business_object": "当前租户二级业务分类的一套分配规则",
+      "completion_result": "在所选二级业务分类保存一套具名分配规则，维护来件清洗和培育策略两个步骤，形成可明确引用的规则及版本。",
+      "source_scenario_ids": [
+        "SC-010"
+      ],
+      "acceptance_ids": [
+        "AC-023",
+        "AC-024"
+      ],
+      "action_ids": [
+        "ACTION-4301"
+      ],
+      "page_ids": [
+        "PAGE-043"
+      ],
+      "background_result_page_ids": [],
+      "review": "来件清洗配置、作用域提示和培育模板引用共同服务一次分配规则保存。运行时清洗归 FUNC-012，培育模板保存归 FUNC-014，策略上下文中的下发模板保存归 FUNC-041。文件批次由 FUNC-068 确认使用已保存的规则。"
+    },
+    {
+      "function_id": "FUNC-012",
+      "operation": "按节点串行清洗并匹配来件",
+      "business_object": "进入智能培育系统所选规则处理的来件",
+      "completion_result": "按来件指定规则的记录版本串行校验，判定流入及在途去向，并按规则独立固定同号窗口建立任务关联或返回处理结果。",
+      "source_scenario_ids": [
+        "SC-008",
+        "SC-011"
+      ],
+      "acceptance_ids": [
+        "AC-019",
+        "AC-025",
+        "AC-026",
+        "AC-027",
+        "AC-028",
+        "AC-029",
+        "AC-030"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [
+        "PAGE-042"
+      ],
+      "review": "过滤、校验及记录去向是一次来件清洗的处理结果。文件导入通过 FUNC-068 把有效行交已选规则。去向已明确后，任务创建归 FUNC-015，同源续办归 FUNC-016，查看节点轨迹归 FUNC-013。"
+    },
+    {
+      "function_id": "FUNC-013",
+      "operation": "查看来件清洗与模板匹配轨迹",
+      "business_object": "天网来件的节点处理轨迹",
+      "completion_result": "在授权导入批次查看来件的清洗事实、窗口关联、实际去向及首次策略或同源接续依据。",
+      "source_scenario_ids": [
+        "SC-008",
+        "SC-011",
+        "SC-022"
+      ],
+      "acceptance_ids": [
+        "AC-019",
+        "AC-025",
+        "AC-026",
+        "AC-027",
+        "AC-028",
+        "AC-029",
+        "AC-030",
+        "AC-104"
+      ],
+      "action_ids": [
+        "ACTION-4203"
+      ],
+      "page_ids": [
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [],
+      "review": "本项读取已记录的节点证据与匹配去向。FUNC-012 执行清洗，FUNC-002 追溯已发生的回访、企微或下发结果。下发后的门店和同步结果归 FUNC-002。"
+    },
+    {
+      "function_id": "FUNC-014",
+      "operation": "保存培育模板规则",
+      "business_object": "培育模板",
+      "completion_result": "保存可按租户和二级分类追溯的模板版本，读回动作、目标、适用条件及其组内顺序与引用。",
+      "source_scenario_ids": [
+        "SC-021",
+        "SC-095"
+      ],
+      "acceptance_ids": [
+        "AC-101",
+        "AC-102",
+        "AC-103",
+        "AC-247",
+        "AC-249",
+        "AC-250",
+        "AC-268",
+        "AC-272",
+        "AC-273"
+      ],
+      "action_ids": [
+        "ACTION-4304",
+        "ACTION-4401"
+      ],
+      "page_ids": [
+        "PAGE-043",
+        "PAGE-044"
+      ],
+      "background_result_page_ids": [],
+      "review": "独立培育菜单和分配规则第二步共用模板保存。目标选择、条件字典和预评级接入状态复核归同一次保存。独立下发模板维护归 FUNC-041，运行预评级取数归 FUNC-067，运行策略判定归 FUNC-017。"
+    },
+    {
+      "function_id": "FUNC-015",
+      "operation": "创建并绑定培育任务",
+      "business_object": "经清洗确认需新建任务的来件",
+      "completion_result": "为清洗后确定需要新建培育任务的来件创建任务，固定实际分配、培育和适用下发模板版本，建立原生线索关系并交接入层判定。",
+      "source_scenario_ids": [
+        "SC-022"
+      ],
+      "acceptance_ids": [
+        "AC-104",
+        "AC-106"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021",
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021",
+        "PAGE-042"
+      ],
+      "review": "创建、固定版本和原来件关联共同形成原任务身份。策略判定归 FUNC-017，唯一同源续办归 FUNC-016，同号窗口归 FUNC-012。文件来源通过 FUNC-068 交选定规则办理。"
+    },
+    {
+      "function_id": "FUNC-016",
+      "operation": "接续在途培育任务",
+      "business_object": "已有在途任务",
+      "completion_result": "唯一同源在途命中时将来件接回原任务，保留当前轮、已执行策略路径和原绑定版本。",
+      "source_scenario_ids": [
+        "SC-022"
+      ],
+      "acceptance_ids": [
+        "AC-105",
+        "AC-106"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021",
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021",
+        "PAGE-042"
+      ],
+      "review": "接续更新原任务的来件关联，区别于新建。版本保持及候选命中轨迹是接续结果明细。"
+    },
+    {
+      "function_id": "FUNC-017",
+      "operation": "按业务事件判定本轮后续动作",
+      "business_object": "当前培育轮次",
+      "completion_result": "锁定当前组的有效去向并保留任务、轮次及策略路径；证据不足时留在原轮待处理并记录原因。",
+      "source_scenario_ids": [
+        "SC-023",
+        "SC-033",
+        "SC-095"
+      ],
+      "acceptance_ids": [
+        "AC-107",
+        "AC-108",
+        "AC-109",
+        "AC-135",
+        "AC-248",
+        "AC-270",
+        "AC-271"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "本功能利用已取得的事实判定根层或直属后续组。预评级取数、先行下发判断、转冷、结案及人工确认分别按各自操作产生结果。"
+    },
+    {
+      "function_id": "FUNC-018",
+      "operation": "登记培育任务结束",
+      "business_object": "在途培育任务",
+      "completion_result": "在培育轮次完成且下发未命中、无后续培育去向时，或明确命中培育结束时，关闭原任务并记录当前轮、路径和结束依据。",
+      "source_scenario_ids": [
+        "SC-024"
+      ],
+      "acceptance_ids": [
+        "AC-110"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "本项形成可追溯的任务结束事实。下发前的判定归 FUNC-043，下发确认及回执归对应能力，转冷成功按 FUNC-061 的既定作用域办理。"
+    },
+    {
+      "function_id": "FUNC-019",
+      "operation": "查看本轮任务与办理事实",
+      "business_object": "培育任务的当前业务轮次",
+      "completion_result": "承接坐席在培育工作台按原任务查看本轮及历史策略、绑定版本、办理结果和结束依据。企微轮可核对本轮回访编号、首次成功推送、最近有效进展和跟进状态。",
+      "source_scenario_ids": [
+        "SC-022",
+        "SC-023",
+        "SC-024",
+        "SC-025",
+        "SC-026",
+        "SC-027",
+        "SC-028",
+        "SC-029",
+        "SC-030",
+        "SC-032",
+        "SC-033",
+        "SC-072",
+        "SC-074",
+        "SC-034",
+        "SC-095"
+      ],
+      "acceptance_ids": [
+        "AC-104",
+        "AC-105",
+        "AC-106",
+        "AC-109",
+        "AC-110",
+        "AC-113",
+        "AC-114",
+        "AC-115",
+        "AC-120",
+        "AC-121",
+        "AC-122",
+        "AC-123",
+        "AC-126",
+        "AC-131",
+        "AC-134",
+        "AC-116",
+        "AC-241",
+        "AC-242",
+        "AC-245",
+        "AC-246",
+        "AC-108",
+        "AC-248",
+        "AC-137",
+        "AC-138",
+        "AC-270",
+        "AC-271"
+      ],
+      "action_ids": [
+        "ACTION-2101"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "只读核对原任务和轮次的办理事实。超时提醒归 FUNC-035，手动确认下发归 FUNC-063，下发记录及交接凭据的查看归 FUNC-050。 预评级状态为同轮查看的字段，FUNC-067 在后台处理查询；预外呼接听和人工拨打分别沿 FUNC-021、FUNC-023 办理。"
+    },
+    {
+      "function_id": "FUNC-020",
+      "operation": "编排本轮 AI 外呼执行",
+      "business_object": "当前 AI 外呼轮次",
+      "completion_result": "依据命中动作指定的本租户 AI 外呼任务 ID 关联原培育任务及当轮，记录本次能取到的执行事实。",
+      "source_scenario_ids": [
+        "SC-025"
+      ],
+      "acceptance_ids": [
+        "AC-113",
+        "AC-116"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "AI 方式关联平台任务，由模板触发执行，区别于人工拨打和预外呼接听。回访归档另有触发。"
+    },
+    {
+      "function_id": "FUNC-021",
+      "operation": "接听并确认本轮预外呼承接",
+      "business_object": "当前预外呼轮次",
+      "completion_result": "按本租户已选预外呼任务关联本轮，坐席实际接听时确认承接。目标不可用时保留原轮待处理。",
+      "source_scenario_ids": [
+        "SC-026"
+      ],
+      "acceptance_ids": [
+        "AC-114",
+        "AC-116"
+      ],
+      "action_ids": [
+        "ACTION-2201"
+      ],
+      "page_ids": [
+        "PAGE-022"
+      ],
+      "background_result_page_ids": [],
+      "review": "实际接听触发承接，具有不同于人工主拨的结果。绑定预外呼任务属于该轮承接必要明细。"
+    },
+    {
+      "function_id": "FUNC-022",
+      "operation": "自动选择本轮人工外呼坐席",
+      "business_object": "待分配的人工外呼轮次",
+      "completion_result": "确认本租户坐席在线且处于人工外呼模式后，按配置逐级筛选并派发。原轮和分配证据保持可追溯。",
+      "source_scenario_ids": [
+        "SC-027"
+      ],
+      "acceptance_ids": [
+        "AC-117",
+        "AC-118",
+        "AC-119",
+        "AC-120",
+        "AC-274"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-024"
+      ],
+      "background_result_page_ids": [
+        "PAGE-024"
+      ],
+      "review": "一次自动分配返回明确承接或原轮待分配结果。人工指派归 FUNC-040，明确失败流水登记归 FUNC-069。"
+    },
+    {
+      "function_id": "FUNC-023",
+      "operation": "发起本轮人工外呼",
+      "business_object": "已分派至本人的人工外呼轮次",
+      "completion_result": "坐席从本人待办使用外呼工具按当前轮拨打，原培育任务保留本次请求相关的执行结果。",
+      "source_scenario_ids": [
+        "SC-028"
+      ],
+      "acceptance_ids": [
+        "AC-115",
+        "AC-116"
+      ],
+      "action_ids": [
+        "ACTION-2202"
+      ],
+      "page_ids": [
+        "PAGE-022"
+      ],
+      "background_result_page_ids": [],
+      "review": "人工拨打由承接坐席从 PAGE-022 外呼工具条发起，执行、排队或失败反馈归同次操作。固定在线前置及选人归 FUNC-022；回访和话单归原轮独立处理。"
+    },
+    {
+      "function_id": "FUNC-024",
+      "operation": "保存分类的回访填写字段",
+      "business_object": "业务分类的填写字段配置",
+      "completion_result": "按业务分类关联回访使用的填写字段，供对应轮次回访读取适用字段。",
+      "source_scenario_ids": [
+        "SC-008",
+        "SC-029"
+      ],
+      "acceptance_ids": [
+        "AC-018",
+        "AC-121"
+      ],
+      "action_ids": [
+        "ACTION-4001",
+        "ACTION-4901"
+      ],
+      "page_ids": [
+        "PAGE-040",
+        "PAGE-049"
+      ],
+      "background_result_page_ids": [],
+      "review": "保存回访字段配置后按业务分类供任务表单读取。来件映射由 FUNC-009 独立保存，坐席填写和提交由相应工作台操作办理。"
+    },
+    {
+      "function_id": "FUNC-025",
+      "operation": "提交本轮业务回访",
+      "business_object": "人工或预外呼的本轮回访",
+      "completion_result": "提交当轮正式回访，保存适用业务字段及原轮结果。当轮实际完成后，形成已绑定模板的后续判定事实。",
+      "source_scenario_ids": [
+        "SC-029"
+      ],
+      "acceptance_ids": [
+        "AC-121",
+        "AC-123"
+      ],
+      "action_ids": [
+        "ACTION-2102"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "坐席正式提交形成当前轮回访，由人工办理；智能填单只在原表单补空白字段，由 FUNC-037 单独验收。外部回包和话单关联另按相应功能处理。"
+    },
+    {
+      "function_id": "FUNC-026",
+      "operation": "登记本轮 AI 外呼回访结果",
+      "business_object": "已执行的 AI 外呼轮次",
+      "completion_result": "收到可定位本轮的约定 AI 外呼结果时，把适用回访字段归入该次实际呼叫对应的原回访。",
+      "source_scenario_ids": [
+        "SC-029"
+      ],
+      "acceptance_ids": [
+        "AC-121",
+        "AC-123"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "外部结果到达触发 AI 对应的回访事实，不等待坐席提交。其后话单补齐属于另一事件和结果。"
+    },
+    {
+      "function_id": "FUNC-027",
+      "operation": "补齐本次回访与当次话单的关系",
+      "business_object": "实际外呼与当次话单",
+      "completion_result": "回访或话单任一先到时保留该侧事实，另一个到达后核对并补齐两者在原轮次的关系。",
+      "source_scenario_ids": [
+        "SC-029"
+      ],
+      "acceptance_ids": [
+        "AC-122",
+        "AC-123"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "回访与话单任一先到都可以沿原轮补齐，形成独立关联结果。生成通话记录事件交给 FUNC-038 自动分析。读取当次话单由 FUNC-028 办理。"
+    },
+    {
+      "function_id": "FUNC-028",
+      "operation": "查看回访对应的当次话单",
+      "business_object": "与回访关联的实际话单",
+      "completion_result": "有权人员从所选回访打开实际关联的当次话单，事实未到时看到待补。",
+      "source_scenario_ids": [
+        "SC-029"
+      ],
+      "acceptance_ids": [
+        "AC-122",
+        "AC-123"
+      ],
+      "action_ids": [
+        "ACTION-2103",
+        "ACTION-5101",
+        "ACTION-5201",
+        "ACTION-5301"
+      ],
+      "page_ids": [
+        "PAGE-021",
+        "PAGE-051",
+        "PAGE-052",
+        "PAGE-053"
+      ],
+      "background_result_page_ids": [],
+      "review": "同一查询意图跨工作台入口和三类话单页复用，不按页面及外呼类型重复计。后台补齐关系由另一操作办理。"
+    },
+    {
+      "function_id": "FUNC-029",
+      "operation": "确定本轮企微承接路径",
+      "business_object": "当前企微培育轮次",
+      "completion_result": "按首个实际培育步骤或紧邻上一轮的事实确定企微承接路径。符合接续条件时沿用原坐席，需人工选择时登记待指定或待改派。",
+      "source_scenario_ids": [
+        "SC-030"
+      ],
+      "acceptance_ids": [
+        "AC-124",
+        "AC-125",
+        "AC-126",
+        "AC-127"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-024"
+      ],
+      "background_result_page_ids": [
+        "PAGE-024"
+      ],
+      "review": "本操作计算原企微轮的承接路径和待办状态。管理员提交承接者由 FUNC-040 办理，首次好友核验由 FUNC-030 办理。"
+    },
+    {
+      "function_id": "FUNC-030",
+      "operation": "核验本轮企微好友关系",
+      "business_object": "本轮坐席与线索的企微好友关系",
+      "completion_result": "在需要核验好友的原企微轮，由当前承接坐席发起核验，系统区分明确好友、明确非好友和查询失败。",
+      "source_scenario_ids": [
+        "SC-031"
+      ],
+      "acceptance_ids": [
+        "AC-128",
+        "AC-129"
+      ],
+      "action_ids": [
+        "ACTION-2104"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "首次核验产生独立好友关系结果，由 ACTION-2104 承载。失败后的坐席重查归 FUNC-031，移交推送归 FUNC-032。"
+    },
+    {
+      "function_id": "FUNC-031",
+      "operation": "重新核验本轮企微好友关系",
+      "business_object": "此前查证失败的本轮好友关系",
+      "completion_result": "好友查询失败或暂无法判定时，承接坐席在原轮重查。仍失败时保留原轮和承接坐席。",
+      "source_scenario_ids": [
+        "SC-031"
+      ],
+      "acceptance_ids": [
+        "AC-129",
+        "AC-130"
+      ],
+      "action_ids": [
+        "ACTION-2104"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "首次核验和失败后人工重查分别有操作触发及核验结果。两者复用 ACTION-2104 的本轮核验区。"
+    },
+    {
+      "function_id": "FUNC-032",
+      "operation": "推送本轮企微移交包",
+      "business_object": "可企微承接的本轮移交包",
+      "completion_result": "由本轮承接坐席发起移交。系统以原培育任务和本轮企微回访编号组包，保留同轮推送结果。",
+      "source_scenario_ids": [
+        "SC-032"
+      ],
+      "acceptance_ids": [
+        "AC-131",
+        "AC-132",
+        "AC-133"
+      ],
+      "action_ids": [
+        "ACTION-2105"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "组包、首次提交和核对本次推送结果共同组成一次移交，归 ACTION-2105。人工同轮重推及收到回包分别归 FUNC-033 和 FUNC-034。"
+    },
+    {
+      "function_id": "FUNC-033",
+      "operation": "重新推送当前轮企微任务",
+      "business_object": "允许重推的本轮企微移交任务",
+      "completion_result": "当前承接坐席在明确非好友后确认添加，或在模拟推送明确失败后，从原轮重推，沿用原任务、轮次和企微回访编号。",
+      "source_scenario_ids": [
+        "SC-031",
+        "SC-032"
+      ],
+      "acceptance_ids": [
+        "AC-129",
+        "AC-130",
+        "AC-133"
+      ],
+      "action_ids": [
+        "ACTION-2105"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "原轮重推有独立人工触发与可核对结果。它复用首次推送的组包与校验，沿用 ACTION-2105。"
+    },
+    {
+      "function_id": "FUNC-034",
+      "operation": "归档本轮企微回包",
+      "business_object": "企微回传包与对应本轮回访",
+      "completion_result": "进展或完成结果可在原任务、原轮次和对应企微回访中核对。仅首次有效完成提供下发判定所需证据。",
+      "source_scenario_ids": [
+        "SC-033",
+        "SC-034",
+        "SC-062"
+      ],
+      "acceptance_ids": [
+        "AC-134",
+        "AC-135",
+        "AC-136",
+        "AC-137",
+        "AC-139",
+        "AC-140",
+        "AC-205",
+        "AC-206",
+        "AC-207"
+      ],
+      "action_ids": [
+        "ACTION-2108"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "同一回包接收操作核验并归档本轮事件类型。提醒计算、下发和续培各有独立触发及结果，分别归 FUNC-035、FUNC-043、FUNC-017。ACTION-2108 提供本地模拟验收。"
+    },
+    {
+      "function_id": "FUNC-035",
+      "operation": "提醒本轮企微超期未跟进",
+      "business_object": "进行中的企微培育轮次",
+      "completion_result": "企微轮从首次成功推送起计时，进行中有新有效进展时重算。连续超过 7 天后先核对该时段的提醒记录，再向当前承接坐席提醒一次。",
+      "source_scenario_ids": [
+        "SC-034"
+      ],
+      "acceptance_ids": [
+        "AC-137",
+        "AC-138",
+        "AC-139",
+        "AC-140"
+      ],
+      "action_ids": [
+        "ACTION-2106"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "一次连续超时段的可核对提醒是独立结果。计时、重算和去重属于同一次内部检测，ACTION-2106 查看该结果。模拟时长为验收明细。"
+    },
+    {
+      "function_id": "FUNC-036",
+      "operation": "保存两项能力的智能体关联",
+      "business_object": "目标租户的智能体关联配置",
+      "completion_result": "重新打开配置表单时，智能填单和通话分析分别读回各自已保存的 ID。",
+      "source_scenario_ids": [
+        "SC-035"
+      ],
+      "acceptance_ids": [
+        "AC-225",
+        "AC-226",
+        "AC-238"
+      ],
+      "action_ids": [
+        "ACTION-401"
+      ],
+      "page_ids": [
+        "PAGE-004"
+      ],
+      "background_result_page_ids": [],
+      "review": "两个能力的 ID 由同一表单提交并共同校验，形成一份可复核的租户配置。字段录入、权限核验、重复校验和读回属于这次保存。实际填单和分析分别由 FUNC-037、FUNC-038 承载。 应用依赖登记和启用由 FUNC-064 承载，智能质检应用与通话分析关联按各自上游事实处理。"
+    },
+    {
+      "function_id": "FUNC-037",
+      "operation": "智能填充当前回访表单的空白字段",
+      "business_object": "当前培育任务的当次回访表单",
+      "completion_result": "返回时仍为空的表单字段获得可用建议值，原有值保留，坐席继续办理。",
+      "source_scenario_ids": [
+        "SC-036"
+      ],
+      "acceptance_ids": [
+        "AC-227"
+      ],
+      "action_ids": [
+        "ACTION-2301"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "这是坐席发起的一次辅助填表，完成条件是空白字段有可用值。触发核对、外部调用、回填和缺省反馈共同完成这次操作。正式回访提交沿 FUNC-025 办理，通话记录生成后自动分析归 FUNC-038。"
+    },
+    {
+      "function_id": "FUNC-038",
+      "operation": "自动生成并保存当次通话分析结果",
+      "business_object": "当前培育任务的当次通话分析结果",
+      "completion_result": "有效分析结果已保存，可在培育任务的对应通话记录中展示。",
+      "source_scenario_ids": [
+        "SC-037"
+      ],
+      "acceptance_ids": [
+        "AC-228"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-023"
+      ],
+      "background_result_page_ids": [
+        "PAGE-023"
+      ],
+      "review": "通话记录生成事件独立触发分析，完成结果是已保存的分析结果。数据汇总、调用、保存、同一通话记录内的结果呈现及缺省反馈共同完成这次处理。坐席发起的智能填单归 FUNC-037。"
+    },
+    {
+      "function_id": "FUNC-040",
+      "operation": "为本租户待办理任务指派坐席",
+      "business_object": "本租户待分配的人工外呼轮次、企微待指定或待改派轮次，或缺少负责坐席的待下发任务",
+      "completion_result": "在分配审核直接为本租户待办的原任务当前轮指派或改派有资格的坐席，保存承接关系并按原分支继续。",
+      "source_scenario_ids": [
+        "SC-039",
+        "SC-040",
+        "SC-030"
+      ],
+      "acceptance_ids": [
+        "AC-124",
+        "AC-127",
+        "AC-231",
+        "AC-232",
+        "AC-233",
+        "AC-111",
+        "AC-281"
+      ],
+      "action_ids": [
+        "ACTION-2402"
+      ],
+      "page_ids": [
+        "PAGE-024"
+      ],
+      "background_result_page_ids": [],
+      "review": "相同直接指派操作保存或更新原任务的负责坐席关系。不同待办场景的资格是必要校验。查询待办归 FUNC-071，保存后交原场景继续。"
+    },
+    {
+      "function_id": "FUNC-041",
+      "operation": "配置下发模板",
+      "business_object": "培育模板所引用的下发配置",
+      "completion_result": "保存或引用一版下发模板，配置两类规则、字段映射、固定数量方式及适用目标设置。常规内部保留类型，外部保留演示系统和审核设置。",
+      "source_scenario_ids": [
+        "SC-061"
+      ],
+      "acceptance_ids": [
+        "AC-201",
+        "AC-202",
+        "AC-203",
+        "AC-251",
+        "AC-254",
+        "AC-257"
+      ],
+      "action_ids": [
+        "ACTION-4303",
+        "ACTION-4402",
+        "ACTION-4501"
+      ],
+      "page_ids": [
+        "PAGE-043",
+        "PAGE-044",
+        "PAGE-045"
+      ],
+      "background_result_page_ids": [],
+      "review": "数量方式、规则、映射和目标设置共同形成可引用的一个模板版本。接入直发对象属于培育策略；登记直发、每轮下发判定和坐席办理分别归 FUNC-042、FUNC-043 和 FUNC-063。"
+    },
+    {
+      "function_id": "FUNC-042",
+      "operation": "登记接入直发去向",
+      "business_object": "命中直发动作的原线索",
+      "completion_result": "接入策略命中直发时登记原来件、原任务、原轮次和绑定版本。使用策略配置对象及清洗后的意向门店，固定一店后按适用审核设置分流。",
+      "source_scenario_ids": [
+        "SC-040"
+      ],
+      "acceptance_ids": [
+        "AC-111",
+        "AC-112",
+        "AC-258",
+        "AC-259",
+        "AC-260"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [
+        "PAGE-046"
+      ],
+      "review": "接入层获选直发并登记固定去向，独立于培育轮次完成后的 FUNC-043。审核开启由 FUNC-063 确认，发送由 FUNC-044 或 FUNC-048 承接。"
+    },
+    {
+      "function_id": "FUNC-043",
+      "operation": "判定本轮下发去向",
+      "business_object": "有待判定结果的当前培育轮次",
+      "completion_result": "每轮有效办结后按绑定模板先判下发。命中时停止续培，常规内部及审核开启的外部进入待下发，关闭审核的常规外部按配置进入模拟自动下发。明确未命中再判断直属后续策略。",
+      "source_scenario_ids": [
+        "SC-062"
+      ],
+      "acceptance_ids": [
+        "AC-204",
+        "AC-205",
+        "AC-206",
+        "AC-207",
+        "AC-253",
+        "AC-254"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021",
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021",
+        "PAGE-046"
+      ],
+      "review": "本项独立完成轮后判定与去向记录。接入直发由 FUNC-042 处理；人工确认归 FUNC-063；实际提交归 FUNC-044 或 FUNC-048；明确未命中交 FUNC-017 继续判断。"
+    },
+    {
+      "function_id": "FUNC-044",
+      "operation": "发起同品牌本系统移交",
+      "business_object": "本系统移交的发送方任务",
+      "completion_result": "向经校验的同品牌接收租户提交系统内移交，按实际目标分别留存下发记录及原请求。接收方实际确认后的流水可在对应目标下查阅。",
+      "source_scenario_ids": [
+        "SC-040",
+        "SC-063",
+        "SC-062",
+        "SC-074"
+      ],
+      "acceptance_ids": [
+        "AC-112",
+        "AC-208",
+        "AC-209",
+        "AC-210",
+        "AC-252",
+        "AC-253",
+        "AC-255",
+        "AC-256",
+        "AC-258"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [
+        "PAGE-046"
+      ],
+      "review": "普通内部与直发共享系统内提交及逐目标记录结果。接收确认归 FUNC-045，接收方建任务归 FUNC-047。"
+    },
+    {
+      "function_id": "FUNC-045",
+      "operation": "确认本系统移交接收",
+      "business_object": "本租户的本系统移交接收记录",
+      "completion_result": "有权人员确认实际到达本租户的移交目标记录，登记对应的独立接收流水，重复确认复用原流水。",
+      "source_scenario_ids": [
+        "SC-064"
+      ],
+      "acceptance_ids": [
+        "AC-211",
+        "AC-213",
+        "AC-256"
+      ],
+      "action_ids": [
+        "ACTION-4703"
+      ],
+      "page_ids": [
+        "PAGE-047"
+      ],
+      "background_result_page_ids": [
+        "PAGE-047"
+      ],
+      "review": "确认接收产生该目标的独立流水；查阅接收记录归 FUNC-046，建本地任务归 FUNC-047。"
+    },
+    {
+      "function_id": "FUNC-046",
+      "operation": "查看本租户移交接收记录",
+      "business_object": "本租户的本系统移交接收记录",
+      "completion_result": "从导入批次的内部接收记录按租户授权查阅实际送达记录，核对原发送任务、轮次、请求和本目标已有的接收流水、接收方任务。",
+      "source_scenario_ids": [
+        "SC-064"
+      ],
+      "acceptance_ids": [
+        "AC-211",
+        "AC-212",
+        "AC-213",
+        "AC-256"
+      ],
+      "action_ids": [
+        "ACTION-4701"
+      ],
+      "page_ids": [
+        "PAGE-047"
+      ],
+      "background_result_page_ids": [],
+      "review": "查阅本租户已存在的接收记录独立于 FUNC-045 的接收确认及 FUNC-047 的本地建任务。"
+    },
+    {
+      "function_id": "FUNC-047",
+      "operation": "建立接收租户的培育任务",
+      "business_object": "已接收移交对应的接收方培育任务",
+      "completion_result": "以已确认接收流水选择有效的本租户分配规则与同二级分类培育策略，建立本地培育任务并进入本租户培育。重复或并发提交同一流水返回原任务。",
+      "source_scenario_ids": [
+        "SC-064"
+      ],
+      "acceptance_ids": [
+        "AC-212",
+        "AC-256"
+      ],
+      "action_ids": [
+        "ACTION-4702"
+      ],
+      "page_ids": [
+        "PAGE-047"
+      ],
+      "background_result_page_ids": [],
+      "review": "本地建任务归本项，规则与策略选择和去重属于同次建任务明细。接收流水的生成归 FUNC-045。"
+    },
+    {
+      "function_id": "FUNC-048",
+      "operation": "提交外部系统下发",
+      "business_object": "外部系统交接原请求",
+      "completion_result": "向常规模板配置或直发策略指定的外部演示系统提交原次模拟请求。直发使用固定意向门店及清洗后的来件映射，沿原请求关联原任务和原轮次。",
+      "source_scenario_ids": [
+        "SC-040",
+        "SC-065",
+        "SC-062",
+        "SC-074"
+      ],
+      "acceptance_ids": [
+        "AC-112",
+        "AC-214",
+        "AC-215",
+        "AC-252",
+        "AC-253",
+        "AC-257",
+        "AC-258"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [
+        "PAGE-046"
+      ],
+      "review": "普通与直发均产出外部原次提交，提交归本项。受理回执归 FUNC-049，未知原次核对和明确失败重试分别归 FUNC-051 与 FUNC-052。"
+    },
+    {
+      "function_id": "FUNC-049",
+      "operation": "按受理回执更新外部交接结果",
+      "business_object": "外部系统下发记录",
+      "completion_result": "取得可归入原请求的受理结果后更新同一下发记录，只凭对应受理回执确认本次接口交接成功。",
+      "source_scenario_ids": [
+        "SC-065"
+      ],
+      "acceptance_ids": [
+        "AC-215",
+        "AC-216"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [
+        "PAGE-046"
+      ],
+      "review": "已取得的受理结果独立触发回写事实。提交、人员主动核对未知结果、人工重试分别归 FUNC-048、FUNC-051、FUNC-052。"
+    },
+    {
+      "function_id": "FUNC-050",
+      "operation": "查看下发记录与交接凭据",
+      "business_object": "发送方本次下发记录",
+      "completion_result": "按授权从下发记录逐实际目标查原请求、任务、轮次、方式、触发主体及凭据。内部按目标查接收流水与已有接收方任务，接入直发回显固定对象和意向门店。",
+      "source_scenario_ids": [
+        "SC-040",
+        "SC-062",
+        "SC-063",
+        "SC-065",
+        "SC-066",
+        "SC-067",
+        "SC-074"
+      ],
+      "acceptance_ids": [
+        "AC-112",
+        "AC-204",
+        "AC-208",
+        "AC-214",
+        "AC-215",
+        "AC-217",
+        "AC-219",
+        "AC-245",
+        "AC-246",
+        "AC-253",
+        "AC-256"
+      ],
+      "action_ids": [
+        "ACTION-4601"
+      ],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [],
+      "review": "授权查看既有记录属于本项。主动向外部核对、重试和实际下载分别属于 FUNC-051、FUNC-052 和 FUNC-054。"
+    },
+    {
+      "function_id": "FUNC-051",
+      "operation": "核对结果未知的外部原请求",
+      "business_object": "待核对的外部接口原次请求",
+      "completion_result": "外部结果未知时，有权人员按原请求及实际目标发起核对，取得已有结果则回填原记录，仍未知时维持待核。",
+      "source_scenario_ids": [
+        "SC-065"
+      ],
+      "acceptance_ids": [
+        "AC-216"
+      ],
+      "action_ids": [
+        "ACTION-4602"
+      ],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [],
+      "review": "人员主动核对是本项。受理证据确认归 FUNC-049，失败流水登记归 FUNC-069，明确失败后另行执行的重试归 FUNC-052。"
+    },
+    {
+      "function_id": "FUNC-052",
+      "operation": "沿原次重试明确失败的外部下发",
+      "business_object": "明确失败的外部接口原次请求",
+      "completion_result": "有权人员在原请求明确失败且对应本方失败流水已登记后重试，沿用原下发记录并保留本次尝试的独立结果。",
+      "source_scenario_ids": [
+        "SC-065"
+      ],
+      "acceptance_ids": [
+        "AC-216"
+      ],
+      "action_ids": [
+        "ACTION-4603"
+      ],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [],
+      "review": "重试独立触发并产出原请求的另一次尝试。主动原次核对及后台失败流水分别归 FUNC-051、FUNC-069。"
+    },
+    {
+      "function_id": "FUNC-053",
+      "operation": "按下发模板生成交接包",
+      "business_object": "本次下载包方式的下发记录",
+      "completion_result": "历史绑定配置采用文件交接时，按模板准备字段并生成交接包，在原下发记录保存所用版本和生成结果。",
+      "source_scenario_ids": [
+        "SC-040",
+        "SC-066"
+      ],
+      "acceptance_ids": [
+        "AC-112",
+        "AC-217",
+        "AC-218"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [
+        "PAGE-046"
+      ],
+      "review": "本项按历史绑定生成可获取的文件；有权人员独立触发下载并留下导出事实，归 FUNC-054。"
+    },
+    {
+      "function_id": "FUNC-054",
+      "operation": "从下发记录下载已生成的交接包",
+      "business_object": "已生成的下发文件",
+      "completion_result": "有权人员从本次可访问的下发记录取得已生成文件，实际导出事实保留在同一记录。",
+      "source_scenario_ids": [
+        "SC-067"
+      ],
+      "acceptance_ids": [
+        "AC-219",
+        "AC-220"
+      ],
+      "action_ids": [
+        "ACTION-4604"
+      ],
+      "page_ids": [
+        "PAGE-046"
+      ],
+      "background_result_page_ids": [],
+      "review": "有权人员独立发起实际下载，产生可核对的导出事实。生成文件由 FUNC-053 办理。"
+    },
+    {
+      "function_id": "FUNC-055",
+      "operation": "查询天网批次培育及交接统计",
+      "business_object": "授权租户下的天网批次统计",
+      "completion_result": "按租户和批次统计导入、建任务、触达、回访与交接。分别使用话单、外部受理、内部流水、下载包及门店实收事实。",
+      "source_scenario_ids": [
+        "SC-068"
+      ],
+      "acceptance_ids": [
+        "AC-221",
+        "AC-222",
+        "AC-224"
+      ],
+      "action_ids": [
+        "ACTION-4801"
+      ],
+      "page_ids": [
+        "PAGE-048"
+      ],
+      "background_result_page_ids": [],
+      "review": "阶段计数、授权筛选与证据口径共同形成批次汇总查询。下钻某条统计对应的业务记录由 FUNC-056 独立办理。"
+    },
+    {
+      "function_id": "FUNC-056",
+      "operation": "从批次统计下钻追溯办理凭据",
+      "business_object": "天网批次统计中的业务记录关联",
+      "completion_result": "从特定批次统计结果进入授权关联记录，核对原任务、所用下发方式与可取得的实际凭据。",
+      "source_scenario_ids": [
+        "SC-068"
+      ],
+      "acceptance_ids": [
+        "AC-223",
+        "AC-224"
+      ],
+      "action_ids": [
+        "ACTION-4802"
+      ],
+      "page_ids": [
+        "PAGE-048"
+      ],
+      "background_result_page_ids": [],
+      "review": "下钻另由明确的汇总结果触发并返回可定位的明细，批次汇总查询归 FUNC-055。"
+    },
+    {
+      "function_id": "FUNC-057",
+      "operation": "核对天网场景对应的 AI 外呼统计",
+      "business_object": "授权租户可见的 AI 外呼话单统计",
+      "completion_result": "在既有 AI 报表承载范围内核对天网相关 AI 外呼统计事实，通话指标依实际对应话单计算。",
+      "source_scenario_ids": [
+        "SC-068"
+      ],
+      "acceptance_ids": [
+        "AC-221"
+      ],
+      "action_ids": [
+        "ACTION-5401"
+      ],
+      "page_ids": [
+        "PAGE-054"
+      ],
+      "background_result_page_ids": [],
+      "review": "在现有 AI 报表读取天网 AI 话单的授权统计结果；云呼叫报表的批次阶段汇总及下钻分别归 FUNC-055 和 FUNC-056。"
+    },
+    {
+      "function_id": "FUNC-058",
+      "operation": "保存企微应用接入配置",
+      "business_object": "企微应用接入配置",
+      "completion_result": "超管重新进入时可读回保存状态及适用范围，AppSecret 值保持隐藏。",
+      "source_scenario_ids": [
+        "SC-041"
+      ],
+      "acceptance_ids": [
+        "AC-235",
+        "AC-236"
+      ],
+      "action_ids": [
+        "ACTION-501"
+      ],
+      "page_ids": [
+        "PAGE-005"
+      ],
+      "background_result_page_ids": [],
+      "review": "PAGE-005/ACTION-501 保存企微专用配置及可用范围。六项字段、授权复核和读回是同次保存的验收。基础依赖登记归 FUNC-064，好友核验、移交推送及回包各有独立触发。"
+    },
+    {
+      "function_id": "FUNC-059",
+      "operation": "接收外部智能预测数据",
+      "business_object": "外部系统已处理的智能预测数据",
+      "completion_result": "智能培育系统后台接收到外部系统推送的、符合约定的已处理智能预测数据。",
+      "source_scenario_ids": [
+        "SC-042"
+      ],
+      "acceptance_ids": [
+        "AC-237"
+      ],
+      "action_ids": [],
+      "page_ids": [],
+      "background_result_page_ids": [],
+      "review": "外部预测推送有独立触发和后台接收结果，单列本功能。外部预测处理属于提供方职责，本期接收由 SC-042 和 SEQ-042 验收。 外部预评级由本系统主动查询并归原轮使用，由 FUNC-067 独立承载。"
+    },
+    {
+      "function_id": "FUNC-060",
+      "operation": "保存或清空本租户坐席评分",
+      "business_object": "本租户一名坐席的评分",
+      "completion_result": "有坐席维护权限的租户管理员保存或清空本租户坐席的 0–100 人工评分，保留评分来源和更新时间，下一次评分筛选读取最新值。",
+      "source_scenario_ids": [
+        "SC-071"
+      ],
+      "acceptance_ids": [
+        "AC-239",
+        "AC-240"
+      ],
+      "action_ids": [
+        "ACTION-5501"
+      ],
+      "page_ids": [
+        "PAGE-055"
+      ],
+      "background_result_page_ids": [],
+      "review": "同一次保存设置当前人工评分或将其清空，均产生可独立验收的评分维护状态。刷新核对属于维护结果，分配选人另归 FUNC-022。"
+    },
+    {
+      "function_id": "FUNC-061",
+      "operation": "转入冷线索分配规则",
+      "business_object": "本轮待转冷的线索及原培育任务",
+      "completion_result": "执行接入后或完成轮次获选的转冷线索动作，按指定的同租户冷线索规则办理，成功后关闭原任务。",
+      "source_scenario_ids": [
+        "SC-072"
+      ],
+      "acceptance_ids": [
+        "AC-241",
+        "AC-242"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "转冷具有形成特定目标分配与原任务关联的独立结果。条件判定归 FUNC-017，目标选择由 FUNC-014 保存。"
+    },
+    {
+      "function_id": "FUNC-063",
+      "operation": "负责坐席按绑定模式确认下发",
+      "business_object": "一笔已进入待下发的任务",
+      "completion_result": "有权负责坐席为本人待下发任务保存一次确认。常规按绑定数量方式选择合规目标，接入直发只确认固定对象和意向门店。实际下发结果及接收凭据沿对应记录核对。",
+      "source_scenario_ids": [
+        "SC-074"
+      ],
+      "acceptance_ids": [
+        "AC-245",
+        "AC-246",
+        "AC-252",
+        "AC-254",
+        "AC-255",
+        "AC-259",
+        "AC-260"
+      ],
+      "action_ids": [
+        "ACTION-2107"
+      ],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [],
+      "review": "坐席选择或核对目标与提交共同产出本人单次确认。自动路径由接入直发 FUNC-042 或轮后判定 FUNC-043 分流，实际发送由 FUNC-044 或 FUNC-048 承接。"
+    },
+    {
+      "function_id": "FUNC-064",
+      "operation": "保存本租户应用依赖配置",
+      "business_object": "本租户的一类系统依赖应用",
+      "completion_result": "目标租户所选依赖应用的配置成功保存，同一授权范围可以读回。",
+      "source_scenario_ids": [
+        "SC-094"
+      ],
+      "acceptance_ids": [
+        "AC-265",
+        "AC-267"
+      ],
+      "action_ids": [
+        "ACTION-5601"
+      ],
+      "page_ids": [
+        "PAGE-056"
+      ],
+      "background_result_page_ids": [],
+      "review": "每项依赖应用的标识和启用状态在同一提交保存；读回用于复核此次结果。外部身份登记及授权调整分别归 FUNC-065 和 FUNC-066。"
+    },
+    {
+      "function_id": "FUNC-065",
+      "operation": "登记接入方的外部应用身份",
+      "business_object": "一个待接入的外部系统应用",
+      "completion_result": "保存新的应用 ID、身份凭据关联和授权租户，供该应用沿原接入身份调用。",
+      "source_scenario_ids": [
+        "SC-094"
+      ],
+      "acceptance_ids": [
+        "AC-266",
+        "AC-267"
+      ],
+      "action_ids": [
+        "ACTION-5602"
+      ],
+      "page_ids": [
+        "PAGE-056"
+      ],
+      "background_result_page_ids": [],
+      "review": "新应用身份和初次授权共同形成这次登记结果。既有应用的授权调整由 FUNC-066 承载。外部下发目录沿 ISSUE-016 待对接。"
+    },
+    {
+      "function_id": "FUNC-066",
+      "operation": "保存外部应用授权调整",
+      "business_object": "已有外部接入应用",
+      "completion_result": "按原应用 ID 更新有权维护的配置及授权，按权限核对已保存结果。",
+      "source_scenario_ids": [
+        "SC-094"
+      ],
+      "acceptance_ids": [
+        "AC-266",
+        "AC-267"
+      ],
+      "action_ids": [
+        "ACTION-5603"
+      ],
+      "page_ids": [
+        "PAGE-056"
+      ],
+      "background_result_page_ids": [],
+      "review": "独立的权限变更须核对已有身份与原授权，和新增时首次分发身份分别验收。"
+    },
+    {
+      "function_id": "FUNC-067",
+      "operation": "查询适用的外部预评级",
+      "business_object": "当前原任务及适用轮次的预评级条件",
+      "completion_result": "向本组判定提供归属本次查询、原线索、原任务和原轮的有效评级；缺证时保留原任务、原轮及同组顺位。",
+      "source_scenario_ids": [
+        "SC-095"
+      ],
+      "acceptance_ids": [
+        "AC-269",
+        "AC-270",
+        "AC-271"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-021"
+      ],
+      "background_result_page_ids": [
+        "PAGE-021"
+      ],
+      "review": "运行查询具有独立触发及证据结果。配置保存归 FUNC-014，按可用证据选策略归 FUNC-017，外部主动推送接收归 FUNC-059。"
+    },
+    {
+      "function_id": "FUNC-068",
+      "operation": "提交文件批次按选定规则办理",
+      "business_object": "所选二级分类的文件导入批次",
+      "completion_result": "提交已按二级分类校验并确认分配规则的文件批次，保存有效记录并按该规则交绑定培育模板，保留原批次、来件和实际新任务关联。",
+      "source_scenario_ids": [
+        "SC-096"
+      ],
+      "acceptance_ids": [
+        "AC-276",
+        "AC-277"
+      ],
+      "action_ids": [
+        "ACTION-4204"
+      ],
+      "page_ids": [
+        "PAGE-042"
+      ],
+      "background_result_page_ids": [],
+      "review": "选择、预览和校验是确认提交所需步骤，提交形成原批次和有效行送交规则的结果。复用已有规则及任务处理，失败流水是另一次明确事件写入。"
+    },
+    {
+      "function_id": "FUNC-069",
+      "operation": "登记本次明确失败的流水",
+      "business_object": "有证据的失败事件",
+      "completion_result": "按每次明确发生的导入、分配或下发失败登记独立流水，保留原业务关联并对同一失败事件幂等。",
+      "source_scenario_ids": [
+        "SC-096",
+        "SC-097",
+        "SC-027",
+        "SC-065"
+      ],
+      "acceptance_ids": [
+        "AC-277",
+        "AC-278",
+        "AC-279"
+      ],
+      "action_ids": [],
+      "page_ids": [
+        "PAGE-042",
+        "PAGE-057"
+      ],
+      "background_result_page_ids": [
+        "PAGE-042",
+        "PAGE-057"
+      ],
+      "review": "明确失败事实独立触发登记，原操作的业务结果与失败流水可各自验收。按原事件幂等与同请求再次明确失败是流水登记的处理规则。"
+    },
+    {
+      "function_id": "FUNC-070",
+      "operation": "查询并核对本租户失败流水",
+      "business_object": "本租户失败日志",
+      "completion_result": "本租户有权管理员按已有业务标识查询并分页核对失败流水，打开该次失败详情并追溯现有原业务关系。",
+      "source_scenario_ids": [
+        "SC-097"
+      ],
+      "acceptance_ids": [
+        "AC-278",
+        "AC-279",
+        "AC-280"
+      ],
+      "action_ids": [
+        "ACTION-5701"
+      ],
+      "page_ids": [
+        "PAGE-057"
+      ],
+      "background_result_page_ids": [],
+      "review": "本项以同一失败流水为查询对象，列表筛选、分页和打开当前结果详情共同完成同一次有权限的追溯。登记归 FUNC-069。"
+    },
+    {
+      "function_id": "FUNC-071",
+      "operation": "按场景查询本租户分配待办",
+      "business_object": "当前租户的待指派任务",
+      "completion_result": "在管理员工作台分配审核按四个场景页签查询本租户待指派事项，并用导入批次、本地线索编码和任务 ID 追溯原任务。",
+      "source_scenario_ids": [
+        "SC-039"
+      ],
+      "acceptance_ids": [
+        "AC-275"
+      ],
+      "action_ids": [
+        "ACTION-2403"
+      ],
+      "page_ids": [
+        "PAGE-024"
+      ],
+      "background_result_page_ids": [],
+      "review": "可单独查验当前租户、当前场景的待指派队列和原任务。各页签是共同查询能力的不同条件，写入承接关系归 FUNC-040。"
+    }
+  ],
+  "action_context_acceptance": [
+    {
+      "page_id": "PAGE-021",
+      "action_id": "ACTION-2102",
+      "direct_function_ids": [
+        "FUNC-025"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-122": [
+          "FUNC-019",
+          "FUNC-027",
+          "FUNC-028"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-021",
+      "action_id": "ACTION-2103",
+      "direct_function_ids": [
+        "FUNC-028"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-121": [
+          "FUNC-019",
+          "FUNC-024",
+          "FUNC-025",
+          "FUNC-026"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-021",
+      "action_id": "ACTION-2107",
+      "direct_function_ids": [
+        "FUNC-063"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-252": [
+          "FUNC-044",
+          "FUNC-048"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-021",
+      "action_id": "ACTION-2108",
+      "direct_function_ids": [
+        "FUNC-034"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-135": [
+          "FUNC-017"
+        ],
+        "AC-137": [
+          "FUNC-035"
+        ],
+        "AC-139": [
+          "FUNC-035"
+        ],
+        "AC-140": [
+          "FUNC-035"
+        ],
+        "AC-205": [
+          "FUNC-043"
+        ],
+        "AC-206": [
+          "FUNC-043"
+        ],
+        "AC-207": [
+          "FUNC-043"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-042",
+      "action_id": "ACTION-4201",
+      "direct_function_ids": [
+        "FUNC-008"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-019": [
+          "FUNC-009",
+          "FUNC-012",
+          "FUNC-013"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-042",
+      "action_id": "ACTION-4203",
+      "direct_function_ids": [
+        "FUNC-013"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-018": [
+          "FUNC-008",
+          "FUNC-009",
+          "FUNC-024"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-046",
+      "action_id": "ACTION-4601",
+      "direct_function_ids": [
+        "FUNC-050"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-216": [
+          "FUNC-049",
+          "FUNC-051",
+          "FUNC-052"
+        ],
+        "AC-218": [
+          "FUNC-053"
+        ],
+        "AC-220": [
+          "FUNC-054"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-046",
+      "action_id": "ACTION-4602",
+      "direct_function_ids": [
+        "FUNC-051"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-214": [
+          "FUNC-048",
+          "FUNC-050"
+        ],
+        "AC-215": [
+          "FUNC-048",
+          "FUNC-049",
+          "FUNC-050"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-046",
+      "action_id": "ACTION-4603",
+      "direct_function_ids": [
+        "FUNC-052"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-214": [
+          "FUNC-048",
+          "FUNC-050"
+        ],
+        "AC-215": [
+          "FUNC-048",
+          "FUNC-049",
+          "FUNC-050"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-047",
+      "action_id": "ACTION-4702",
+      "direct_function_ids": [
+        "FUNC-047"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-211": [
+          "FUNC-045",
+          "FUNC-046"
+        ],
+        "AC-213": [
+          "FUNC-045",
+          "FUNC-046"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-048",
+      "action_id": "ACTION-4801",
+      "direct_function_ids": [
+        "FUNC-055"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-223": [
+          "FUNC-056"
+        ]
+      }
+    },
+    {
+      "page_id": "PAGE-048",
+      "action_id": "ACTION-4802",
+      "direct_function_ids": [
+        "FUNC-056"
+      ],
+      "context_acceptance_function_ids": {
+        "AC-221": [
+          "FUNC-055",
+          "FUNC-057"
+        ],
+        "AC-222": [
+          "FUNC-055"
+        ]
+      }
+    }
+  ],
+  "shared_action_refs": [
+    {
+      "page_id": "PAGE-043",
+      "host_step": "培育策略",
+      "owner_page_id": "PAGE-044",
+      "action_id": "ACTION-4401",
+      "function_id": "FUNC-014",
+      "source_scenario_id": "SC-021",
+      "source_sequence_id": "SEQ-021"
+    }
+  ],
+  "background_without_ui": [
+    {
+      "function_id": "FUNC-059",
+      "scenario_id": "SC-042",
+      "sequence_id": "SEQ-042",
+      "review": "接收外部推送的智能预测数据，由后台记录独立处理结果。"
+    }
+  ]
+}

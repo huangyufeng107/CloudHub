@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-067",
+  "scenario_id": "SC-067",
+  "name": "从下发记录下载已生成交接包时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有下载权限的业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在可访问的下发记录定位已生成包并申请下载",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对该记录、已生成文件及本次下载权限",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "以原记录对应的文件完成授权下载",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "把实际导出事实登记到同一条下发记录，与包生成事实分别保留",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝未授权下载；原有包生成事实保持",
+      "type": "response",
+      "api_id": null,
+      "condition": "操作者缺少该记录的下载权限"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "没有发生实际导出时仅保留包生成事实，不登记已导出",
+      "type": "internal",
+      "api_id": null,
+      "condition": "尚未发生实际导出"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "操作者缺少该记录的下载权限",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "尚未发生实际导出",
+      "after_main_step": 3,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-219",
+    "AC-220"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

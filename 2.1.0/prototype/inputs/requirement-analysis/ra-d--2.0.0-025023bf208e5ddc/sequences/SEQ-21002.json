@@ -1,0 +1,427 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21002",
+  "scenario_id": "SC-21002",
+  "name": "有权坐席月排班读取及缺配状态展示",
+  "participants": [
+    {
+      "id": "user",
+      "name": "有权查看人",
+      "kind": "actor"
+    },
+    {
+      "id": "page",
+      "name": "月排班页面交互",
+      "kind": "system"
+    },
+    {
+      "id": "identity",
+      "name": "本方身份与对象范围责任",
+      "kind": "system"
+    },
+    {
+      "id": "schedule",
+      "name": "本方排班读取责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "user",
+      "to": "page",
+      "message": "选择月份并提出本人或有权目标坐席的查看意图。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "page",
+      "to": "identity",
+      "message": "读取当前身份及坐席有权对象范围；callerContext由可信认证取得，tenantId/目标引用仅用于定位。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "identity",
+      "to": "identity",
+      "message": "基于当前认证身份确定本人/本租户/明确授权对象范围，不采用前端自报角色或目标成员角色鉴权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "identity",
+      "to": "page",
+      "message": "返回当前读取/维护范围与可靠目标上下文；调用者成员和被管理成员分开，授权超管可无目标租户成员，维护人可无本人电话席。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "page",
+      "to": "schedule",
+      "message": "用准确tenantId、seatId及month查询；不按工号文本或名称猜配。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "再次核当前读取范围：运营只读本人；管理员无需本人席，也可查未关联成员的有权坐席。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "仅读取本月份安排，历史日期只读；运营不因日期可改而获得维护权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "schedule",
+      "to": "page",
+      "message": "返回准确坐席、可空成员关联、日期班次/休息及有权可编辑日期范围。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "page",
+      "to": "user",
+      "message": "展示目标月份固定三班/休息；标明历史只读，查询不变更排班、账号或电话状态。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "path_id": "PATH-21002-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "page",
+      "to": "schedule",
+      "message": "读取当前有权坐席和月份。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "有准确目标且对应日期读取明确未配置，可与已配置日期同时存在。",
+      "path_id": "PATH-21002-MISSING"
+    },
+    {
+      "step": 11,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "未配置与休息不同，不生成整月默认早班或补写安排。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "有准确目标且对应日期读取明确未配置，可与已配置日期同时存在。",
+      "path_id": "PATH-21002-MISSING"
+    },
+    {
+      "step": 12,
+      "from": "schedule",
+      "to": "page",
+      "message": "返回该月份各日期的可靠班次或明确未配置状态。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "有准确目标且对应日期读取明确未配置，可与已配置日期同时存在。",
+      "path_id": "PATH-21002-MISSING"
+    },
+    {
+      "step": 13,
+      "from": "page",
+      "to": "user",
+      "message": "按日期分别显示班次、休息、未配置；不把确认缺配变成读取失败。",
+      "type": "response",
+      "api_id": null,
+      "condition": "有准确目标且对应日期读取明确未配置，可与已配置日期同时存在。",
+      "path_id": "PATH-21002-MISSING"
+    },
+    {
+      "step": 14,
+      "from": "page",
+      "to": "identity",
+      "message": "按本次查看意图读取本人准确坐席或合法目标范围；本人查看与管理员/授权超管目标查看分别识别。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "本次确为本人查看（例如运营本人）且已可靠确认本人无有效关联坐席；或本次合法对象范围已可靠确认没有可定位目标。管理员或授权超管已选择有权目标时，不因本人坐席为空进入本路径。",
+      "path_id": "PATH-21002-EMPTY"
+    },
+    {
+      "step": 15,
+      "from": "identity",
+      "to": "identity",
+      "message": "仅本人查看且无本人有效席，或合法对象范围确无目标，才判定本次为空；管理员/授权超管有目标时，本人无席不阻目标查询。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次确为本人查看（例如运营本人）且已可靠确认本人无有效关联坐席；或本次合法对象范围已可靠确认没有可定位目标。管理员或授权超管已选择有权目标时，不因本人坐席为空进入本路径。",
+      "path_id": "PATH-21002-EMPTY"
+    },
+    {
+      "step": 16,
+      "from": "identity",
+      "to": "page",
+      "message": "针对本次意图明确返回无本人有效席或合法范围无目标；关联冲突/未知另行表达，不仅凭管理者本人席为空判空。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "本次确为本人查看（例如运营本人）且已可靠确认本人无有效关联坐席；或本次合法对象范围已可靠确认没有可定位目标。管理员或授权超管已选择有权目标时，不因本人坐席为空进入本路径。",
+      "path_id": "PATH-21002-EMPTY"
+    },
+    {
+      "step": 17,
+      "from": "page",
+      "to": "user",
+      "message": "显示本次本人无关联坐席或合法范围无目标；本空路径不虚构seatId或全月休息。管理员/授权超管若有权目标存在，继续正常目标查询路径。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次确为本人查看（例如运营本人）且已可靠确认本人无有效关联坐席；或本次合法对象范围已可靠确认没有可定位目标。管理员或授权超管已选择有权目标时，不因本人坐席为空进入本路径。",
+      "path_id": "PATH-21002-EMPTY"
+    },
+    {
+      "step": 18,
+      "from": "page",
+      "to": "schedule",
+      "message": "携当前目标和月份请求读取；不能仅凭曾经显示菜单获得权限。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "目标不在本人/本租户/明确授权范围，或当前读取资格已撤销。",
+      "path_id": "PATH-21002-DENY"
+    },
+    {
+      "step": 19,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "以当前可信身份和对象范围复核，不采用调用者自报角色。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "目标不在本人/本租户/明确授权范围，或当前读取资格已撤销。",
+      "path_id": "PATH-21002-DENY"
+    },
+    {
+      "step": 20,
+      "from": "schedule",
+      "to": "page",
+      "message": "明确拒绝读取，不返回无权对象排班。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "目标不在本人/本租户/明确授权范围，或当前读取资格已撤销。",
+      "path_id": "PATH-21002-DENY"
+    },
+    {
+      "step": 21,
+      "from": "page",
+      "to": "user",
+      "message": "显示无权，不能沿用其他坐席或旧月份结果冒充当前空表。",
+      "type": "response",
+      "api_id": null,
+      "condition": "目标不在本人/本租户/明确授权范围，或当前读取资格已撤销。",
+      "path_id": "PATH-21002-DENY"
+    },
+    {
+      "step": 22,
+      "from": "page",
+      "to": "schedule",
+      "message": "读取当前有权目标月份。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "当前月份、目标或排班读取明确失败。",
+      "path_id": "PATH-21002-FAIL"
+    },
+    {
+      "step": 23,
+      "from": "schedule",
+      "to": "page",
+      "message": "返回明确读取失败，不将失败日期标为未配置或休息。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "当前月份、目标或排班读取明确失败。",
+      "path_id": "PATH-21002-FAIL"
+    },
+    {
+      "step": 24,
+      "from": "page",
+      "to": "user",
+      "message": "保留当前筛选上下文，展示读取失败，不替用旧月份完整结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前月份、目标或排班读取明确失败。",
+      "path_id": "PATH-21002-FAIL"
+    },
+    {
+      "step": 25,
+      "from": "page",
+      "to": "schedule",
+      "message": "读取当前准确坐席及月份。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "当前月份排班只能取得可靠子集，或整体读取结果未知。",
+      "path_id": "PATH-21002-UNKNOWN"
+    },
+    {
+      "step": 26,
+      "from": "schedule",
+      "to": "page",
+      "message": "返回未知或可确认子集及其状态，不为缺失应答补班次。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "当前月份排班只能取得可靠子集，或整体读取结果未知。",
+      "path_id": "PATH-21002-UNKNOWN"
+    },
+    {
+      "step": 27,
+      "from": "page",
+      "to": "user",
+      "message": "只展示明确属于当前对象的可靠日期，其他待核；重新读取仍是查询，不生成排班或新增请求结果核对能力。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前月份排班只能取得可靠子集，或整体读取结果未知。",
+      "path_id": "PATH-21002-UNKNOWN"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21002-MAIN",
+      "name": "有权月份排班读取成功",
+      "kind": "main",
+      "condition": "本人运营、本租户管理员或授权超管读取有权坐席月份，当前范围和排班结果明确。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21002-SCOPE"
+      ]
+    },
+    {
+      "id": "PATH-21002-MISSING",
+      "name": "有目标但日期明确未配置",
+      "kind": "alternative",
+      "condition": "有准确目标且对应日期读取明确未配置，可与已配置日期同时存在。",
+      "message_steps": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21002-MISSING"
+      ]
+    },
+    {
+      "id": "PATH-21002-EMPTY",
+      "name": "当前范围明确无目标坐席",
+      "kind": "alternative",
+      "condition": "本次确为本人查看（例如运营本人）且已可靠确认本人无有效关联坐席；或本次合法对象范围已可靠确认没有可定位目标。管理员或授权超管已选择有权目标时，不因本人坐席为空进入本路径。",
+      "message_steps": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21002-EMPTY"
+      ]
+    },
+    {
+      "id": "PATH-21002-DENY",
+      "name": "当前读取对象无权",
+      "kind": "alternative",
+      "condition": "目标不在本人/本租户/明确授权范围，或当前读取资格已撤销。",
+      "message_steps": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21002-DENY"
+      ]
+    },
+    {
+      "id": "PATH-21002-FAIL",
+      "name": "读取明确失败",
+      "kind": "alternative",
+      "condition": "当前月份、目标或排班读取明确失败。",
+      "message_steps": [
+        22,
+        23,
+        24
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21002-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21002-UNKNOWN",
+      "name": "读取未知或可靠子集",
+      "kind": "alternative",
+      "condition": "当前月份排班只能取得可靠子集，或整体读取结果未知。",
+      "message_steps": [
+        25,
+        26,
+        27
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21002-UNKNOWN"
+      ]
+    }
+  ],
+  "notes": [
+    "全部本方接口均为G2确认用作S5设计依据的partial合同草案、implementation_status=not_developed；不是现成API或生产联调结论。",
+    "参与方是用户、页面和本方逻辑处理责任，不表示部署服务、网络边界或外部厂商调用。URL、HTTP方法和认证协议不在此虚构。",
+    "paths仅为消息阅读索引，不是新增alt渲染事实或执行脚本。各路径按其条件选用；消息总编号不是要求将互斥结果依次执行。",
+    "未知响应消息描述调用方观察到的交互结果，含超时未收到可确认业务应答；不声称服务端发出了失败应答。",
+    "旧请求核对仍核当前读取对象范围；只有尚未处理的新写入核维护权、目标当前状态及相应新写入规则。",
+    "本时序只使用API-21001/21005；不以无安排或未知触发保存、排班导入导出、班次定义管理或电话状态调整。",
+    "空目标判断以本次查看意图为准：本人查看无有效席可为空；管理员/授权超管查看有权目标时，不以其本人坐席为空阻断API-21005查询。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21002.json",
+    "inputs/source-index.json#SRC-21020",
+    "interfaces/interface-index.json#API-21001",
+    "interfaces/interface-index.json#API-21005"
+  ],
+  "design_scope": "保留该场景已确认的独立业务责任。",
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21005",
+    "US-21009",
+    "US-21001"
+  ],
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21011",
+    "AC-21012",
+    "AC-21020",
+    "AC-21024"
+  ],
+  "related_sequence_ids": []
+}

@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-028",
+  "scenario_id": "SC-028",
+  "name": "执行人工外呼轮次时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "AliCTI 云呼叫",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-04",
+      "name": "外呼话单提供方",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "查看已派发给本人的人工外呼轮次",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回原任务与本轮办理信息",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从已分配本人的有效任务按任务号码请求拨打或同轮重拨",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "发起人工外呼派发并保留本轮与同次请求的业务对应",
+      "type": "request",
+      "api_id": "API-007",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回该次派发响应，实际执行仍需事实证明",
+      "type": "response",
+      "api_id": "API-007",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-04",
+      "message": "按已有候选关联查询本次人工外呼话单",
+      "type": "request",
+      "api_id": "API-008",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-04",
+      "to": "P-02",
+      "message": "返回可取得的同次话单事实",
+      "type": "response",
+      "api_id": "API-008",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "仅在取得实际执行证据后进入跟进中并计时，挂断后保留本次呼叫与原任务原轮并进入已跟进",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回明确的派发失败或仍排队的可确认事实",
+      "type": "response",
+      "api_id": "API-007",
+      "condition": "派发失败或排队仍未实际呼叫",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "记请求未实际执行，首拨仍待跟进；重拨未实际拨出保留原未接听及草稿",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "派发失败或排队仍未实际呼叫",
+      "after_main_step": 4,
+      "message_steps": [
+        9,
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-115",
+    "AC-116",
+    "AC-283",
+    "AC-284"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。",
+    "原型以本地电话证据核对，无任务临时拨号及旧名单绕过已关闭。真实工作模式、话单与派发合同仍由 ISSUE-003 核验。"
+  ]
+}

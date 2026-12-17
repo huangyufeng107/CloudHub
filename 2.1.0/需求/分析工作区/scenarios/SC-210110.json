@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210110",
+  "name": "查看本租户预测任务与坐席状态",
+  "summary": "补真实事件汇总、新鲜度、失败/断线补查及等待指标；不扩大权限。",
+  "actors": [
+    "有权主管／坐席",
+    "培育平台",
+    "外呼供应商"
+  ],
+  "trigger": "有权用户进入或刷新现有监控入口",
+  "preconditions": [
+    "当前账号通过访问校验，采集源与目标身份可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权主管／坐席",
+      "action": "进入有权监控范围并选定任务或坐席",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "外呼供应商",
+      "action": "提供任务和坐席的有据查询或推送数据",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "培育平台",
+      "action": "核对状态来源、更新时间及租户权限",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "有权主管／坐席",
+      "action": "查看有据状态与实际接通、承接的区别",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210110-1",
+      "condition": "访问未获授权",
+      "steps": [
+        "不展示对应租户或坐席数据"
+      ]
+    },
+    {
+      "id": "ALT-210110-2",
+      "condition": "查询失败、断线或数据陈旧",
+      "steps": [
+        "展示具体状态与最后有据时间，不替换为空闲或零值"
+      ]
+    }
+  ],
+  "postconditions": [
+    "看到可核对状态、来源、时间及陈旧/待核提示。"
+  ],
+  "acceptance_points": [
+    "在已确认的监控范围内显示相应任务和坐席的有据状态，并能核对状态来源及更新时间；任务创建、名单导入、受理、实际拨打、客户接通与实际承接分别展示，不相互替代。",
+    "按已确认时效展示新鲜或陈旧状态；查询失败、断线、未知及数据缺失分别提示，不当作空闲、离线、任务停止或零数据，不宣称本地演示事件为生产实时采集。",
+    "监控读取沿现有本人、本租户和授权对象范围；可查看不授予置忙、下线、监听或转接等额外操作权限，未变管理功能保持原权限和行为。",
+    "现有统计保留实际通话与业务轮次、客户接通与双方桥接、预外呼转AI与独立AI外呼的区别；同通转AI不重复计为另一通独立AI外呼，截图收益指标不直接成为已达成事实。"
+  ],
+  "source_story_ids": [
+    "US-210110"
+  ],
+  "source_acceptance_ids": [
+    "AC-210137",
+    "AC-210138",
+    "AC-210139",
+    "AC-210140"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210106",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108"
+  ],
+  "issue_ids": [
+    "ISSUE-210103",
+    "ISSUE-210108",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "lead",
+        "name": "有权主管／坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      },
+      {
+        "id": "cti",
+        "name": "外呼供应商",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "lead",
+        "type": "start",
+        "order": 1,
+        "label": "有权用户进入或刷新现有监控入口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "lead",
+        "type": "action",
+        "order": 2,
+        "label": "进入有权监控范围并选定任务或坐席",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "cti",
+        "type": "action",
+        "order": 3,
+        "label": "提供任务和坐席的有据查询或推送数据",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "action",
+        "order": 4,
+        "label": "核对状态来源、更新时间及租户权限",
+        "step_ref": 3
+      },
+      {
+        "id": "N-05",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 5,
+        "label": "权限通过且数据有效？"
+      },
+      {
+        "id": "N-06",
+        "lane_id": "lead",
+        "type": "action",
+        "order": 6,
+        "label": "查看有据状态与实际接通、承接的区别",
+        "step_ref": 4
+      },
+      {
+        "id": "N-07",
+        "lane_id": "lead",
+        "type": "end",
+        "order": 7,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "action",
+        "order": 8,
+        "label": "不展示对应租户或坐席数据"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "end",
+        "order": 9,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "action",
+        "order": 10,
+        "label": "展示具体状态与最后有据时间，不替换为空闲或零值"
+      },
+      {
+        "id": "N-11",
+        "lane_id": "app",
+        "type": "end",
+        "order": 11,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06",
+        "label": "通过"
+      },
+      {
+        "from": "N-06",
+        "to": "N-07"
+      },
+      {
+        "from": "N-05",
+        "to": "N-08",
+        "label": "访问未获授权",
+        "type": "alternate",
+        "path_id": "ALT-210110-1"
+      },
+      {
+        "from": "N-08",
+        "to": "N-09"
+      },
+      {
+        "from": "N-05",
+        "to": "N-10",
+        "label": "查询失败、断线或数据陈旧",
+        "type": "alternate",
+        "path_id": "ALT-210110-2"
+      },
+      {
+        "from": "N-10",
+        "to": "N-11"
+      }
+    ]
+  }
+}

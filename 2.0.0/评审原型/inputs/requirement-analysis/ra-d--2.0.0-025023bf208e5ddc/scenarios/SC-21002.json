@@ -1,0 +1,512 @@
+{
+  "id": "SC-21002",
+  "name": "查看本人或有权坐席的月排班",
+  "file": "scenarios/SC-21002.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21005",
+    "US-21009",
+    "US-21001"
+  ],
+  "ui_surface": "required",
+  "change_type": "new",
+  "primary_story_ids": [
+    "US-21005",
+    "US-21009"
+  ],
+  "inherited_story_ids": [
+    "US-21001"
+  ],
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "运营（本人）",
+    "本租户管理员",
+    "明确授权对象范围内的超级管理员"
+  ],
+  "trigger": "选择月份，核对本人或有权坐席的工作安排。",
+  "business_goal": "查看本人或有权坐席的月排班",
+  "expected_result": "在有权范围展示准确月份的坐席排班，清楚区分固定班次、休息和未配置。",
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21011",
+    "AC-21012",
+    "AC-21020",
+    "AC-21024"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21007",
+    "inputs/source-index.json#SRC-21009",
+    "inputs/source-index.json#SRC-21011",
+    "inputs/source-index.json#SRC-21013",
+    "inputs/source-index.json#SRC-21014",
+    "inputs/source-index.json#SRC-21015",
+    "inputs/source-index.json#SRC-21016",
+    "inputs/source-index.json#SRC-21017",
+    "inputs/source-index.json#SRC-21006",
+    "inputs/source-index.json#SRC-21008",
+    "inputs/source-index.json#SRC-21018",
+    "inputs/source-index.json#SRC-21019"
+  ],
+  "preconditions": [
+    "排班能力覆盖全部云呼叫坐席，不限DCC。",
+    "本人范围按当前成员与准确关联坐席确定；管理员可查看本租户目标坐席，无需本人具备电话作业坐席。"
+  ],
+  "key_variants": [
+    "固定早班09:00—18:00、中班12:00—21:00、晚班14:00—23:00及休息；未配置另行显示。",
+    "历史日期只读；今天及未来日期仅向有维护权人员衔接SC-21003，运营仍只读本人。",
+    "全体云呼叫坐席均在能力适用范围，新建或现有坐席可明确未配置；查询失败或未知不当成未配置。",
+    "同品牌或同一全局账号不自动扩大跨租户排班可见范围；管理员查询无需本人电话坐席。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "全体坐席月排班读取",
+      "change_type": "new"
+    }
+  ],
+  "business_operations": [
+    {
+      "business_object": "坐席月排班",
+      "action": "查看月排班",
+      "result": "有权月份安排可核对"
+    }
+  ],
+  "boundaries": [
+    "筛选月份和坐席属于本次查询明细，不另计场景。",
+    "不新增排班导入、导出或班次定义管理。"
+  ],
+  "issue_ids": [
+    "ISSUE-21002",
+    "ISSUE-21005"
+  ],
+  "ui_bearing": "月排班矩阵或等价查询视图，运营限本人。",
+  "flow_analysis_status": "structured_business_flow",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "D联络云业务系统",
+      "action": "解析当前认证身份及排班读取对象范围。",
+      "system_response": "运营锁定本人准确成员及坐席；管理员限本租户，超管限明确授权对象，不要求管理员本人电话席。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002",
+        "BR-21018"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "运营（本人）",
+      "action": "选择月份并核对本人坐席；管理员或授权超管可在有权范围选择目标坐席。",
+      "system_response": "保留准确租户、月份、目标坐席上下文，不能以同名或工号文本跨对象猜配。",
+      "rule_ids": [
+        "BR-21002"
+      ],
+      "actor_variants": [
+        "本租户管理员",
+        "明确授权对象范围内的超级管理员"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "D联络云业务系统",
+      "action": "读取所选范围、月份和坐席的排班。",
+      "system_response": "区分明确班次、明确未配置、已确认无目标、读取失败和未知状态。",
+      "rule_ids": [
+        "BR-21005",
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "D联络云业务系统",
+      "action": "展示该月份的可靠排班结果。",
+      "system_response": "显示固定班次或休息，缺配显示未配置；历史日期只读，查询不改变账号、电话状态或排班。",
+      "rule_ids": [
+        "BR-21005",
+        "BR-21006",
+        "BR-21007",
+        "BR-21008"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21002-SCOPE",
+      "path_id": "ALT-21002-SCOPE",
+      "condition": "已验证查看者为本租户管理员或授权超管。",
+      "steps": [
+        "在当前合法范围选择目标坐席。",
+        "读取该目标月份安排，不检查查看者本人电话坐席作为管理读取门槛。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002"
+      ]
+    },
+    {
+      "id": "ALT-21002-DENY",
+      "path_id": "ALT-21002-DENY",
+      "condition": "无排班读取资格或请求目标超出对象范围。",
+      "steps": [
+        "拒绝本次读取。",
+        "不以空表伪装无权，也不展示其他坐席旧结果。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21002-MISSING",
+      "path_id": "ALT-21002-MISSING",
+      "condition": "有明确目标，读取结果确认至少一个日期尚未配置。",
+      "steps": [
+        "已配置日期照实展示，其余明确标记未配置。",
+        "不默认成休息或早班，不自动补齐整月。"
+      ],
+      "rule_ids": [
+        "BR-21005",
+        "BR-21008"
+      ]
+    },
+    {
+      "id": "ALT-21002-EMPTY",
+      "path_id": "ALT-21002-EMPTY",
+      "condition": "读取明确确认当前范围没有可定位的目标坐席。",
+      "steps": [
+        "展示已确认无目标或无本人关联坐席。",
+        "不把没有目标等同某坐席全月休息，也不新建坐席。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21008"
+      ]
+    },
+    {
+      "id": "ALT-21002-FAIL",
+      "path_id": "ALT-21002-FAIL",
+      "condition": "月份、目标或排班读取明确失败。",
+      "steps": [
+        "保留本次筛选上下文并说明读取失败。",
+        "不把前次月份、其他对象或未知资料显示成当前完整结果。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21002-UNKNOWN",
+      "path_id": "ALT-21002-UNKNOWN",
+      "condition": "排班读取结果未知或仅有不完整的可靠子集。",
+      "steps": [
+        "说明尚未取得完整可靠结果，仅展示明确属于当前上下文的可靠部分。",
+        "未知日期不填未配置、休息或默认值；重新核对本次读取。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    }
+  ],
+  "postconditions": [
+    "成功查询只展示当前有权范围和准确月份的排班；不新增写入，不改变账号或电话状态。",
+    "明确未配置、休息、无目标、无权、失败及未知分别表达，不复用其他范围结果。",
+    "历史日期只读；运营始终只读本人；管理员无需本人电话席即可读取本租户安排。"
+  ],
+  "acceptance_points": [
+    "AC-21001: 使用2.0已有稳定账号身份及有权租户成员关系，不另建DCC登录身份。",
+    "AC-21002: 现有五种生产角色及公共成员角色与模块授权分别表达；坐席不成为第六种生产角色。",
+    "AC-21003: 同品牌不能自动取得其他租户的数据或操作权限。",
+    "AC-21011: 全部云呼叫坐席均属于排班能力适用范围，列表可见范围仍受原租户和对象权限限制。",
+    "AC-21012: 排班按明确月份和坐席定位；是否参与DCC不作为排班能力启用条件。",
+    "AC-21020: 班次固定为早班09:00—18:00、中班12:00—21:00、晚班14:00—23:00及休息；未配置独立展示。",
+    "AC-21024: 现有坐席没有排班时显示未配置，不自动填早班或休息。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "actor1",
+        "name": "运营（本人）",
+        "kind": "actor"
+      },
+      {
+        "id": "actor2",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "actor3",
+        "name": "明确授权对象范围内的超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "D联络云业务系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "system",
+        "type": "start",
+        "order": 1,
+        "label": "发起月排班查看"
+      },
+      {
+        "id": "SCOPE",
+        "lane_id": "system",
+        "type": "action",
+        "order": 2,
+        "label": "解析读取角色及对象范围",
+        "step_ref": 1
+      },
+      {
+        "id": "AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 3,
+        "label": "本次读取范围有权？"
+      },
+      {
+        "id": "ROLE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 4,
+        "label": "当前已验证查看角色"
+      },
+      {
+        "id": "SELECT-SELF",
+        "lane_id": "actor1",
+        "type": "action",
+        "order": 5,
+        "label": "选择月份，核对本人准确坐席",
+        "step_ref": 2
+      },
+      {
+        "id": "SELECT-ADMIN",
+        "lane_id": "actor2",
+        "type": "action",
+        "order": 5,
+        "label": "选择本租户月份及目标坐席",
+        "step_ref": 2
+      },
+      {
+        "id": "SELECT-SUPER",
+        "lane_id": "actor3",
+        "type": "action",
+        "order": 5,
+        "label": "选择授权范围月份及目标坐席",
+        "step_ref": 2
+      },
+      {
+        "id": "READ",
+        "lane_id": "system",
+        "type": "action",
+        "order": 6,
+        "label": "读取本次准确月份和坐席排班",
+        "step_ref": 3
+      },
+      {
+        "id": "READ-RESULT",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 7,
+        "label": "读取是否有可靠完整结果？"
+      },
+      {
+        "id": "CLASSIFY",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 8,
+        "label": "已确认排班内容属于哪种情况？"
+      },
+      {
+        "id": "SHOW",
+        "lane_id": "system",
+        "type": "action",
+        "order": 9,
+        "label": "展示固定班次；历史日期只读",
+        "step_ref": 4
+      },
+      {
+        "id": "SHOW-MISSING",
+        "lane_id": "system",
+        "type": "action",
+        "order": 10,
+        "label": "展示可靠安排及明确未配置日期",
+        "step_ref": 4
+      },
+      {
+        "id": "SHOW-EMPTY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 11,
+        "label": "明确无目标或无本人关联坐席",
+        "step_ref": 4
+      },
+      {
+        "id": "SUCCESS",
+        "lane_id": "system",
+        "type": "end",
+        "order": 12,
+        "label": "本次有权查询结果可核对"
+      },
+      {
+        "id": "DENY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 20,
+        "label": "无权：拒绝本次读取，不显示其他对象"
+      },
+      {
+        "id": "FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 21,
+        "label": "读取失败：保筛选，不以旧结果冒当前"
+      },
+      {
+        "id": "UNKNOWN",
+        "lane_id": "system",
+        "type": "action",
+        "order": 22,
+        "label": "结果未知：只保可靠子集，未知不填默认"
+      },
+      {
+        "id": "STOPPED",
+        "lane_id": "system",
+        "type": "end",
+        "order": 23,
+        "label": "本次未取得可展示的完整查询结果"
+      },
+      {
+        "id": "WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 24,
+        "label": "保留本次范围等待重新核对"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "SCOPE"
+      },
+      {
+        "from": "SCOPE",
+        "to": "AUTH"
+      },
+      {
+        "from": "AUTH",
+        "to": "ROLE",
+        "label": "当前角色及目标范围有读取权"
+      },
+      {
+        "from": "AUTH",
+        "to": "DENY",
+        "label": "无读取权或范围越权",
+        "path_id": "ALT-21002-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "ROLE",
+        "to": "SELECT-SELF",
+        "label": "运营查看本人"
+      },
+      {
+        "from": "ROLE",
+        "to": "SELECT-ADMIN",
+        "label": "本租户管理员查看本租户",
+        "path_id": "ALT-21002-SCOPE"
+      },
+      {
+        "from": "ROLE",
+        "to": "SELECT-SUPER",
+        "label": "超级管理员查看明确授权对象",
+        "path_id": "ALT-21002-SCOPE"
+      },
+      {
+        "from": "SELECT-SELF",
+        "to": "READ"
+      },
+      {
+        "from": "SELECT-ADMIN",
+        "to": "READ"
+      },
+      {
+        "from": "SELECT-SUPER",
+        "to": "READ"
+      },
+      {
+        "from": "READ",
+        "to": "READ-RESULT"
+      },
+      {
+        "from": "READ-RESULT",
+        "to": "CLASSIFY",
+        "label": "取得完整可靠结果或确认无目标"
+      },
+      {
+        "from": "READ-RESULT",
+        "to": "FAIL",
+        "label": "明确读取失败",
+        "path_id": "ALT-21002-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "READ-RESULT",
+        "to": "UNKNOWN",
+        "label": "结果未知或仅可靠子集",
+        "path_id": "ALT-21002-UNKNOWN"
+      },
+      {
+        "from": "CLASSIFY",
+        "to": "SHOW",
+        "label": "有目标且日期均已配置"
+      },
+      {
+        "from": "CLASSIFY",
+        "to": "SHOW-MISSING",
+        "label": "有目标且至少一日明确未配置",
+        "path_id": "ALT-21002-MISSING"
+      },
+      {
+        "from": "CLASSIFY",
+        "to": "SHOW-EMPTY",
+        "label": "已确认无符合范围目标",
+        "path_id": "ALT-21002-EMPTY"
+      },
+      {
+        "from": "SHOW",
+        "to": "SUCCESS"
+      },
+      {
+        "from": "SHOW-MISSING",
+        "to": "SUCCESS"
+      },
+      {
+        "from": "SHOW-EMPTY",
+        "to": "SUCCESS"
+      },
+      {
+        "from": "DENY",
+        "to": "STOPPED"
+      },
+      {
+        "from": "FAIL",
+        "to": "STOPPED"
+      },
+      {
+        "from": "UNKNOWN",
+        "to": "WAIT"
+      }
+    ]
+  }
+}

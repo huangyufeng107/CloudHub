@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-159",
+  "name": "维护赛马门店基础来源与引用",
+  "summary": "赛马基础身份可追溯到本品牌门店查询接口及稳定编码。",
+  "actors": [
+    "有权品牌管理员",
+    "智能培育系统",
+    "门店查询提供方"
+  ],
+  "trigger": "新建、重关联或导入赛马门店",
+  "preconditions": [
+    "核对当前权限与归属。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权品牌管理员",
+      "action": "品牌管理员选择已启用的本品牌门店取数接口。",
+      "rule_ids": [
+        "BR-234"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "门店查询提供方",
+      "action": "门店查询提供方返回门店编码与可用身份数据；正式字段合同待核。",
+      "rule_ids": [
+        "BR-234"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "系统核验有效查询证据、稳定文本编码与引用，保存受权关联。",
+      "rule_ids": [
+        "BR-234"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "查询失败、跨品牌、身份缺失或有引用删除",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原配置，不按名称猜测，不生成虚拟编码。"
+      ],
+      "rule_ids": [
+        "BR-234"
+      ]
+    }
+  ],
+  "postconditions": [
+    "赛马基础身份可追溯到本品牌门店查询接口及稳定编码。"
+  ],
+  "acceptance_points": [
+    "AC-517 从本品牌启用的门店查询接口选择真实候选，文本编码保留前导零；不按门店名称推断，地址缺失不补造，旧编码和有效配置不被重建。",
+    "AC-518 新增/重关联及导入复核同次有效查询，保存来源和门店快照；已用来源受引用保护。原型适配器不是生产接口证据。"
+  ],
+  "acceptance_ids": [
+    "AC-517",
+    "AC-518"
+  ],
+  "source_story_ids": [
+    "US-131"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-203",
+    "inputs/raw/r11-20261125-change-inventory.md"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权品牌管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-03",
+        "name": "门店查询提供方",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "新建、重关联或导入赛马门店"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "品牌管理员选择已启用的本品牌门店取数接口。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-03",
+        "type": "decision",
+        "order": 3,
+        "label": "门店查询提供方返回门店编码与可用身份数据；正式字段合同待核。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "系统核验有效查询证据、稳定文本编码与引用，保存受权关联。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "赛马基础身份可追溯到本品牌门店查询接口及稳定编码。"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "保留原配置，不按名称猜测，不生成虚拟编码。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "条件满足，继续"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "查询失败、跨品牌、身份缺失或有引用删除"
+      }
+    ]
+  }
+}

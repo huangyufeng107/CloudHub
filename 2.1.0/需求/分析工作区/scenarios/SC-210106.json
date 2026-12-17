@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210106",
+  "name": "按评分选择本次预测承接目标",
+  "summary": "核对评分有效性、目标资源和容量，新增或迭代实际承接决策。",
+  "actors": [
+    "培育平台",
+    "外呼供应商"
+  ],
+  "trigger": "本次线索命中已确认评分承接规则",
+  "preconditions": [
+    "已有经确认承接规则，评分与本次线索身份匹配。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "培育平台",
+      "action": "锁定本次评分来源、版本及租户可用目标",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "选定评分目标，拨号前复核承接资格与容量",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼供应商",
+      "action": "按已核实路由受理，实际接听另据通话事件记录",
+      "rule_ids": [
+        "BR-210103",
+        "BR-210104"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210106-1",
+      "condition": "目标已选、未拨号且本组暂时无人可接",
+      "steps": [
+        "保留原任务等待拨号；组内有可用坐席后按现有规则拨打"
+      ]
+    },
+    {
+      "id": "ALT-210106-2",
+      "condition": "受理或原结果未知",
+      "steps": [
+        "保留待核状态，等待核对且不重建原轮安排"
+      ]
+    }
+  ],
+  "postconditions": [
+    "取得可追溯目标、等待或待核结果，选择不等于实际接听。"
+  ],
+  "acceptance_points": [
+    "使用本次有据评分、其来源和规则版本作出分配，结果可回查命中条件、实际目标及所用评分；不得在分配后用另一份更新评分静默改写原决策依据。",
+    "先核对目标的租户、资格、排班和作业方式，再按评分规则选择目标。分别记录已选目标、供应商受理与实际承接；拨号前沿现有规则检查承接容量。",
+    "按选定的分任务或精确路由方案验收目标结果；本期只选择分任务时不宣称逐客精确选席，选择精确路由时不能用多任务名单分派代替精确承接结果。",
+    "已分配、有据确认目标组暂时无人可接且尚未拨号时，线索留在原任务等待拨号。原组可用后按现有规则拨打，保持原分配及唯一拨打安排。首次缺评分走其他普通策略，均明确未命中时走一级兜底。其他关键事实缺失或受理未知时沿原规则待核。"
+  ],
+  "source_story_ids": [
+    "US-210106"
+  ],
+  "source_acceptance_ids": [
+    "AC-210121",
+    "AC-210122",
+    "AC-210123",
+    "AC-210124"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108",
+    "inputs/source-index.json#SRC-210111"
+  ],
+  "issue_ids": [
+    "ISSUE-210105",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      },
+      {
+        "id": "cti",
+        "name": "外呼供应商",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "app",
+        "type": "start",
+        "order": 1,
+        "label": "本次线索命中已确认评分承接规则"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "app",
+        "type": "action",
+        "order": 2,
+        "label": "锁定本次评分来源、版本及租户可用目标",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "选定评分目标，拨号前复核承接资格与容量",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "目标和当前承接资格均可用？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "cti",
+        "type": "action",
+        "order": 5,
+        "label": "按已核实路由受理，实际接听另据通话事件记录",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "cti",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "保留原任务等待拨号；组内有可用坐席后按现有规则拨打"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "保留待核状态，等待核对且不重建原轮安排"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "目标已选、未拨号且本组暂时无人可接",
+        "type": "alternate",
+        "path_id": "ALT-210106-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "受理或原结果未知",
+        "type": "alternate",
+        "path_id": "ALT-210106-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21016",
+  "scenario_id": "SC-21016",
+  "name": "控制同手机号多条留资的触达时序",
+  "participants": [
+    {
+      "id": "business",
+      "name": "原业务触达责任",
+      "kind": "system"
+    },
+    {
+      "id": "identity",
+      "name": "可信身份与范围责任",
+      "kind": "system"
+    },
+    {
+      "id": "guard",
+      "name": "同号触达核对责任",
+      "kind": "system"
+    },
+    {
+      "id": "telephony",
+      "name": "原电话操作衔接责任",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "原处理结果核对责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "business",
+      "to": "identity",
+      "message": "按可信调用者和本次对象核对当前租户及适用的本人或授权范围。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "path_id": "PATH-21016-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "identity",
+      "to": "business",
+      "message": "返回可确认的租户及授权上下文，用于原业务资格判断。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "path_id": "PATH-21016-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "business",
+      "to": "guard",
+      "message": "携原触达意图、准确 clueiD 和拟触达号码，进入同号守卫核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "path_id": "PATH-21016-MAIN",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 4,
+      "from": "guard",
+      "to": "guard",
+      "message": "核对同一租户内该号码跨业务的已有有效安排，保留其他同号留资的独立身份。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "path_id": "PATH-21016-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "guard",
+      "to": "business",
+      "message": "交回同号核对结论，原业务触达资格仍单独校验。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "path_id": "PATH-21016-MAIN",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 6,
+      "from": "business",
+      "to": "telephony",
+      "message": "按原触达操作意图及准确上下文衔接原电话安排，在成为有效安排前复核最新占用及原资格。",
+      "type": "request",
+      "api_id": "API-21020",
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "path_id": "PATH-21016-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "telephony",
+      "to": "business",
+      "message": "复核通过后仅按同次原操作结果记录安排。请求受理和实际拨出、坐席实际接听分别认定。",
+      "type": "response",
+      "api_id": "API-21020",
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "path_id": "PATH-21016-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "guard",
+      "to": "guard",
+      "message": "保留原触达意图及待核原因，等待准确上下文。维持已有安排，暂停形成另一项有效安排。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "当前租户、准确 clueiD 或拟触达号码无法确认。",
+      "path_id": "PATH-21016-CONTEXT"
+    },
+    {
+      "step": 9,
+      "from": "guard",
+      "to": "guard",
+      "message": "保留原有效占用、本次意图及准确 clueiD，本次等待。未取得可信释放事实时继续保持占用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已知同租户同号存在有效安排，包括已受理、排队、通话、重拨或结果待核的原安排。",
+      "path_id": "PATH-21016-OCCUPIED"
+    },
+    {
+      "step": 10,
+      "from": "guard",
+      "to": "business",
+      "message": "将等待结果交回原触达责任，本次不形成第二项有效安排。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已知同租户同号存在有效安排，包括已受理、排队、通话、重拨或结果待核的原安排。",
+      "path_id": "PATH-21016-OCCUPIED",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 11,
+      "from": "guard",
+      "to": "guard",
+      "message": "按原意图的准确租户、clueiD 和号码重新核对当前占用。有新占用继续等待，依据未知保留待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "取得原安排可信释放事实，等待的原触达意图仍有效。",
+      "path_id": "PATH-21016-RECHECK"
+    },
+    {
+      "step": 12,
+      "from": "guard",
+      "to": "business",
+      "message": "当前无其他占用时交回原资格复核；只有原资格与形成安排前最新同号核对均通过，才沿主路径的原电话衔接点继续。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "可信释放后复核得出当前无其他同号有效安排，原触达意图仍有效。",
+      "path_id": "PATH-21016-RECHECK",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 13,
+      "from": "guard",
+      "to": "guard",
+      "message": "保留已证占用及原意图上下文，当前未证释放时不形成第二项有效安排。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "同号占用、原触达意图状态或形成安排所需的其他依据未知。",
+      "path_id": "PATH-21016-UNKNOWN"
+    },
+    {
+      "step": 14,
+      "from": "business",
+      "to": "result",
+      "message": "当未知来自已有原操作且具备权限与完整依据时，核对同次原结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "未知涉及已有原操作，当前具有结果核对权限且持完整原操作依据。",
+      "path_id": "PATH-21016-UNKNOWN"
+    },
+    {
+      "step": 15,
+      "from": "result",
+      "to": "business",
+      "message": "保留可证的原处理事实，缺证保持待核。核对不会重发原触达，也不会据未知释放占用。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "未知涉及已有原操作，当前具有结果核对权限且持完整原操作依据。",
+      "path_id": "PATH-21016-UNKNOWN"
+    },
+    {
+      "step": 16,
+      "from": "business",
+      "to": "business",
+      "message": "按原规则停止本次触达，保留准确留资身份及原事实。同号无占用不会赋予电话或其他原业务资格。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原意图已明确失效，或原业务、电话、联系或资源资格明确不允许。",
+      "path_id": "PATH-21016-QUALIFICATION"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21016-MAIN",
+      "name": "确认无其他占用且原资格有效，交回原触达",
+      "kind": "main",
+      "condition": "租户、准确留资及拟触达号码可信；无其他同号有效安排，原业务资格有效，形成安排前复核通过。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21016-CONTEXT",
+      "name": "租户、准确留资或号码待核",
+      "kind": "alternative",
+      "condition": "当前租户、准确 clueiD 或拟触达号码无法确认。",
+      "message_steps": [
+        8
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21016-CONTEXT"
+      ]
+    },
+    {
+      "id": "PATH-21016-OCCUPIED",
+      "name": "同号已有有效安排，本次等待",
+      "kind": "alternative",
+      "condition": "已知同租户同号存在有效安排，包括已受理、排队、通话、重拨或结果待核的原安排。",
+      "message_steps": [
+        9,
+        10
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21016-OCCUPIED"
+      ]
+    },
+    {
+      "id": "PATH-21016-RECHECK",
+      "name": "明确释放后复核原意图",
+      "kind": "alternative",
+      "condition": "取得原安排可信释放事实，等待的原触达意图仍有效。",
+      "message_steps": [
+        11,
+        12
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21016-RECHECK"
+      ]
+    },
+    {
+      "id": "PATH-21016-UNKNOWN",
+      "name": "占用或原意图结果未知",
+      "kind": "alternative",
+      "condition": "同号占用、原触达意图状态或形成安排所需的其他依据未知。",
+      "message_steps": [
+        13,
+        14,
+        15
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21016-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21016-QUALIFICATION",
+      "name": "原意图或原触达资格不成立",
+      "kind": "alternative",
+      "condition": "原意图已明确失效，或原业务、电话、联系或资源资格明确不允许。",
+      "message_steps": [
+        16
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21016-QUALIFICATION"
+      ]
+    }
+  ],
+  "notes": [
+    "同一租户内按同一目标号码跨业务保护，只允许一项有效安排；每条留资保留独立 clueiD。",
+    "已受理、排队、通话、重拨或结果待核均维持原占用。确认释放后仅在原意图仍有效时复核当前占用及原资格。",
+    "API-21020是待开发的原电话操作衔接合同，准入判断须在进入有效安排前复核，防止并发下形成第二项有效安排。具体一致性实现待工程设计。",
+    "本时序交回原触达责任，不新增频次、间隔、等待顺序、跨租户规则或排队引擎。API-21021所约束的实际拨出、实际接听事实在原电话及计量流程继续核验。",
+    "已有电话安排结果未知时，只核对原操作并保留已证占用。通过守卫或电话受理不能作为实际拨出或坐席实际接听证据。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21016.json",
+    "memory/business-rules.json",
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21024",
+    "inputs/source-index.json#SRC-21025",
+    "interfaces/interface-index.json#API-21001",
+    "interfaces/interface-index.json#API-21010",
+    "interfaces/interface-index.json#API-21020",
+    "interfaces/interface-index.json#API-21021"
+  ],
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "D02-TPL-S4-01至05保持原待确认状态；以下分支只在其条件有据成立时适用。"
+  },
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21019"
+  ],
+  "source_acceptance_ids": [
+    "AC-21058",
+    "AC-21059"
+  ],
+  "interface_basis_fingerprint": "9d763e6454d72b0624c68b0f927a6f5bac98da542574adc3fdb22f3820da8bf8",
+  "source_scenario_sha256": "6ff45e759d90d4961b954c9da2c1209cabcbc5e4ea76f610d476f4cdc17ad798",
+  "related_sequence_ids": []
+}

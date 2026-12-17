@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-024",
+  "name": "记录培育任务的结束原因",
+  "summary": "记录叶子完成、明确结束、下发确认成功或转冷成功的实际结案原因。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "完成没有后续组的叶子策略或命中其他结束条件",
+  "preconditions": [
+    "任务和相关触发轮次、实际办理结果可追溯。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "读取已结束轮次及实际路径，核对叶子完成、明确结束、下发确认或转冷办理的结案依据。",
+      "rule_ids": [
+        "BR-035",
+        "BR-098",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按原任务记录结束原因、实际策略和轮次，停止后续培育。旧版本按其绑定规则收口。",
+      "rule_ids": [
+        "BR-035",
+        "BR-092",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保留本任务办理及可核对的下发结果或转冷接续关系。",
+      "rule_ids": [
+        "BR-035",
+        "BR-093",
+        "BR-095"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "本轮命中下发但尚未完成有效确认",
+      "actor": "智能培育系统",
+      "steps": [
+        "保持待下发及原轮次，停止新轮。"
+      ],
+      "rule_ids": [
+        "BR-095"
+      ]
+    }
+  ],
+  "postconditions": [
+    "结束记录可追溯原任务、轮次、实际策略及有效下发结果或转冷接续关系。"
+  ],
+  "acceptance_points": [
+    "AC-110 树形模板在叶子策略完成且无下一层时结束，或按明确结束去向结束，保留结束轮和原因。旧版任务沿绑定版本。命中下发时进入待下发并停止开启新轮次，负责坐席确认成功后结束。"
+  ],
+  "acceptance_ids": [
+    "AC-110"
+  ],
+  "source_story_ids": [
+    "US-034"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-106"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "完成没有后续组的叶子策略或命中其他结束条件"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "读取已结束轮次及实际路径，核对叶子完成、明确结束、下发确认或转冷办理的结案依据。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "保持待下发及原轮次，停止新轮。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "按原任务记录结束原因、实际策略和轮次，停止后续培育。旧版本按其绑定规则收口。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "保留本任务办理及可核对的下发结果或转冷接续关系。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "已有确认的结束依据"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "本轮命中下发但尚未完成有效确认",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

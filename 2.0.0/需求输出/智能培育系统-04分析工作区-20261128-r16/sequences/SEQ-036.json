@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-036",
+  "scenario_id": "SC-036",
+  "name": "通话接通后在培育任务办理智能填单时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "办理当前培育任务的坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "外部智能体服务（主要为阿里百炼）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "优先核对本轮表单有效接触状态为已接通/正常接通；仅旧无字段表单回退当前电话接通/话后状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "当前通话接通后点击「智能填单」",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "从智能体关联解析当前范围有效的已登记百炼接口引用及版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "使用所选接口应用身份提交本次可用业务材料，锁定原次请求及表单接触状态。",
+      "type": "request",
+      "api_id": "API-013",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回本次填单的候选字段值",
+      "type": "response",
+      "api_id": "API-013",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "返回时复核租户、账号、同次呼叫、原任务原轮和 Agent 绑定。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "仅补回填时仍为空的可填字段，保留 0、已选多选和等待期间手工录入的值。 接触状态由人工选择，不参与智能填单。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "坐席核对表单，按原流程人工办理和提交",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "智能填单不可发起，坐席可继续人工办理",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前表单接触状态未选/非接通/失效，或旧无字段表单电话未接通"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "显示缺省值，坐席可继续人工办理",
+      "type": "response",
+      "api_id": null,
+      "condition": "未配置智能填单关联"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "等待本次调用结果超时后显示缺省值，坐席可继续人工办理",
+      "type": "response",
+      "api_id": null,
+      "condition": "调用超时"
+    },
+    {
+      "step": 12,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "显示缺省值，坐席可继续人工办理",
+      "type": "response",
+      "api_id": null,
+      "condition": "返回结果不可用"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "当前通话未接通",
+      "after_main_step": 1,
+      "message_steps": [
+        9
+      ],
+      "resume_main_step": 8,
+      "resume_condition": "按原有流程办理",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "未配置智能填单关联",
+      "after_main_step": 3,
+      "message_steps": [
+        10
+      ],
+      "resume_main_step": 8,
+      "resume_condition": "按原有流程办理",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "调用超时",
+      "after_main_step": 4,
+      "message_steps": [
+        11
+      ],
+      "resume_main_step": 8,
+      "resume_condition": "按原有流程办理",
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "返回结果不可用",
+      "after_main_step": 6,
+      "message_steps": [
+        12
+      ],
+      "resume_main_step": 8,
+      "resume_condition": "按原有流程办理",
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-227",
+    "AC-288",
+    "AC-459"
+  ],
+  "open_issue_ids": [
+    "ISSUE-010"
+  ],
+  "notes": [
+    "API-013 按本轮 G2 通过的逻辑接口和模拟结果表达，实际应用和调用合同由 ISSUE-010 核验。",
+    "返回后复核用户、租户、原任务、原轮和当次呼叫，保留等待期间新输入及 0／多选。API-013 继续按逻辑接口和模拟结果验收。",
+    "智能填单只补当前可填且仍空字段，并排除接触状态；按钮和提示以当前表单有效接通选项实时联动。旧表单无接触状态字段时才回退电话接通状态，不让旧电话字段阻断已选择的有效表单。"
+  ]
+}

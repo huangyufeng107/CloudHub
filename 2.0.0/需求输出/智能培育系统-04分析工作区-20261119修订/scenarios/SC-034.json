@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-034",
+  "name": "接收超七天企微跟进异常提醒",
+  "summary": "连续超过七天无有效进展时，在工作台收到该轮异常提醒；同一连续超时段提醒一次",
+  "actors": [
+    "智能培育系统",
+    "本轮承接坐席"
+  ],
+  "trigger": "有效推送后企微轮次仍在进行",
+  "preconditions": [
+    "已确认本轮推送成功，能定位当前承接坐席及是否仍在进行。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按首次推送成功或仍在进行时最近一次有效回包的收到时间计算连续未跟进时长。",
+      "rule_ids": [
+        "BR-047"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "超过 7 天仍无新有效结果时标记该轮异常，并向本轮承接坐席提醒。",
+      "rule_ids": [
+        "BR-048"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本轮承接坐席",
+      "action": "在工作台查看属于本轮的跟进异常提醒。",
+      "rule_ids": [
+        "BR-048"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "累计时长未超过 7 天，或本轮尚未推送成功、已经完成",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留实际处理事实，该轮不产生本次超期提醒。"
+      ],
+      "rule_ids": [
+        "BR-047",
+        "BR-048"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 1,
+      "condition": "进行中收到可关联本轮的有效企微结果",
+      "actor": "智能培育系统",
+      "steps": [
+        "登记已跟进，按收到有效结果的时间重算；有效进展并不触发模板下一步。"
+      ],
+      "rule_ids": [
+        "BR-046",
+        "BR-047"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 2,
+      "condition": "重复检查同一连续超时段",
+      "actor": "智能培育系统",
+      "steps": [
+        "沿用已有异常及提醒事实，同一连续超时段只提醒一次。"
+      ],
+      "rule_ids": [
+        "BR-048"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "提醒可追溯到本轮承接坐席及其连续超时段。"
+  ],
+  "acceptance_points": [
+    "AC-137 本轮首次推送成功时开始计时；收到可由两个 ID 关联本轮的有效企微结果即记为已跟进。轮次仍在进行时，以系统收到该有效结果的时间重新起算。",
+    "AC-138 正在进行的轮次在满 7 天及以内不提示；连续超过 7 天无有效结果时，标记本轮跟进异常并在工作台提醒本轮承接坐席。",
+    "AC-139 尚未推送成功时不开始计时。无效或无法归入本轮的回包不重算；同一段连续超时重复检查只提醒一次。",
+    "AC-140 有效进展结果可登记跟进并重算，但不触发下一步；推进仍以有效完成回包为准，已完成的轮次不属于继续提醒范围。"
+  ],
+  "acceptance_ids": [
+    "AC-137",
+    "AC-138",
+    "AC-139",
+    "AC-140"
+  ],
+  "source_story_ids": [
+    "US-042"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-12-企微培育跟进异常提醒",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "有效推送后企微轮次仍在进行"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按首次推送成功或仍在进行时最近一次有效回包的收到时间计算连续未跟进时长。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "保留实际处理事实，该轮不产生本次超期提醒。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "登记已跟进，按收到有效结果的时间重算；有效进展并不触发模板下一步。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "超过 7 天仍无新有效结果时标记该轮异常，并向本轮承接坐席提醒。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 9,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "沿用已有异常及提醒事实，同一连续超时段只提醒一次。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 12,
+        "label": "在工作台查看属于本轮的跟进异常提醒。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 13,
+        "label": "提醒可追溯到本轮承接坐席及其连续超时段。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "累计时长未超过 7 天，或本轮尚未推送成功、已经完成",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "进行中收到可关联本轮的有效企微结果",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "label": "重复检查同一连续超时段",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

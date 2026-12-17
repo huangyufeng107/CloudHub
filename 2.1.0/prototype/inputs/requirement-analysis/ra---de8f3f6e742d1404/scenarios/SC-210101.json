@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210101",
+  "name": "保存按结果分组的重呼配置",
+  "summary": "运营在 AliCTI 后台按呼叫状态配置多组重呼规则。1 天和 3 天按排期目标，允许已排重呼顺延。",
+  "actors": [
+    "有权运营人员",
+    "AliCTI"
+  ],
+  "trigger": "运营在 AliCTI 后台提交本次重呼配置",
+  "preconditions": [
+    "具备本租户重呼规则配置权，原规则仍可读取。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权运营人员",
+      "action": "填写呼叫结果、窗口、上限及间隔",
+      "rule_ids": [
+        "BR-210101"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "AliCTI",
+      "action": "校验租户与候选口径，分辨历史次数语义",
+      "rule_ids": [
+        "BR-210101"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "AliCTI",
+      "action": "保存并回读确认配置",
+      "rule_ids": [
+        "BR-210101"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210101-1",
+      "condition": "字段或口径未满足",
+      "steps": [
+        "定位必填或冲突项，保留草稿"
+      ]
+    },
+    {
+      "id": "ALT-210101-2",
+      "condition": "保存失败或回执未知",
+      "steps": [
+        "区分失败与待核，保留原确认配置和本次输入"
+      ]
+    }
+  ],
+  "postconditions": [
+    "本次配置可核对或得到明确未保存原因。"
+  ],
+  "acceptance_points": [
+    "策略 A 的 3 天、日限 2、总限 5、间隔 180 分钟和策略 B 的 1 天、日限 2、总限 2、间隔 2 分钟作为验收样例。1 天和 3 天按排期目标，允许已排重呼顺延。总限含首呼，适用失败码待联调。",
+    "有权限的运营在 AliCTI 后台保存多组规则后，可回读同一任务的条件、次数和间隔。在自建系统保存任务名称等其他设置后，再到 AliCTI 核对各组规则仍完整。",
+    "原2.0.0重呼开关、统一或逐次间隔、从首次或上次呼叫起算及历史次数不含首次的记录保持可读；新增配置能区分旧口径与本次口径，不重写历史含义。",
+    "保存结果未知或明确失败时分别展示待核或失败，保留用户输入和此前已确认的配置；不以当前页面显示新值当作保存成功。"
+  ],
+  "source_story_ids": [
+    "US-210101"
+  ],
+  "source_acceptance_ids": [
+    "AC-210101",
+    "AC-210102",
+    "AC-210103",
+    "AC-210104"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210106",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108"
+  ],
+  "issue_ids": [
+    "ISSUE-210101",
+    "ISSUE-210102",
+    "ISSUE-210107",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "admin",
+        "name": "有权运营人员",
+        "kind": "actor"
+      },
+      {
+        "id": "app",
+        "name": "AliCTI",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "admin",
+        "type": "start",
+        "order": 1,
+        "label": "运营在 AliCTI 后台提交本次重呼配置"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 2,
+        "label": "填写呼叫结果、窗口、上限及间隔",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "校验租户与候选口径，分辨历史次数语义",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "配置完整且保存已确认？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "app",
+        "type": "action",
+        "order": 5,
+        "label": "保存并回读确认配置",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "app",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "定位必填或冲突项，保留草稿"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "区分失败与待核，保留原确认配置和本次输入"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "字段或口径未满足",
+        "type": "alternate",
+        "path_id": "ALT-210101-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "保存失败或回执未知",
+        "type": "alternate",
+        "path_id": "ALT-210101-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  }
+}

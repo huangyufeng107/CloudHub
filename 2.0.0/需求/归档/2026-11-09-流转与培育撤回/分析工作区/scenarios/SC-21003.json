@@ -1,0 +1,821 @@
+{
+  "id": "SC-21003",
+  "name": "安排或调整坐席日期班次",
+  "file": "scenarios/SC-21003.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21006",
+    "US-21001"
+  ],
+  "ui_surface": "required",
+  "change_type": "new",
+  "primary_story_ids": [
+    "US-21006"
+  ],
+  "inherited_story_ids": [
+    "US-21001"
+  ],
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "本租户管理员",
+    "明确授权对象范围内的超级管理员"
+  ],
+  "trigger": "为有权坐席的指定日期安排或调整班次。",
+  "business_goal": "安排或调整坐席日期班次",
+  "expected_result": "准确坐席、月份和日期的班次安排保存并可回读核对。",
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21013",
+    "AC-21014",
+    "AC-21021"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21001",
+    "inputs/source-index.json#SRC-21007",
+    "inputs/source-index.json#SRC-21009",
+    "inputs/source-index.json#SRC-21011",
+    "inputs/source-index.json#SRC-21006",
+    "inputs/source-index.json#SRC-21008",
+    "inputs/source-index.json#SRC-21018",
+    "inputs/source-index.json#SRC-21019"
+  ],
+  "preconditions": [
+    "读取和结果核对须具有当前目标对象读取资格；新写入另核本租户管理员或超级管理员明确授权范围，不要求管理员本人电话坐席。",
+    "班次固定为早、中、晚和休息；历史日期只读仅禁止新写入，不阻断当前有读取权人员核对原已成功或待核请求。"
+  ],
+  "key_variants": [
+    "运营只读本人，不修改自己或他人日期班次；历史日期对所有角色均只读。",
+    "明确未配置日期允许安排固定班次；新建及现有坐席均不自动填充整月默认班次。",
+    "保存后的安排用于对应日期后续新任务分派；不改变账号、成员启停及电话在线/置闲/置忙，不追溯撤销已受理任务。",
+    "明确失败保草稿及原值；未知保同次请求待核，重复成功不再次改班次。",
+    "有当前读取对象权限时先核对同次请求；历史日期只读只拒绝尚未处理的新写入，原已成功/待核请求跨日继续按真实结果核对。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "固定班次的坐席日期安排",
+      "change_type": "new"
+    }
+  ],
+  "business_operations": [
+    {
+      "business_object": "坐席日期班次",
+      "action": "安排或调整班次",
+      "result": "日期安排保存可核对"
+    }
+  ],
+  "boundaries": [
+    "不增加自定义班次新增、改名、停用或时段维护；不新增排班导入导出。",
+    "排班影响新任务分派；账号和电话状态独立，不引入独立在岗字段或自动电话状态联动。"
+  ],
+  "issue_ids": [
+    "ISSUE-21002",
+    "ISSUE-21005",
+    "ISSUE-21007"
+  ],
+  "ui_bearing": "固定班次选择与保存反馈；具体交互不在S2冻结。",
+  "flow_analysis_status": "structured_business_flow",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "D联络云业务系统",
+      "action": "解析当前角色、租户、目标坐席和同次请求，先核验当前读取对象范围。",
+      "system_response": "租户管理员限本租户，超管限明确授权对象；读取权与新写入维护权分别核验，不要求本人电话席。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002",
+        "BR-21018"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本租户管理员",
+      "action": "选择有权目标坐席、月份及待安排日期。",
+      "system_response": "保持准确目标上下文；授权超级管理员按其授权对象完成同一意图。",
+      "rule_ids": [
+        "BR-21002",
+        "BR-21006"
+      ],
+      "actor_variants": [
+        "明确授权对象范围内的超级管理员"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "D联络云业务系统",
+      "action": "读取准确日期安排，并先核对同次请求已成功、待核或明确失败结果；尚未处理的新写入再判断日期。",
+      "system_response": "有当前读取权时，历史日期可核对原请求结果；只有尚未处理的新写入受历史日期只读约束，读取未知不当未配置。",
+      "rule_ids": [
+        "BR-21005",
+        "BR-21006",
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "本租户管理员",
+      "action": "为今天或未来日期选择早、中、晚班或休息并提交。",
+      "system_response": "只变更准确日期，不默认补齐整月；其他有权维护角色使用同一固定枚举。",
+      "rule_ids": [
+        "BR-21005",
+        "BR-21006"
+      ],
+      "actor_variants": [
+        "明确授权对象范围内的超级管理员"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "D联络云业务系统",
+      "action": "提交时先重核当前读取对象资格并核对同次请求；对尚未处理的新写入再重核维护权、日期、班次和原值。",
+      "system_response": "同次明确成功仅核对原结果、待核则继续核对，不因日切改判未保存；新写入才要求当前有维护权且日期仍为今天或未来。",
+      "rule_ids": [
+        "BR-21002",
+        "BR-21005",
+        "BR-21006",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "D联络云业务系统",
+      "action": "保存本次准确坐席日期的固定班次。",
+      "system_response": "成功确认保存结果；明确失败不改原已确认安排，未知不宣称成功。",
+      "rule_ids": [
+        "BR-21005",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "D联络云业务系统",
+      "action": "核对本次明确成功结果并区分当前日期安排；同次成功重放只展示原结果。",
+      "system_response": "新保存安排用于对应日期后续新任务分派；重放不再次写入或生效，原成功结果不冒充随后可能变化的当前安排；账号、电话和已受理任务不自动改变。",
+      "rule_ids": [
+        "BR-21007",
+        "BR-21017",
+        "BR-21018"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21003-SUPER",
+      "path_id": "ALT-21003-SUPER",
+      "condition": "已验证维护者为明确授权对象范围内的超级管理员。",
+      "steps": [
+        "在授权范围定位坐席日期并选择固定班次。",
+        "与租户管理员执行相同日期和提交校验，不因超管身份改写历史日期。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21006"
+      ]
+    },
+    {
+      "id": "ALT-21003-DENY",
+      "path_id": "ALT-21003-DENY",
+      "condition": "当前无目标对象读取权，或尚未处理的新写入没有当前维护权；目标不存在、已删除或超出有权范围同样拒绝。",
+      "steps": [
+        "没有当前读取权时不泄露原请求结果。",
+        "尚未处理的新写入才检查维护权；不能用已成功请求重放再次写入，也不因先前打开页面获得额外权利。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21003-HISTORY",
+      "path_id": "ALT-21003-HISTORY",
+      "condition": "尚未处理的新写入所选日期属于历史，或编辑后提交新写入时已经跨日成为历史。",
+      "steps": [
+        "历史日期只读，本次新写入不保存。",
+        "原同次请求若已成功或仍待核，先按其真实结果处理，不因日切误报原请求未保存。"
+      ],
+      "rule_ids": [
+        "BR-21006",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21003-MISSING",
+      "path_id": "ALT-21003-MISSING",
+      "condition": "读取已明确确认所选日期尚未配置。",
+      "steps": [
+        "明确展示未配置，不能显示为休息或早班。",
+        "今天或未来日期可由有权人选择固定班次，历史日期仍只读。"
+      ],
+      "rule_ids": [
+        "BR-21005",
+        "BR-21006",
+        "BR-21008"
+      ]
+    },
+    {
+      "id": "ALT-21003-INVALID",
+      "path_id": "ALT-21003-INVALID",
+      "condition": "提交值不属于固定三班或休息。",
+      "steps": [
+        "拒绝非法班次。",
+        "保留草稿，不自动转换为某个合法班次或创建新班次。"
+      ],
+      "rule_ids": [
+        "BR-21005",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21003-CONFLICT",
+      "path_id": "ALT-21003-CONFLICT",
+      "condition": "提交依据的原日期安排已被其他有效变更替换。",
+      "steps": [
+        "显示原值已变化，保留草稿供核对。",
+        "不把未展示的最新值静默拼入本次保存，也不覆盖原确认安排。"
+      ],
+      "rule_ids": [
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21003-FAIL",
+      "path_id": "ALT-21003-FAIL",
+      "condition": "读取或保存明确失败，或同次请求已有可核对的明确失败结果。",
+      "steps": [
+        "有当前读取权时展示准确失败阶段及原请求结果，保留目标与可继续输入。",
+        "明确失败重放不再次写入，不将失败视作未配置或已保存。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21003-UNKNOWN",
+      "path_id": "ALT-21003-UNKNOWN",
+      "condition": "读取或保存结果未知，或同次请求仍待核，包含跨日后的原请求核对。",
+      "steps": [
+        "有当前读取权时保留准确日期、目标、原值和同次请求继续核对。",
+        "不因日期已成为历史将待核改判为失败或未保存，不通过换请求身份重复改班。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21003-REPLAY",
+      "path_id": "ALT-21003-REPLAY",
+      "condition": "当前有目标对象读取权，且同次请求已有明确成功结果；不论该日期现在是否属于历史。",
+      "steps": [
+        "先核对并展示该次原成功结果，与当前安排分别表达。",
+        "不再执行新写入或重复生效；不能因日切或当前维护资格变化把原已成功误报为未保存。"
+      ],
+      "rule_ids": [
+        "BR-21017"
+      ]
+    }
+  ],
+  "postconditions": [
+    "新写入成功时只有目标坐席准确日期的班次变更并可核对；历史日期不被新写入修改。同次成功重放仅核对原结果，不产生新变更。",
+    "新安排仅参与对应日期后续新任务分派，账号/成员启停、电话状态及已受理后台任务不被自动变更。",
+    "明确未配置与休息分开；无权、非法值、原值冲突或明确失败不改变原确认安排。",
+    "结果未知保留待核，同次成功重放不重复改班，不新增自定义班次或在岗字段。",
+    "当前有读取权时，原已成功请求跨日核对仍展示原成功，不再次保存；原待核请求不因日切自动变成失败或未保存。"
+  ],
+  "acceptance_points": [
+    "AC-21001: 使用2.0已有稳定账号身份及有权租户成员关系，不另建DCC登录身份。",
+    "AC-21002: 现有五种生产角色及公共成员角色与模块授权分别表达；坐席不成为第六种生产角色。",
+    "AC-21003: 同品牌不能自动取得其他租户的数据或操作权限。",
+    "AC-21013: 排班修改定位到准确坐席、月份、日期和班次；适用全体云呼叫坐席。",
+    "AC-21014: 在岗状态与电话状态联动尚未确认，不把参考原型的演示结果当作正式规则。",
+    "AC-21021: 本轮不提供自定义班次维护；运营只查看本人，不能修改自己或他人的排班。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "actor1",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "actor2",
+        "name": "明确授权对象范围内的超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "D联络云业务系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "system",
+        "type": "start",
+        "order": 1,
+        "label": "发起日期维护或核对同次排班请求"
+      },
+      {
+        "id": "SCOPE",
+        "lane_id": "system",
+        "type": "action",
+        "order": 2,
+        "label": "解析当前读取对象范围及同次请求",
+        "step_ref": 1
+      },
+      {
+        "id": "AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 3,
+        "label": "当前目标有读取资格且存在？"
+      },
+      {
+        "id": "ROLE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 4,
+        "label": "当前已验证维护角色"
+      },
+      {
+        "id": "TARGET-ADMIN",
+        "lane_id": "actor1",
+        "type": "action",
+        "order": 5,
+        "label": "选择本租户目标坐席及日期",
+        "step_ref": 2
+      },
+      {
+        "id": "TARGET-SUPER",
+        "lane_id": "actor2",
+        "type": "action",
+        "order": 5,
+        "label": "选择授权对象坐席及日期",
+        "step_ref": 2
+      },
+      {
+        "id": "READ",
+        "lane_id": "system",
+        "type": "action",
+        "order": 6,
+        "label": "读取准确日期安排或明确未配置",
+        "step_ref": 3
+      },
+      {
+        "id": "READ-RESULT",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 7,
+        "label": "日期安排读取结果"
+      },
+      {
+        "id": "DATE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 9,
+        "label": "所选日期是否为今天或未来？"
+      },
+      {
+        "id": "EDIT-ROLE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 11,
+        "label": "当前已验证维护角色"
+      },
+      {
+        "id": "EDIT-ADMIN",
+        "lane_id": "actor1",
+        "type": "action",
+        "order": 12,
+        "label": "选择固定班次/休息并提交",
+        "step_ref": 4
+      },
+      {
+        "id": "EDIT-SUPER",
+        "lane_id": "actor2",
+        "type": "action",
+        "order": 12,
+        "label": "为授权日期选择固定班次并提交",
+        "step_ref": 4
+      },
+      {
+        "id": "RECHECK",
+        "lane_id": "system",
+        "type": "action",
+        "order": 13,
+        "label": "先核当前读取权及同次请求，再核新写入",
+        "step_ref": 5
+      },
+      {
+        "id": "SUBMIT-AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 14,
+        "label": "提交时当前读取对象资格仍有效？"
+      },
+      {
+        "id": "REQUEST",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 15,
+        "label": "同次请求是否已有明确结果或仍待核？"
+      },
+      {
+        "id": "SHIFT",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 17,
+        "label": "班次是否属于固定枚举？"
+      },
+      {
+        "id": "REVISION",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 18,
+        "label": "本次读取原值仍一致？"
+      },
+      {
+        "id": "SAVE",
+        "lane_id": "system",
+        "type": "action",
+        "order": 19,
+        "label": "保存准确坐席日期班次",
+        "step_ref": 6
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 20,
+        "label": "本次保存结果"
+      },
+      {
+        "id": "EFFECT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 21,
+        "label": "核对该次原成功结果；不重复写入/生效",
+        "step_ref": 7
+      },
+      {
+        "id": "SUCCESS",
+        "lane_id": "system",
+        "type": "end",
+        "order": 22,
+        "label": "本次日期安排可核对"
+      },
+      {
+        "id": "HISTORY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 25,
+        "label": "尚未处理的新写入日期已历史：只读不保存"
+      },
+      {
+        "id": "INVALID",
+        "lane_id": "system",
+        "type": "action",
+        "order": 26,
+        "label": "非法班次：保草稿，不转换或新建班次"
+      },
+      {
+        "id": "CONFLICT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 27,
+        "label": "原安排已变化：保草稿并重新核对"
+      },
+      {
+        "id": "FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 28,
+        "label": "明确失败：保原确认安排及可继续输入"
+      },
+      {
+        "id": "DENY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 29,
+        "label": "无读取权或新写入无维护权：拒绝"
+      },
+      {
+        "id": "UNKNOWN",
+        "lane_id": "system",
+        "type": "action",
+        "order": 30,
+        "label": "未知：保目标原值和同次请求，不重复保存"
+      },
+      {
+        "id": "STOPPED",
+        "lane_id": "system",
+        "type": "end",
+        "order": 31,
+        "label": "本次未改原确认班次"
+      },
+      {
+        "id": "WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 32,
+        "label": "原请求仍待核，不因日切改判失败"
+      },
+      {
+        "id": "READ-REQUEST",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 8,
+        "label": "当前可读取的同次请求已有结果？",
+        "step_ref": 3
+      },
+      {
+        "id": "EDIT-AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 10,
+        "label": "尚未处理的新写入具有当前维护权？"
+      },
+      {
+        "id": "WRITE-AUTH-DATE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 16,
+        "label": "尚未处理的新写入有维护权且日期可改？"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "SCOPE"
+      },
+      {
+        "from": "SCOPE",
+        "to": "AUTH"
+      },
+      {
+        "from": "AUTH",
+        "to": "ROLE",
+        "label": "具当前读取权且目标有效"
+      },
+      {
+        "from": "AUTH",
+        "to": "DENY",
+        "label": "无当前读取权或目标失效",
+        "path_id": "ALT-21003-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "ROLE",
+        "to": "TARGET-ADMIN",
+        "label": "已验证为本租户管理员"
+      },
+      {
+        "from": "ROLE",
+        "to": "TARGET-SUPER",
+        "label": "已验证为授权超级管理员",
+        "path_id": "ALT-21003-SUPER"
+      },
+      {
+        "from": "TARGET-ADMIN",
+        "to": "READ"
+      },
+      {
+        "from": "TARGET-SUPER",
+        "to": "READ"
+      },
+      {
+        "from": "READ",
+        "to": "READ-RESULT"
+      },
+      {
+        "from": "READ-RESULT",
+        "to": "READ-REQUEST",
+        "label": "已确认配置班次"
+      },
+      {
+        "from": "READ-RESULT",
+        "to": "READ-REQUEST",
+        "label": "已确认日期未配置",
+        "path_id": "ALT-21003-MISSING"
+      },
+      {
+        "from": "READ-RESULT",
+        "to": "FAIL",
+        "label": "明确读取失败",
+        "path_id": "ALT-21003-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "READ-RESULT",
+        "to": "UNKNOWN",
+        "label": "读取结果未知",
+        "path_id": "ALT-21003-UNKNOWN"
+      },
+      {
+        "from": "DATE",
+        "to": "EDIT-AUTH",
+        "label": "日期为今天或未来"
+      },
+      {
+        "from": "DATE",
+        "to": "HISTORY",
+        "label": "日期为历史",
+        "path_id": "ALT-21003-HISTORY"
+      },
+      {
+        "from": "EDIT-ROLE",
+        "to": "EDIT-ADMIN",
+        "label": "当前为本租户管理员"
+      },
+      {
+        "from": "EDIT-ROLE",
+        "to": "EDIT-SUPER",
+        "label": "当前为授权超级管理员",
+        "path_id": "ALT-21003-SUPER"
+      },
+      {
+        "from": "EDIT-ADMIN",
+        "to": "RECHECK"
+      },
+      {
+        "from": "EDIT-SUPER",
+        "to": "RECHECK"
+      },
+      {
+        "from": "RECHECK",
+        "to": "SUBMIT-AUTH"
+      },
+      {
+        "from": "SUBMIT-AUTH",
+        "to": "REQUEST",
+        "label": "当前读取对象资格仍有效"
+      },
+      {
+        "from": "SUBMIT-AUTH",
+        "to": "DENY",
+        "label": "当前读取资格已失效或目标不再合法",
+        "path_id": "ALT-21003-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "REQUEST",
+        "to": "WRITE-AUTH-DATE",
+        "label": "同次请求尚未处理"
+      },
+      {
+        "from": "REQUEST",
+        "to": "EFFECT",
+        "label": "同次请求已明确成功",
+        "path_id": "ALT-21003-REPLAY"
+      },
+      {
+        "from": "REQUEST",
+        "to": "UNKNOWN",
+        "label": "同次请求仍待核",
+        "path_id": "ALT-21003-UNKNOWN"
+      },
+      {
+        "from": "SHIFT",
+        "to": "REVISION",
+        "label": "固定三班或休息"
+      },
+      {
+        "from": "SHIFT",
+        "to": "INVALID",
+        "label": "不属于固定枚举",
+        "path_id": "ALT-21003-INVALID",
+        "type": "failure"
+      },
+      {
+        "from": "REVISION",
+        "to": "SAVE",
+        "label": "原值仍一致"
+      },
+      {
+        "from": "REVISION",
+        "to": "CONFLICT",
+        "label": "原安排已变化",
+        "path_id": "ALT-21003-CONFLICT",
+        "type": "failure"
+      },
+      {
+        "from": "SAVE",
+        "to": "RESULT"
+      },
+      {
+        "from": "RESULT",
+        "to": "EFFECT",
+        "label": "明确成功"
+      },
+      {
+        "from": "RESULT",
+        "to": "FAIL",
+        "label": "明确失败",
+        "path_id": "ALT-21003-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "RESULT",
+        "to": "UNKNOWN",
+        "label": "结果未知",
+        "path_id": "ALT-21003-UNKNOWN"
+      },
+      {
+        "from": "EFFECT",
+        "to": "SUCCESS"
+      },
+      {
+        "from": "HISTORY",
+        "to": "STOPPED"
+      },
+      {
+        "from": "INVALID",
+        "to": "STOPPED"
+      },
+      {
+        "from": "CONFLICT",
+        "to": "STOPPED"
+      },
+      {
+        "from": "FAIL",
+        "to": "STOPPED"
+      },
+      {
+        "from": "DENY",
+        "to": "STOPPED"
+      },
+      {
+        "from": "UNKNOWN",
+        "to": "WAIT"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "DATE",
+        "label": "尚未处理的新写入"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "EFFECT",
+        "label": "同次请求已明确成功",
+        "path_id": "ALT-21003-REPLAY"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "UNKNOWN",
+        "label": "同次请求仍待核",
+        "path_id": "ALT-21003-UNKNOWN"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "FAIL",
+        "label": "同次请求已明确失败",
+        "path_id": "ALT-21003-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "EDIT-AUTH",
+        "to": "EDIT-ROLE",
+        "label": "具当前维护权"
+      },
+      {
+        "from": "EDIT-AUTH",
+        "to": "DENY",
+        "label": "无当前维护权",
+        "path_id": "ALT-21003-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "REQUEST",
+        "to": "FAIL",
+        "label": "同次请求已明确失败",
+        "path_id": "ALT-21003-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "WRITE-AUTH-DATE",
+        "to": "SHIFT",
+        "label": "具当前维护权且日期为今天或未来"
+      },
+      {
+        "from": "WRITE-AUTH-DATE",
+        "to": "DENY",
+        "label": "无当前维护权",
+        "path_id": "ALT-21003-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "WRITE-AUTH-DATE",
+        "to": "HISTORY",
+        "label": "具维护权但日期已成为历史",
+        "path_id": "ALT-21003-HISTORY"
+      }
+    ]
+  }
+}

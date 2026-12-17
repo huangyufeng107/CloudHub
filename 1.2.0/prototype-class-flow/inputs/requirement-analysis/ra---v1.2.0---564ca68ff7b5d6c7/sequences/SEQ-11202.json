@@ -1,0 +1,324 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11202",
+  "scenario_id": "SC-11202",
+  "name": "超管关联品牌与总部门店租户时序",
+  "participants": [
+    {
+      "id": "super_admin",
+      "name": "平台超级管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "console",
+      "name": "品牌关联交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "association_service",
+      "name": "平台品牌关联责任",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "平台品牌租户关联存储责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "super_admin",
+      "to": "console",
+      "message": "进入本次租户品牌关联维护。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次需关联的本平台品牌档案及租户具备可核对上下文；品牌档案由超管在 SC-11201 登记维护，已有历史线索未关联租户允许首次绑定，绑定后品牌和身份锁定，历史不初始化。"
+    },
+    {
+      "step": 2,
+      "from": "console",
+      "to": "association_service",
+      "message": "请求本次本平台品牌档案、租户及已有相关关联情况。",
+      "type": "request",
+      "api_id": null,
+      "condition": "超管进入本次关联维护。"
+    },
+    {
+      "step": 3,
+      "from": "association_service",
+      "to": "association_service",
+      "message": "核对平台超级管理员维护身份及本次关联对象上下文。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已收到本次关联上下文请求。"
+    },
+    {
+      "step": 4,
+      "from": "association_service",
+      "to": "console",
+      "message": "反馈维护身份或对象上下文未通过核对，不展示无权资料。",
+      "type": "response",
+      "api_id": null,
+      "condition": "维护身份不满足或本次关联对象上下文无法核定。"
+    },
+    {
+      "step": 5,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次无法进入关联维护及可定位原因，结束本次操作。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次维护身份或关联对象上下文核对未通过。"
+    },
+    {
+      "step": 6,
+      "from": "association_service",
+      "to": "store",
+      "message": "取得本次本平台品牌档案、租户与当前关联集合，供核对品牌归属及总部或门店身份。",
+      "type": "request",
+      "api_id": null,
+      "condition": "维护身份及本次关联对象上下文可核定。"
+    },
+    {
+      "step": 7,
+      "from": "store",
+      "to": "association_service",
+      "message": "返回本次关联对象及当前关联情况的取得结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已发起本次关联上下文取得。"
+    },
+    {
+      "step": 8,
+      "from": "association_service",
+      "to": "console",
+      "message": "返回本次可核对品牌、租户及已有相关关联情况。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次关联上下文已成功取得。"
+    },
+    {
+      "step": 9,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本平台品牌档案、租户、当前品牌及总部或门店身份供核对；提交时仍复核租户是否已有线索。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已收到本次关联上下文。"
+    },
+    {
+      "step": 10,
+      "from": "association_service",
+      "to": "console",
+      "message": "反馈本次关联上下文未能取得，不将未知关联作为无关联。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次关联上下文获取失败或取得结果无法确认。"
+    },
+    {
+      "step": 11,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次加载未成功，结束本次操作；后续核对实际关联后另次发起。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次关联上下文未能成功取得。"
+    },
+    {
+      "step": 12,
+      "from": "super_admin",
+      "to": "console",
+      "message": "取消本次关联维护，不提交本次关联。",
+      "type": "request",
+      "api_id": null,
+      "condition": "关联上下文已展示，且超管在确认提交前选择取消。"
+    },
+    {
+      "step": 13,
+      "from": "console",
+      "to": "super_admin",
+      "message": "结束本次维护，未提交且不保存本次关联变更。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次关联维护在提交前被取消。"
+    },
+    {
+      "step": 14,
+      "from": "super_admin",
+      "to": "console",
+      "message": "选择本次品牌、租户及总部或门店身份，核对原归属后确认提交；同原品牌和原身份重提不视为变更。",
+      "type": "request",
+      "api_id": null,
+      "condition": "关联上下文已展示，且超管选择确认提交而未取消。"
+    },
+    {
+      "step": 15,
+      "from": "console",
+      "to": "association_service",
+      "message": "提交本次关联意图，进入已有线索租户冻结及关联约束校验。",
+      "type": "request",
+      "api_id": null,
+      "condition": "超管已确认本次关联提交。"
+    },
+    {
+      "step": 16,
+      "from": "association_service",
+      "to": "store",
+      "message": "在提交时取得目标租户是否已有线索、其当前品牌及总部或门店身份与当前关联集合。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已收到本次关联提交，且本次超管维护身份满足要求。"
+    },
+    {
+      "step": 17,
+      "from": "store",
+      "to": "association_service",
+      "message": "返回本次提交校验所需的已有线索情况、原品牌/身份及当前关联集合取得结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已发起本次提交校验所需的已有线索情况、原品牌/身份及当前关联集合取得。"
+    },
+    {
+      "step": 18,
+      "from": "association_service",
+      "to": "association_service",
+      "message": "提交时核对超管身份与单品牌/单总部结构；已有线索且已绑定租户禁止变更品牌或总部/门店身份；未关联存量允许首次绑定并随即锁定品牌和身份。同原品牌及原身份重提不视为变更，仍须满足其他校验。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "超管身份满足，且提交校验所需的已有线索情况、原品牌/身份及关联集合已可靠取得。"
+    },
+    {
+      "step": 19,
+      "from": "association_service",
+      "to": "console",
+      "message": "反馈本次提交校验未通过或无法完成及原因，不保存本次关联；已有历史且已绑定租户改品牌或身份必须拒绝；未关联租户可首次绑定并随即锁定，不自动解绑或迁移。",
+      "type": "response",
+      "api_id": null,
+      "condition": "维护身份不满足，或已有线索/原归属/关联集合无法可靠取得，或已有线索且已绑定租户请求改变品牌或总部/门店身份，或产生单品牌/单总部结构冲突。"
+    },
+    {
+      "step": 20,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次提交未生效及可定位原因；同原品牌和原身份重提不因已有线索被误判变更；已有历史线索未关联租户可首次绑定，绑定后禁止更换品牌和身份，历史不初始化。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次提交校验未通过或无法完成。"
+    },
+    {
+      "step": 21,
+      "from": "association_service",
+      "to": "store",
+      "message": "保存前重新核对目标租户是否已有线索、当前品牌/总部或门店身份及相关关联集合，防止绕过冻结条件。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次提交校验通过，即将保存本次关联。"
+    },
+    {
+      "step": 22,
+      "from": "store",
+      "to": "association_service",
+      "message": "返回本次保存前已有线索情况、原品牌/身份及当前关联集合复核结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已发起本次保存前复核。"
+    },
+    {
+      "step": 23,
+      "from": "association_service",
+      "to": "association_service",
+      "message": "保存前再次比较请求与当前归属：已绑定且已有线索禁止改品牌或总部/门店身份；未关联存量允许首次绑定，绑定后锁定。同原品牌及原身份重提不算变更，仍核对其他约束。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "保存前复核信息已可靠取得。"
+    },
+    {
+      "step": 24,
+      "from": "association_service",
+      "to": "console",
+      "message": "反馈保存前冻结或关联约束复核未通过/无法完成，不保存本次关联，不迁移历史线索。",
+      "type": "response",
+      "api_id": null,
+      "condition": "保存前已有线索情况或原归属无法可靠核定，或已有线索且已绑定租户本次请求改变品牌/总部或门店身份，或其他关联约束不满足。"
+    },
+    {
+      "step": 25,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次保存前复核未通过及可定位原因，本次关联未生效；核对实际情况后另次发起。",
+      "type": "response",
+      "api_id": null,
+      "condition": "平台反馈保存前冻结或关联约束复核未通过/无法完成。"
+    },
+    {
+      "step": 26,
+      "from": "association_service",
+      "to": "store",
+      "message": "保存本次本平台品牌档案与租户总部或门店身份的关联，不通过保存绕过已有线索租户冻结。",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交时及保存前的超管身份、已有线索租户冻结、关联结构及本次已确认可维护范围均校验通过；同原品牌及原身份重提不视为变更，未关联存量允许首次绑定且绑定后品牌/身份锁定。"
+    },
+    {
+      "step": 27,
+      "from": "store",
+      "to": "association_service",
+      "message": "返回本次租户品牌关联保存结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已发起本次租户品牌关联保存。"
+    },
+    {
+      "step": 28,
+      "from": "association_service",
+      "to": "console",
+      "message": "反馈本次关联或同一原关联重提的明确保存结果及总部或门店身份，可作为同品牌线索流转范围依据；不迁移历史线索。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次租户品牌关联已明确保存成功。"
+    },
+    {
+      "step": 29,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次品牌关联成功及已保存的总部或门店身份。",
+      "type": "response",
+      "api_id": null,
+      "condition": "平台已明确反馈本次关联保存成功。"
+    },
+    {
+      "step": 30,
+      "from": "association_service",
+      "to": "console",
+      "message": "反馈本次关联保存未成功或结果未明，不展示关联成功。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次保存失败或未取得可确认的成功结果。"
+    },
+    {
+      "step": 31,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次保存未成功；后续核对实际关联情况后另次发起。",
+      "type": "response",
+      "api_id": null,
+      "condition": "平台未能确认本次关联保存成功。"
+    }
+  ],
+  "notes": [
+    "来源：scenarios/SC-11202.json；US-11201、AC-11201/11203/11215/11216、BR-11201、BR-11202、BR-11203、BR-11216、BR-11217；inputs/source-index.json#SRC-185、SRC-189、SRC-191 及 inputs/raw/user-brand-archive-lock-SRC-204.json。",
+    "组织结构以 SRC-191 为准：每品牌一个总部租户及多个独立门店租户；SRC-189 仅保留超管维护角色依据，其多总部数量回答已被替代。选择对象为本平台由超管登记维护的品牌档案。",
+    "SRC-204 明确已有线索租户本期禁止更换所属品牌或总部/门店身份；提交时及保存前均核对已有线索和原归属。同原品牌及原身份重提不视为变更，仍满足其余约束；SRC-206允许已有历史线索未关联租户首次绑定，绑定后品牌和身份锁定，历史不初始化。",
+    "inputs/raw/user-g2-confirmation-SRC-203.json 批准继续设计，不代表生产接口、内部服务划分、存储模型或端点已经实现或验证。SRC-204 更新业务事实后，G2 接口事实及其待核边界保持。",
+    "API-11201 的 not_required 仅表示无需外部供方协议；本方关联与存储责任消息全部 api_id 为 null，不调用该 not_required 记录。",
+    "SRC-206允许未关联存量首次绑定且绑定后品牌/身份锁定；ISSUE-11208仅继续细化字段及配置完整性，不定义解绑、删除、迁移或批量入口。",
+    "取消、通用校验、加载与保存失败是产品评审异常草案；具体事务、并发复核落实及失败恢复由后续工程核对，不承诺自动重试。每条消息独立写条件，不猜测 alt/else 组合片段。",
+    "SRC-205：本期不做上线前历史线索的补品牌/轮次初始化，历史保留原有查询；本图不从旧历史记录自动创建本版轮次或迁移到新流转模型。",
+    "SRC-206：首次绑定不是更换已有品牌；保存前重新核对当前是否未绑定，防止并发提交绕过绑定后的品牌及身份锁定。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-205",
+    "inputs/source-index.json#SRC-206"
+  ]
+}

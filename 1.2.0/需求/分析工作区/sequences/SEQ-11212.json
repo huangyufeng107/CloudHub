@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11212",
+  "scenario_id": "SC-11212",
+  "name": "人工切换关联备用模板并接续时序",
+  "status": "retired_by_user",
+  "participants": [
+    {
+      "id": "user",
+      "name": "当前负责租户管理员、运营或当前负责坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云外呼平台交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "本方主动备用模板接续",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "本方配置、记录及操作状态存储",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "进入本次办理，选择本次对象及操作意图",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "请求本次有权操作上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对本条当前负责资格，读取其固定主备版本、主当前节点、匹配负责租户的预配备用接续点及原执行段状态",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回有权上下文与当前版本，或无权/不存在/读取失败",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 4
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回可办理内容和当前版本；失败则给出明确原因",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 5
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次上下文或失败反馈；不以加载失败冒充空数据",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 6
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "提交前取消本次办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "人员取消分支",
+      "step": 7
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "结束本次办理，不提交变更",
+      "type": "response",
+      "api_id": null,
+      "condition": "取消分支，与确认提交互斥",
+      "step": 8
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "按业务需要主动选择可用接续点并填写切换原因，确认切换",
+      "type": "request",
+      "api_id": null,
+      "condition": "上下文已取得且人员确认提交",
+      "step": 9
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交本次完整办理意图及原版本/同次请求关联；正式字段由工程定义",
+      "type": "request",
+      "api_id": null,
+      "condition": "确认提交",
+      "step": 10
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "重核当前负责租户/坐席资格、固定版本和主节点、预配映射；必须无执行中/排队/待重呼，当前归属及同次办理均明确；原结果保存状态分别保留",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交时重新核对，不只信任前端上下文",
+      "step": 11
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回当前资格、版本/状态校验及同次请求既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 12
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝无权、校验不符或结果待核的新办理，说明具体原因",
+      "type": "response",
+      "api_id": null,
+      "condition": "校验失败/同次结果尚待核；不进入提交分支",
+      "step": 13
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "同次保存原新模板/节点、操作者、时间、原因与备用指针；原记录、客户意向与目标来源历史保留，不改变负责租户；迟到结果仍归原段。",
+      "type": "request",
+      "api_id": null,
+      "condition": "资格、版本及所选动作条件满足；同次尚未办理",
+      "step": 14
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回本次明确保存结果，或明确失败、结果待核；同次重复只返回既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 15
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对同次实际办理结果，禁止通过新请求重复办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "响应丢失或结果待核；属于本次必要核对",
+      "step": 16
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回同次已成功/未成功/仍待核的实际状态",
+      "type": "response",
+      "api_id": null,
+      "condition": "核对分支",
+      "step": 17
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回固定备用接续及事件；切备用本身按原映射准入，不以主路径条件不满足、待指派或匹配异常额外禁止合法切换。后续办理该备用路径时使用备用自身条件及原目标准入，不能借切换绕过；不自动起呼。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次结果明确成功，包括重复请求核对为既有成功",
+      "step": 18
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回明确失败或仍待核，不宣称新状态已生效",
+      "type": "response",
+      "api_id": null,
+      "condition": "明确失败或核对后仍未知，与成功分支互斥",
+      "step": 19
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次实际结果及允许的后续入口；后续业务仍由人员另次发起",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 20
+    }
+  ],
+  "source_story_ids": [
+    "US-11211"
+  ],
+  "source_acceptance_ids": [
+    "AC-11233",
+    "AC-11234",
+    "AC-11235"
+  ],
+  "source_refs": [
+    "scenarios/SC-11212.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229"
+  ],
+  "notes": [
+    "SRC-221为本轮G2实际确认；产品逻辑与内部责任拆分不等于真实服务、端点或生产接口已验证。",
+    "本方内部消息api_id为null；not_required能力不画成外部调用。真实执行映射与排他合同仍partial/missing，按已接受研发补证安排发布前验证。",
+    "各消息condition表达互斥或条件性路径，不将所有消息理解为一次必经的无条件顺序；不虚构自动重试、恢复端点或供应商字段。",
+    "本期是关联主模板到其固定备用的主动切换，不做任意模板跳转、自动回主或多备用链。",
+    "执行结束及不再呼叫证明由真实执行状态支撑；没有可靠证据则拒绝，不能因本方存储可写就宣称已终止远端。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "主备模板中的总部下发节点共用SEQ-11204同一意向解析/人工补选/匹配待核准入，不能借备用改成任意门店；切备用本身不选店、不转交、不自动起呼。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "切备用是原独立人工映射操作，不求值主路径条件来决定是否切换；备用后续路径的条件/取值仍按固定备用版本重新预览并提交重核。"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11225"
+  ],
+  "retirement": {
+    "source_ref": "inputs/source-index.json#SRC-233",
+    "reason": "用户明确不需要备用模板；停止作为当前场景、页面和接口的有效时序，稳定ID保留且不复用。",
+    "historical_content_preserved": true,
+    "current_scope": false
+  }
+}

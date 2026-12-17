@@ -1,0 +1,9 @@
+(function(){
+  window.TrialNav=[
+    {key:'dictionary',group:'系统管理',label:'业务数据接口',icon:'接',roles:['super']},
+    {key:'categories',group:'客户管理',label:'业务分类',icon:'类',roles:['super','admin']},
+    {key:'customers',group:'客户管理',label:'客户目录',icon:'客',roles:['super','admin','agent']},
+    {key:'workbench',group:'工作台',label:'坐席工作台',icon:'席',roles:['agent']},
+    {key:'records',group:'通话管理',label:'通话记录',icon:'话',roles:['super','admin','agent']}
+  ];
+})();

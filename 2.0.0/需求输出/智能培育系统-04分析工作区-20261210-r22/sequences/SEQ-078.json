@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-078",
+  "scenario_id": "SC-097",
+  "name": "在导入批次按流水核对明确的失败事件时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "从实际结果识别明确的导入、分配或下发失败，采集失败时间、原因及可取得的原批次、本地线索编码、任务 ID、请求和原文件行号。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "为本次失败事件登记独立流水。正常过滤、普通待办和待核仍沿各自状态办理。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "type": "request",
+      "message": "有权管理员从当前批次的非零「导入失败」数量打开本批次失败列表，核对文件行及失败详情。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "仅返回当前租户授权范围内的失败流水及已有原业务关联。刷新仍使用同一流水。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "重复到达的是同一失败事件时，返回已登记的原流水及原业务关联。",
+      "api_id": null,
+      "condition": "同一失败事件重复登记"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "同一下发请求重试后再次明确失败时，新建独立流水，保留原请求关联并和前次失败事件区分。",
+      "api_id": null,
+      "condition": "同一下发请求重试后再次明确失败"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "拒绝查询越权失败记录，不返回该记录及关联资料。",
+      "api_id": null,
+      "condition": "跨租户或没有查询权限"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "同一失败事件重复登记",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "失败流水登记完成后可在日志中查询"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "同一下发请求重试后再次明确失败",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "失败流水登记完成后可在日志中查询"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "跨租户或没有查询权限",
+      "after_main_step": 3,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-278",
+    "AC-279",
+    "AC-280"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "失败流水登记、筛选和查询由智能培育系统办理。下发失败沿对应发送时序取得明确结果后登记。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116",
+    "inputs/source-index.json#SRC-225"
+  ]
+}

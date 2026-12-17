@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-210103",
+  "scenario_id": "SC-210103",
+  "name": "客户等待超过阈值后产生告警时序",
+  "participants": [
+    {
+      "id": "supervisor",
+      "name": "本租户有权主管",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云培育中心页面",
+      "kind": "system"
+    },
+    {
+      "id": "app",
+      "name": "培育平台服务",
+      "kind": "system"
+    },
+    {
+      "id": "cti",
+      "name": "AliCTI",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "cti",
+      "to": "app",
+      "message": "接收响铃、接听、桥接或挂机事实；按归属、单通标识及事件时刻核对",
+      "type": "event",
+      "api_id": "API-210103",
+      "condition": "本期需联调可关联的实时事件"
+    },
+    {
+      "step": 2,
+      "from": "app",
+      "to": "cti",
+      "message": "查询指定队列的排队条目；候选频率每秒一次，异常退避",
+      "type": "external_call",
+      "api_id": "API-210103",
+      "condition": "仅在历史队列接口已验证覆盖本类预测外呼时"
+    },
+    {
+      "step": 3,
+      "from": "app",
+      "to": "app",
+      "message": "优先用实际接听时刻；队列缺接听时刻时可用入队代理；排队转响铃保持计时",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "app",
+      "to": "app",
+      "message": "直入响铃缺真实接听时间时显示待核。桥接或挂机事实生效则解除，迟到旧状态不重开",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "app",
+      "to": "ui",
+      "message": "达到有效 60 秒且仍在线未桥接时展示一次页面告警",
+      "type": "event",
+      "api_id": null,
+      "condition": "同一租户和同一通话，未发过告警"
+    },
+    {
+      "step": 6,
+      "from": "ui",
+      "to": "supervisor",
+      "message": "按本租户权限展示脱敏号码、时间来源、等待时长、状态及任务或队列",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "app",
+      "to": "ui",
+      "message": "同通桥接或挂机后解除页面告警",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "notes": [
+    "客户接听优先，排队代理约比真实接听晚 3–5 秒；直入振铃不能使用振铃时间代算。",
+    "无外部通知接口；班长页面复用内部刷新与提醒逻辑。"
+  ],
+  "source_refs": [
+    "inputs/raw/G2-会话确认记录.md"
+  ],
+  "issue_ids": [
+    "ISSUE-210103",
+    "ISSUE-210108",
+    "ISSUE-210109"
+  ],
+  "source_acceptance_ids": [
+    "AC-210109",
+    "AC-210110",
+    "AC-210111",
+    "AC-210112"
+  ]
+}

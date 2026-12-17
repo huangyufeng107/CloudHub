@@ -1,0 +1,429 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-021",
+  "scenario_id": "SC-021",
+  "name": "配置树形培育模板和各级兜底时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有权配置培育模板的人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "外呼任务目录（逻辑接口）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从独立入口打开培育策略，读取当前品牌有权的全部一级及其可用二级。切换一级清空此前二级；已有模板回显原绑定。两步配置沿入口二级上下文。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "打开新增接入或直属后续规则弹窗。先选处理方式，再选择人工外呼分配规则、AI 或预外呼目标、转冷等该方式要求的目标。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "区分本节点的下一动作目标与条件来源。接入的来件条件取导入字段，预评级条件运行时沿 SEQ-076 读取本次有效查询结果。续培条件按直属父策略已绑定的任务 ID 和实际渠道识别，父任务可以已经完成。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "确定当前动作后，以已核对的条件来源配置字段、关系与同组优先级。可配置末位兜底及下发模板引用；选择预评级时按 SEQ-076 核对本租户应用配置及适用范围。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "校验结构、末位兜底、当前执行目标、父任务条件值及预评级保存前提。变更父任务后重读选项，既有值失效时保留草稿并提示重选。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "保存通过校验的树形版本，记录条件值及已核对的别名、同组顺序、兜底、下发模板引用和动作所绑定的任务 ID。在途任务继续按原绑定版本及路径办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "树形结构与目标校验通过"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回已保存的模板版本，独立菜单和两步配置回显同一策略树、条件、目标及引用。 分配规则第二步采用左侧策略树、右侧单条编辑；顶部汇总来件、培育、本轮结束后的去向，共享下发模板仅在顶部提供入口。移除后续节点时定位同组相邻策略，组空则回父节点；切换策略或步骤保留模板基本信息的展开态和草稿。不改字段、组内优先级、兜底、权限、保存、启用和绑定版本。",
+      "type": "response",
+      "api_id": null,
+      "condition": "模板配置保存成功"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "为转冷节点选择本租户冷线索二级分类中可用的分配规则，提交该规则 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按已授权租户、品牌及 AI 外呼类型查询可选任务。",
+      "type": "request",
+      "api_id": "API-023",
+      "condition": "当前配置节点选择 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "模拟返回本租户当前可选的 AI 外呼任务 ID、名称、归属和可用状态。",
+      "type": "response",
+      "api_id": "API-023",
+      "condition": "当前配置节点选择 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按已授权租户、品牌及预外呼类型查询可选任务。",
+      "type": "request",
+      "api_id": "API-024",
+      "condition": "当前配置节点选择预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 12,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "模拟返回本租户当前可选的预外呼任务 ID、名称、归属和可用状态。",
+      "type": "response",
+      "api_id": "API-024",
+      "condition": "当前配置节点选择预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从已核对的本租户 AI 外呼候选任务中选择当前执行目标并保存草稿 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已取得可用的 AI 外呼任务"
+    },
+    {
+      "step": 14,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留配置草稿，提示目标缺失、类型或租户不符、失效或状态待核的具体原因，供配置人员重新选择。",
+      "type": "response",
+      "api_id": null,
+      "condition": "目标校验未通过"
+    },
+    {
+      "step": 15,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "指出重复兜底、位置错误、兜底带筛选条件或禁止续培的策略挂有子组的位置，保留草稿供修正。",
+      "type": "response",
+      "api_id": null,
+      "condition": "树形结构校验未通过"
+    },
+    {
+      "step": 16,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按配置人员主动选择，把旧平铺版本可适用的接入规则带入新草稿，保留原版本及已绑定任务。后续组由配置人员在具体父策略下重新配置。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 17,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从已核对的本租户预外呼候选任务中选择当前执行目标并保存草稿 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已取得可用的预外呼任务"
+    },
+    {
+      "step": 18,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按授权租户、品牌及直属父策略绑定的 AI 任务 ID 读取该父任务的条件配置，供其直属后续组使用。",
+      "type": "request",
+      "api_id": "API-023",
+      "condition": "直属父策略绑定 AI 外呼任务",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 19,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "以本地模拟返回父任务可核对的通话状态、回访、意向及场景标签等选项、已核对别名及可读范围。",
+      "type": "response",
+      "api_id": "API-023",
+      "condition": "直属父策略绑定 AI 外呼任务",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 20,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按授权租户、品牌及直属父策略绑定的预外呼任务 ID 读取该父任务的条件配置，供其直属后续组使用。",
+      "type": "request",
+      "api_id": "API-024",
+      "condition": "直属父策略绑定预外呼任务",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 21,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "以本地模拟返回父任务可核对的通话状态、回访与意向选项、已核对别名及可读范围。缺少任务级标签时显示为部分可读。",
+      "type": "response",
+      "api_id": "API-024",
+      "condition": "直属父策略绑定预外呼任务",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 22,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示父任务条件字典部分可读，只展示可核对选项和适用通用项。保留草稿和原值，失效值须重选。",
+      "type": "response",
+      "api_id": null,
+      "condition": "父任务专用条件目录暂不可读或仅部分可读"
+    },
+    {
+      "step": 23,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "显示原因，不以其他一级的二级代替；不保存新绑定，保留旧模板。",
+      "type": "response",
+      "api_id": null,
+      "condition": "选中一级暂无可用二级"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "选中转冷线索去向",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "已完成当前处理方式及适用目标配置"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "当前配置节点选择 AI 外呼",
+      "after_main_step": 2,
+      "message_steps": [
+        9,
+        10,
+        13
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "已完成当前处理方式及适用目标配置"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "应选目标缺失、类型或租户不符、已失效或状态待核",
+      "after_main_step": 5,
+      "message_steps": [
+        14
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "兜底重复、位置不正确、兜底或终止动作挂有后续组",
+      "after_main_step": 5,
+      "message_steps": [
+        15
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "配置人员主动把旧平铺模板改用树形",
+      "after_main_step": 1,
+      "message_steps": [
+        16
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "接入草稿可继续配置"
+    },
+    {
+      "id": "PATH-06",
+      "condition": "当前配置节点选择预外呼",
+      "after_main_step": 2,
+      "message_steps": [
+        11,
+        12,
+        17
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "已完成当前处理方式及适用目标配置"
+    },
+    {
+      "id": "PATH-07",
+      "condition": "直属父策略绑定 AI 外呼任务，读取其适用条件配置",
+      "after_main_step": 3,
+      "message_steps": [
+        18,
+        19
+      ],
+      "source_alternate_ids": [],
+      "resume_main_step": 4,
+      "resume_condition": "按父任务目录的可读范围配置条件"
+    },
+    {
+      "id": "PATH-08",
+      "condition": "直属父策略绑定预外呼任务，读取其适用条件配置",
+      "after_main_step": 3,
+      "message_steps": [
+        20,
+        21
+      ],
+      "source_alternate_ids": [],
+      "resume_main_step": 4,
+      "resume_condition": "按父任务目录的可读范围配置条件"
+    },
+    {
+      "id": "PATH-09",
+      "condition": "父任务专用条件目录暂不可读或仅部分可读",
+      "after_main_step": 4,
+      "message_steps": [
+        22
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "继续核对已配置的其它事项"
+    },
+    {
+      "id": "PATH-10",
+      "condition": "选中一级暂无可用二级",
+      "after_main_step": 1,
+      "message_steps": [
+        23
+      ],
+      "source_alternate_ids": [
+        "ALT-07"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-101",
+    "AC-102",
+    "AC-103",
+    "AC-247",
+    "AC-249",
+    "AC-250",
+    "AC-272",
+    "AC-273",
+    "AC-485",
+    "AC-486",
+    "AC-493",
+    "AC-494",
+    "AC-496",
+    "AC-385",
+    "AC-386",
+    "AC-387",
+    "AC-388",
+    "AC-389",
+    "AC-394",
+    "AC-390",
+    "AC-391",
+    "AC-541",
+    "AC-559"
+  ],
+  "open_issue_ids": [
+    "ISSUE-013",
+    "ISSUE-015"
+  ],
+  "notes": [
+    "处理方式选择控制当前执行目标的候选列表。续培条件的专用字典按直属父策略绑定的任务读取。下一动作方式可以与父策略不同；父任务可以已完成。",
+    "API-023、API-024 把当前候选与父任务条件元数据分别建模，只用授权范围内的逻辑目录及本地模拟。正式来源、接口、权限、状态和标签映射仍归 ISSUE-013。",
+    "转冷目标查询、树形校验、配置保存以及旧版本兼容均由智能培育系统处理。",
+    "新增弹窗的标题标明动作类型及适用策略组。配置人员取消时保留进入弹窗前的主草稿。后续组通话标签取上一轮的人工、AI 或预外呼话单。企微分支不提供通话标签选项。",
+    "预评级保存前提由本系统核对租户已配置且适用范围可用的应用登记状态。运行时按 SEQ-076 单独核对和查询；当前配置步骤只访问本地配置。",
+    "正式保存或启用执行完整业务校验；保存草稿按SC-150/151/152只校验最小业务要求。停用普通保存不启用，在途原绑定版本不变。",
+    "新预评级仅大于、小于、等于，旧不等于按原版；完整保存或启用复核已配置系统及适用范围。",
+    "从独立「培育策略」或两步配置第二步创建、引用或编辑同类培育模板。 AI目标使用当前租户/品牌/页面授权目录的稳定ID，不按名称猜测；无目标、不可用或待核保留原轮及草稿。 可在新标签页配置AI业务场景，保留当前策略草稿；返回手动刷新候选，不自动替换或保存。",
+    "分类读取和联动只依赖本系统已有授权目录；不改变原模板与在途任务的绑定，不改变其他步骤中独立存在的外部能力。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116",
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201",
+    "inputs/raw/r10-user-confirmations.md",
+    "inputs/raw/r10-prototype-evidence.md",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216"
+  ]
+}

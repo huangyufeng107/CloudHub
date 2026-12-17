@@ -1,0 +1,344 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11204",
+  "scenario_id": "SC-11204",
+  "name": "总部向同品牌门店下发线索时序",
+  "status": "incremental_condition_design_pending_G3",
+  "participants": [
+    {
+      "id": "operator",
+      "name": "总部有权转交人员（无意向补选仅当前总部ADMIN）",
+      "kind": "actor"
+    },
+    {
+      "id": "frontend",
+      "name": "云外呼平台前端",
+      "kind": "system"
+    },
+    {
+      "id": "transfer",
+      "name": "平台线索转交业务服务",
+      "kind": "system"
+    },
+    {
+      "id": "records",
+      "name": "本方品牌门店关联、归属、轮次与历史记录",
+      "kind": "system"
+    },
+    {
+      "id": "executor",
+      "name": "该条线索实际执行侧（证明能力待核）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "operator",
+      "to": "frontend",
+      "message": "按稳定线索身份进入总部下发；无意向时进入同一条总部记录的待指派办理，不另建线索。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "frontend",
+      "to": "transfer",
+      "message": "请求本次下发上下文、客户原意向与目标解析状态，不先提供任意门店选择。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "transfer",
+      "to": "records",
+      "message": "读取原intentionStoreCode/intentionStoreName、记录revision、品牌+storeCode单一关联源及映射版本，解析唯一有效同品牌STORE；无code且无name为待指派，其余身份或映射异常为匹配待核。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "records",
+      "to": "transfer",
+      "message": "返回客户原意向、目标解析状态及版本；有效意向目标只读，无意向仅为HQ ADMIN返回合法同品牌门店范围，有意向异常不提供兜底选店。",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 4
+    },
+    {
+      "from": "transfer",
+      "to": "frontend",
+      "message": "返回意向只读确认、同记录待指派或匹配待核三类上下文；不因运营/坐席/超管身份开放无意向人工补选。",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 5
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示原意向及解析原因；有效意向目标只读，真正无意向仅当前HQ ADMIN可在本次表单选择合法店，匹配异常不能任选；提交前可取消。",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 6
+    },
+    {
+      "from": "operator",
+      "to": "frontend",
+      "message": "取消本次下发",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交前取消；与后续确认提交分支互斥",
+      "step": 7
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "结束本次尝试，不提交转交，不因取消切换归属",
+      "type": "response",
+      "api_id": null,
+      "condition": "提交前取消分支",
+      "step": 8
+    },
+    {
+      "from": "operator",
+      "to": "frontend",
+      "message": "有效意向由原有权人员核对只读门店并确认；真正无意向仅当前HQ ADMIN在同次办理选择有效同品牌门店并确认。",
+      "type": "request",
+      "api_id": null,
+      "condition": "有效意向只读确认，或真正无意向且当前HQ ADMIN同次补选确认；匹配待核不可提交",
+      "step": 9
+    },
+    {
+      "from": "frontend",
+      "to": "transfer",
+      "message": "提交同次下发意图、稳定记录/原指针/版本及意向/映射上下文；无意向人工分支含所选目标，不另存独立指派结果。",
+      "type": "request",
+      "api_id": null,
+      "condition": "确认提交分支；字段及技术协议不在本图冻结",
+      "step": 10
+    },
+    {
+      "from": "transfer",
+      "to": "records",
+      "message": "重核当前HQ归属及岗位、原意向字段/分支、记录revision和映射版本；有效意向只能下发唯一匹配目标，无意向人工选择仅HQ ADMIN且目标为有效同品牌STORE；匹配异常拒绝。仍校验唯一HQ、固定模板节点和同次状态。 当前固定主/备用版本的所选转交edge条件须重新MATCHED，核对当前owner/round最近结束call和当前已保存标签来源/版本；条件不覆盖原意向/人工指派或唯一HQ方向准入。",
+      "type": "request",
+      "api_id": null,
+      "condition": "实际提交时再次校验，不能仅信任前端可选目标或先前归属",
+      "step": 11
+    },
+    {
+      "from": "records",
+      "to": "transfer",
+      "message": "返回目标解析、权限、版本和原准入实际复核结果；状态待核不视为无意向，不按手机号或门店名称替代身份。",
+      "type": "response",
+      "api_id": null,
+      "condition": "请求复核；品牌线索编码唯一，手机号不作为同线索或授权判断键",
+      "step": 12
+    },
+    {
+      "from": "transfer",
+      "to": "frontend",
+      "message": "拒绝越权选店、意向或映射过期、非唯一/停用/跨品牌目标及原准入不符；真正无意向未确认目标仍为同一总部记录待指派，有意向异常单独匹配待核。",
+      "type": "response",
+      "api_id": null,
+      "condition": "内部条件校验失败或状态待核；不进入新办理路径",
+      "step": 13
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示不能转交原因；结束本次尝试，不自动停止执行或自动重试",
+      "type": "response",
+      "api_id": null,
+      "condition": "内部准入失败/状态待核分支",
+      "step": 14
+    },
+    {
+      "from": "transfer",
+      "to": "executor",
+      "message": "核对该条线索既有执行安排已结束且确认不再呼叫的可验证证明；精确到原品牌编码所关联的实际执行，不发送停止命令",
+      "type": "external_call",
+      "api_id": "API-11206",
+      "condition": "内部准入满足且本次尚未办理；仅表示待核取证责任边界，实际证明取得方式仍missing",
+      "step": 15
+    },
+    {
+      "from": "executor",
+      "to": "transfer",
+      "message": "反馈该条执行安排已结束且不再呼叫的可核实证据，或仍在通话/排队/待重呼、失败、无法唯一定位、状态待核",
+      "type": "response",
+      "api_id": "API-11206",
+      "condition": "取证分支；已发停止请求、名单删除受理或整任务状态均不能自行替代该条证明",
+      "step": 16
+    },
+    {
+      "from": "transfer",
+      "to": "frontend",
+      "message": "阻止本次转交，不提示成功；需先结束该条执行安排并确认不再呼叫后，人员才可另次发起",
+      "type": "response",
+      "api_id": null,
+      "condition": "该条仍有执行安排、无法确认不再呼叫、取证失败、无法唯一关联或状态待核",
+      "step": 17
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示不满足的单条准入条件；本次不切换归属，不自动停止整个其他客户任务",
+      "type": "response",
+      "api_id": null,
+      "condition": "该条执行安排/不再呼叫证明失败或待核分支",
+      "step": 18
+    },
+    {
+      "from": "transfer",
+      "to": "records",
+      "message": "同次保存已复核目标及来源INTENTION/MANUAL、目标快照、操作者/时间和转交轨迹，成功切归属并新增接续轮次；客户原意向保持，原编码/历轮不变；人工指派不反写意向，不自动启动目标处理。 同次保存所选稳定edge、条件版本/取值来源快照和求值结果；该留痕不改原客户意向。",
+      "type": "request",
+      "api_id": null,
+      "condition": "意向分支/目标、当前归属/岗位、固定版本节点和该条结束且不再呼叫等全部准入维持有效",
+      "step": 19
+    },
+    {
+      "from": "records",
+      "to": "transfer",
+      "message": "返回归属、轮次、目标来源/快照与轨迹一致保存的结果；失败/待核不宣称完成，同次重复只返回原实际结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "同次业务办理；真实事务、并发及幂等持久化契约仍待研发落实，不将请求受理当成功",
+      "step": 20
+    },
+    {
+      "from": "transfer",
+      "to": "records",
+      "message": "核对同次请求实际归属、轮次、目标及来源快照；不按当前新映射重算或重发原转交。",
+      "type": "request",
+      "api_id": null,
+      "condition": "办理响应丢失、结果不完整或状态待核；这是同次办理的必要核对，不新增独立重试功能",
+      "step": 21
+    },
+    {
+      "from": "records",
+      "to": "transfer",
+      "message": "返回同次已成功、明确未成功或仍待核的实际结果；无法确认时保持待核",
+      "type": "response",
+      "api_id": null,
+      "condition": "办理结果核对分支；不得用盲目重试生成第二次转交或第二个轮次",
+      "step": 22
+    },
+    {
+      "from": "transfer",
+      "to": "frontend",
+      "message": "返回明确未成功或状态待核，不能同时宣称新归属和新轮次已生效",
+      "type": "response",
+      "api_id": null,
+      "condition": "办理未成功，或核对后仍无法确认结果；后续须先核实实际归属",
+      "step": 23
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示失败或待核结论，不自动重试；核对实际归属后再决定是否由人员另次发起",
+      "type": "response",
+      "api_id": null,
+      "condition": "办理失败/状态待核分支",
+      "step": 24
+    },
+    {
+      "from": "transfer",
+      "to": "frontend",
+      "message": "返回明确下发成功及当次目标/来源，保留客户原意向和历轮；目标接续、源方历史范围仍按原规则。",
+      "type": "response",
+      "api_id": null,
+      "condition": "归属和本次接续轮次均已确认成功；同次重复请求返回相同结果",
+      "step": 25
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示本次人工确认后的实际转交结果及意向匹配/人工指派来源；不要求接收确认，不因目标已确定自动启动处理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次办理明确成功；目标接续执行仍由目标租户人员另次选择启动",
+      "step": 26
+    }
+  ],
+  "notes": [
+    "SRC-203真实G2决定仅接受继续产品设计，执行侧关联、真实结束、结果保存及不再呼叫证明由研发联调补证；本图不是生产接通、发布或G3冻结批准。",
+    "API-11203/04/05仍为partial，API-11206/08/09仍为missing；图中有关外部的消息表示本期已核验责任边界内的条件性设计要求，不声称具体调用、事件、字段或生产状态已验证。",
+    "不虚构端点、HTTP方法、正式字段名、错误码、回调时限、超时恢复或自动重试；状态待核不等于已完成，不凭本次请求被受理或HTTP成功开放后续步骤。",
+    "内部业务与存储消息均使用api_id:null；API-11201/02为not_required，不作为外部接口调用。API-11208标识映射/幂等核验缺口，由本方保存品牌、线索编码、轮次、执行段与真实远端唯一标识的关系，不能按手机号猜测。",
+    "API-11207只保留既有出站回传兼容核验，本期不新增各轮外部回传触发、目标或载荷，也不因转交改换既有回传目标；本图不强行增加回传消息。",
+    "消息条件用于表达互斥的成功、失败、取消与待核分支；按条件阅读，不把全部消息理解为一次必经顺序，不增加alt/else组合片段契约。",
+    "本图仅处理总部向本品牌的独立门店租户下发；品牌内一个总部租户、多个独立门店租户，每个租户只关联一个品牌。门店只能上交唯一总部，不能门店直转门店。",
+    "转交前业务人员须先处理该条执行安排；本图仅核对已结束且不再呼叫的证明，不增加平台自动停止、单条删除或整任务停止操作。API-11206的正式取证/排他证明能力仍missing，未知、失败或仅已发送停止请求均阻止新办理。",
+    "同一品牌线索编码跨媒体和门店统一唯一；同手机号的不同编码不拼接。同一线索再回总部或同一家门店，沿用原线索并新增本次培育轮次，保留历轮。",
+    "归属切换与新轮次是本次转交同一个可验收结果；失败或待核不宣称完成。事务、并发与幂等仅表达必要产品一致性要求，不宣称已有生产实现。",
+    "接收方可查看线索基本信息及历轮跟进结果；转出方只看转出前已发生结果，不能看到转出后的新结果。迟到结果按实际发生与归属事件核对可见范围，真实事件/时间字段仍待核。",
+    "本图不增加接收确认步骤、逐轮外部结果回传、自动转交、自动重试或新的管理页面。后续目标租户的跟进选择仍由SC-11203表达。",
+    "SRC-205：本期不做上线前历史线索的补品牌/轮次初始化，历史保留原有查询；本图不从旧历史记录自动创建本版轮次或迁移到新流转模型。",
+    "SRC-221本轮G2确认配置/版本固定、预配备用接续、节点及权限方案，并接受新增关联契约研发补证；不是G3或生产验证。",
+    "仅新进入数据使用模板；存量继续原查询和原处理，不自动补建实例。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "仅新模型总部下发按intentionStoreCode/intentionStoreName分支：有code按品牌+storeCode唯一匹配有效同品牌STORE，目标只读人工确认；无code且无name在同一总部记录待指派，仅当前HQ ADMIN在同次转交选择有效同品牌门店并确认；只有name或有意向但缺失/多映射/停用/跨品牌等均匹配待核，不任选、不按名称或首店猜测。",
+    "客户原intentionStoreCode/intentionStoreName始终保留；人工目标以targetSource=MANUAL及目标快照/指派人/时间单独留痕，意向匹配为INTENTION，不反写客户意向。以上字段为本方概念设计，非生产协议。",
+    "提交复核原记录revision、意向分支、映射版本/唯一性及目标有效性，并保留原owner、岗位、固定节点/版本、唯一有效HQ、该条执行结束且不再呼叫等准入；主备转交共用，不得用同租户推进绕过。取消/失败/待核不宣称成功，同次核对不重复转交或新增轮次，不自动起呼。",
+    "门店上交仍仅定位本品牌唯一有效HQ；本次不改该方向，也不因门店线索无意向自动上交。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "提交重核所选edge及条件/分类映射固定版本、call/tag取值来源版本、当前owner/round/nodeRun/指针和全部原准入；仅所选边MATCHED且原准入成立才保存。保留意向门店锚定、无意向仅HQ ADMIN同次选店和匹配异常阻断；不强制所有转交先保存结果，仅条件所依赖值须可核。",
+    "逐edge/逐rule展示MATCHED、UNMATCHED、PENDING及原因。可靠确认本轮无结束通话或无已保存标签为UNMATCHED；读取、终态、定义、来源冲突为PENDING。ALL有明确false则不满足、全部明确true才满足；ANY有明确true即满足、全部明确false才不满足，其余待核。",
+    "转交不一刀切要求前段人工结果先保存；没有附加条件沿原执行/权限准入，有条件仅核其依赖的真实可核值。不匹配或待核不自动改选、转交或起呼。"
+  ],
+  "source_story_ids": [
+    "US-11202",
+    "US-11210"
+  ],
+  "source_refs": [
+    "scenarios/SC-11204.json",
+    "interfaces/interface-index.json",
+    "inputs/raw/user-clarifications-SRC-187.json",
+    "inputs/raw/user-clarifications-SRC-188.json",
+    "inputs/raw/user-clarifications-SRC-191.json",
+    "inputs/raw/user-s3-rules-SRC-193.json",
+    "inputs/raw/user-s3-rules-SRC-194.json",
+    "inputs/raw/user-s3-rules-SRC-195.json",
+    "inputs/raw/user-ingress-callback-SRC-201.json",
+    "inputs/raw/user-g2-confirmation-SRC-203.json",
+    "inputs/source-index.json#SRC-205",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11206",
+    "ISSUE-11207",
+    "ISSUE-11212",
+    "ISSUE-11225"
+  ],
+  "source_acceptance_ids": [
+    "AC-11202",
+    "AC-11204",
+    "AC-11205",
+    "AC-11206",
+    "AC-11210",
+    "AC-11241",
+    "AC-11242",
+    "AC-11243",
+    "AC-11244",
+    "AC-11245",
+    "AC-11248",
+    "AC-11251",
+    "AC-11252"
+  ]
+}

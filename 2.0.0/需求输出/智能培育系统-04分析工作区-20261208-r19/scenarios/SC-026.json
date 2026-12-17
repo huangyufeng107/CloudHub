@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-026",
+  "name": "接听并承接预外呼轮次",
+  "summary": "预外呼按目标任务预约原轮，本人实际接听后承接进入跟进中，挂断保持原任务原轮。",
+  "actors": [
+    "智能培育系统",
+    "AliCTI 云呼叫",
+    "本轮承接坐席"
+  ],
+  "trigger": "培育模板命中预外呼动作。目标可用后等待电话到达，坐席实际接听时确认承接。",
+  "preconditions": [
+    "培育模板命中预外呼；已能定位本轮和对应预外呼任务。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按培育模板选定的本租户预外呼任务 ID 核对可用性，保留目标和原培育轮次关联。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "AliCTI 云呼叫",
+      "action": "向坐席发来该次预外呼。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本轮承接坐席",
+      "action": "实际接听该次预外呼。",
+      "rule_ids": [
+        "BR-037"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "实际坐席接听时确认人工承接；语音导航转 AI 时，以原任务原轮原次的有效回调识别实际渠道，不要求伪造坐席接听，不新建轮次。",
+      "rule_ids": [
+        "BR-036",
+        "BR-037",
+        "BR-259"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "呼入仍在等待接听或派发失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "保存可确认的当前执行状态，暂不确认坐席承接。"
+      ],
+      "rule_ids": [
+        "BR-036",
+        "BR-037"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 1,
+      "condition": "配置的预外呼任务不可用或状态待核",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留目标、原轮及原因，进入待处理。"
+      ],
+      "rule_ids": [
+        "BR-036"
+      ]
+    }
+  ],
+  "postconditions": [
+    "仅有实际接听事实的预外呼成为已承接轮次。",
+    "已转 AI 仅记录实际分流，不新增人工坐席承接记录；按原轮等待后续结果。"
+  ],
+  "acceptance_points": [
+    "AC-114 预外呼按模板选定的同租户预外呼任务 ID 关联当轮，记录实际目标身份。真实承接以坐席实际接听为准，可沿原培育任务和当次呼叫追溯。",
+    "AC-116 目标任务不可用或状态待核时，保留原轮待处理并显示原因，不切换到另一任务。派发失败或排队但未实际执行时记实际状态。尚未接听的预外呼不按已承接处理。",
+    "AC-287 预外呼只有当前接听并取得承接事实才进入本人跟进中，未接听不形成已承接任务；挂断进入原任务原轮的已跟进回访，预外呼模式不显示待跟进入口。",
+    "AC-549 同一通已关联到原任务、原轮次的预外呼结果回调中，ivrId（有效非零 ID）或 ivrName（去空白后非空）任一有值即为已转 AI；回调明确给了导航字段但无值为否，未有可核对回调为待确认。任务配置和独立话单查询不作为确认依据。"
+  ],
+  "acceptance_ids": [
+    "AC-114",
+    "AC-116",
+    "AC-287",
+    "AC-549"
+  ],
+  "source_story_ids": [
+    "US-035"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-06-外呼执行",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-104",
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "AliCTI 云呼叫",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-03",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "培育模板命中预外呼动作"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按培育模板选定的本租户预外呼任务 ID 核对可用性，保留目标和原培育轮次关联。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "label": "核对本步骤结果",
+        "order": 3
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留目标、原轮及原因，进入待处理。",
+        "order": 4
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "保留本分支处理结果",
+        "order": 5
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "向坐席发来该次预外呼。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 7,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "保存可确认的当前执行状态，暂不确认坐席承接。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 10,
+        "label": "实际接听该次预外呼。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "实际坐席接听时确认人工承接；语音导航转 AI 时，以原任务原轮原次的有效回调识别实际渠道，不要求伪造坐席接听，不新建轮次。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "保留原任务、轮次及实际承接渠道。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "呼叫到达且坐席可接听"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "呼入仍在等待接听或派发失败",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "目标预外呼任务可用"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "配置的预外呼任务不可用或状态待核",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      }
+    ]
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-009",
+  "name": "接收外部来件并按指定分配规则转换字段",
+  "summary": "先确认显式规则 ID 及所绑定版本，再读本规则的外部编码；不同规则的别名不互用，同次重送沿用原处理状态。",
+  "actors": [
+    "外部系统天网",
+    "智能培育系统"
+  ],
+  "trigger": "天网调用智能培育系统提供的接口提交新来件或重送原次请求",
+  "preconditions": [
+    "天网接入已配置适用业务分类和共用导入字段。来件可定位租户、来源应用、请求标识、线索原键及新请求所选分配规则 ID。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "外部系统天网",
+      "action": "外部来源通过线索接收接口提交新来件及分配规则 ID，或重送原请求。",
+      "rule_ids": [
+        "BR-009",
+        "BR-010"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按同租户、来源应用、请求标识识别是否已有同次来件。",
+      "rule_ids": [
+        "BR-010"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "核对元信息中的规则 ID、可用性、租户、品牌和分类，锁定当前规则版本。只读取该版本的业务编码转换外部字段，未配置沿默认名。记录原生编码及既有原等关系。",
+      "rule_ids": [
+        "BR-009",
+        "BR-010",
+        "BR-266"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "按已登记规则版本和标准化字段交业务清洗；不从其他规则借值。",
+      "rule_ids": [
+        "BR-010",
+        "BR-011",
+        "BR-266"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "命中原次请求",
+      "steps": [
+        "返回原处理中状态或已完成结果，不重复创建来件或执行后续动作。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-010"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键",
+      "steps": [
+        "校验合法的新请求即使同原键仍进入业务清洗，随后判断在途接续。",
+        "同手机号不同原键的来件仍有各自登记。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-010"
+      ],
+      "resume_step": 3,
+      "resume_label": "按新请求登记",
+      "id": "ALT-02"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 3,
+      "condition": "分配规则 ID 缺失、不可用、越租户或与二级分类不一致",
+      "actor": "智能培育系统",
+      "steps": [
+        "返回明确业务原因，无任务进入清洗。"
+      ],
+      "rule_ids": [
+        "BR-010"
+      ]
+    }
+  ],
+  "postconditions": [
+    "先确认显式规则 ID 及所绑定版本，再读本规则的外部编码；不同规则的别名不互用，同次重送沿用原处理状态。"
+  ],
+  "acceptance_points": [
+    "AC-020 新来件必传分配规则 ID。校验规则在当前租户和品牌可用且分类一致，登记规则 ID 及版本、来源应用、请求标识和实际字段。原生线索的本地线索编码等于传入线索编码。",
+    "AC-021 同租户、同来源应用、同请求标识的重送按原次返回处理中状态或完成结果，保留原请求的规则及版本。重送不会重新选规则或产生新的来件及下游任务。",
+    "AC-022 新请求的分配规则 ID 缺失、不可用、越租户或与二级分类不符时返回明确原因，不发起路由。合法的新请求即使线索原键相同仍进入业务清洗。同手机号不同原键各有来件记录。",
+    "AC-565 外部来件以原接入元信息中的显式分配规则 ID 确定当前租户、分类、可用规则和版本，再读取该版本配置的外部字段名。规则 A 的 mobile 和规则 B 的 customerTel 可映射到同一手机号字段；清洗、培育等沿内标识和值处理，不用外部字段名选规则。",
+    "AC-566 已显式配置编码的字段只读取该编码；规则 A 只收到规则 B 的编码时不得串用，若缺的是必填项，沿原校验保留缺失原因且不建业务。同一来源重送原请求继续复用原结果。",
+    "AC-567 映射留空沿用旧规则或字段的历史默认名；仅有系统 ID 的新自定义字段以字段 ID 为缺省名。手工文件导入仍按分类列映射和选定规则处理，不依赖外部来件别名。原型模拟字段不是生产供应商契约。"
+  ],
+  "acceptance_ids": [
+    "AC-020",
+    "AC-021",
+    "AC-022",
+    "AC-565",
+    "AC-566",
+    "AC-567"
+  ],
+  "source_story_ids": [
+    "US-009"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-04-线索导入清洗与培育模板匹配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-INTAKE.json#TC-I04A",
+    "inputs/source-index.json#SRC-038",
+    "inputs/source-index.json#SRC-040",
+    "inputs/source-index.json#SRC-104",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218"
+  ],
+  "open_issue_ids": [
+    "ISSUE-002"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "外部系统天网",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "天网调用智能培育系统提供的接口提交新来件或重送原次请求"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "外部来源通过线索接收接口提交新来件及分配规则 ID，或重送原请求。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按同租户、来源应用、请求标识识别是否已有同次来件。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "返回原处理中状态或已完成结果，不重复创建来件或执行后续动作。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "校验合法的新请求即使同原键仍进入业务清洗，随后判断在途接续。"
+      },
+      {
+        "id": "N-ALT-02-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "同手机号不同原键的来件仍有各自登记。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 9,
+        "label": "按指定规则版本读取外部字段",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "label": "核对本步骤结果",
+        "order": 10
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "label": "返回明确业务原因，无任务进入清洗。",
+        "order": 11
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "label": "保留本分支处理结果",
+        "order": 12
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 13,
+        "label": "提交既有清洗流程",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 14,
+        "label": "先确认显式规则 ID 及所绑定版本，再读本规则的外部编码；不同规则的别名不互用，同次重送沿用原处理状态。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "命中原次请求",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-02"
+      },
+      {
+        "from": "N-ALT-02-02",
+        "to": "N-03",
+        "label": "按新请求登记"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-03-01",
+        "label": "分配规则 ID 缺失、不可用、越租户或与二级分类不一致",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      }
+    ]
+  }
+}

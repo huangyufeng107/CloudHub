@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-074",
+  "scenario_id": "SC-074",
+  "name": "由负责坐席选店并单次确认下发时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "查询本人待下发任务、绑定模板、已判定下发类型、关联原生线索及其意向门店。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "展示可用门店以及 1 发 1 和 1 发多两种模式。两种下发类型均可使用这两种模式。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "负责坐席选择 1 发 1 的一家店，或选择 1 发多的多家店。核对原生线索与新增目的门店的对应关系并确认。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对负责坐席权限、原任务状态、单次确认、目标门店可用性及模式约束。按门店与原生意向门店逐店匹配。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "把本轮培育结果同步到全部关联原生线索。1 发 1 使用所选唯一门店。1 发多复用原生意向门店对应的线索，每家新增门店各生成一条派生线索。原生本地编码等于传入编码，派生本地编码由系统生成且传入编码为空。保存映射及一次模拟下发结果，同次结束任务。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "校验通过且本任务尚未下发"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回模拟下发结果和任务结束状态，保留目录、下发类型、模式、门店、办理人、关联原生与派生编码及原轮版本供核对。",
+      "type": "response",
+      "api_id": null,
+      "condition": "单次确认结果已保存"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示该任务已经确认下发，保留原确认结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示权限、任务状态、模式或目标门店校验问题，保留原任务及当前办理上下文。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保存失败时保留原任务状态，回滚本次未提交的确认、派生及原生结果更新，提供可核对原因。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对每个目标门店是否已有匹配意向的原生线索，准备复用既有线索及为新增门店各派生一条。最终提交前保留核对明细。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "选择 1 发多并具备可用的目标门店"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "当前任务已确认下发或请求重复",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "权限不足、任务非待下发、模式或目标门店校验失败",
+      "after_main_step": 4,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "提交结果未保存成功",
+      "after_main_step": 5,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "选择 1 发多并具备可用的目标门店",
+      "after_main_step": 3,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "完成逐店核对后校验确认"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-245",
+    "AC-246"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "下发明细区分原生与派生。原生的本地编码保留输入编码，派生的入参来源编号字段为 null，编码及实际去向由智能培育系统记录。",
+    "原型在 1 发多时自动带入已有意向门店。原生线索没有可用意向门店时由坐席指定承接门店。该异常安排作为 r5 待评审口径。",
+    "演示只登记本地模拟结果。权威门店及接收方、真实传输受理、回执与联调沿 ISSUE-005、ISSUE-012 待核。"
+  ]
+}

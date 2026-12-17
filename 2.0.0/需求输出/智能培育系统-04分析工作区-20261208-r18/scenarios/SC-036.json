@@ -1,0 +1,362 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-036",
+  "name": "通话接通后在培育任务办理智能填单",
+  "summary": "按当前表单有效接触状态联动智能填单并只补仍空字段。",
+  "actors": [
+    "办理当前培育任务的坐席",
+    "智能培育系统",
+    "外部智能体服务（主要为阿里百炼）"
+  ],
+  "trigger": "将当前回访表单接触状态选择为有效的已接通/正常接通后点击智能填单；旧无字段表单回退当前电话接通状态",
+  "preconditions": [
+    "本轮表单有效接触状态为已接通/正常接通，或旧无字段表单当前电话处于接通/话后阶段且已接通；当前范围填单接口关联可用。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "优先核对本轮表单有效接触状态为已接通/正常接通；仅旧无字段表单回退当前电话接通/话后状态。",
+      "rule_ids": [
+        "BR-050"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "办理当前培育任务的坐席",
+      "action": "当前通话已接通后，点击培育任务中的「智能填单」。",
+      "rule_ids": [
+        "BR-050",
+        "BR-211"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "从智能体关联解析本租户启用的智能填单 Agent，用同次呼叫证据提交请求。",
+      "rule_ids": [
+        "BR-049",
+        "BR-050"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外部智能体服务（主要为阿里百炼）",
+      "action": "按提交的当次通话记录生成并返回本次填单的候选字段值。",
+      "rule_ids": [
+        "BR-050"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "智能培育系统",
+      "action": "返回后复核当前租户、用户、调用关联、任务、轮次、同次呼叫和可用返回值。",
+      "rule_ids": [
+        "BR-050"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "智能培育系统",
+      "action": "仅补响应到达时仍为空的可填字段，保留 0、已选多选和等待期间新增的手填内容。",
+      "rule_ids": [
+        "BR-050"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "办理当前培育任务的坐席",
+      "action": "核对当前表单，按原有流程继续人工办理和提交。 接触状态排除在智能填单候选写入之外。",
+      "rule_ids": [
+        "BR-050"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "当前表单接触状态未选/非接通/失效，或旧无字段表单电话未接通",
+      "actor": "智能培育系统",
+      "steps": [
+        "「智能填单」按钮不能发起调用，人工办理可继续。"
+      ],
+      "rule_ids": [
+        "BR-050"
+      ],
+      "resume_step": 7,
+      "resume_label": "按原有流程办理",
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "未配置智能填单关联",
+      "actor": "智能培育系统",
+      "steps": [
+        "页面显示缺省值，坐席可继续人工办理。"
+      ],
+      "rule_ids": [
+        "BR-049",
+        "BR-050"
+      ],
+      "resume_step": 7,
+      "resume_label": "按原有流程办理",
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 3,
+      "condition": "调用超时",
+      "actor": "智能培育系统",
+      "steps": [
+        "页面显示缺省值，坐席可继续人工办理。"
+      ],
+      "rule_ids": [
+        "BR-050"
+      ],
+      "resume_step": 7,
+      "resume_label": "按原有流程办理",
+      "id": "ALT-03"
+    },
+    {
+      "after_step": 5,
+      "condition": "返回结果不可用",
+      "actor": "智能培育系统",
+      "steps": [
+        "页面显示缺省值，坐席可继续人工办理。"
+      ],
+      "rule_ids": [
+        "BR-050"
+      ],
+      "resume_step": 7,
+      "resume_label": "按原有流程办理",
+      "id": "ALT-04"
+    }
+  ],
+  "postconditions": [
+    "有效回填只影响当前表单仍为空的字段，由坐席按原有流程提交。未配置、超时或结果不可用时显示缺省值，坐席可继续人工办理。"
+  ],
+  "acceptance_points": [
+    "AC-227 当前表单有接触状态字段时，以当前有效选项为准：选择已接通/正常接通后联动启用智能填单，未选、非接通或选项失效时禁用并说明原因。仅旧无该字段表单回退当前电话的接通/话后状态。点击后使用智能体关联的百炼接口引用提交可用的本次业务材料；返回只补仍空字段并排除接触状态，已有值保留，失败可继续人工办理。",
+    "AC-288 发起与返回均核对当前账号、租户、任务、轮次、表单接触状态来源和所选值、原次请求及准确接口引用/版本；只补仍为空的可填字段，保留0、已选多选和等待期间手输。切换对象/接触状态、旧响应、关联失效、超时或不可用结果不覆盖表单。",
+    "AC-459 智能填单只补当前可填且仍空字段，并排除接触状态；按钮和提示以当前表单有效接通选项实时联动。旧表单无接触状态字段时才回退电话接通状态，不让旧电话字段阻断已选择的有效表单。"
+  ],
+  "acceptance_ids": [
+    "AC-227",
+    "AC-288",
+    "AC-459"
+  ],
+  "source_story_ids": [
+    "US-070"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-13-智能填单智能分析与智能体关联",
+    "inputs/source-index.json#SRC-026",
+    "inputs/source-index.json#SRC-021",
+    "inputs/source-index.json#SRC-036",
+    "inputs/source-index.json#SRC-041",
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201",
+    "inputs/source-index.json#SRC-209"
+  ],
+  "open_issue_ids": [
+    "ISSUE-010"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "办理当前培育任务的坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-03",
+        "name": "外部智能体服务（主要为阿里百炼）",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-02",
+        "type": "start",
+        "order": 1,
+        "label": "培育任务中有可识别的当次通话"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 2,
+        "label": "优先核对本轮表单有效接触状态为已接通/正常接通；仅旧无字段表单回退当前电话接通/话后状态。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按钮不能发起调用"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "当前通话已接通后，点击培育任务中的「智能填单」。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 5,
+        "label": "已配置智能填单 ID？"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "从智能体关联解析本租户启用的智能填单 Agent，用同次呼叫证据提交请求。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 7,
+        "label": "是否在时限内取得结果？"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-03",
+        "type": "event",
+        "order": 8,
+        "label": "按提交的当次通话记录生成并返回本次填单的候选字段值。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 9,
+        "label": "返回后复核当前租户、用户、调用关联、任务、轮次、同次呼叫和可用返回值。",
+        "step_ref": 5
+      },
+      {
+        "id": "N-06",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "仅补响应到达时仍为空的可填字段，保留 0、已选多选和等待期间新增的手填内容。",
+        "step_ref": 6
+      },
+      {
+        "id": "N-DEFAULT",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 11,
+        "label": "页面显示缺省值"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "核对当前表单，按原有流程继续人工办理和提交。 接触状态排除在智能填单候选写入之外。",
+        "step_ref": 7
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 13,
+        "label": "本次智能填单处理结束"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02",
+        "label": "已接通"
+      },
+      {
+        "from": "N-01",
+        "to": "N-ALT-01",
+        "label": "未接通",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-07"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "已配置"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-DEFAULT",
+        "label": "未配置",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "在时限内返回"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-DEFAULT",
+        "label": "调用超时",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06",
+        "label": "结果可用"
+      },
+      {
+        "from": "N-05",
+        "to": "N-DEFAULT",
+        "label": "结果不可用",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-06",
+        "to": "N-07"
+      },
+      {
+        "from": "N-DEFAULT",
+        "to": "N-07"
+      },
+      {
+        "from": "N-07",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": "同轮保留智能填单建议、超时/失败及请求依据；正式提交后仅最近有效建议待审核。管理员、超管在授权租户对照建议和最终提交，经确认通过或驳回（原因必填），记录操作者和时间，不改写回访或阻塞培育。四条模拟记录仅供演示。"
+}

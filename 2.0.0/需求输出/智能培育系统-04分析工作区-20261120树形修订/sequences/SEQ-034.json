@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-034",
+  "scenario_id": "SC-034",
+  "name": "接收超七天企微跟进异常提醒时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取此前已记录的首次推送成功或最新有效回包收到时间，核对本轮是否仍在进行",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "超过 7 天且无新有效结果时，按同一连续超时段只标记并提醒一次",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "呈现属于当前轮的跟进异常提醒",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "在工作台查看本轮跟进异常提醒",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "呈现本轮已生成的提醒记录",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留实际处理事实，该轮不产生本次超期提醒。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "累计时长未超过 7 天，或本轮尚未推送成功、已经完成"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "对此前按原轮记录的有效进展重算计时，本轮仍按已有业务路径办理",
+      "type": "internal",
+      "api_id": null,
+      "condition": "进行中收到可关联本轮的有效企微结果"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿用已有异常及提醒事实，同一连续超时段只提醒一次。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "重复检查同一连续超时段"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "累计时长未超过 7 天，或本轮尚未推送成功、已经完成",
+      "after_main_step": 1,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "进行中收到可关联本轮的有效企微结果",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "重复检查同一连续超时段",
+      "after_main_step": 1,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-137",
+    "AC-138",
+    "AC-139",
+    "AC-140"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

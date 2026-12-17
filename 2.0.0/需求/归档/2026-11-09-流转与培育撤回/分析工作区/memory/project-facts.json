@@ -1,0 +1,979 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "D联络云 2.1.0 DCC身份与坐席融合",
+    "version": "2.1.0",
+    "base_version": "2.0.0",
+    "objective": "在2.0整合体系上细化DCC身份衔接，统一外部身份关联，并向全部云呼叫坐席提供排班与接入量能力。",
+    "base_implementation_status": "prototype_only",
+    "base_api_documentation": "none",
+    "inheritance_means": "沿用2.0原型中的产品模型、角色和业务规则，包括AI生产账号承接的设计考虑；不表示2.0整合后端已经开发。",
+    "implementation_status_source": "inputs/source-index.json#SRC-21020"
+  },
+  "actors": [
+    {
+      "name": "超级管理员",
+      "description": "沿2.0有权平台范围管理；不因此代替租户坐席作业。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21006",
+        "inputs/source-index.json#SRC-21008"
+      ]
+    },
+    {
+      "name": "租户总部管理员",
+      "description": "本总部租户内按现有权限管理成员与坐席资源。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21006",
+        "inputs/source-index.json#SRC-21008"
+      ]
+    },
+    {
+      "name": "租户总部运营",
+      "description": "本总部租户内按现有业务授权作业；电话能力另核本人坐席。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21006",
+        "inputs/source-index.json#SRC-21008"
+      ]
+    },
+    {
+      "name": "租户门店管理员",
+      "description": "本门店租户内按现有权限管理成员与坐席资源。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21006",
+        "inputs/source-index.json#SRC-21008"
+      ]
+    },
+    {
+      "name": "租户门店运营",
+      "description": "本门店租户内按现有业务授权作业；电话能力另核本人坐席。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21006",
+        "inputs/source-index.json#SRC-21008"
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "D联络云2.0原型基础方案",
+      "description": "品牌、租户、账号、成员角色、模块权和坐席关系的产品原型设计；尚未开发、无接口文档。流程中的目标行为均需开发实现。"
+    },
+    {
+      "name": "DCC原型知识",
+      "description": "排班与接收量的参考来源；不是2.1独立账号源或正式接口证据。"
+    },
+    {
+      "name": "e3sPlus及企业微信",
+      "description": "本轮只确认外部身份关联由云呼叫维护，具体接口能力未确认。"
+    },
+    {
+      "name": "上游业务系统",
+      "description": "统一作为对应业务数据的导入方。按实际线索来源、原键和已明确归口交接结果，由接收系统负责下发。来源映射和接口待核。",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21027",
+        "inputs/source-index.json#SRC-21028"
+      ]
+    }
+  ],
+  "scope": {
+    "in": [
+      "继承2.0身份、组织与现有生产角色",
+      "坐席与准确成员关系及本人电话能力",
+      "云呼叫维护e3sPlus与企微员工号关联",
+      "全部云呼叫坐席的月排班能力细化",
+      "全部云呼叫坐席的两个任务接收量配置项细化",
+      "独立当前日量查询及已知原操作只读核对",
+      "既有新增承接的资格评估与最终控制",
+      "可信新增/继续/撤回/转派事实的日计量处理",
+      "按上游业务系统导入的留资与培育数据接入，保留来源身份与有据关联",
+      "人工和预外呼互斥作业及本人待办",
+      "实际办理者回访提交、原事项计划及原跟进人接续",
+      "是否下发状态与按来源交接或结案",
+      "同手机号多条留资的防骚扰衔接",
+      "培育线索首次生成任务，跟进完成后回流按适用在途匹配结果合并或新建",
+      "休眠未购主管审核分支，审核结论决定任务已完成或下次回访",
+      "需培育的首次有效来件直接生成任务，流转模板确定AI、预外呼或人工外呼执行路径",
+      "需要坐席承接的新培育任务进入待分配，由有权管理员选择合格坐席",
+      "当前培育任务按正式完成轮次计次，DCC上限约束后续人工跟进",
+      "客户明确约定优先；需更换跟进人时，由有权限人员在同一原任务上办理",
+      "原AI/预外呼任务本地培育设置按本租户准确任务读取和保存，运营按原权限使用",
+      "实际采用由原任务准备责任处理"
+    ],
+    "out": [
+      "另建账号体系或预设账号迁移",
+      "新增第六种坐席生产角色",
+      "额外AliCti工号映射",
+      "自动生成班表、电话并发改造",
+      "本轮自定义班次及班次定义维护",
+      "上游留资归并、筛选和转培育的规则与执行",
+      "接收业务系统的实际下发规则及下发执行；本方只定义是否下发并交接结果"
+    ],
+    "pending": [
+      "额外频控及人工/AI比例、非重推激活、策略审核发布等候选范围；",
+      "正式回访字典、来源状态映射及审核备注适用范围，独立改期/取消等候选入口",
+      "审核权限在既有角色/对象中的具体应用、驳回缺计划的补齐责任；坐席额外查看最终审核结果尚未纳入",
+      "全局分配排序组合、并列规则、指标口径和缺失处理",
+      "AI专项、话单/客户档案的额外培育展示及业务增量按D05继续细化"
+    ],
+    "engineering_followup": "实际字段/编码与来源映射、权限编码、消息/电话事实和联调按45项合同与ISSUE-21012由研发落实；不再作为当前产品分析前置。",
+    "batch_boundary": "当前53项是已确认增量操作的分析基线，原2.0底座继续沿用；尚未完成专项不能被计为已实现或自动删出2.1总计划。"
+  },
+  "assumptions": [],
+  "identity_relationships": [
+    {
+      "objects": [
+        "品牌",
+        "租户"
+      ],
+      "statement": "每租户至多关联一个品牌，每品牌最多一个总部并可关联多个独立门店；历史未关联租户沿2.0原规则保留。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21005",
+        "inputs/source-index.json#SRC-21008"
+      ]
+    },
+    {
+      "objects": [
+        "账号",
+        "租户成员"
+      ],
+      "statement": "全局账号与租户成员分开；同账号可属于多个租户，accountId+tenantId只有一条有效成员关系。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21008"
+      ]
+    },
+    {
+      "objects": [
+        "租户成员",
+        "角色",
+        "模块授权"
+      ],
+      "statement": "当前成员公共角色为管理员或运营，结合总部/门店构成四种租户生产角色，加超级管理员共五种；AI/Cloud模块授权分别表达，模块能力跟随该成员公共角色。",
+      "basis": "inherited_v200",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21008"
+      ]
+    },
+    {
+      "objects": [
+        "坐席",
+        "租户成员"
+      ],
+      "statement": "同一账号在同一租户内最多一个有效坐席，成员可暂无有效坐席。坐席准确关联成员并解析账号、租户及呼叫资源范围；关联不自动启用或授Cloud权。有效关联与电话实时在线状态分别表达。",
+      "basis": "confirmed_by_user",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21008",
+        "inputs/source-index.json#SRC-21021"
+      ]
+    },
+    {
+      "objects": [
+        "坐席工号",
+        "AliCti工号"
+      ],
+      "statement": "2.1直接使用云呼叫坐席工号，无需额外AliCti映射。坐席工号与账号标识、登录名分别表达。",
+      "basis": "confirmed_by_user",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21001"
+      ]
+    },
+    {
+      "objects": [
+        "租户成员",
+        "e3sPlus账号",
+        "企微员工号"
+      ],
+      "statement": "两类外部标识均挂租户成员、分别选填；同租户各自唯一、跨租户可重复，管理员可清空/换绑并留痕。真实格式及唯一比较契约留接口核验。",
+      "basis": "confirmed_by_user",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21001",
+        "inputs/source-index.json#SRC-21010",
+        "inputs/source-index.json#SRC-21019"
+      ],
+      "issue_ids": [
+        "ISSUE-21004"
+      ]
+    },
+    {
+      "objects": [
+        "全部云呼叫坐席",
+        "排班",
+        "接入量"
+      ],
+      "statement": "全部云呼叫坐席具备排班和接入量能力；不以是否参与DCC作为启用条件。",
+      "basis": "confirmed_by_user",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21007"
+      ]
+    }
+  ],
+  "detail_draft": {
+    "status": "draft",
+    "fields": [
+      {
+        "name": "当日任务最大接收量",
+        "reference_key": "taskQuota",
+        "type": "正整数",
+        "rule": "M为当日新增量N+继续跟进量C的新增接入阈值；T达到M后暂停新增，旧事项可继续并显示超量；完成不归还。M为正整数且m≤M。 合法保存成功后用于后续新增承接，N/C保留；已生效配额不可清空。",
+        "basis": "confirmed_by_user",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21002",
+          "inputs/source-index.json#SRC-21004",
+          "inputs/source-index.json#SRC-21009",
+          "inputs/source-index.json#SRC-21011",
+          "inputs/source-index.json#SRC-21013",
+          "inputs/source-index.json#SRC-21014",
+          "inputs/source-index.json#SRC-21015",
+          "inputs/source-index.json#SRC-21016",
+          "inputs/source-index.json#SRC-21018",
+          "inputs/source-index.json#SRC-21019"
+        ],
+        "issue_ids": [
+          "ISSUE-21005",
+          "ISSUE-21007"
+        ],
+        "existing_seat_unconfigured": {
+          "allowed": true,
+          "display": "未配置",
+          "effective_policy": "沿2.0规则，配置补齐且计数规则明确后新控制才生效"
+        }
+      },
+      {
+        "name": "当日新任务最小接收量",
+        "reference_key": "newTaskMinQuota",
+        "type": "正整数",
+        "rule": "当日新增承接量的保底目标。分派时优先补齐，不预留容量；总量达到最大后暂停新增，即使有保底缺口也不突破最大补齐。 m为正整数且m≤M。 合法保存成功后用于后续新增承接，N/C保留；已生效配额不可清空。",
+        "basis": "confirmed_by_user",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21002",
+          "inputs/source-index.json#SRC-21009",
+          "inputs/source-index.json#SRC-21011",
+          "inputs/source-index.json#SRC-21013",
+          "inputs/source-index.json#SRC-21014",
+          "inputs/source-index.json#SRC-21015",
+          "inputs/source-index.json#SRC-21016",
+          "inputs/source-index.json#SRC-21018",
+          "inputs/source-index.json#SRC-21019"
+        ],
+        "issue_ids": [
+          "ISSUE-21005",
+          "ISSUE-21007"
+        ],
+        "existing_seat_unconfigured": {
+          "allowed": true,
+          "display": "未配置",
+          "effective_policy": "沿2.0规则，配置补齐且计数规则明确后新控制才生效"
+        }
+      },
+      {
+        "name": "当日任务量展示",
+        "reference_key": null,
+        "type": "派生统计",
+        "rule": "明确展示当日新增N、继续跟进C、总量T、可新增量R、保底缺口G及超量O，与M/m两个配置项分别表达。",
+        "basis": "derived_from_confirmed_rules",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21013",
+          "inputs/source-index.json#SRC-21014",
+          "inputs/source-index.json#SRC-21015",
+          "inputs/source-index.json#SRC-21016"
+        ],
+        "issue_ids": [
+          "ISSUE-21005"
+        ]
+      },
+      {
+        "name": "排班月份与日期",
+        "reference_key": "month/day",
+        "type": "月份YYYY-MM；日类型待接口核对",
+        "rule": "按月份查看同范围坐席排班；业务日期和时区细则待定。",
+        "basis": "reference_proposal",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21009"
+        ],
+        "issue_ids": [
+          "ISSUE-21002"
+        ]
+      },
+      {
+        "name": "班次",
+        "reference_key": "shift",
+        "type": "固定枚举",
+        "rule": "本轮采用早班09:00—18:00、中班12:00—21:00、晚班14:00—23:00、休息；未配置与休息分开。",
+        "basis": "confirmed_by_user",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21009",
+          "inputs/source-index.json#SRC-21011"
+        ],
+        "issue_ids": [
+          "ISSUE-21002"
+        ]
+      },
+      {
+        "name": "e3sPlus账号",
+        "reference_key": "e3sPlusAccount",
+        "type": "外部账号标识",
+        "rule": "租户成员层分别选填；同租户各自唯一、跨租户可重复；管理员可清空/换绑并留痕。正式格式和比较规则留接口核验。",
+        "basis": "confirmed_by_user",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21001",
+          "inputs/source-index.json#SRC-21004",
+          "inputs/source-index.json#SRC-21010",
+          "inputs/source-index.json#SRC-21019"
+        ],
+        "issue_ids": [
+          "ISSUE-21004"
+        ],
+        "attachment": "租户成员"
+      },
+      {
+        "name": "企微员工号",
+        "reference_key": null,
+        "type": "外部员工标识",
+        "rule": "租户成员层分别选填；同租户各自唯一、跨租户可重复；管理员可清空/换绑并留痕。正式格式和比较规则留接口核验。",
+        "basis": "confirmed_by_user",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21001",
+          "inputs/source-index.json#SRC-21009",
+          "inputs/source-index.json#SRC-21010",
+          "inputs/source-index.json#SRC-21019"
+        ],
+        "issue_ids": [
+          "ISSUE-21004"
+        ],
+        "attachment": "租户成员"
+      }
+    ],
+    "state_boundaries": [
+      "账号启停",
+      "租户成员启停",
+      "电话坐席资源与实时通话状态",
+      "排班班次",
+      "DCC参考中的在岗/休息/离岗状态"
+    ],
+    "state_note": "账号启停、成员启停、电话实时状态与计划班次分别表达。排班只影响新任务分派，电话状态独立；本轮流程不以未确认的独立在岗字段为前提。",
+    "current_fact_corrections": [
+      "旧CBR011的分模块不同角色说明以当前成员公共role加独立模块授权口径核对。",
+      "旧CBR018电话状态拦截切换说明不作为当前2.0事实。",
+      "配额只有两个配置项，列表展示不是第三项。"
+    ],
+    "open_issue_ids": [
+      "ISSUE-21004",
+      "ISSUE-21005"
+    ],
+    "permission_policy": {
+      "status": "confirmed_by_user",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21011"
+      ],
+      "applies_to": [
+        "排班",
+        "接入量",
+        "租户成员外部身份"
+      ],
+      "self_identity": "本人按当前租户成员及准确关联坐席确定",
+      "rows": [
+        {
+          "role": "超级管理员",
+          "read_scope": "明确授权的对象范围",
+          "write_scope": "明确授权的对象范围",
+          "limit": "平台身份不自动扩大到所有租户；不代坐席办理电话。"
+        },
+        {
+          "role": "租户总部管理员",
+          "read_scope": "本总部租户",
+          "write_scope": "本总部租户",
+          "limit": "不因同品牌获得门店租户维护权。"
+        },
+        {
+          "role": "租户总部运营",
+          "read_scope": "本人",
+          "write_scope": null,
+          "limit": "不维护排班、接入量和成员外部身份；不改变2.0原有业务授权。"
+        },
+        {
+          "role": "租户门店管理员",
+          "read_scope": "本门店租户",
+          "write_scope": "本门店租户",
+          "limit": "不维护总部或其他门店租户资料。"
+        },
+        {
+          "role": "租户门店运营",
+          "read_scope": "本人",
+          "write_scope": null,
+          "limit": "不维护排班、接入量和成员外部身份；不改变2.0原有业务授权。"
+        }
+      ]
+    },
+    "scheduling_policy": {
+      "status": "business_rules_confirmed_with_engineering_dependencies",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21011",
+        "inputs/source-index.json#SRC-21018"
+      ],
+      "shift_mode": "fixed",
+      "shifts": [
+        {
+          "name": "早班",
+          "start": "09:00",
+          "end": "18:00"
+        },
+        {
+          "name": "中班",
+          "start": "12:00",
+          "end": "21:00"
+        },
+        {
+          "name": "晚班",
+          "start": "14:00",
+          "end": "23:00"
+        },
+        {
+          "name": "休息",
+          "start": null,
+          "end": null
+        }
+      ],
+      "unconfigured_display": "未配置",
+      "custom_shift_management_in_scope": false,
+      "open_rules": [
+        "本方草案班次边界及时间协议由G2/工程合同评审；不自动新增独立在岗字段维护"
+      ],
+      "issue_ids": [
+        "ISSUE-21002"
+      ],
+      "modifiable_dates": "历史只读，今天及未来可改",
+      "new_assignment_effect": "仅作为新任务分派资格；已配按当日班次时段判断，未配仅该能力沿原分派规则",
+      "phone_state_effect": "账号启停和电话实时状态独立，已有事项按原资格拨打/接听"
+    },
+    "existing_seat_initialization": {
+      "status": "confirmed_by_user",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21011",
+        "inputs/source-index.json#SRC-21018",
+        "inputs/source-index.json#SRC-21019"
+      ],
+      "scope": "现有和新建后已存在的全部云呼叫坐席",
+      "missing_schedule": "未配置，不自动填成早班或休息",
+      "missing_quota": "未配置，不用演示值或0填充，也不显示为无限量",
+      "while_unconfigured": "仅对应未配置能力沿2.0，其他已配控制继续生效；未知不当未配。",
+      "activation_conditions": [
+        "对应能力配置可明确读取",
+        "使用真实已有计量事实；未配和未知分别处理"
+      ],
+      "adds_separate_activation_switch": false,
+      "switch_note": "本确认说明生效条件，不自动增加独立启用开关。",
+      "open_rules": [
+        "生效当日真实计量事实的准确接续由接口核验"
+      ],
+      "issue_ids": [
+        "ISSUE-21003",
+        "ISSUE-21007"
+      ],
+      "activation_conditions_by_capability": {
+        "schedule": "对应当日班次明确配置后供后续新分派判断；未配仅排班维度沿原规则",
+        "quota": "M/m合法保存成功后供后续新增承接判断；未配仅额度维度沿原规则，真实N/C不清零"
+      },
+      "clear_effective_quota_allowed": false
+    },
+    "quota_counting": {
+      "status": "business_rules_confirmed",
+      "unit": "坐席承接的一条独立业务办理事项",
+      "retry_and_redial": "同一办理事项重拨、重复提交和同次承接事件重试不重复计数；正式承接身份须在接口核验中确认。",
+      "new_round": "同一业务新一轮独立办理可以形成新计量事项。",
+      "maximum_meaning": "当日总量达到最大值时暂停新增承接；旧事项仍可继续办理，超量单独显示。完成不归还当日额度。",
+      "minimum_meaning": "当日新增承接量的保底目标。分派时优先补齐，不预留容量；总量达到最大后暂停新增，即使有保底缺口也不突破最大补齐。",
+      "new_definition": "坐席当日首次承接的办理事项；其他坐席转入一般计接收方新增。同日回转原席若已有有效计数则保留原N/C分类，已退量后回转重新计新增。",
+      "reservation_policy": "不预留保底新增容量",
+      "return_policy": {
+        "unstarted_same_day_new_retracted_or_transferred": "合法撤回或转派成功后归还原坐席当日新增量与总量；结果未知不提前退量。",
+        "started_then_transferred": "已开始办理后转出不归还原坐席当日计数。",
+        "completed": "完成不归还。",
+        "receiver": "合法接收成功且无有效分类时记接收席当日N。同日回原席仍有有效N/C时保留原分类，已退量后按真正新增重新校验并在成功后计N。"
+      },
+      "daily_scope": "租户+准确坐席+自然日，跨业务合计",
+      "day_boundary": {
+        "timezone": "Asia/Shanghai",
+        "time": "00:00",
+        "mode": "自然日分别累计，保留历史计数及在办事项；旧事项当天实际开始办理后计当日继续跟进量。"
+      },
+      "source_refs": [
+        "inputs/source-index.json#SRC-21013",
+        "inputs/source-index.json#SRC-21014",
+        "inputs/source-index.json#SRC-21015",
+        "inputs/source-index.json#SRC-21016",
+        "inputs/source-index.json#SRC-21012",
+        "inputs/source-index.json#SRC-21017"
+      ],
+      "open_rules": [],
+      "scope": "同一租户的同一坐席跨业务统一累计，不同租户分别计算",
+      "new_count_trigger": "有效承接成功；同次事件重试不重复计，单独的批量任务创建或名单导入不等同本人承接事项。",
+      "followup_definition": "此前已承接、今天实际开始继续办理的既有事项；当天已作为新增计入的同一事项不再重复计继续跟进。",
+      "followup_count_trigger": "当天实际开始办理时计入，同一事项当日重拨或重复提交不重复计。",
+      "deduplication": "同一租户准确坐席、同一办理事项、同一业务日仅一份有效计数；回转按已确认分类规则处理，通话重拨和重复事件不重复计。",
+      "count_components": {
+        "N": "当日有效新增承接事项量，扣除可归还的未办理撤回/转派。",
+        "C": "当日有效继续跟进事项量，与N按事项去重。",
+        "T": "N+C，当日任务总量。"
+      },
+      "formulas": {
+        "total": "T = N + C",
+        "new_capacity": "R = max(0, M - T)",
+        "guaranteed_new_gap": "G = max(0, m - N)",
+        "over_limit": "O = max(0, T - M)"
+      },
+      "formula_symbols": {
+        "M": "当日任务最大接收量",
+        "m": "当日新任务最小接收量（保底新增目标）",
+        "R": "仅从额度角度计算的可新增承接量；其他身份、业务及资源资格仍须通过。",
+        "G": "保底新增缺口",
+        "O": "当日总量T超过生效最大接收量M的部分。"
+      },
+      "admission": {
+        "new": "真正新增须通过原身份、业务、资源资格和各项已配控制。额度已配时要求R>0，N<m时优先补齐。额度明确未配时仅该维度沿原规则。",
+        "existing_followup": "已有事项继续办理沿原权限、联系限制和资源条件执行。实际开始且同一事项在原业务日无有效N/C时计C，有据超量单独展示。"
+      },
+      "implementation_note": "沿用2.0原型中的业务对象和办理关系，为待开发系统定义准确事项身份、承接成功、实际开始、撤回/转派事件与计量合同。不得假定这些后端事件已经存在。具体持久实体由工程设计确定，不因计量重复建立第二套业务事实。",
+      "engineering_issue_ids": [
+        "ISSUE-21005"
+      ],
+      "activation_issue_ids": [
+        "ISSUE-21007"
+      ],
+      "same_day_return": {
+        "retained_count": "原坐席当天仍保留有效计数时，保留原新增N或继续C分类，不重复新增或转类。",
+        "returned_count": "此前未办理且已退量的，回转按重新新增承接处理，重新校验新增额度。",
+        "source_refs": [
+          "inputs/source-index.json#SRC-21017"
+        ]
+      },
+      "examples": [
+        {
+          "M": 100,
+          "m": 30,
+          "N": 20,
+          "C": 40,
+          "T": 60,
+          "R": 40,
+          "G": 10,
+          "O": 0,
+          "meaning": "可新增40，新增保底缺口10，显示保底缺口但不预留。"
+        },
+        {
+          "M": 100,
+          "m": 30,
+          "N": 15,
+          "C": 85,
+          "T": 100,
+          "R": 0,
+          "G": 15,
+          "O": 0,
+          "meaning": "停止新增，仍显示保底缺口15。"
+        },
+        {
+          "M": 100,
+          "m": 30,
+          "N": 15,
+          "C": 86,
+          "T": 101,
+          "R": 0,
+          "G": 15,
+          "O": 1,
+          "meaning": "旧事项继续形成超量1，新增仍暂停。"
+        },
+        {
+          "M": 100,
+          "m": 30,
+          "N": 35,
+          "C": 20,
+          "T": 55,
+          "R": 45,
+          "G": 0,
+          "O": 0,
+          "meaning": "新增保底已补齐，可新增45。"
+        }
+      ]
+    },
+    "external_identity_policy": {
+      "status": "business_rule_confirmed_engineering_pending",
+      "attachment": "租户成员",
+      "fields": [
+        "e3sPlus账号",
+        "企微员工号"
+      ],
+      "required": false,
+      "uniqueness": "同租户内每类标识各自唯一，跨租户可重复",
+      "clear_or_rebind": "管理员可清空或换绑，留操作和变更前后结果",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21019"
+      ],
+      "engineering_dependencies": [
+        "标识正式格式、比较规范与真实校验/保存契约"
+      ]
+    },
+    "control_states_by_capability": {
+      "status": "S3_refinement",
+      "rule_id": "BR-21010",
+      "schedule_and_quota_independent": true,
+      "known_missing": "只对相应未配置能力沿2.0；不取消另一项已保存控制",
+      "unknown": "不冒充未配置、不借此授予新增许可；已有成功事实仍按原上下文核对",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21018",
+        "inputs/source-index.json#SRC-21019",
+        "inputs/source-index.json#SRC-21011"
+      ]
+    }
+  },
+  "interface_work_mode": {
+    "mode": "planned_internal_interface_requirements",
+    "base_implementation": "2.0仅有原型，未开发且无接口文档",
+    "internal_work": "从2.0原型及2.1已确认场景、流程定义本方待开发能力、输入输出、权限与事件合同草案",
+    "external_work": "仅在确有实际外部系统依赖时，按对应正式文档独立核验",
+    "prototype_evidence": "HTML/JS/Mock只用于业务与交互追溯，不作为现成API、稳定生产事件或联调证据",
+    "contract_and_implementation_status": "设计状态与实现状态分别记录；未提出的路径和协议保持未知，不能标已实现或已核验真实API",
+    "source_refs": [
+      "inputs/source-index.json#SRC-21020"
+    ],
+    "current_draft": {
+      "logical_capabilities": 41,
+      "source_scenario_count": 25,
+      "document": "outputs/system-sequence-interface-verification-matrix.md",
+      "requirements_review": "G2_approved_as_sequence_design_basis",
+      "implementation": "not_developed",
+      "physical_endpoints_defined": false,
+      "shared_contract_fingerprint": "366fdf7e41df4a23df8e2435446c9678ee1dc22901a7ea99e5011ed83302ceb0",
+      "interface_fingerprint": "c4e4667ac42ff0405b8761477b83516ebdcfc22329599d674c0fd3ca26f2aded",
+      "engineering_followup": "deferred_to_development_by_user"
+    },
+    "first_batch_draft": {
+      "logical_capabilities": 15,
+      "source_scenario_count": 9,
+      "document": "outputs/system-sequence-interface-verification-matrix.md",
+      "requirements_review": "G2_approved_as_sequence_design_basis",
+      "implementation": "not_developed",
+      "physical_endpoints_defined": false,
+      "shared_contract_fingerprint": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b"
+    }
+  },
+  "sequence_design": {
+    "scenarios": 25,
+    "review_view": "outputs/interaction-sequence-design.md",
+    "status": "design_verified",
+    "implementation": "target_for_development",
+    "diagram_delivery": "structured_json_and_markdown",
+    "new_sequences": 3,
+    "updated_sequences": 8,
+    "reused_sequences": 14,
+    "atlas": null,
+    "interface_fingerprint": "c4e4667ac42ff0405b8761477b83516ebdcfc22329599d674c0fd3ca26f2aded",
+    "messages": 1372,
+    "paths": 285,
+    "current_g2_confirmation": "runtime/g2-strategy-decisions-confirmation-20261109.json"
+  },
+  "page_planning": {
+    "stage": "S6",
+    "status": "S6_verified_S7_attribution_verified",
+    "indexed_surfaces": 11,
+    "reused_pages": 8,
+    "new_menu_pages": 2,
+    "new_global_readonly_drawers": 1,
+    "fields": 118,
+    "actions": 88,
+    "ui_scenarios_covered": 23,
+    "background_only_scenarios": 4,
+    "review_view": "outputs/menu-and-page-planning-reference.md",
+    "structure_atlas": "outputs/page-structure-atlas.html",
+    "implementation": "planning_only_not_developed",
+    "formal_function_ownership": "S7_attributed",
+    "d01_rechecked_background_scenarios": [
+      "SC-21010",
+      "SC-21017"
+    ],
+    "new_page_ids": [],
+    "newly_indexed_reused_page_ids": [
+      "PAGE-2103",
+      "PAGE-2205"
+    ],
+    "current_revision_ref": "planning/page-index.json#current_revision"
+  },
+  "product_structure": [
+    {
+      "name": "成员外部身份",
+      "description": "租户成员的统一读取，以及e3sPlus/企微分别设置、换绑和清空。"
+    },
+    {
+      "name": "全体坐席排班",
+      "description": "有权月查询和日期初排/改班；固定三班及休息，电话状态独立。"
+    },
+    {
+      "name": "坐席接收量",
+      "description": "M/m查询、初配/修改及独立当日N/C/T/R/G/O查询。"
+    },
+    {
+      "name": "新增承接与日计量",
+      "description": "候选评估、最终控制、N/C事实处理及撤回/转派净量，原业务权限分别核验。"
+    },
+    {
+      "name": "共用原结果核对",
+      "description": "只读核对已知原操作，业务结果、计量状态及当前视图分开。"
+    },
+    {
+      "name": "租户全局分配",
+      "description": "一份规则的读取和保存；"
+    },
+    {
+      "name": "培育任务跟进",
+      "description": "当前任务完成次数、DCC上限、客户约定优先及原坐席超时重分配。"
+    }
+  ],
+  "state_models": [
+    {
+      "name": "能力配置与读取状态",
+      "states": [
+        "加载中",
+        "明确未配置",
+        "已配置",
+        "未知/待核",
+        "明确失败",
+        "无权",
+        "无关联"
+      ],
+      "transitions": [
+        "可靠读取才确认已配或未配；未知不回退原规则。",
+        "保存成功后按对应能力参与后续新增，不清零N/C。"
+      ]
+    },
+    {
+      "name": "同次操作结果",
+      "states": [
+        "处理中",
+        "明确成功",
+        "明确失败",
+        "待核"
+      ],
+      "transitions": [
+        "核同次原操作不重执命令；结果展示仍核当前读取范围。",
+        "业务成功与计量待核可以并存，原结果与当前值分开。"
+      ]
+    },
+    {
+      "name": "事项在坐席自然日的有效分类",
+      "states": [
+        "无有效量",
+        "有效N",
+        "有效C",
+        "已合法退量"
+      ],
+      "transitions": [
+        "成功新增尚缺有效分类时记N；旧事项实际开始且无N/C才记C。",
+        "同日回原席保留已有分类；已退量后新承接才重核再计N。",
+        "未办理当日新增撤回/转派可退，已办理、C及完成不退。"
+      ]
+    },
+    {
+      "id": "STATE-21001",
+      "name": "外呼作业方式",
+      "states": [
+        "人工外呼上线",
+        "预外呼上线",
+        "未上线"
+      ],
+      "transitions": [
+        "同一坐席仅能同时处于一种上线方式。",
+        "人工分配成功出现本人待办，预外呼成功接听出现本人待办。"
+      ]
+    },
+    {
+      "id": "STATE-21002",
+      "name": "线索最终处置",
+      "states": [
+        "未取得最终结果",
+        "是否下发为是",
+        "是否下发为否"
+      ],
+      "transitions": [
+        "是按原线索来源交接。",
+        "否按当前线索结案归档。",
+        "本轮回访归档及续办计划独立记录。"
+      ]
+    },
+    {
+      "id": "STATE-21003",
+      "name": "培育任务处理结果",
+      "states": [
+        "待核身份和处理上下文",
+        "首次已建任务",
+        "回流已合并",
+        "回流已新建",
+        "明确失败",
+        "结果待核"
+      ],
+      "transitions": [
+        "首次明确成功形成一条任务。",
+        "跟进完成后回流，明确有适用在途合并，明确无适用在途新建。",
+        "匹配或操作结果未知保持待核，按原上下文核对。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21027",
+        "inputs/source-index.json#SRC-21028"
+      ]
+    },
+    {
+      "id": "STATE-21004",
+      "name": "休眠未购审核与任务状态",
+      "states": [
+        "待审",
+        "审核通过",
+        "审核未通过",
+        "结果待核"
+      ],
+      "transitions": [
+        "待审及未通过时任务为下次回访。",
+        "有据的审核通过使任务为已完成。",
+        "结果待核沿原审核核对，原回访记录和已确认任务状态可追溯。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21033",
+        "inputs/source-index.json#SRC-21036"
+      ]
+    },
+    {
+      "id": "STATE-21005",
+      "name": "任务分配处理",
+      "states": [
+        "等待分配",
+        "原人工待分配",
+        "已受理安排",
+        "已有效承接",
+        "明确失败",
+        "结果确认中"
+      ],
+      "transitions": [
+        "普通无候选或满额保留等待，条件恢复后重新评估。",
+        "预外呼已受理及响铃不等于实际承接，目标本人接听有据后才更新。",
+        "由具备权限的人员提交本次分配，已受理或未明确结果沿原请求核对。"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "STATE-21006",
+      "name": "任务跟进依据与超时续办",
+      "states": [
+        "次数及计划可核",
+        "达到适用上限",
+        "计划或次数确认中",
+        "等待超时换人",
+        "目标已有效承接"
+      ],
+      "transitions": [
+        "正式归档形成一次完成依据，跨日、同任务回流和换人保持次数。",
+        "客户约定优先；达到次数上限停止后续人工跟进，但不直接设为结案。",
+        "超时证据有效且无当前办理时才按当前任务与坐席资格换人，目标有效承接前保留原归属。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21055"
+      ]
+    }
+  ],
+  "function_baseline": {
+    "stage": "S7",
+    "status": "S7_verified_S8_scope_reviewed_G3_pending",
+    "functions": 53,
+    "new": 42,
+    "iteration": 11,
+    "review_view": "outputs/feature-list.md",
+    "baseline_view": "outputs/product-structure-and-business-process-baseline.md",
+    "final_freeze": "G3_pending",
+    "implementation": "not_developed",
+    "d01_updated_function_ids": [
+      "FUNC-21022",
+      "FUNC-21023",
+      "FUNC-21024"
+    ],
+    "current_increment_function_ids": [],
+    "total": 53,
+    "refined_existing_function_ids": [
+      "FUNC-21015",
+      "FUNC-21023",
+      "FUNC-21024",
+      "FUNC-21041",
+      "FUNC-21042"
+    ]
+  },
+  "current_analysis": {
+    "stage": "S8",
+    "status": "S8_scope_review_recorded_G3_pending",
+    "scope": [
+      "SC-21017",
+      "SC-21019"
+    ],
+    "g1": "approved_SRC-21072",
+    "g2": "approved_SRC-21074",
+    "g3": "pending_user_confirmation",
+    "engineering_evidence": "deferred_to_development",
+    "diagram_generation": "explicitly_not_requested",
+    "note": "仅在需求设计范围收口；当前53项与全版剩余计划分开，其他未决保持。",
+    "next_stage": "G3_review_or_continue_remaining_analysis",
+    "global_review_ref": "runtime/s8-consistency-review.md"
+  },
+  "global_verification_scope": {
+    "engineering_evidence": "deferred_by_user_current_contract_snapshot",
+    "product_readiness": "current_53_operation_design_baseline_reviewed_with_declared_open_items",
+    "candidate_scope": "未纳入的扩展不自动算本轮必交付",
+    "g3": "not_approved",
+    "current_status": "current_scope_reviewed_see_verification_report",
+    "G3": "pending",
+    "current_delta_status": "S8_scope_reviewed_G3_pending",
+    "full_merge_readiness": "not_complete_remaining_product_and_specialty_work",
+    "prototype_readiness": "prior_review_prototype_only_new_direct_entry_implementation_and_alignment_pending"
+  },
+  "scope_summary_sync": {
+    "at": "2026-11-09T10:00:09+08:00",
+    "basis": [],
+    "prior_scope": {
+      "in": [
+        "继承2.0身份、组织与现有生产角色",
+        "坐席与准确成员关系及本人电话能力",
+        "云呼叫维护e3sPlus与企微员工号关联",
+        "全部云呼叫坐席的月排班能力细化",
+        "全部云呼叫坐席的两个任务接收量配置项细化",
+        "独立当前日量查询及已知原操作只读核对",
+        "既有新增承接的资格评估与最终控制",
+        "可信新增/继续/撤回/转派事实的日计量处理",
+        "按上游业务系统导入的留资与培育数据接入，保留来源身份与有据关联",
+        "人工和预外呼互斥作业及本人待办",
+        "实际办理者回访提交、原事项计划及原跟进人接续",
+        "是否下发状态与按来源交接或结案",
+        "同手机号多条留资的防骚扰衔接",
+        "培育线索首次生成任务，跟进完成后回流按适用在途匹配结果合并或新建",
+        "休眠未购主管审核分支，审核结论决定任务已完成或下次回访",
+        "需培育的首次有效来件直接生成任务，流转模板确定AI、预外呼或人工外呼执行路径",
+        "需要坐席承接的新培育任务进入待分配，由有权管理员选择合格坐席",
+        "当前培育任务按正式完成轮次计次，DCC上限约束后续人工跟进",
+        "客户明确约定优先；需更换跟进人时，由有权限人员在同一原任务上办理"
+      ],
+      "out": [
+        "另建账号体系或预设账号迁移",
+        "新增第六种坐席生产角色",
+        "额外AliCti工号映射",
+        "自动生成班表、电话并发改造",
+        "接收系统下发规则及实际下发",
+        "本轮自定义班次及班次定义维护",
+        "上游留资归并、筛选和转培育的规则与执行"
+      ],
+      "pending": [
+        "DCC人工/AI比例、非重推激活及策略审核发布的具体合并范围；",
+        "额外频控及适用范围",
+        "正式回访字典与来源状态映射，独立改期或取消计划入口",
+        "四类导入的实际编码、字段与模板映射，派生来源原键及交接归口",
+        "休眠未购审核授权、驳回缺计划责任及坐席最终审核结果可见性",
+        "全局分配排序组合、指标口径及轮询范围"
+      ]
+    },
+    "reason": "仅同步已确认直接办理范围、工程后移及本轮/全版区分，未新增或撤回US/AC/SC/FUNC。"
+  }
+}

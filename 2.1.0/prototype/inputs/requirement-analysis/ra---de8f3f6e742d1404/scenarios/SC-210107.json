@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210107",
+  "name": "保存首呼及重呼线路策略",
+  "summary": "分别定义静态权重、主备映射及动态条件，不保证精确比例或接通率收益。",
+  "actors": [
+    "租户管理员",
+    "培育平台"
+  ],
+  "trigger": "管理员提交线路使用策略",
+  "preconditions": [
+    "管理员有权维护适用线路与外呼任务。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "租户管理员",
+      "action": "选择首呼、重呼、主备映射与已纳入的选择条件",
+      "rule_ids": [
+        "BR-210101",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "分别核对静态优先级、权重及配置适用边界",
+      "rule_ids": [
+        "BR-210101",
+        "BR-210104"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "培育平台",
+      "action": "保存并回读线路规则及适用版本",
+      "rule_ids": [
+        "BR-210101",
+        "BR-210104"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210107-1",
+      "condition": "资源无权、冲突或能力缺证",
+      "steps": [
+        "提示对应资源或契约缺口"
+      ]
+    },
+    {
+      "id": "ALT-210107-2",
+      "condition": "保存失败或未知",
+      "steps": [
+        "保留已确认配置和本次输入"
+      ]
+    }
+  ],
+  "postconditions": [
+    "配置可回读或得到准确失败/待核结果。"
+  ],
+  "acceptance_points": [
+    "管理员沿用现有任务编辑保存固定优先级、外显导航和号码池，回读与输入一致。首呼和重呼共用任务级配置，保留准确租户、任务、资源和版本。",
+    "按已有优先级决定号码池优先使用顺序。配置和结果均可核对；首期沿用人工固定优先级。",
+    "保存时可核对引用资源和配置必填项；资源无权限、不可用、冲突或必要契约未明确时给出对应原因，不静默改成其他线路或默认不限额。",
+    "原话务资源、历史任务的线路依据和已受理呼叫保持可追溯；保存失败或结果未知不覆盖此前确认配置，不将截图50%至约65%的收益目标记为已验证结果。"
+  ],
+  "source_story_ids": [
+    "US-210107"
+  ],
+  "source_acceptance_ids": [
+    "AC-210125",
+    "AC-210126",
+    "AC-210127",
+    "AC-210128"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210106",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108"
+  ],
+  "issue_ids": [
+    "ISSUE-210106",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "admin",
+        "name": "租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "admin",
+        "type": "start",
+        "order": 1,
+        "label": "管理员提交线路使用策略"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 2,
+        "label": "选择首呼、重呼、主备映射与已纳入的选择条件",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "分别核对静态优先级、权重及配置适用边界",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "参考资源有效且保存可核对？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "app",
+        "type": "action",
+        "order": 5,
+        "label": "保存并回读线路规则及适用版本",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "app",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "提示对应资源或契约缺口"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "保留已确认配置和本次输入"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "资源无权、冲突或能力缺证",
+        "type": "alternate",
+        "path_id": "ALT-210107-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "保存失败或未知",
+        "type": "alternate",
+        "path_id": "ALT-210107-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  }
+}

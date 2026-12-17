@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11201",
+  "scenario_id": "SC-11201",
+  "name": "超管维护接入品牌资料时序",
+  "participants": [
+    {
+      "id": "super_admin",
+      "name": "平台超级管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "console",
+      "name": "品牌维护交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "brand_service",
+      "name": "平台品牌维护责任",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "平台品牌资料存储责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "super_admin",
+      "to": "console",
+      "message": "进入本平台品牌档案的本次登记或维护；新增档案登记、已有档案维护是本场景的两个变体。",
+      "type": "request",
+      "api_id": null,
+      "condition": "平台超级管理员需要登记新增品牌档案或维护本平台已有品牌档案。"
+    },
+    {
+      "step": 2,
+      "from": "console",
+      "to": "brand_service",
+      "message": "请求本次品牌档案登记或维护的填写上下文。",
+      "type": "request",
+      "api_id": null,
+      "condition": "超管进入本平台品牌档案的本次登记或维护。"
+    },
+    {
+      "step": 3,
+      "from": "brand_service",
+      "to": "brand_service",
+      "message": "核对平台超级管理员操作身份及本次登记或维护的品牌档案上下文。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已收到本次资料上下文请求。"
+    },
+    {
+      "step": 4,
+      "from": "brand_service",
+      "to": "console",
+      "message": "反馈本次操作身份或档案上下文校验未通过；不展示无权资料。",
+      "type": "response",
+      "api_id": null,
+      "condition": "维护身份不满足或本次资料上下文无法核定。"
+    },
+    {
+      "step": 5,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次无法进入品牌档案登记或维护及可定位原因，结束本次操作。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次维护身份或上下文校验未通过。"
+    },
+    {
+      "step": 6,
+      "from": "brand_service",
+      "to": "brand_service",
+      "message": "准备本次新增品牌档案的填写上下文；具体字段与字段规则继续设计。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已核定超管身份，且本次为登记新增品牌档案。"
+    },
+    {
+      "step": 7,
+      "from": "brand_service",
+      "to": "store",
+      "message": "取得本次有权维护的已有品牌档案；不定义具体字段或实际端点。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已核定超管身份，且本次为维护本平台已有品牌档案。"
+    },
+    {
+      "step": 8,
+      "from": "store",
+      "to": "brand_service",
+      "message": "返回本次已有品牌档案取得结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已发起本次已有品牌档案取得。"
+    },
+    {
+      "step": 9,
+      "from": "brand_service",
+      "to": "console",
+      "message": "返回本次登记新增档案或维护已有档案的填写上下文。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次新增档案填写上下文已准备完成，或本次已有品牌档案已成功取得。"
+    },
+    {
+      "step": 10,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次新增档案填写内容或已有档案资料，供登记、核对和维护；字段仍待 ISSUE-11208 冻结。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已收到本次品牌档案登记或维护的填写上下文。"
+    },
+    {
+      "step": 11,
+      "from": "brand_service",
+      "to": "console",
+      "message": "反馈本次档案上下文未能取得或准备完成，不将未知内容作为完整资料。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次新增档案填写上下文未能准备完成，或本次已有档案获取失败/结果无法确认。"
+    },
+    {
+      "step": 12,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次资料加载未成功，结束本次操作；后续需重新核对后另次发起。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次品牌档案填写上下文未能成功取得或准备完成。"
+    },
+    {
+      "step": 13,
+      "from": "super_admin",
+      "to": "console",
+      "message": "取消本次品牌档案登记或维护，不提交本次变更。",
+      "type": "request",
+      "api_id": null,
+      "condition": "资料已展示，且超管在确认提交前选择取消。"
+    },
+    {
+      "step": 14,
+      "from": "console",
+      "to": "super_admin",
+      "message": "结束本次品牌档案登记或维护，未提交且不保存本次变更。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次品牌档案登记或维护在提交前被取消。"
+    },
+    {
+      "step": 15,
+      "from": "super_admin",
+      "to": "console",
+      "message": "填写本次新增品牌档案资料，或调整本平台已有档案资料，并确认提交。",
+      "type": "request",
+      "api_id": null,
+      "condition": "资料已展示，且超管选择确认提交而未取消。"
+    },
+    {
+      "step": 16,
+      "from": "console",
+      "to": "brand_service",
+      "message": "提交本次品牌档案登记或维护内容。",
+      "type": "request",
+      "api_id": null,
+      "condition": "超管已确认本次提交。"
+    },
+    {
+      "step": 17,
+      "from": "brand_service",
+      "to": "brand_service",
+      "message": "核对超管操作身份及本次登记或维护的品牌档案是否满足保存条件；具体字段与字段校验仍待 ISSUE-11208 明确。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已收到本次品牌档案登记或维护提交。"
+    },
+    {
+      "step": 18,
+      "from": "brand_service",
+      "to": "console",
+      "message": "返回保存前校验未通过及可定位原因，不保存本次品牌档案登记或维护内容。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次品牌档案登记或维护主体或资料未满足可核定的保存条件；字段规则未明确时不宣告其已通过。"
+    },
+    {
+      "step": 19,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次未生效及可定位原因；需要修正时另次提交。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次保存前校验未通过。"
+    },
+    {
+      "step": 20,
+      "from": "brand_service",
+      "to": "store",
+      "message": "保存本次登记新增或维护已有的本平台品牌档案。",
+      "type": "request",
+      "api_id": null,
+      "condition": "超管身份及本次资料保存条件均校验通过；具体条件须由 ISSUE-11208 补齐。"
+    },
+    {
+      "step": 21,
+      "from": "store",
+      "to": "brand_service",
+      "message": "返回本次品牌档案保存结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已发起本次品牌档案保存。"
+    },
+    {
+      "step": 22,
+      "from": "brand_service",
+      "to": "console",
+      "message": "反馈本次品牌档案已保存，可供租户品牌关联使用。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次品牌档案已明确保存成功。"
+    },
+    {
+      "step": 23,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次品牌档案登记或维护成功。",
+      "type": "response",
+      "api_id": null,
+      "condition": "平台已明确反馈本次保存成功。"
+    },
+    {
+      "step": 24,
+      "from": "brand_service",
+      "to": "console",
+      "message": "反馈本次保存未成功或结果未明，不展示成功结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次保存失败或未取得可确认的成功结果。"
+    },
+    {
+      "step": 25,
+      "from": "console",
+      "to": "super_admin",
+      "message": "展示本次保存未成功，结束本次操作；后续需重新核对实际资料后另次发起。",
+      "type": "response",
+      "api_id": null,
+      "condition": "平台未能确认本次保存成功。"
+    }
+  ],
+  "notes": [
+    "来源：scenarios/SC-11201.json；BR-11201、BR-11216、US-11205、AC-11214；inputs/source-index.json#SRC-189 及 inputs/raw/user-brand-archive-lock-SRC-204.json。SRC-204 已明确本平台新增品牌档案，由超管登记并维护。",
+    "登记新增品牌档案和维护本平台已有档案作为 SC-11201 内两个业务变体；具体页面入口和字段仍在设计，不新增删除、停用、恢复能力，不推定品牌 CODE 或品牌名称/编码唯一性规则。",
+    "inputs/raw/user-g2-confirmation-SRC-203.json 仅批准继续产品设计；本时序为逻辑责任拆分，不表示已有独立服务、存储合同、实际端点或生产能力。SRC-204 更新业务事实后，G2 接口事实及其待核边界保持。",
+    "API-11201 的 not_required 仅表示无需外部供方协议；本时序中的本方界面、维护与存储消息 api_id 全为 null，不把 not_required 记录当可调用接口。",
+    "ISSUE-11208 仍待具体品牌字段、校验规则、存量资料及关联处置；品牌档案属于本平台、超管登记维护已由 SRC-204 确认，不再保留为对象来源未决。",
+    "取消、通用校验、加载及保存失败反馈是用于产品评审的异常草案；未知或未成功不反馈成功，不承诺自动重试或具体恢复机制。每条消息的 condition 独立表达分支，不推定 alt/else 组合片段。",
+    "SRC-205：本期不做上线前历史线索的补品牌/轮次初始化，历史保留原有查询；本图不从旧历史记录自动创建本版轮次或迁移到新流转模型。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-205"
+  ]
+}

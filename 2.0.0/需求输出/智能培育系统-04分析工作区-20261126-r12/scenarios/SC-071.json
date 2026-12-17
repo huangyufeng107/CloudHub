@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-071",
+  "source_story_ids": [
+    "US-076"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-107"
+  ],
+  "open_issue_ids": [],
+  "name": "手动维护独立坐席评分",
+  "summary": "在独立评分页录入、修改或清空评分，并记录来源和更新时间。",
+  "actors": [
+    "具有坐席维护权限的租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "租户管理员需要维护供人工外呼筛选使用的坐席评分",
+  "preconditions": [
+    "管理员有本租户的坐席维护权限。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "具有坐席维护权限的租户管理员",
+      "action": "打开呼叫中心的坐席评分页并选择本租户坐席。",
+      "rule_ids": [
+        "BR-094"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "具有坐席维护权限的租户管理员",
+      "action": "录入 0–100 的整数或小数，或者清空原评分。",
+      "rule_ids": [
+        "BR-094"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保存人工评分来源、更新时间和对应坐席，供下次分配读取。",
+      "rule_ids": [
+        "BR-094"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "分值超出范围或权限不足",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝保存并提示原因，保留有效旧值。"
+      ],
+      "rule_ids": [
+        "BR-094"
+      ]
+    }
+  ],
+  "postconditions": [
+    "逐级过滤读取当前评分，已分配的任务保留实际归属。"
+  ],
+  "acceptance_points": [
+    "AC-239 可独立录入、编辑和清空 0–100 分，支持小数并显示评分来源和更新时间。只有有权管理员可维护本租户坐席。",
+    "AC-240 评分最高使用当前独立评分。尚未维护独立记录时可兼容旧模板分值，清空后按未评分。算法自动更新为后续能力。"
+  ],
+  "acceptance_ids": [
+    "AC-239",
+    "AC-240"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "具有坐席维护权限的租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "租户管理员需要维护供人工外呼筛选使用的坐席评分"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "打开呼叫中心的坐席评分页并选择本租户坐席。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "录入 0–100 的整数或小数，或者清空原评分。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 4,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "拒绝保存并提示原因，保留有效旧值。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "保存人工评分来源、更新时间和对应坐席，供下次分配读取。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "分值及权限有效"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "分值超出范围或权限不足",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

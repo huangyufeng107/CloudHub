@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-131",
+  "name": "查看准确质检申诉的当前与历史详情",
+  "summary": "查看准确质检申诉的当前与历史详情；当前仅形成r10评审草案。",
+  "actors": [
+    "有权查看的租户管理员、超管或绑定坐席",
+    "智能培育系统"
+  ],
+  "trigger": "需要核对一份有权申诉的原事实及审批历程",
+  "preconditions": [
+    "当前账号、品牌租户、角色及原业务记录范围可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权查看的租户管理员、超管或绑定坐席",
+      "action": "从列表或原通话打开准确申诉ID",
+      "rule_ids": [
+        "BR-130",
+        "BR-136",
+        "BR-143",
+        "BR-181"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "复核当前授权范围及原申诉与通话关联",
+      "rule_ids": [
+        "BR-130",
+        "BR-136",
+        "BR-143",
+        "BR-181"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "区分展示生效结论、审核中回复及前次审批历史",
+      "rule_ids": [
+        "BR-130",
+        "BR-136",
+        "BR-143",
+        "BR-181"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "返回原通话、任务轮次、细项原分及人员时间，只读不改变状态",
+      "rule_ids": [
+        "BR-130",
+        "BR-136",
+        "BR-143",
+        "BR-181"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "无权限、原关联失效或范围变化",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝展示越权数据并提示重新核对"
+      ],
+      "rule_ids": [
+        "BR-130",
+        "BR-136",
+        "BR-143",
+        "BR-181"
+      ]
+    }
+  ],
+  "postconditions": [
+    "本次结果可按原业务记录、操作者和当前版本追溯，失败不产生部分有效变更。"
+  ],
+  "acceptance_points": [
+    "AC-345 按角色范围查询并定位质检申诉：本租户管理员查看本租户，超管只读授权租户，坐席仅看本人；当前生效结论、审核中回复和前次审批记录分别呈现。",
+    "AC-347 缺少当前有效审核回复、越权、账号租户变化、并发过期或保存失败时不改变生效结论和原评分；终态仅可通过显式重新提交审核形成新草稿，不以重复审批覆盖旧结果。",
+    "AC-421 有权人员可打开准确质检申诉详情，区分当前生效结论、已提交待审批回复及前次审批历史，核对原通话、任务、轮次、申诉细项、原分、提交和审批人员时间；本租户管理员可办理，超管只看授权租户、坐席只看本人。"
+  ],
+  "source_story_ids": [
+    "US-105"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权查看的租户管理员、超管或绑定坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要核对一份有权申诉的原事实及审批历程"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从列表或原通话打开准确申诉ID",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "复核当前授权范围及原申诉与通话关联",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D-01",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "无权限、原关联失效或范围变化？"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "拒绝展示越权数据并提示重新核对"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支办理结束"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "区分展示生效结论、审核中回复及前次审批历史",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "返回原通话、任务轮次、细项原分及人员时间，只读不改变状态",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "完成本次范围内业务操作"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D-01"
+      },
+      {
+        "from": "N-D-01",
+        "to": "N-ALT-01-01",
+        "label": "是",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D-01",
+        "to": "N-03",
+        "label": "否"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  },
+  "acceptance_ids": [
+    "AC-345",
+    "AC-347",
+    "AC-421"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "scope": "in_scope",
+  "review_status": "draft"
+}

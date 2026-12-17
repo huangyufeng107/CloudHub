@@ -1,0 +1,550 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11204",
+  "name": "总部向同品牌门店分发线索",
+  "summary": "总部下发按客户意向锚定同品牌有效门店；无意向保留同条总部记录待指派，仅总部租户管理员可选同品牌有效门店并同次确认转交；有意向但编码映射异常时待核，不能任选门店。成功即切归属，不要求接收确认。",
+  "actors": [
+    "总部有权业务人员",
+    "云外呼平台"
+  ],
+  "trigger": "总部当前负责线索到达主模板或备用模板的下发门店节点，需要核定意向目标或无意向指派后确认转交。",
+  "preconditions": [
+    "发起者为本总部当前有权租户管理员、运营或该线索当前负责坐席；无意向选店并确认仅总部租户管理员可做。",
+    "按同品牌线索编码定位同一条当前负责线索和固定模板节点；存量继续原查询与原处理，不补建模板。",
+    "有意向按本品牌+意向门店编码唯一锚定有效STORE；无意向待指派；编码匹配异常或仅名称无法锚定时待核，不改为任意选店。",
+    "该条执行安排已结束并确认不再呼叫，真实证明能力继续S4核验；目标规则不替代原转交准入，也不额外要求前段结果先保存。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "总部有权业务人员",
+      "action": "选择本总部当前有权的同一条线索，发起本次下发。",
+      "system_response": "只建立本次转交上下文，不另建线索、轮次或独立指派记录。",
+      "rule_ids": [
+        "BR-11204",
+        "BR-11210",
+        "BR-11212",
+        "BR-11214",
+        "BR-11231"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "读取线索当前可核意向来源：有意向按品牌+编码解析唯一有效门店；无意向显示同条总部记录待指派；匹配异常显示待核。",
+      "system_response": "有意向目标只读核对；无意向仅向总部租户管理员展示同品牌有效门店候选，运营/坐席不获得任选权限；异常不提供改选兜底。 同时展示固定edgeId路径条件三态及来源，通话取当前负责租户本轮最近已结束call，标签取record有效已保存值；TRANSFER节点不要求自身有处理段。",
+      "rule_ids": [
+        "BR-11202",
+        "BR-11203",
+        "BR-11204",
+        "BR-11214"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "总部有权业务人员",
+      "action": "有意向时由有权人员核对锚定目标；无意向时由总部租户管理员选择同品牌有效门店，并在本次转交中一并确认，可取消。",
+      "system_response": "选店不单独生效；人工指派另记来源，不回填客户意向；无候选或未确认时原记录仍待指派。",
+      "rule_ids": [
+        "BR-11204",
+        "BR-11205",
+        "BR-11214"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "提交时复核归属/节点/发起资格、当前意向源及映射版本、目标同品牌有效STORE，以及执行结束且不再呼叫；无意向另核总部ADMIN身份。 若本次所选edgeId配置条件，还须按固定版本重核最新本轮call及当前标签，明确匹配才办理；无条件路径不额外加门槛。",
+      "system_response": "目标/版本变化、映射不唯一或不可用时保持原记录并待核；无意向尚未完成合法同次指派时保持待指派，不默认第一家门店。 条件不匹配或待核均留原节点并说明原因；不替代原目标/角色/执行结束且不再呼叫，未保存人工结果仍按原规则可转交并由原方补录，不擅加全局结果先保存要求。",
+      "rule_ids": [
+        "BR-11204",
+        "BR-11210",
+        "BR-11214",
+        "BR-11227"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "以同次请求可靠保存转交、目标来源及轨迹，成功才切换到确定的门店tenantId并新增接续轮次。",
+      "system_response": "保留同条线索及历轮；人工指派不写回客户意向，不自动启动呼叫，不把待核当成功。",
+      "rule_ids": [
+        "BR-11205",
+        "BR-11209",
+        "BR-11221",
+        "BR-11231"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "反馈明确转交结果及有权的意向匹配或人工指派来源。",
+      "system_response": "目标看基本及历轮，源方仅转出前历史；再次回总部下发须重新核本轮目标规则，不默认原门店。",
+      "rule_ids": [
+        "BR-11205",
+        "BR-11207",
+        "BR-11211",
+        "BR-11204"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11204-CANCEL",
+      "condition": "源方在提交前取消本次转交",
+      "steps": [
+        "不提交本次操作，结束本次尝试，归属不因取消而切换"
+      ]
+    },
+    {
+      "id": "ALT-11204-INVALID",
+      "condition": "归属/权限/节点/目标/意向版本不符，或执行未结束及无法确认不再呼叫。",
+      "steps": [
+        "不办理归属切换，说明本次不满足的条件。",
+        "不靠停止其他客户整个任务替代该条处理；源/映射已变化须重新核对，不使用陈旧目标。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224"
+      ]
+    },
+    {
+      "id": "ALT-11204-SAVE-FAILED",
+      "condition": "本次办理未形成成功结果",
+      "steps": [
+        "不提示转交成功，保留失败或状态待核结论",
+        "核对实际归属后再决定重试；真实幂等/异常持久化合同待S4核验"
+      ]
+    },
+    {
+      "id": "ALT-11204-NO-INTENT",
+      "condition": "线索无客户意向门店，保留同条总部记录待指派。",
+      "steps": [
+        "仅总部租户管理员可从同品牌有效门店选择，并在本次转交一并确认；未选择、取消、无候选或非该角色则继续待指派。",
+        "选店不独立保存；不回填客户意向，不自动转交或起呼。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224"
+      ]
+    },
+    {
+      "id": "ALT-11204-TARGET-PENDING",
+      "condition": "有意向编码但匹配不到唯一有效同品牌门店，或仅有名称无编码/来源不可靠。",
+      "steps": [
+        "保持同条总部记录待核，展示编码/映射或目标不可用的原因。",
+        "不得退化为无意向任选门店，交有权人员核对原意向或超管维护关联后再另次确认。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224"
+      ]
+    },
+    {
+      "id": "ALT-11204-CONDITION-PENDING",
+      "condition": "本次原强制准入通过，但所选edgeId配置条件的通话/标签事实读取、终态、定义或准确关联待核。",
+      "steps": [
+        "留原节点及归属，展示PENDING与具体原因；不回退旧通话或按同名标签猜配。",
+        "先核原事实及版本，再由有权人员另次确认；不自动转交、不起呼，也不新增独立保存指派。"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228"
+      ]
+    }
+  ],
+  "postconditions": [
+    "转交成功：目标为当前负责租户，无需额外接收确认",
+    "同条线索再次进入目标时新增培育轮次且历轮结果保留",
+    "当前转出方只能查看转出前已经发生的历史结果",
+    "未完成目标核定时原总部同条记录保持待指派或待核，不新增门店副本、轮次或独立已生效指派。",
+    "成功轨迹可区分意向匹配与人工指派，客户意向原值未被人工指派回填。"
+  ],
+  "acceptance_points": [
+    "总部只下发同品牌门店；门店只上交本品牌总部",
+    "该条执行安排未结束或不再呼叫状态无法确认时不得办理成功",
+    "转交成功即切换，不要求接收确认",
+    "保留同条线索与历轮结果，源方看不到转出后的新增结果",
+    "按线索编码识别，不能因同手机号而拼接不同线索",
+    "有意向核对转交可由有权管理员/运营/当前坐席发起；无意向选店并同次确认仅总部租户管理员可做，超管监管不代办。",
+    "同一品牌线索编码跨媒体与门店来源统一唯一，按编码归属与接续，不按手机号拼接",
+    "有意向只允许本品牌+意向门店编码唯一锚定的有效STORE；同名不猜配、跨品牌同码不串配、空或重复/不可用映射不默认其他店。",
+    "真正无意向保留同条总部记录待指派，HQ管理员选择有效门店与转交同次确认；不新增独立保存指派或线索副本。",
+    "有编码匹配异常或仅名称无编码时待核，不能以人工任选门店绕过；取消/失败/待核不留已生效的半条指派。",
+    "人工指派与客户意向分别留痕，不回填客户意向；门店上交总部后再分发重新解析，不默认原门店。",
+    "主模板/备用模板均使用相同目标规则；切换备用不能放宽目标和岗位条件；定向不等于自动转交或起呼。",
+    "有条件路径须提交时明确MATCHED；无call/无已存标签可靠缺值为UNMATCHED，读取或终态冲突为PENDING；均不能用旧轮数据凑匹配。",
+    "条件不能绕过意向门店三态/HQ ADMIN同次指派/唯一总部或其他原强制准入；未配置条件仍沿原规则，不自动转交或起呼。"
+  ],
+  "source_story_ids": [
+    "US-11202",
+    "US-11210"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-187",
+    "inputs/source-index.json#SRC-188",
+    "inputs/source-index.json#SRC-191",
+    "inputs/source-index.json#SRC-193",
+    "inputs/source-index.json#SRC-194",
+    "inputs/source-index.json#SRC-195",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228"
+  ],
+  "status": "inherited_with_current_business_review",
+  "open_issue_ids": [
+    "ISSUE-11206",
+    "ISSUE-11207",
+    "ISSUE-11212"
+  ],
+  "notes": [
+    "发起岗位已确认；真实按品牌线索编码定位单条执行、停止/结束、幂等与结果回传待S4核验。",
+    "本轮保持既有业务规则；新进入数据由分类固定模板承载，存量保留原查询和原处理（SRC-219）。",
+    "本图描绘一次业务办理，模板节点接续按SC-11211；不得据此绕过节点或自动开启呼叫。",
+    "SRC-223为本轮用户路由规则及调整授权；SRC-224的storeCode映射、并发与字段状态为产品设计，待本轮分析核验及整体G3，不视为用户已逐字段批准。",
+    "SRC-225/226/227确认路径条件、ALL/ANY及复用指定分类multiselect标签；SRC-228的edgeId、取值/更新版本及三态提交细节为产品设计，待本轮整体G3，不视为旧审批已批准。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "operator",
+        "name": "总部有权业务人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "operator",
+        "type": "start",
+        "order": 1,
+        "label": "总部线索需下发门店"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 2,
+        "label": "选择同条有权线索并发起下发",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "解析客户意向三态：\n有意向唯一锚定／无意向待指派／异常待核",
+        "step_ref": 2
+      },
+      {
+        "id": "N-INTENT",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 4,
+        "label": "已锚定有效意向店，或无意向且\n本总部ADMIN有有效门店可补选？"
+      },
+      {
+        "id": "N-EDIT",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 5,
+        "label": "有意向：只读核对锚定目标\n无意向：仅本总部ADMIN选店同次确认",
+        "step_ref": 3
+      },
+      {
+        "id": "N-SUBMIT",
+        "lane_id": "operator",
+        "type": "decision",
+        "order": 6,
+        "label": "是否提交本次转交？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 7,
+        "label": "取消，不切归属或独立保存指派\n无意向仍为原总部记录待指派"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 8,
+        "label": "本次转交已取消"
+      },
+      {
+        "id": "N-VALIDATE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 9,
+        "label": "核原目标/角色/结束不再呼叫\n所选edgeId条件及事实版本提交再核",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 10,
+        "label": "原准入及所选路径条件结果？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 11,
+        "label": "原准入失败或条件UNMATCHED\n留原节点/归属，说明具体原因"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 12,
+        "label": "本次未转交，重新核对后再办"
+      },
+      {
+        "id": "N-SAVE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 13,
+        "label": "同次保存目标来源/人/时间/转交及轮次\n人工指派不回填客户意向",
+        "step_ref": 5
+      },
+      {
+        "id": "N-SAVED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 14,
+        "label": "转交办理明确成功？"
+      },
+      {
+        "id": "N-SAVE-FAILED-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 15,
+        "label": "反馈失败/待核，先核对同次实际结果"
+      },
+      {
+        "id": "N-SAVE-FAILED",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 16,
+        "label": "未确认成功，不盲目重发"
+      },
+      {
+        "id": "N-SUCCESS-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 17,
+        "label": "成功才切确定门店，无需接收确认\n源方历史截止，不自动起呼",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 18,
+        "label": "目标接续同条线索及历轮结果"
+      },
+      {
+        "id": "N-NO-INTENT",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 19,
+        "label": "客户确实无意向门店？"
+      },
+      {
+        "id": "N-WAIT-ASSIGN",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 20,
+        "label": "无意向且当前不可同次指派：\n非本总部ADMIN或暂无有效候选"
+      },
+      {
+        "id": "N-WAIT-END",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 21,
+        "label": "同条总部记录继续待指派\n不建副本，不独立保存指派"
+      },
+      {
+        "id": "N-TARGET-PENDING-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 22,
+        "label": "有意向但匹配异常／仅名称或来源不可靠\n不允许任意选店兜底"
+      },
+      {
+        "id": "N-TARGET-PENDING",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 23,
+        "label": "同条总部记录匹配待处理\n核对意向来源或关联后再办"
+      },
+      {
+        "id": "CONDITION-PENDING",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 24,
+        "label": "条件事实/定义或终态待核\n不借旧通话命中，不使用过期预览"
+      },
+      {
+        "id": "CONDITION-WAIT",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 25,
+        "label": "保留原节点/归属，说明条件待核\n原人工结果补录及其他合法动作仍按原准入"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-INTENT"
+      },
+      {
+        "from": "N-INTENT",
+        "to": "N-EDIT",
+        "label": "锚定有效／无意向本总部ADMIN可同次选店"
+      },
+      {
+        "from": "N-INTENT",
+        "to": "N-NO-INTENT",
+        "label": "有意向匹配异常／无意向当前不可指派"
+      },
+      {
+        "from": "N-NO-INTENT",
+        "to": "N-WAIT-ASSIGN",
+        "label": "编码及名称均无客户意向",
+        "path_id": "ALT-11204-NO-INTENT"
+      },
+      {
+        "from": "N-WAIT-ASSIGN",
+        "to": "N-WAIT-END"
+      },
+      {
+        "from": "N-NO-INTENT",
+        "to": "N-TARGET-PENDING-RESPONSE",
+        "label": "有意向编码异常／仅名称或来源待核",
+        "path_id": "ALT-11204-TARGET-PENDING",
+        "type": "failure"
+      },
+      {
+        "from": "N-TARGET-PENDING-RESPONSE",
+        "to": "N-TARGET-PENDING"
+      },
+      {
+        "from": "N-EDIT",
+        "to": "N-SUBMIT"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消，不提交",
+        "path_id": "ALT-11204-CANCEL",
+        "type": "cancel"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-VALIDATE",
+        "label": "确认同次转交"
+      },
+      {
+        "from": "N-VALIDATE",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "原准入失败或路径条件UNMATCHED",
+        "path_id": "ALT-11204-INVALID",
+        "type": "failure"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-SAVE",
+        "label": "强制准入通过且路径MATCHED／无条件"
+      },
+      {
+        "from": "N-SAVE",
+        "to": "N-SAVED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SAVE-FAILED-RESPONSE",
+        "label": "失败／待核",
+        "path_id": "ALT-11204-SAVE-FAILED",
+        "type": "failure"
+      },
+      {
+        "from": "N-SAVE-FAILED-RESPONSE",
+        "to": "N-SAVE-FAILED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SUCCESS-RESPONSE",
+        "label": "明确成功"
+      },
+      {
+        "from": "N-SUCCESS-RESPONSE",
+        "to": "N-SUCCESS"
+      },
+      {
+        "from": "N-VALID",
+        "to": "CONDITION-PENDING",
+        "label": "原强制准入通过但所选路径PENDING",
+        "path_id": "ALT-11204-CONDITION-PENDING"
+      },
+      {
+        "from": "CONDITION-PENDING",
+        "to": "CONDITION-WAIT"
+      }
+    ]
+  },
+  "resolved_issue_ids": [
+    "ISSUE-11204"
+  ],
+  "scope_review_source_ref": "inputs/source-index.json#SRC-218",
+  "source_acceptance_ids": [
+    "AC-11241",
+    "AC-11242",
+    "AC-11243",
+    "AC-11244",
+    "AC-11245",
+    "AC-11248",
+    "AC-11251",
+    "AC-11252",
+    "AC-11202",
+    "AC-11204",
+    "AC-11205",
+    "AC-11206",
+    "AC-11210"
+  ]
+}

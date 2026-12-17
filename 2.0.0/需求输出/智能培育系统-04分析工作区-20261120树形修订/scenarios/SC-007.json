@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-007",
+  "name": "维护坐席选填的关联企微账号",
+  "summary": "关联企微账号可留空保存；已填写的关联可读回并用于企微培育定位",
+  "actors": [
+    "有坐席配置权限的管理人员",
+    "智能培育系统"
+  ],
+  "trigger": "新增或编辑坐席资料",
+  "preconditions": [
+    "坐席处于操作者获授权的租户范围内。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有坐席配置权限的管理人员",
+      "action": "新增或编辑坐席资料，按需填写关联企微账号并保存。",
+      "rule_ids": [
+        "BR-007",
+        "BR-008"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对坐席原有业务约束，将已填写的企微关联保存为该坐席资料。",
+      "rule_ids": [
+        "BR-007",
+        "BR-008"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "有坐席配置权限的管理人员",
+      "action": "重新打开该坐席核对已保存的企微账号。",
+      "rule_ids": [
+        "BR-008"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "在企微培育后续需要定位员工时，按对应轮次规则读取关联并核验有效账号。",
+      "rule_ids": [
+        "BR-008"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "关联企微账号留空而其他坐席校验已满足",
+      "steps": [
+        "按普通坐席资料正常保存。",
+        "重新打开时字段保持为空；企微承接时仍按要求核验该坐席的企微资格。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-008"
+      ],
+      "resume_step": 3,
+      "resume_label": "打开坐席资料核对空值",
+      "id": "ALT-01"
+    },
+    {
+      "condition": "需要独立管理企微登录账号",
+      "steps": [
+        "该字段仅用于坐席上的关联，按本期边界不提供独立企微登录账号管理。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 1,
+      "rule_ids": [
+        "BR-008"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "普通坐席记录允许不关联企微账号。已填写的关联可以读回并作为企微承接核对依据。"
+  ],
+  "acceptance_points": [
+    "AC-016 坐席管理允许维护企微账号字段，保存后可读取该坐席的已维护值。企微培育按这个关联定位对应员工。",
+    "AC-017 同一坐席仍按原同租户有效绑定口径核对。坐席管理仅维护对应的企微账号字段，未开通独立企微登录账号管理。",
+    "AC-234 新增或编辑坐席时，关联企微账号字段可留空。其他坐席校验满足时可保存，重新打开后能核对为空。"
+  ],
+  "acceptance_ids": [
+    "AC-016",
+    "AC-017",
+    "AC-234"
+  ],
+  "source_story_ids": [
+    "US-007"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-03-账号能力与坐席绑定",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-SETTINGS.json#TC-I03B",
+    "inputs/user-stories.md#req-tw-15-本期排除项和坐席企微账号选填",
+    "inputs/source-index.json#SRC-028"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有坐席配置权限的管理人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "新增或编辑坐席资料"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "新增或编辑坐席资料，按需填写关联企微账号并保存。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "该字段仅用于坐席上的关联，按本期边界不提供独立企微登录账号管理。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "核对坐席原有业务约束，将已填写的企微关联保存为该坐席资料。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 7,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "按普通坐席资料正常保存。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 9,
+        "label": "重新打开时字段保持为空；企微承接时仍按要求核验该坐席的企微资格。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "重新打开该坐席核对已保存的企微账号。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 11,
+        "label": "在企微培育后续需要定位员工时，按对应轮次规则读取关联并核验有效账号。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 12,
+        "label": "普通坐席记录允许不关联企微账号。已填写的关联可以读回并作为企微承接核对依据。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "需要独立管理企微登录账号",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "关联企微账号留空而其他坐席校验已满足",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-03",
+        "label": "打开坐席资料核对空值"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  }
+}

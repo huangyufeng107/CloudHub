@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开发评审 · 接口弹窗与条件取值验证</title>
+<link rel="stylesheet" href="../assets/css/global.css"><link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/customer-followup.css"><link rel="stylesheet" href="../assets/css/customer-followup-tabs.css">
+<link rel="stylesheet" href="../assets/css/business-interface-field.css"><link rel="stylesheet" href="../assets/css/business-store-picker.css">
+<style>body{margin:0;padding:24px;background:#f4f7fb}header,main{padding:22px;margin:auto auto 18px;max-width:1040px;border:1px solid #e2e8f0;border-radius:8px;background:#fff}h1{font-size:22px;margin:0 0 12px}header p{color:#667085;line-height:1.7}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fc;padding:16px;font-size:13px}#qa-notice{min-height:22px;margin-top:12px;color:#875e00}</style>
+<header><h1>接口取数统一弹窗 · 开发评审验证</h1><p>只使用虚构接口结果；各取数能力不声明入参和出参。单选车系、多选对象、下游查询均使用真实表单与弹窗组件。此页存储仅在内存中，刷新重置。</p><button class="btn btn-primary" onclick="QAReviewPicker.start()">开始新的模拟填写</button><div id="qa-notice" role="status"></div></header>
+<main><div id="followup"></div><h3>最近一次接口请求</h3><pre id="request-output">尚未查询</pre><h3>当前已确认填写</h3><pre id="selection-output">尚未选择</pre></main>
+<script>
+(()=>{const make=()=>{const data=new Map();return{getItem:key=>data.has(String(key))?data.get(String(key)):null,setItem:(key,value)=>data.set(String(key),String(value)),removeItem:key=>data.delete(String(key)),clear:()=>data.clear(),key:index=>[...data.keys()][index]||null,get length(){return data.size}}};Object.defineProperty(window,'localStorage',{value:make(),configurable:true});Object.defineProperty(window,'sessionStorage',{value:make(),configurable:true});})();
+window.Pages={};window.showToast=message=>document.getElementById('qa-notice').textContent=message;
+window.QAReviewState={enterpriseId:'7522240',tenantId:'TEN-NISSAN-HQ',accountId:'QA_REVIEW_PICKER',sessionId:'QA_REVIEW_PICKER_SESSION',activeDomain:'CLOUD_CONTACT_CENTER'};
+window.AppState={get:()=>QAReviewState,isReady:()=>true,isSuper:()=>true,canMenu:()=>true,effectiveAccess:()=>({roleCode:'SUPER_ADMIN',valid:true}),authorizeObject:(_,row)=>row?.enterpriseId===QAReviewState.enterpriseId&&row?.tenantId===QAReviewState.tenantId,account:()=>({accountId:QAReviewState.accountId})};
+window.CallState={view:()=>({answered:true})};window.CustomerDirectory={phoneOf:row=>row?.customerPhone||row?.phone||'',list:()=>[]};
+</script>
+<script src="../mock/data.js"></script><script src="../config/customer-intent-profile.js"></script>
+<script src="../mock/mapping-series-data.js"></script><script src="../js/components/mapping-series-adapter.js"></script>
+<script src="../js/components/platform-ui.js"></script><script src="../js/components/business-configuration-usage.js"></script>
+<script src="../js/components/business-data.js"></script><script src="../js/components/customer-business.js"></script>
+<script src="../js/components/business-store-picker.js"></script><script src="../js/components/business-interface-field.js"></script>
+<script src="../js/components/customer-followup.js"></script>
+<script>
+(()=>{
+  const base=BusinessData,scope={enterpriseId:QAReviewState.enterpriseId,tenantId:QAReviewState.tenantId},model=CustomerBusiness;
+  const single=base.create({name:'验证车系接口','capabilityId':'series',tenantIds:[scope.tenantId],enabled:true}).row;
+  const many=base.create({name:'验证对象接口','capabilityId':'stores',tenantIds:[scope.tenantId],enabled:true}).row;
+  const target=base.create({name:'验证下游接口','capabilityId':'stores',tenantIds:[scope.tenantId],enabled:true}).row;
+  if(!single||!many||!target)throw Error('无法建立独立模拟接口字典');
+  const rows=[{code:'DEMO-N7',name:'模拟新N7',type:'NEV',brandCode:'BR-A',enabled:false},{code:'DEMO-N6',name:'模拟N6',type:'NEV',brandCode:'BR-A',enabled:true},{code:'DEMO-X8',name:'模拟NX8',type:'ICE',brandCode:'BR-B',enabled:true}];
+  window.BusinessData=Object.freeze({...base,capability:id=>{const value=base.capability(id);return value?{...value,kind:id==='series'?'series':'generic',queryConditions:[],returnFields:[]}:value;},queryOptions:async(id,params={},queryScope)=>{
+    document.getElementById('request-output').textContent=JSON.stringify({interfaceName:base.entry(id)?.name,params},null,2);
+    await new Promise(resolve=>setTimeout(resolve,200));
+    return base.available(id,queryScope)?{ok:true,complete:true,items:id===target.id?[{code:'RESULT-A',name:'模拟下游结果A',type:'TEST'},{code:'RESULT-B',name:'模拟下游结果B',type:'TEST'}]:structuredClone(rows)}:{ok:false,complete:false,items:[],message:'模拟来源不可用'};
+  }});
+  const definitions=[
+    {id:'qaReviewSeries',label:'意向车系',type:'interface',selectionMode:'single',dictionaryId:single.id,useQueryConditions:false,depends:[]},
+    {id:'qaReviewMany',label:'候选对象',type:'interface',selectionMode:'multiple',dictionaryId:many.id,useQueryConditions:false,depends:[]},
+    {id:'qaReviewTerm',label:'普通自定义条件',type:'text'},
+    {id:'qaReviewResult',label:'查询结果',type:'interface',selectionMode:'single',dictionaryId:target.id,useQueryConditions:true,depends:['qaReviewMany'],parameterBindings:[{sourceValueKey:'code',parameterName:'selectedCodes',required:true},{sourceValueKey:'brandCode',parameterName:'brandCodes',required:false}]}
+  ].map(field=>({businessKey:'',enabled:true,options:[],...field}));
+  for(const field of definitions){const saved=model.saveField(field,scope);if(!saved.ok)throw Error(saved.message);}
+  const category=model.save({id:'qaReviewPicker',label:'弹窗验证',codeLabel:'验证业务号',prefix:'QA',enabled:true,fields:definitions.map(field=>({fieldId:field.id,enabled:true,required:false}))},scope);if(!category.ok)throw Error(category.message);
+  let call,values,count=0;
+  window.QAReviewPicker={start(){call={...scope,accountId:QAReviewState.accountId,callId:'QA-REVIEW-PICKER-'+(++count),customerPhone:'13900007777',callSource:'NATIVE_WORKBENCH',businessType:'qaReviewPicker',direction:'呼出',callType:'人工外呼',answered:true,endedAt:new Date().toISOString(),processingStatus:'待填写'};const captured=model.captureCallForm(call);if(!captured.ok)throw Error(captured.message);call.businessFormVersion=captured.version;values=CustomerFollowup.empty(call);this.render();showToast('已开始新的模拟填写；确认选择后才会带回。');},render(){document.getElementById('followup').innerHTML=CustomerFollowup.form(values,call,'qa-review-picker','AgentWorkbench.setFollowup');document.getElementById('selection-output').textContent=JSON.stringify(Object.fromEntries(definitions.map(field=>[field.label,values[field.id]])),null,2);},set(id,value){const next=CustomerFollowup.update(values,call,id,value);if(next){values=next;this.render();}}};
+  window.AgentWorkbench={setFollowup:(id,value)=>QAReviewPicker.set(id,value)};QAReviewPicker.start();
+})();
+</script>
+</html>

@@ -1,0 +1,529 @@
+{
+  "schema_version": "1.0",
+  "granularity_version": "business-operation@2",
+  "features": [
+    {
+      "id": "FUNC-210001",
+      "version": "2.1.0",
+      "module_l1": "呼叫中心",
+      "module_l2": "预外呼任务",
+      "module_l3": null,
+      "name": "保留任务已配置的重呼规则",
+      "description": "AliCTI 后台可以回读已保存的规则，自建任务的其他设置保存后，原规则仍然完整",
+      "notes": "ISSUE-210102 待核后台权限及更新保留",
+      "change_type": "iteration",
+      "boundary": {
+        "business_object": "预测外呼任务及其重呼规则",
+        "primary_action": "保留任务已配置的重呼规则",
+        "system_boundary": "AliCTI 后台负责分组编辑及保存，自建系统负责同一任务的其他设置更新",
+        "initiator": "有配置权限的运营人员和任务编辑人员",
+        "trigger": "运营在 AliCTI 配置规则后，编辑人员保存同一任务的其他设置",
+        "primary_outcome": "AliCTI 后台可以回读已保存的规则，自建任务的其他设置保存后，原规则仍然完整",
+        "completion_result": "AliCTI 后台可以回读已保存的规则，自建任务的其他设置保存后，原规则仍然完整",
+        "included_scope": [
+          "复用 AliCTI 后台的多组配置",
+          "核对同一供应商任务 ID 与更新后规则"
+        ],
+        "excluded_scope": [
+          "自建系统的多组重呼编辑入口",
+          "按组到期强制停拨"
+        ],
+        "business_rules": [
+          "1 天和 3 天是排期目标，已排重呼可以顺延",
+          "原历史次数口径保持可读"
+        ],
+        "exception_paths": [
+          "回执未知时核对保存结果。若实测覆盖规则，仅修自建任务保存逻辑"
+        ],
+        "dependencies": [
+          "AliCTI 运营账号、对应租户权限及任务查询能力"
+        ],
+        "assumptions": [
+          "ISSUE-210102 待核后台权限及更新保留"
+        ],
+        "split_rationale": "此项验收任务配置结果。执行同轮重呼属于 FUNC-210002。供应商分组编辑作为依赖，不计自建新增编辑。"
+      },
+      "change_detail": {
+        "before": "2.0.0 预外呼任务提供本地单组重呼配置，尚未验证保存其他设置时是否保留外部多组规则。",
+        "after": "AliCTI 后台可以回读已保存的规则，自建任务的其他设置保存后，原规则仍然完整",
+        "impact": [
+          "复用 AliCTI 后台的多组配置",
+          "核对同一供应商任务 ID 与更新后规则"
+        ]
+      },
+      "source_story_ids": [
+        "US-210101"
+      ],
+      "source_acceptance_ids": [
+        "AC-210101",
+        "AC-210102",
+        "AC-210103",
+        "AC-210104"
+      ],
+      "source_scenario_ids": [
+        "SC-210101"
+      ]
+    },
+    {
+      "id": "FUNC-210002",
+      "version": "2.1.0",
+      "module_l1": "呼叫中心",
+      "module_l2": "预外呼执行",
+      "module_l3": null,
+      "name": "安排同轮技术重呼",
+      "description": "在原轮形成一条可追溯的重呼安排，或记录受限、待核及原因",
+      "notes": "ISSUE-210101、210102、210107 待联调",
+      "change_type": "iteration",
+      "boundary": {
+        "business_object": "同一业务轮次内的失败呼叫",
+        "primary_action": "安排同轮技术重呼",
+        "system_boundary": "AliCTI 负责原生支持的状态，平台处理获证且须补导入的例外",
+        "initiator": "AliCTI 或平台呼叫处理",
+        "trigger": "收到可关联原任务和轮次的失败结果",
+        "primary_outcome": "在原轮形成一条可追溯的重呼安排，或记录受限、待核及原因",
+        "completion_result": "在原轮形成一条可追溯的重呼安排，或记录受限、待核及原因",
+        "included_scope": [
+          "供应商原生重呼与平台补导入按失败原因确定唯一执行入口",
+          "核对实际拨打、日限、总限与最短间隔"
+        ],
+        "excluded_scope": [
+          "新建业务培育轮次",
+          "计划日过期后取消已排重呼"
+        ],
+        "business_rules": [
+          "同租户同号码跨业务共用日限",
+          "总限含首呼，间隔按上一次实际拨出",
+          "已排重呼可因排队顺延，实际拨出仍过风控"
+        ],
+        "exception_paths": [
+          "结果未知先核对",
+          "同一次结果重复到达时读回既有安排"
+        ],
+        "dependencies": [
+          "预测外呼能力与拨号前风控",
+          "失败推送、线路 SIP 码及补导入接口"
+        ],
+        "assumptions": [
+          "ISSUE-210101、210102、210107 待联调"
+        ],
+        "split_rationale": "技术重呼与下一轮跟进有独立触发及结果。失败映射和防重服务于同一次重呼安排。"
+      },
+      "change_detail": {
+        "before": "2.0.0 已有任务内供应商重呼及独立补提交，生产日限覆盖待核。",
+        "after": "在原轮形成一条可追溯的重呼安排，或记录受限、待核及原因",
+        "impact": [
+          "供应商原生重呼与平台补导入按失败原因确定唯一执行入口",
+          "核对实际拨打、日限、总限与最短间隔"
+        ]
+      },
+      "source_story_ids": [
+        "US-210102"
+      ],
+      "source_acceptance_ids": [
+        "AC-210105",
+        "AC-210106",
+        "AC-210107",
+        "AC-210108"
+      ],
+      "source_scenario_ids": [
+        "SC-210102"
+      ]
+    },
+    {
+      "id": "FUNC-210003",
+      "version": "2.1.0",
+      "module_l1": "坐席工作台",
+      "module_l2": "班长监控",
+      "module_l3": null,
+      "name": "产生客户等待提醒",
+      "description": "本租户有权主管看到该通电话的一次提醒，桥接或挂机后解除",
+      "notes": "ISSUE-210103、210108 的生产事件证据待核",
+      "change_type": "new",
+      "boundary": {
+        "business_object": "已由客户接听的单通预测外呼",
+        "primary_action": "产生客户等待提醒",
+        "system_boundary": "平台计算并展示提醒，主管决定后续处理",
+        "initiator": "平台等待监测",
+        "trigger": "客户仍在线且未接上坐席时达到等待阈值",
+        "primary_outcome": "本租户有权主管看到该通电话的一次提醒，桥接或挂机后解除",
+        "completion_result": "本租户有权主管看到该通电话的一次提醒，桥接或挂机后解除",
+        "included_scope": [
+          "实际接听计时、同通去重和解除",
+          "班长监控显示等待依据与待核状态"
+        ],
+        "excluded_scope": [
+          "外部消息渠道",
+          "自动转接、挂断和强插"
+        ],
+        "business_rules": [
+          "含欢迎语和 IVR，实际接起满 60 秒",
+          "只有入队时间时接受约 3～5 秒差，转振铃延续原计时"
+        ],
+        "exception_paths": [
+          "直入振铃缺实际接听时间或无法关联同一通时待核"
+        ],
+        "dependencies": [
+          "供应商接听、桥接、挂机事件及队列状态"
+        ],
+        "assumptions": [
+          "ISSUE-210103、210108 的生产事件证据待核"
+        ],
+        "split_rationale": "提醒有单通触发及解除结果，与普通监控查询 FUNC-210008 分开。"
+      },
+      "change_detail": {
+        "before": null,
+        "after": "本租户有权主管看到该通电话的一次提醒，桥接或挂机后解除",
+        "impact": [
+          "实际接听计时、同通去重和解除",
+          "班长监控显示等待依据与待核状态"
+        ]
+      },
+      "source_story_ids": [
+        "US-210103"
+      ],
+      "source_acceptance_ids": [
+        "AC-210109",
+        "AC-210110",
+        "AC-210111",
+        "AC-210112"
+      ],
+      "source_scenario_ids": [
+        "SC-210103"
+      ]
+    },
+    {
+      "id": "FUNC-210004",
+      "version": "2.1.0",
+      "module_l1": "业务&客户",
+      "module_l2": "线索培育",
+      "module_l3": null,
+      "name": "安排下一轮培育",
+      "description": "在原任务下安排唯一下一轮，或保留原轮及等待、停止原因",
+      "notes": "ISSUE-210104 待核失败、撤回、结果未知及回执防重",
+      "change_type": "iteration",
+      "boundary": {
+        "business_object": "原任务中的线索及本轮回访结论",
+        "primary_action": "安排下一轮培育",
+        "system_boundary": "平台核对原轮结论、下发结果与资格，复用现有回访和预约记录",
+        "initiator": "既有培育规则或有权坐席、主管",
+        "trigger": "原轮有已保存跟进结论且符合续培资格",
+        "primary_outcome": "在原任务下安排唯一下一轮，或保留原轮及等待、停止原因",
+        "completion_result": "在原任务下安排唯一下一轮，或保留原轮及等待、停止原因",
+        "included_scope": [
+          "先判断下发，再判断续培",
+          "下发失败或撤回后人工确认仍需跟进才安排下一轮"
+        ],
+        "excluded_scope": [
+          "自动识别秒挂",
+          "自动抓取外部未转化结果"
+        ],
+        "business_rules": [
+          "明确需要跟进且资格满足才续培",
+          "客户预约沿用约定时间"
+        ],
+        "exception_paths": [
+          "下发结果未知或者回访结论不明确时留原轮"
+        ],
+        "dependencies": [
+          "真实下发回执及已保存原轮回访结论"
+        ],
+        "assumptions": [
+          "ISSUE-210104 待核失败、撤回、结果未知及回执防重"
+        ],
+        "split_rationale": "业务续培形成唯一下一轮，与 FUNC-210002 的同轮技术重呼分开。"
+      },
+      "change_detail": {
+        "before": "2.0.0 已有回访结论、下发判断和后续培育规则。",
+        "after": "在原任务下安排唯一下一轮，或保留原轮及等待、停止原因",
+        "impact": [
+          "先判断下发，再判断续培",
+          "下发失败或撤回后人工确认仍需跟进才安排下一轮"
+        ]
+      },
+      "source_story_ids": [
+        "US-210104"
+      ],
+      "source_acceptance_ids": [
+        "AC-210113",
+        "AC-210114",
+        "AC-210115",
+        "AC-210116"
+      ],
+      "source_scenario_ids": [
+        "SC-210104"
+      ]
+    },
+    {
+      "id": "FUNC-210005",
+      "version": "2.1.0",
+      "module_l1": "业务&客户",
+      "module_l2": "分配规则",
+      "module_l3": null,
+      "name": "保存预评分分配规则",
+      "description": "管理员可回读该业务的门槛、目标任务和已配置兜底",
+      "notes": "ISSUE-210105 正式评分来源和目标关联契约待核",
+      "change_type": "iteration",
+      "boundary": {
+        "business_object": "业务分类下的预评级策略和一级兜底",
+        "primary_action": "保存预评分分配规则",
+        "system_boundary": "复用现有分配规则第 2 步培育策略和业务分类的应用关联",
+        "initiator": "有权管理员",
+        "trigger": "管理员保存业务的评分门槛、目标预外呼任务和兜底",
+        "primary_outcome": "管理员可回读该业务的门槛、目标任务和已配置兜底",
+        "completion_result": "管理员可回读该业务的门槛、目标任务和已配置兜底",
+        "included_scope": [
+          "按业务保存门槛和目标",
+          "核对评分应用、任务及一级兜底的租户、分类和可用性"
+        ],
+        "excluded_scope": [
+          "全系统统一预设分数",
+          "另建评分策略页面"
+        ],
+        "business_rules": [
+          "每个业务由管理员按原入口配置",
+          "现有人工评分配置继续保留"
+        ],
+        "exception_paths": [
+          "目标不可用、越权或应用未关联时显示对应原因"
+        ],
+        "dependencies": [
+          "现有策略编辑器和任务目录"
+        ],
+        "assumptions": [
+          "ISSUE-210105 正式评分来源和目标关联契约待核"
+        ],
+        "split_rationale": "运营保存策略与线索实际分配有不同触发及结果，后者由 FUNC-210006 承接。"
+      },
+      "change_detail": {
+        "before": "2.0.0 已有预评级条件、目标预外呼任务及一级兜底入口。",
+        "after": "管理员可回读该业务的门槛、目标任务和已配置兜底",
+        "impact": [
+          "按业务保存门槛和目标",
+          "核对评分应用、任务及一级兜底的租户、分类和可用性"
+        ]
+      },
+      "source_story_ids": [
+        "US-210105"
+      ],
+      "source_acceptance_ids": [
+        "AC-210117",
+        "AC-210118",
+        "AC-210119",
+        "AC-210120"
+      ],
+      "source_scenario_ids": [
+        "SC-210105"
+      ]
+    },
+    {
+      "id": "FUNC-210006",
+      "version": "2.1.0",
+      "module_l1": "业务&客户",
+      "module_l2": "线索分配",
+      "module_l3": null,
+      "name": "分派线索到预外呼任务",
+      "description": "线索获得有依据的目标任务，或明确记录待处理原因",
+      "notes": "ISSUE-210105 待核取分和供应商受理与实际承接",
+      "change_type": "iteration",
+      "boundary": {
+        "business_object": "首次进入预外呼分配的线索",
+        "primary_action": "分派线索到预外呼任务",
+        "system_boundary": "平台按策略选任务，供应商处理已选任务内的座席承接",
+        "initiator": "平台分配规则",
+        "trigger": "线索按业务分类进入首轮任务分配",
+        "primary_outcome": "线索获得有依据的目标任务，或明确记录待处理原因",
+        "completion_result": "线索获得有依据的目标任务，或明确记录待处理原因",
+        "included_scope": [
+          "按评分规则选任务并记录实际采用的评分",
+          "缺分时继续判断普通策略并可走一级兜底",
+          "已分配但组内暂不可拨时留原任务"
+        ],
+        "excluded_scope": [
+          "逐客精确指定供应商座席",
+          "评分补回后自动改派"
+        ],
+        "business_rules": [
+          "其他决定性事实缺失沿现有待处理",
+          "目标组恢复可用后按原任务规则拨打"
+        ],
+        "exception_paths": [
+          "供应商受理未知时保留原决定并核对"
+        ],
+        "dependencies": [
+          "权威评分应用和目标任务、承接容量事实"
+        ],
+        "assumptions": [
+          "ISSUE-210105 待核取分和供应商受理与实际承接"
+        ],
+        "split_rationale": "单次分派是完整业务结果，等待容量是已选目标的状态明细。"
+      },
+      "change_detail": {
+        "before": "2.0.0 有现有评分策略和兜底，缺评分时未获证按新口径继续判断。",
+        "after": "线索获得有依据的目标任务，或明确记录待处理原因",
+        "impact": [
+          "按评分规则选任务并记录实际采用的评分",
+          "缺分时继续判断普通策略并可走一级兜底",
+          "已分配但组内暂不可拨时留原任务"
+        ]
+      },
+      "source_story_ids": [
+        "US-210106"
+      ],
+      "source_acceptance_ids": [
+        "AC-210121",
+        "AC-210122",
+        "AC-210123",
+        "AC-210124"
+      ],
+      "source_scenario_ids": [
+        "SC-210106"
+      ]
+    },
+    {
+      "id": "FUNC-210007",
+      "version": "2.1.0",
+      "module_l1": "呼叫中心",
+      "module_l2": "预外呼任务",
+      "module_l3": null,
+      "name": "人工调整任务使用的号码池",
+      "description": "任务使用本次确认的线路配置，保留旧配置、切换结果及同号频控依据",
+      "notes": "ISSUE-210106 待核运行中能否改池、是否需暂停及生效时点",
+      "change_type": "iteration",
+      "boundary": {
+        "business_object": "预测外呼任务的外显导航和号码池配置",
+        "primary_action": "人工调整任务使用的号码池",
+        "system_boundary": "复用任务编辑入口，AliCTI 执行已确认的线路设置",
+        "initiator": "有权管理员",
+        "trigger": "管理员在现有任务编辑设置固定优先级，或故障时手动换池、恢复后切回",
+        "primary_outcome": "任务使用本次确认的线路配置，保留旧配置、切换结果及同号频控依据",
+        "completion_result": "任务使用本次确认的线路配置，保留旧配置、切换结果及同号频控依据",
+        "included_scope": [
+          "核对原任务线路设置及固定优先级",
+          "管理员通过同一个保存操作调整号码池或切回"
+        ],
+        "excluded_scope": [
+          "首呼单独线路字段",
+          "自动切换或切回",
+          "按接通率自动调线",
+          "线路小时额度准入"
+        ],
+        "business_rules": [
+          "首呼和重呼共用任务设置",
+          "换线保留原轮和号码累计"
+        ],
+        "exception_paths": [
+          "切换结果未知、备用池不可用时保留待核结果"
+        ],
+        "dependencies": [
+          "现有号码池资源与任务更新、查询能力"
+        ],
+        "assumptions": [
+          "ISSUE-210106 待核运行中能否改池、是否需暂停及生效时点"
+        ],
+        "split_rationale": "常态设置、故障换池和切回共用现有任务编辑、同一种保存动作和配置回读结果。后台自动切换未纳入。"
+      },
+      "change_detail": {
+        "before": "2.0.0 已有任务级外显号码池编辑及固定优先级，运行中更新生效待核。",
+        "after": "任务使用本次确认的线路配置，保留旧配置、切换结果及同号频控依据",
+        "impact": [
+          "核对原任务线路设置及固定优先级",
+          "管理员通过同一个保存操作调整号码池或切回"
+        ]
+      },
+      "source_story_ids": [
+        "US-210107",
+        "US-210108"
+      ],
+      "source_acceptance_ids": [
+        "AC-210125",
+        "AC-210126",
+        "AC-210127",
+        "AC-210128",
+        "AC-210129",
+        "AC-210130",
+        "AC-210131",
+        "AC-210132"
+      ],
+      "source_scenario_ids": [
+        "SC-210107",
+        "SC-210108"
+      ]
+    },
+    {
+      "id": "FUNC-210008",
+      "version": "2.1.0",
+      "module_l1": "坐席工作台",
+      "module_l2": "班长监控",
+      "module_l3": null,
+      "name": "查看预外呼任务与坐席状态",
+      "description": "查看任务与座席状态的来源、更新时间及陈旧或失败提示",
+      "notes": "ISSUE-210108 待核状态字段、限流和断线补查",
+      "change_type": "iteration",
+      "boundary": {
+        "business_object": "本租户有权查看的任务和座席监控快照",
+        "primary_action": "查看预外呼任务与坐席状态",
+        "system_boundary": "复用现有班长监控和刷新方式，按原授权控制可见范围",
+        "initiator": "本租户有权主管",
+        "trigger": "进入或刷新现有班长监控",
+        "primary_outcome": "查看任务与座席状态的来源、更新时间及陈旧或失败提示",
+        "completion_result": "查看任务与座席状态的来源、更新时间及陈旧或失败提示",
+        "included_scope": [
+          "展示有据状态、更新时间和查询失败信息",
+          "已导入、受理、拨打、接通与承接按各自事实显示"
+        ],
+        "excluded_scope": [
+          "新增实时指标承诺",
+          "自动通话干预"
+        ],
+        "business_rules": [
+          "查询失败不解释为空闲、离线或无数据"
+        ],
+        "exception_paths": [
+          "查询失败时保留可核查的最后快照并提示"
+        ],
+        "dependencies": [
+          "监控状态接口及现有租户权限"
+        ],
+        "assumptions": [
+          "ISSUE-210108 待核状态字段、限流和断线补查"
+        ],
+        "split_rationale": "普通状态查询与 FUNC-210003 的单通等待提醒有不同触发及结果。"
+      },
+      "change_detail": {
+        "before": "2.0.0 已有班长监控和刷新入口。",
+        "after": "查看任务与座席状态的来源、更新时间及陈旧或失败提示",
+        "impact": [
+          "展示有据状态、更新时间和查询失败信息",
+          "已导入、受理、拨打、接通与承接按各自事实显示"
+        ]
+      },
+      "source_story_ids": [
+        "US-210110"
+      ],
+      "source_acceptance_ids": [
+        "AC-210137",
+        "AC-210138",
+        "AC-210139",
+        "AC-210140"
+      ],
+      "source_scenario_ids": [
+        "SC-210110"
+      ]
+    }
+  ],
+  "delivery_scope_notes": [
+    {
+      "source_scenario_id": "SC-210109",
+      "source_story_id": "US-210109",
+      "source_acceptance_ids": [
+        "AC-210133",
+        "AC-210134",
+        "AC-210135",
+        "AC-210136"
+      ],
+      "decision": "deferred",
+      "basis": "inputs/raw/G2-会话确认记录.md",
+      "reason": "线路小时额度保留原分析与验收依据，场景和故事已登记为首期延期。"
+    }
+  ]
+}

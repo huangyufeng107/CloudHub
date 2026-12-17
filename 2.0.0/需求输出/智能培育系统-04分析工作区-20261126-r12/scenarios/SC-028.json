@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-028",
+  "name": "执行人工外呼轮次",
+  "summary": "人工拨打只能从本人有效原任务及轮次发起，坐席按请求、实际拨出和挂断事实处理。",
+  "actors": [
+    "本轮承接坐席",
+    "AliCTI 云呼叫",
+    "智能培育系统"
+  ],
+  "trigger": "坐席获得人工外呼轮次的有效分派",
+  "preconditions": [
+    "坐席已取得对应人工外呼轮次的有效分派。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本轮承接坐席",
+      "action": "从坐席作业定位已分派给本人的有效人工外呼任务及当前轮。",
+      "rule_ids": [
+        "BR-036",
+        "BR-150"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本轮承接坐席",
+      "action": "使用当前任务号码请求拨打或原轮重拨，提交时核对归属、工作方式和任务状态。",
+      "rule_ids": [
+        "BR-036",
+        "BR-150"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "AliCTI 云呼叫",
+      "action": "云呼叫受理并提供本次能核对的拨出、接通及挂断事实。",
+      "rule_ids": [
+        "BR-036",
+        "BR-151"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "实际拨出进入跟进中，挂断转已跟进并关联原任务原轮；请求未实际执行沿原状态处理。",
+      "rule_ids": [
+        "BR-036",
+        "BR-151"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "派发失败或排队仍未实际呼叫",
+      "actor": "智能培育系统",
+      "steps": [
+        "登记取得的失败或排队状态，不把未实际执行登记为已呼叫。"
+      ],
+      "rule_ids": [
+        "BR-036"
+      ],
+      "id": "ALT-01"
+    }
+  ],
+  "postconditions": [
+    "可从当前任务追溯本次实际拨打或尚未执行的事实。"
+  ],
+  "acceptance_points": [
+    "AC-115 人工外呼使用工作台和云呼叫人工外呼能力，执行可追溯到原培育任务及当次呼叫。",
+    "AC-116 目标任务不可用或状态待核时，保留原轮待处理并显示原因，不切换到另一任务。派发失败或排队但未实际执行时记实际状态。尚未接听的预外呼不按已承接处理。",
+    "AC-283 人工首拨及重拨均沿本人仍有权办理的有效任务发起，号码以任务为准；无任务、错误坐席和租户、非人工模式、当前已有未办结通话及其他资格不符时不能发起。全局电话条不再提供临时拨号，旧名单同样复核任务和号码。",
+    "AC-284 人工拨号请求和实际拨出分记，首拨未实际拨出仍待跟进；确认拨出后进入跟进中并开始计时，挂断或确定结束后冻结时长并进入已跟进。原轮未接听可重拨；取消未实际执行的重拨仍留原未接听事实和待提交草稿。"
+  ],
+  "acceptance_ids": [
+    "AC-115",
+    "AC-116",
+    "AC-283",
+    "AC-284"
+  ],
+  "source_story_ids": [
+    "US-035"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-06-外呼执行",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-117"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-03",
+        "name": "AliCTI 云呼叫",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "坐席获得人工外呼轮次的有效分派"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从坐席作业定位已分派给本人的有效人工外呼任务及当前轮。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "使用当前任务号码请求拨打或原轮重拨，提交时核对归属、工作方式和任务状态。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "登记取得的失败或排队状态，不把未实际执行登记为已呼叫。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 7,
+        "label": "云呼叫受理并提供本次能核对的拨出、接通及挂断事实。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "实际拨出进入跟进中，挂断转已跟进并关联原任务原轮；请求未实际执行沿原状态处理。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "可从当前任务追溯本次实际拨打或尚未执行的事实。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "派发失败或排队仍未实际呼叫",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  }
+}

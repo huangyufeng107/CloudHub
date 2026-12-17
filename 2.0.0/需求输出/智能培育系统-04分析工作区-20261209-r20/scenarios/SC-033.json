@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-033",
+  "name": "接收企微回包并按完成结果推进",
+  "summary": "有效进展沿原企微轮记入并重算。有效完成按原任务及本轮回访归档后先判断绑定下发模板，再决定续培。",
+  "actors": [
+    "企业微信",
+    "智能培育系统"
+  ],
+  "trigger": "已收到企微进展或完成回包",
+  "preconditions": [
+    "原企微轮已经推送成功，能用原任务 ID 和本轮企微回访 ID 核对投递与回包。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "企业微信",
+      "action": "提供能按原培育任务和本轮企微回访 ID 关联的进展或完成回包。",
+      "rule_ids": [
+        "BR-046"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按双 ID 核对首次成功推送、原轮当前办理状态及原次处理记录。",
+      "rule_ids": [
+        "BR-046"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "将首次有效完成回包归档到原任务和原轮，停止该轮跟进计时。先判断绑定模板，命中且本轮零门店即登记一笔下发待确认；后续回调复用原事项，明确未命中才判断直属续培策略。",
+      "rule_ids": [
+        "BR-034",
+        "BR-046",
+        "BR-098",
+        "BR-081",
+        "BR-082"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "匹配正在办理的原企微轮的有效进展",
+      "actor": "智能培育系统",
+      "steps": [
+        "将适用结果及系统收到时间登记在该轮进展，清除当前异常并重置跟进起点。",
+        "保持原任务、轮次、企微回访 ID 和策略路径，继续等待有效完成回包。"
+      ],
+      "rule_ids": [
+        "BR-046",
+        "BR-047"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "双 ID 缺失或不符合当前轮，回包无效、重复或迟到",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原次处理记录、提醒、计时和策略路径，重复或已完成轮的回包沿原记录核对。"
+      ],
+      "rule_ids": [
+        "BR-046",
+        "BR-047"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "进展和完成结果均可追溯到原任务及回访。完成按原绑定模板版本及策略路径判断下发和续培。"
+  ],
+  "acceptance_points": [
+    "AC-134 进展和完成回包均核对与移交包相同的原培育任务 ID 与本轮企微回访记录 ID，并归到该任务的该轮次。本地模拟一并核对当前轮次 ID。",
+    "AC-135 有效企微完成回包归档原轮后，先判任务所绑定的下发规则。命中即办理本轮下发：未选门店进入「下发待确认」，已选门店按目标、字段与审核要求继续。明确未命中且无影响判断的缺口时再判直属后续策略。",
+    "AC-136 进展回包只登记该轮跟进，当前轮保持进行中。缺少标识、标识相互不匹配或无法归入当前轮的回包不得推进。重复完成回包沿原办理结果核对，不重复归档或推进。"
+  ],
+  "acceptance_ids": [
+    "AC-134",
+    "AC-135",
+    "AC-136"
+  ],
+  "source_story_ids": [
+    "US-041"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-106",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-109",
+    "inputs/source-index.json#SRC-110",
+    "inputs/source-index.json#SRC-114",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "企业微信",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "已收到企微进展或完成回包"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "提供能按原培育任务和本轮企微回访 ID 关联的进展或完成回包。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按双 ID 核对首次成功推送、原轮当前办理状态及原次处理记录。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "是有效完成、有效进展，还是无法受理的回包？"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "将适用结果及系统收到时间登记在该轮进展，清除当前异常并重置跟进起点。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "保持原任务、轮次、企微回访 ID 和策略路径，继续等待有效完成回包。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "保留原次处理记录、提醒、计时和策略路径，重复或已完成轮的回包沿原记录核对。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "将首次有效完成回包归档到原任务和原轮，停止该轮跟进计时。先判断绑定模板，命中且本轮零门店即登记一笔下发待确认；后续回调复用原事项，明确未命中才判断直属续培策略。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "有效字段归属原轮，只有有效完成进入下一步判定。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "匹配正在办理的原企微轮的有效进展",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "双 ID 缺失或不符合当前轮，回包无效、重复或迟到",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": "评审原型由本轮承接坐席在培育工作台分别操作「模拟进展回包」和「模拟完成回包」。受控字段为回访结果、意向等级、线索状态、回访小结。实际回包协议及唯一事件键归 ISSUE-004。"
+}

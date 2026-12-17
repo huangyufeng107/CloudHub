@@ -1,0 +1,301 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11206",
+  "scenario_id": "SC-11206",
+  "name": "按当前或已转出身份查看线索接续资料时序",
+  "participants": [
+    {
+      "id": "requester",
+      "name": "本线索有权查看人员",
+      "kind": "actor"
+    },
+    {
+      "id": "console",
+      "name": "线索资料交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "lead_service",
+      "name": "平台线索授权与资料范围责任",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "平台归属事件及历轮结果存储责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "requester",
+      "to": "console",
+      "message": "按所属品牌内统一唯一线索编码选择本线索，准备查看接续资料或本租户可见历史。",
+      "type": "request",
+      "api_id": null,
+      "condition": "当前接收方或曾经转出方准备查看该线索；不以手机号识别或拼接线索。"
+    },
+    {
+      "step": 2,
+      "from": "requester",
+      "to": "console",
+      "message": "在提交查看前取消或离开。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次尚未提交查看，且查看者选择取消或离开。"
+    },
+    {
+      "step": 3,
+      "from": "console",
+      "to": "requester",
+      "message": "结束本次查看意图，不改变归属或已有结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次查看在提交前已取消。"
+    },
+    {
+      "step": 4,
+      "from": "console",
+      "to": "lead_service",
+      "message": "提交本次查看请求及请求者租户身份上下文，以品牌和线索编码定位本线索。",
+      "type": "request",
+      "api_id": null,
+      "condition": "查看者继续提交本次查看而未取消。"
+    },
+    {
+      "step": 5,
+      "from": "lead_service",
+      "to": "lead_service",
+      "message": "核对请求合法性及人员现有查看资格；转交权限不自动增加查看权，品牌或总部身份不授予品牌全量线索访问权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已收到本次查看请求。"
+    },
+    {
+      "step": 6,
+      "from": "lead_service",
+      "to": "console",
+      "message": "拒绝本次非法或无权请求，不返回本线索资料及越权结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "请求不合法、品牌或线索编码不能合法核定，或人员不具备本线索查看资格。"
+    },
+    {
+      "step": 7,
+      "from": "console",
+      "to": "requester",
+      "message": "展示本次无法查看，不展示本次请求的线索资料。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次请求被判定为非法或无权。"
+    },
+    {
+      "step": 8,
+      "from": "lead_service",
+      "to": "store",
+      "message": "按已核定品牌和线索编码取得判定当前接收或历史已转出身份所需的归属事件上下文。",
+      "type": "request",
+      "api_id": null,
+      "condition": "请求合法且人员现有查看资格可核对。"
+    },
+    {
+      "step": 9,
+      "from": "store",
+      "to": "lead_service",
+      "message": "返回本线索归属事件上下文取得结果；不按同手机号其他编码拼接。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已发起本线索归属事件上下文取得。"
+    },
+    {
+      "step": 10,
+      "from": "lead_service",
+      "to": "lead_service",
+      "message": "先判定是否为当前有权接收租户；再次收回优先按当前接收身份。非当前方再核对是否为有权已转出方及其转出截止。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本线索归属事件上下文已完整取得。"
+    },
+    {
+      "step": 11,
+      "from": "lead_service",
+      "to": "console",
+      "message": "拒绝本次无权身份请求，不返回本线索资料。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已明确请求租户既非本线索当前有权接收方，亦非本线索有权已转出方。"
+    },
+    {
+      "step": 12,
+      "from": "console",
+      "to": "requester",
+      "message": "展示本次无权查看，不提供本次请求资料。",
+      "type": "response",
+      "api_id": null,
+      "condition": "归属上下文已明确本次请求方无权查看。"
+    },
+    {
+      "step": 13,
+      "from": "lead_service",
+      "to": "console",
+      "message": "反馈本次身份或截止范围无法可靠核定，不返回范围未明的资料，不把未知视作空历史。",
+      "type": "response",
+      "api_id": null,
+      "condition": "归属事件上下文取得失败，或当前/已转出身份、转出截止范围无法可靠判定。"
+    },
+    {
+      "step": 14,
+      "from": "console",
+      "to": "requester",
+      "message": "展示本次未能完整取得有权资料；范围待核，本次不展示资料。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次身份或历史截止范围无法可靠核定。"
+    },
+    {
+      "step": 15,
+      "from": "lead_service",
+      "to": "store",
+      "message": "按本品牌唯一线索编码取得基本信息及此前各轮跟进结果；再次收回保留此前历轮，不持续套用其旧转出截止。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已明确请求方为本线索当前有权接收租户，包括再次收回本线索。"
+    },
+    {
+      "step": 16,
+      "from": "store",
+      "to": "lead_service",
+      "message": "返回当前有权接收方基本信息、原客户门店意向、目标解析/待指派/匹配待核状态及已发生的目标来源轨迹，并返回有权历轮结果；不扩大转出历史字段权。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已按当前有权接收身份请求本线索资料。"
+    },
+    {
+      "step": 17,
+      "from": "lead_service",
+      "to": "lead_service",
+      "message": "将本次请求范围限制为本租户转出前已发生的历史结果；请求中包含的转出后结果予以过滤，保留截止前历史查看权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "请求方当前尚未再次收回本线索，且已明确为有权已转出方并能可靠核定转出截止。"
+    },
+    {
+      "step": 18,
+      "from": "lead_service",
+      "to": "store",
+      "message": "按本品牌唯一线索编码及该租户核定转出截止，仅取得转出前已发生的历史结果；不扩大为基本信息或后续结果访问。",
+      "type": "request",
+      "api_id": null,
+      "condition": "请求方为非当前的有权已转出方，且本次已按可靠转出截止限制请求范围。"
+    },
+    {
+      "step": 19,
+      "from": "store",
+      "to": "lead_service",
+      "message": "返回本次截止前历史结果的取得结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已按有权已转出身份请求本线索截止前历史结果。"
+    },
+    {
+      "step": 20,
+      "from": "lead_service",
+      "to": "lead_service",
+      "message": "核对资料取得完整性及核定可见范围；不混入同手机号不同编码线索，不把迟到入库时间自行当作结果发生时间。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已收到当前方或已转出方对应资料取得结果。"
+    },
+    {
+      "step": 21,
+      "from": "lead_service",
+      "to": "console",
+      "message": "返回本次当前有权接收方可见的基本信息及历轮跟进结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "请求方当前有权接收身份已核定，且本次基本信息及历轮结果在核定范围内完整取得。"
+    },
+    {
+      "step": 22,
+      "from": "console",
+      "to": "requester",
+      "message": "呈现本次有权基本信息、原客户意向和目标状态/来源及历轮结果；查看不选店、不改变归属、不增加接收确认。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次当前有权接收方资料已完整取得并由平台按核定范围返回。"
+    },
+    {
+      "step": 23,
+      "from": "lead_service",
+      "to": "console",
+      "message": "仅返回本次已转出方可见的转出前已发生历史结果；不返回转出后结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "请求方为非当前的有权已转出方，且截止前历史结果在核定范围内完整取得。"
+    },
+    {
+      "step": 24,
+      "from": "console",
+      "to": "requester",
+      "message": "仅呈现本租户转出前已发生的历史结果；本次查看不改变归属。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次已转出方截止历史已完整取得并由平台按核定范围返回。"
+    },
+    {
+      "step": 25,
+      "from": "lead_service",
+      "to": "console",
+      "message": "反馈本次未能完整取得有权资料，不返回越权或范围未明内容，不以空列表或成功提示代替未知结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前方或已转出方资料获取失败、结果不完整，或结果发生时间/截止范围无法可靠核定。"
+    },
+    {
+      "step": 26,
+      "from": "console",
+      "to": "requester",
+      "message": "展示本次未能完整取得资料，结束本次查看；恢复方式继续核对。",
+      "type": "response",
+      "api_id": null,
+      "condition": "平台未能确认本次有权范围内资料已完整取得。"
+    }
+  ],
+  "notes": [
+    "来源：scenarios/SC-11206.json；US-11204、AC-11212/11213、BR-11207/11208/11209/11211/11212；inputs/source-index.json#SRC-187、SRC-188 及 inputs/raw/user-s3-rules-SRC-193.json、SRC-194.json、SRC-195.json。",
+    "同品牌跨媒体、门店的线索编码统一唯一。当前接收方看基本信息及历轮；非当前的有权已转出方仅看其转出前已发生历史结果；再次收回先按当前身份，不能持续沿用旧转出截止。",
+    "接续资料未增加通话录音、总部品牌全量线索权、已转出方基本信息的额外字段权；转交授权不自动产生查看权。",
+    "API-11202 的 not_required 仅表示本方归属/轮次/可见规则不需外部供方协议；此处本方逻辑授权、范围核定及存储查询消息全部 api_id 为 null，不调用 not_required 记录，也不虚构跨系统查询。",
+    "API-11208 保持 missing：真实品牌编码—轮次—执行—结果映射、持久化、幂等、迟到结果发生时间与截止事件合同仍待研发联调；本时序没有执行侧远端调用，不为内部资料查看无必要新增该 API 的调用。",
+    "inputs/raw/user-g2-confirmation-SRC-203.json 仅允许继续产品设计，不能当作上述真实合同已验证。ISSUE-11206、ISSUE-11207、ISSUE-11212 的字段、身份、时间及截止契约继续待核，范围不明时不泄漏资料。",
+    "参与方为逻辑责任划分，不宣称实际独立服务、存储结构或正式端点。取消、无权、获取失败及未知结果反馈为产品评审异常草案，不承诺自动重试/补齐。消息条件逐条显式表达，不推定 alt/else 组合片段。既有出站回传范围保持，本查看不新增每轮回传。",
+    "SRC-205：本期不做上线前历史线索的补品牌/轮次初始化，历史保留原有查询；本图不从旧历史记录自动创建本版轮次或迁移到新流转模型。",
+    "本场景为线索分类详情的既有可见范围，通用业务查询复用SEQ-11214；新模型详情按原分类字段/模板版本及原段轨迹展示。",
+    "SRC-221本轮G2确认配置/版本固定、预配备用接续、节点及权限方案，并接受新增关联契约研发补证；不是G3或生产验证。",
+    "仅新进入数据使用模板；存量继续原查询和原处理，不自动补建实例。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "仅在既有详情有权范围展示每edge条件定义、取值来源/版本、求值三态和原因；历史仍按原截止裁剪，不因条件预览扩大基本信息或上游/后续数据权，查看不自动推进。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-205",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229"
+  ],
+  "status": "incremental_condition_design_pending_G3",
+  "source_acceptance_ids": [
+    "AC-11212",
+    "AC-11213"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11225"
+  ]
+}

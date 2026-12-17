@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-21252",
+  "name": "按实际班次及休息时段判断新分派",
+  "file": "scenarios/SC-21252.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21252"
+  ],
+  "ui_surface": "none",
+  "change_type": "iteration",
+  "actors": [
+    "本地分派流程",
+    "云培育中心"
+  ],
+  "trigger": "原业务尝试向坐席新分派",
+  "business_goal": "按实际排班判断接单资格且不改变既有任务",
+  "expected_result": "在原工作时间、在线及配额规则下继续既有分派",
+  "preconditions": [
+    "沿用当前租户授权与排班入口"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21250"
+  ],
+  "source_acceptance_ids": [
+    "AC-21256",
+    "AC-21257"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本地分派流程",
+      "action": "原业务请求给坐席新增分派"
+    },
+    {
+      "step": 2,
+      "actor": "云培育中心",
+      "action": "读取北京时间、当日排班和班次定义"
+    },
+    {
+      "step": 3,
+      "actor": "云培育中心",
+      "action": "区分全天休息、班次外、班内休息和班内可接"
+    },
+    {
+      "step": 4,
+      "actor": "云培育中心",
+      "action": "在原工作时间、在线及配额规则下继续既有分派"
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-1",
+      "trigger": "允许继续尝试新增分派？",
+      "system_response": "不给该坐席新增分派，按原失败或候选处理，不打断已有任务及通话"
+    }
+  ],
+  "postconditions": [
+    "在原工作时间、在线及配额规则下继续既有分派"
+  ],
+  "boundaries": [
+    "只有已排班的班内休息时段阻止新分派；不重算额度。"
+  ],
+  "acceptance_points": [
+    "坐席已排该班次时，休息时段不可新分派；不取消已接单任务、不中断正在通话。",
+    "沿用北京时间和班次开始含、结束不含；配额、原在线资格、工作时间和缺配规则分别沿用。"
+  ],
+  "issue_ids": [],
+  "ui_bearing": false,
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "actor",
+        "name": "本地分派流程",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "云培育中心",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "actor",
+        "type": "start",
+        "order": 1,
+        "label": "开始"
+      },
+      {
+        "id": "STEP-1",
+        "lane_id": "actor",
+        "type": "action",
+        "order": 2,
+        "label": "原业务请求给坐席新增分派",
+        "step_ref": 1
+      },
+      {
+        "id": "STEP-2",
+        "lane_id": "system",
+        "type": "action",
+        "order": 3,
+        "label": "读取北京时间、当日排班和班次定义",
+        "step_ref": 2
+      },
+      {
+        "id": "STEP-3",
+        "lane_id": "system",
+        "type": "action",
+        "order": 4,
+        "label": "区分全天休息、班次外、班内休息和班内可接",
+        "step_ref": 3
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 5,
+        "label": "允许继续尝试新增分派？"
+      },
+      {
+        "id": "STEP-4",
+        "lane_id": "system",
+        "type": "action",
+        "order": 6,
+        "label": "在原工作时间、在线及配额规则下继续既有分派",
+        "step_ref": 4
+      },
+      {
+        "id": "REJECT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 7,
+        "label": "不给该坐席新增分派，按原失败或候选处理，不打断已有任务及通话"
+      },
+      {
+        "id": "END",
+        "lane_id": "system",
+        "type": "end",
+        "order": 8,
+        "label": "本次操作结束"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "STEP-1"
+      },
+      {
+        "from": "STEP-1",
+        "to": "STEP-2"
+      },
+      {
+        "from": "STEP-2",
+        "to": "STEP-3"
+      },
+      {
+        "from": "STEP-3",
+        "to": "CHECK"
+      },
+      {
+        "from": "CHECK",
+        "to": "STEP-4",
+        "label": "是"
+      },
+      {
+        "from": "CHECK",
+        "to": "REJECT",
+        "label": "否",
+        "type": "failure",
+        "path_id": "ALT-1"
+      },
+      {
+        "from": "STEP-4",
+        "to": "END"
+      },
+      {
+        "from": "REJECT",
+        "to": "END"
+      }
+    ]
+  }
+}

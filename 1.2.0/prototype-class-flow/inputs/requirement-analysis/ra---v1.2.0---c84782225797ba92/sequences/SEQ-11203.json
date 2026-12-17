@@ -1,0 +1,506 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11203",
+  "scenario_id": "SC-11203",
+  "name": "当前负责租户逐次启动并完成培育执行段时序",
+  "status": "working_revision_pending_gate_review",
+  "participants": [
+    {
+      "id": "source",
+      "name": "已接入外部业务系统（入站调用方）",
+      "kind": "external_system"
+    },
+    {
+      "id": "operator",
+      "name": "当前负责租户有权业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "frontend",
+      "name": "云外呼平台前端",
+      "kind": "system"
+    },
+    {
+      "id": "cultivation",
+      "name": "平台培育业务服务",
+      "kind": "system"
+    },
+    {
+      "id": "records",
+      "name": "本方线索、轮次及执行映射记录",
+      "kind": "system"
+    },
+    {
+      "id": "executor",
+      "name": "本次方式执行侧（AI或AliCti）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "source",
+      "to": "cultivation",
+      "message": "调用本方开放线索传入接口，向已授权的接收租户提交线索；正式路径与字段待定义",
+      "type": "external_call",
+      "api_id": "API-11209",
+      "condition": "前置接入边界：仅当既有来源通过开放接口传入；不是本方拉取媒体线索或新增采集场景",
+      "step": 1
+    },
+    {
+      "from": "cultivation",
+      "to": "records",
+      "message": "核对调用应用与接收租户授权、有效品牌关联及品牌内唯一线索编码；重复传入不得静默复制、覆盖历轮或绕过转交准入",
+      "type": "request",
+      "api_id": null,
+      "condition": "前置接入边界；具体鉴权、重复受理与请求幂等兼容仍属本方契约草案",
+      "step": 2
+    },
+    {
+      "from": "records",
+      "to": "cultivation",
+      "message": "返回本次接收核对结论与可定位的既有线索；相同手机号的不同编码不归并",
+      "type": "response",
+      "api_id": null,
+      "condition": "前置接入边界；新增、已有、校验不通过或状态待核的正式响应待定义",
+      "step": 3
+    },
+    {
+      "from": "cultivation",
+      "to": "records",
+      "message": "新进入记录按品牌+线索分类+编码查重，固定BASE基础/字段、独立ROUTE和所关联单一模板精确版本、起始节点及各多选字段定义；保留客户原intentionStoreCode/intentionStoreName（编码字符串保留前导0），不改写意向或自动转交/起呼；存量原模型不变。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入站资格与查重明确满足、该条确为新记录的内部初始化分支；不要求外部提供模板ID；重复或存量不进入此创建分支。",
+      "step": 4
+    },
+    {
+      "from": "cultivation",
+      "to": "source",
+      "message": "反馈本次受理结论；成功受理不代表已执行、结果已保存或已跨租户转交",
+      "type": "response",
+      "api_id": "API-11209",
+      "condition": "前置接入边界；失败或状态待核时不宣称接收成功，具体响应协议待核",
+      "step": 5
+    },
+    {
+      "from": "operator",
+      "to": "frontend",
+      "message": "在本租户当前负责线索上安排本轮方式组合和先后顺序，选择本次AI、预外呼或人工方式；本次仅发起一个执行段",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 6
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示本次方式与线索上下文，等待人员主动启动或在发起前取消",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 7
+    },
+    {
+      "from": "operator",
+      "to": "frontend",
+      "message": "取消本次发起",
+      "type": "request",
+      "api_id": null,
+      "condition": "实际发起前取消；与后续主动启动分支互斥",
+      "step": 8
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "结束本次尝试，不启动本段，也不推定需要终止已运行任务",
+      "type": "response",
+      "api_id": null,
+      "condition": "发起前取消分支",
+      "step": 9
+    },
+    {
+      "from": "operator",
+      "to": "frontend",
+      "message": "主动启动本次选定方式",
+      "type": "request",
+      "api_id": null,
+      "condition": "人员确认启动分支；其他段仍须人员另次选择并启动",
+      "step": 10
+    },
+    {
+      "from": "frontend",
+      "to": "cultivation",
+      "message": "提交本线索、本轮和本次选定方式的启动请求",
+      "type": "request",
+      "api_id": null,
+      "condition": "人员主动启动分支",
+      "step": 11
+    },
+    {
+      "from": "cultivation",
+      "to": "records",
+      "message": "按品牌+线索编码核当前归属、执行权限/资源、固定模板与节点允许方式；核整条记录最后执行段真实结束且结果已保存，并确认该条没有在途/并行安排。转入新租户或新轮无本轮段不豁免原前段已保存；只有整条记录从未有段才按首段。",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动准入核对；只有整条记录从未有前段时按首段处理；跨租户或新轮不豁免原前段已保存",
+      "step": 12
+    },
+    {
+      "from": "records",
+      "to": "cultivation",
+      "message": "返回当前身份、准入状态、前段结束及保存证据和本次执行段关联基础",
+      "type": "response",
+      "api_id": null,
+      "condition": "启动准入核对；不能把转交岗位授权当作各方式执行权",
+      "step": 13
+    },
+    {
+      "from": "cultivation",
+      "to": "frontend",
+      "message": "拒绝本次启动并说明条件未满足或证据待核；不下发执行",
+      "type": "response",
+      "api_id": null,
+      "condition": "归属、权限或资源不符，前段未结束、结果未保存、同条已有执行，或状态无法确认",
+      "step": 14
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示不能启动原因，结束本次尝试；处理条件后由人员另次发起",
+      "type": "response",
+      "api_id": null,
+      "condition": "启动准入失败或状态待核分支",
+      "step": 15
+    },
+    {
+      "from": "cultivation",
+      "to": "records",
+      "message": "登记本次业务执行段及幂等关联；核对能否用真实远端唯一标识绑定品牌线索编码、本轮与本段；新模型同时定位稳定记录ID、分类、模板实例及原节点执行实例，不随当前指针重归档",
+      "type": "request",
+      "api_id": null,
+      "condition": "准入满足；同次重复发起不得重复执行，不另建业务线索或轮次",
+      "step": 16
+    },
+    {
+      "from": "records",
+      "to": "cultivation",
+      "message": "返回本次段登记及唯一关联条件的核对结论；相同请求返回既有段状态",
+      "type": "response",
+      "api_id": null,
+      "condition": "登记成功、失败或状态待核；真实关联及持久化契约仍待API-11208补证",
+      "step": 17
+    },
+    {
+      "from": "cultivation",
+      "to": "frontend",
+      "message": "不继续下发本段，反馈登记失败或关联条件待核；不以手机号补猜远端对应关系",
+      "type": "response",
+      "api_id": null,
+      "condition": "执行段登记未成功，或不能确认存在精确关联路径",
+      "step": 18
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "保留失败或待核结论，结束本次尝试，不自动重试",
+      "type": "response",
+      "api_id": null,
+      "condition": "执行段登记或关联准入失败/待核分支",
+      "step": 19
+    },
+    {
+      "from": "cultivation",
+      "to": "executor",
+      "message": "按本次AI方式发起当前执行段，取得实际可用的远端任务、名单或通话标识以绑定本条业务段",
+      "type": "external_call",
+      "api_id": "API-11203",
+      "condition": "本次选择AI且启动准入与唯一关联条件满足；受理及标识合同partial，消息为待核责任边界",
+      "step": 20
+    },
+    {
+      "from": "executor",
+      "to": "cultivation",
+      "message": "返回AI本段受理结论及实际可唯一定位的远端标识；受理不等于执行已结束或结果已保存",
+      "type": "response",
+      "api_id": "API-11203",
+      "condition": "本次选择AI；成功、失败或状态待核以真实合同判定，不虚构字段",
+      "step": 21
+    },
+    {
+      "from": "cultivation",
+      "to": "executor",
+      "message": "按本次预外呼方式提交该条执行段，取得实际可用的任务、批次、名单或通话标识以绑定本条业务段",
+      "type": "external_call",
+      "api_id": "API-11204",
+      "condition": "本次选择预外呼且启动准入与唯一关联条件满足；与AI、人工分支互斥，真实合同partial",
+      "step": 22
+    },
+    {
+      "from": "executor",
+      "to": "cultivation",
+      "message": "返回预外呼本段受理结论与实际远端标识；任务提交成功不等于该条导入、执行或结果保存成功",
+      "type": "response",
+      "api_id": "API-11204",
+      "condition": "本次选择预外呼；成功、失败或状态待核仍按真实合同核对",
+      "step": 23
+    },
+    {
+      "from": "cultivation",
+      "to": "frontend",
+      "message": "准入满足，承接人员本次选择的人工跟进；按既有人工操作开展，不自动增加通话资源或权限",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次选择人工；与AI、预外呼分支互斥",
+      "step": 24
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "进入本次人工跟进，待实际通话结束后填写本段结果",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次选择人工且本段已准入",
+      "step": 25
+    },
+    {
+      "from": "executor",
+      "to": "cultivation",
+      "message": "提供本次人工通话事件和实际可唯一反查的通话标识；挂机成功或整理状态不代表话后结果已保存",
+      "type": "event",
+      "api_id": "API-11205",
+      "condition": "本次选择人工；仅表达partial合同内的待核事件边界，不虚构起呼接口",
+      "step": 26
+    },
+    {
+      "from": "cultivation",
+      "to": "records",
+      "message": "保存实际取得的远端唯一标识与品牌线索编码、当前轮次、当前执行段的精确映射；无足够标识时不得猜测关联；新模型同时定位稳定记录ID、分类、模板实例及原节点执行实例，不随当前指针重归档",
+      "type": "request",
+      "api_id": null,
+      "condition": "所选方式已取得可核对远端标识；同次重复受理不得建出重复段",
+      "step": 27
+    },
+    {
+      "from": "records",
+      "to": "cultivation",
+      "message": "返回映射保存成功、失败或状态待核；保留原业务身份，不按手机号归并",
+      "type": "response",
+      "api_id": null,
+      "condition": "远端标识映射保存；API-11208真实幂等与关联合同仍missing",
+      "step": 28
+    },
+    {
+      "from": "executor",
+      "to": "cultivation",
+      "message": "提供本次AI执行状态与结果，携带真实合同中足以唯一反查的远端标识",
+      "type": "event",
+      "api_id": "API-11203",
+      "condition": "本次选择AI；实际回调或取得方式待核；重复、乱序或迟到事件不得推定为当前段成功",
+      "step": 29
+    },
+    {
+      "from": "executor",
+      "to": "cultivation",
+      "message": "提供本次预外呼执行事件与结果，按真实远端标识关联该条执行段",
+      "type": "event",
+      "api_id": "API-11204",
+      "condition": "本次选择预外呼；只收到批次或手机号而不能唯一定位时不得归入任意线索",
+      "step": 30
+    },
+    {
+      "from": "cultivation",
+      "to": "executor",
+      "message": "核对本次人工通话真实结束证据及对应通话标识；不把挂机请求成功等同本段结束",
+      "type": "external_call",
+      "api_id": "API-11205",
+      "condition": "本次选择人工；具体确认机制仍partial，未承诺某个生产查询端点",
+      "step": 31
+    },
+    {
+      "from": "executor",
+      "to": "cultivation",
+      "message": "提供人工本段真实结束证据或未结束、失败、待核结论",
+      "type": "response",
+      "api_id": "API-11205",
+      "condition": "本次选择人工；未知或仅旧状态事件均不能认定本段结束",
+      "step": 32
+    },
+    {
+      "from": "operator",
+      "to": "frontend",
+      "message": "人员按原段固定表单提交本段话后结果；当前段正常办理，已结束但转出后未保存的原段由原有权管理员/负责或发起坐席补录，不冒用接收方身份。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次选择人工；人员填写不替代真实通话结束证明",
+      "step": 33
+    },
+    {
+      "from": "frontend",
+      "to": "cultivation",
+      "message": "提交人员填写的本段结果，与已登记业务段核对",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次选择人工且人员已提交结果",
+      "step": 34
+    },
+    {
+      "from": "cultivation",
+      "to": "records",
+      "message": "按真实远端标识反查唯一业务段并核对结果事件；重复事件幂等，乱序或迟到事件回到其实际轮次及执行段，不覆盖其他轮次；新模型同时定位稳定记录ID、分类、模板实例及原节点执行实例，不随当前指针重归档",
+      "type": "request",
+      "api_id": null,
+      "condition": "所选方式取得执行状态与结果；实际事件/时间和幂等合同待研发补证",
+      "step": 35
+    },
+    {
+      "from": "records",
+      "to": "cultivation",
+      "message": "返回可唯一关联的本段结果与结束证据，或映射失败、执行未结束、结果未取得、状态待核",
+      "type": "response",
+      "api_id": null,
+      "condition": "本段关联及完成核对；不能唯一关联时不写入任意业务线索",
+      "step": 36
+    },
+    {
+      "from": "cultivation",
+      "to": "frontend",
+      "message": "本段受理、执行、映射或结果状态未形成可核实完成结论，不开放下一种方式",
+      "type": "response",
+      "api_id": null,
+      "condition": "受理/执行失败，映射保存失败，结果无法唯一关联，未结束、未取得结果或任何状态待核；不自动重试",
+      "step": 37
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示本段未完成或待核原因；保持当前段未成功，不允许由此启动下一段",
+      "type": "response",
+      "api_id": null,
+      "condition": "执行或关联失败/状态待核分支",
+      "step": 38
+    },
+    {
+      "from": "cultivation",
+      "to": "records",
+      "message": "将明确已结束结果保存到实际原租户、原轮次/原节点执行段；逐providedFieldIds处理各字段，未提供不变，显式[]只清该字段。原段补录不更改新归属或覆盖较新当前值；同次重复不建轮、不改写历轮。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本段真实结束、精确关联且取得结果；仅保存本段业务结果",
+      "step": 39
+    },
+    {
+      "from": "records",
+      "to": "cultivation",
+      "message": "返回本段结果保存成功、失败或状态待核的明确结论",
+      "type": "response",
+      "api_id": null,
+      "condition": "本段结果保存；不能仅凭执行侧成功认定本方已保存",
+      "step": 40
+    },
+    {
+      "from": "cultivation",
+      "to": "frontend",
+      "message": "结果未保存成功或保存状态待核，不开放下一种方式，也不宣称本段完成",
+      "type": "response",
+      "api_id": null,
+      "condition": "本段结果保存失败或状态待核",
+      "step": 41
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示保存失败或待核结论；核对实际保存结果后再由人员决定后续，不自动补偿或自动启动",
+      "type": "response",
+      "api_id": null,
+      "condition": "结果保存失败/待核分支",
+      "step": 42
+    },
+    {
+      "from": "cultivation",
+      "to": "frontend",
+      "message": "本段真实结束且结果已按唯一编码保存，返回本段结果供查看",
+      "type": "response",
+      "api_id": null,
+      "condition": "本段结束、映射与保存均已核实成功；同条线索仍按顺序执行",
+      "step": 43
+    },
+    {
+      "from": "frontend",
+      "to": "operator",
+      "message": "展示本段结果；业务人员可另次选择并主动启动下一方式，不自动衔接",
+      "type": "response",
+      "api_id": null,
+      "condition": "本段成功完成；本次消息到此结束",
+      "step": 44
+    }
+  ],
+  "notes": [
+    "SRC-203真实G2决定仅接受继续产品设计，执行侧关联、真实结束、结果保存及不再呼叫证明由研发联调补证；本图不是生产接通、发布或G3冻结批准。",
+    "API-11203/04/05仍为partial，API-11206/08/09仍为missing；图中有关外部的消息表示本期已核验责任边界内的条件性设计要求，不声称具体调用、事件、字段或生产状态已验证。",
+    "不虚构端点、HTTP方法、正式字段名、错误码、回调时限、超时恢复或自动重试；状态待核不等于已完成，不凭本次请求被受理或HTTP成功开放后续步骤。",
+    "内部业务与存储消息均使用api_id:null；API-11201/02为not_required，不作为外部接口调用。API-11208标识映射/幂等核验缺口，由本方保存品牌、线索编码、轮次、执行段与真实远端唯一标识的关系，不能按手机号猜测。",
+    "API-11207只保留既有出站回传兼容核验，本期不新增各轮外部回传触发、目标或载荷，也不因转交改换既有回传目标；本图不强行增加回传消息。",
+    "消息条件用于表达互斥的成功、失败、取消与待核分支；按条件阅读，不把全部消息理解为一次必经顺序，不增加alt/else组合片段契约。",
+    "前置API-11209只澄清已有线索进入平台的责任方向，不增加媒体采集、主动拉取、独立接入管理页面或新的业务场景；建议的最小入站要素仍未冻结。",
+    "三种方式按本次选择分别绑定API-11203、04、05；共享执行侧参与方仅代表本次所选方式的实际供方，不表示三种方式并行或供方已经统一。",
+    "再次回到总部或同一家门店由转交流程沿用原线索并建立新培育轮次；同一轮内换方式只增加执行段，不因每次方式选择再建轮。",
+    "本场景成功只证明本段结束且已保存结果；如需进入转交，仍须SC-11204/05另行核对API-11206所要求的该条执行安排已结束且不再呼叫，不能从一段已完成直接推定转交可办理。",
+    "执行失败或关联待核时，不把已经发出的远端执行推定为被撤回；本图不调用停止命令、不停止含其他客户的整任务，真实结束及不再呼叫须另核。",
+    "SRC-205：本期不做上线前历史线索的补品牌/轮次初始化，历史保留原有查询；本图不从旧历史记录自动创建本版轮次或迁移到新流转模型。",
+    "历史说明（不是本轮批准；其中备用方案已被SRC-233撤销）：SRC-221本轮G2确认配置/版本固定、预配备用接续、节点及权限方案，并接受新增关联契约研发补证；不是G3或生产验证。",
+    "仅新进入数据使用模板；存量继续原查询和原处理，不自动补建实例。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "本轮仅明确入站后的本方意向原值保存与后续目标准入；API-11209正式字段/鉴权/幂等仍missing，不据此声称已具备生产接口合同。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "callstatus只取当前负责租户当前round最近一次实际已结束通话的可核结果，关联原callId/segmentId与终态证据；TRANSFER节点无本节点段也按本轮取值。不能拿accepted/running/ended生命周期、summary、手机号、旧租户或旧轮任意命中替代；最新终态待核不回退旧通话。标签只取记录当前有效已保存的各rule.fieldId对应多选字段值及其独立来源版本。",
+    "标签取record级当前有效已保存投影，不限当前node或特定MANUAL段。当前有权结果按providedFieldIds逐字段明确提供值才更新该字段；未提供不清空，显式保存[]才清空；旧轮迟到或旧执行段结果只归原段，不能覆盖较新有效标签。原客户意向与人工门店指派来源保持，标签保存不是意向回填。",
+    "callstatus条件使用真实通话结果状态而非执行生命周期；本方call/segment/round终态与标签有效投影关联仍为ISSUE-11225待核契约，不因写入本时序当作生产已验证。",
+    "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。",
+    "下一处理方式启动核对整条记录的最后执行段，转入新租户或新轮没有本轮段不豁免原前段结束且已保存；仅整条记录从未有执行段才按首段。转交本身仍只要求执行结束且不再呼叫；原段结束但未保存可转交，由原有权管理员/负责或发起坐席按原段固定表单补录，不影响新归属、较新字段或新轮历史可见范围。",
+    "SRC-237继承v1.1.1已请求的既有运行差异：接口字段可用源行多个属性映射多参数、单/多选和手工属性参数名；人工结果待继续/已完成与通话终态分离，完成才沿原DCC回传；不把本版结果归档新增为回传触发。取数接口字典沿独立授权，不因品牌共享配置扩权。继承不计作本轮新业务功能，也不表示前序正式基底已批准。"
+  ],
+  "source_story_ids": [
+    "US-11203",
+    "US-11210"
+  ],
+  "source_refs": [
+    "scenarios/SC-11203.json",
+    "interfaces/interface-index.json",
+    "inputs/raw/user-s3-rules-SRC-193.json",
+    "inputs/raw/user-s3-rules-SRC-194.json",
+    "inputs/raw/user-s3-rules-SRC-195.json",
+    "inputs/raw/user-ingress-callback-SRC-201.json",
+    "inputs/interface-documents/platform-lead-ingress-contract-draft.md",
+    "inputs/raw/user-g2-confirmation-SRC-203.json",
+    "inputs/source-index.json#SRC-205",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234",
+    "inputs/source-index.json#SRC-237"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11206",
+    "ISSUE-11207",
+    "ISSUE-11211",
+    "ISSUE-11212",
+    "ISSUE-11215",
+    "ISSUE-11225"
+  ],
+  "source_acceptance_ids": [
+    "AC-11207",
+    "AC-11208",
+    "AC-11211",
+    "AC-11248"
+  ]
+}

@@ -1,0 +1,854 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21023",
+  "scenario_id": "SC-21023",
+  "name": "待分配任务的人工选择与资格核对",
+  "status": "designed_for_analysis",
+  "participants": [
+    {
+      "id": "admin",
+      "name": "有权分配管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "原业务名单与分配入口",
+      "kind": "system"
+    },
+    {
+      "id": "work",
+      "name": "手动分派处理",
+      "kind": "system"
+    },
+    {
+      "id": "evaluate",
+      "name": "当前坐席资格核对",
+      "kind": "system"
+    },
+    {
+      "id": "dispatch",
+      "name": "分派与承接协调",
+      "kind": "system"
+    },
+    {
+      "id": "meter",
+      "name": "排班、最终资格与日量",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "原操作核对",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "work",
+      "to": "work",
+      "message": "有权管理员打开待分配任务并查看可选坐席。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 41,
+      "from": "ui",
+      "to": "evaluate",
+      "message": "查询待分配任务及可选坐席。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "管理员有当前任务权限。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "evaluate",
+      "message": "在受信有权范围确定需核对的准确坐席，随后读取当日班表。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "step": 3,
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "meter",
+      "message": "按准确坐席读取当日所在月份的班次及日期修订依据。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 4,
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "from": "meter",
+      "to": "evaluate",
+      "message": "返回当日班次、休息、明确未配置或读取未知，分别处理。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 5,
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "from": "evaluate",
+      "to": "meter",
+      "message": "对班表和原作业资格可用候选，核真正新增或同日保留计数的资格。",
+      "type": "request",
+      "api_id": "API-21011",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 6,
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "from": "meter",
+      "to": "evaluate",
+      "message": "返回可尝试、受限或待核，候选判断不预留容量。",
+      "type": "response",
+      "api_id": "API-21011",
+      "condition": "对本次需要核对的各准确有权坐席。",
+      "step": 7,
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 42,
+      "from": "ui",
+      "to": "dispatch",
+      "message": "提交管理员明确选择的目标坐席。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "管理员已选定本次目标。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "evaluate",
+      "to": "work",
+      "message": "返回有权可接候选、选择结果和本次评估依据。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "work",
+      "to": "dispatch",
+      "message": "该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "dispatch",
+      "to": "meter",
+      "message": "在最终准入与原业务结果一致边界核目标，衔接本次原业务命令。",
+      "type": "request",
+      "api_id": "API-21012",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 12,
+      "from": "meter",
+      "to": "dispatch",
+      "message": "返回有据的人工承接成功及待核对的同次计量上下文。",
+      "type": "response",
+      "api_id": "API-21012",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 13,
+      "from": "dispatch",
+      "to": "meter",
+      "message": "只核该次初始承接成功事实，按原实际业务日登记或核已有有效量。",
+      "type": "request",
+      "api_id": "API-21013",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 14,
+      "from": "meter",
+      "to": "dispatch",
+      "message": "返回原同次有效 N/保留分类和计量依据。",
+      "type": "response",
+      "api_id": "API-21013",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 15,
+      "from": "dispatch",
+      "to": "work",
+      "message": "返回本次有效承接、准确归属和计量状态。",
+      "type": "response",
+      "api_id": "API-21032",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 16,
+      "from": "work",
+      "to": "ui",
+      "message": "有权查看时刷新原任务的分派结果；本人待办沿相应作业时序读取。",
+      "type": "event",
+      "api_id": null,
+      "condition": "存在有权查看者时。",
+      "path_id": "PATH-21023-MAIN"
+    },
+    {
+      "step": 17,
+      "from": "work",
+      "to": "evaluate",
+      "message": "该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "当前没有合格值班坐席。",
+      "path_id": "PATH-21023-NO-ROSTER"
+    },
+    {
+      "step": 18,
+      "from": "evaluate",
+      "to": "work",
+      "message": "返回无当前值班坐席，保留原任务及等待依据。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "当前没有合格值班坐席。",
+      "path_id": "PATH-21023-NO-ROSTER"
+    },
+    {
+      "step": 19,
+      "from": "work",
+      "to": "ui",
+      "message": "显示当前原因，保留原待分配任务及入队依据。",
+      "type": "event",
+      "api_id": null,
+      "condition": "存在有权查看者时。",
+      "path_id": "PATH-21023-NO-ROSTER"
+    },
+    {
+      "step": 20,
+      "from": "work",
+      "to": "evaluate",
+      "message": "该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "有在班坐席，但模式或业务资格不匹配。",
+      "path_id": "PATH-21023-NO-QUAL"
+    },
+    {
+      "step": 21,
+      "from": "evaluate",
+      "to": "work",
+      "message": "返回具体模式或资格原因，保留待分配任务。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "有在班坐席，但模式或业务资格不匹配。",
+      "path_id": "PATH-21023-NO-QUAL"
+    },
+    {
+      "step": 22,
+      "from": "work",
+      "to": "ui",
+      "message": "显示当前原因，保留原待分配任务及入队依据。",
+      "type": "event",
+      "api_id": null,
+      "condition": "存在有权查看者时。",
+      "path_id": "PATH-21023-NO-QUAL"
+    },
+    {
+      "step": 23,
+      "from": "work",
+      "to": "ui",
+      "message": "显示当前原因，保留原待分配任务及入队依据。",
+      "type": "event",
+      "api_id": null,
+      "condition": "存在有权查看者时。",
+      "path_id": "PATH-21023-FULL"
+    },
+    {
+      "step": 24,
+      "from": "work",
+      "to": "evaluate",
+      "message": "该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "班表、日量或资格依据读取失败或未知。",
+      "path_id": "PATH-21023-DATA"
+    },
+    {
+      "step": 25,
+      "from": "evaluate",
+      "to": "work",
+      "message": "明确返回待核或读取失败，与未配置及真实无人可接分别表达。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "班表、日量或资格依据读取失败或未知。",
+      "path_id": "PATH-21023-DATA"
+    },
+    {
+      "step": 26,
+      "from": "work",
+      "to": "ui",
+      "message": "显示当前原因，保留原待分配任务及入队依据。",
+      "type": "event",
+      "api_id": null,
+      "condition": "存在有权查看者时。",
+      "path_id": "PATH-21023-DATA"
+    },
+    {
+      "step": 27,
+      "from": "result",
+      "to": "work",
+      "message": "返回已确认的原结果及当前有权可见状态。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "任务已有有效分派、已受理执行或合法终局。",
+      "path_id": "PATH-21023-ORIGINAL"
+    },
+    {
+      "step": 28,
+      "from": "work",
+      "to": "work",
+      "message": "按原处理接续，已受理电话安排进入原执行核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "任务已有有效分派、已受理执行或合法终局。",
+      "path_id": "PATH-21023-ORIGINAL"
+    },
+    {
+      "step": 29,
+      "from": "work",
+      "to": "result",
+      "message": "凭原请求或可信源关联核对同次处理。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "完整查询依据可核时。",
+      "path_id": "PATH-21023-STATE-UNKNOWN"
+    },
+    {
+      "step": 30,
+      "from": "result",
+      "to": "work",
+      "message": "返回处理中、待核或已明确结果。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "完整查询依据可核时。",
+      "path_id": "PATH-21023-STATE-UNKNOWN"
+    },
+    {
+      "step": 31,
+      "from": "work",
+      "to": "work",
+      "message": "查询依据不足时记录待核原因，继续保留同次原上下文。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "尚缺完整原查询依据时。",
+      "path_id": "PATH-21023-STATE-UNKNOWN"
+    },
+    {
+      "step": 32,
+      "from": "ui",
+      "to": "evaluate",
+      "message": "以有权人工预检读取原任务、班表和当前可接候选。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "管理员有权且明确提交当前等待任务的人工分配。",
+      "path_id": "PATH-21023-MANUAL"
+    },
+    {
+      "step": 33,
+      "from": "evaluate",
+      "to": "ui",
+      "message": "按本租户权限返回可选坐席和当前资格。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "管理员有权且明确提交当前等待任务的人工分配。",
+      "path_id": "PATH-21023-MANUAL"
+    },
+    {
+      "step": 34,
+      "from": "admin",
+      "to": "ui",
+      "message": "确认目标并提交本次分配。",
+      "type": "request",
+      "api_id": null,
+      "condition": "管理员有权且明确提交当前等待任务的人工分配。",
+      "path_id": "PATH-21023-MANUAL"
+    },
+    {
+      "step": 35,
+      "from": "ui",
+      "to": "dispatch",
+      "message": "核任务当前状态、提交种类与目标资格，并保护同一任务有效结果。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "管理员有权且明确提交当前等待任务的人工分配。",
+      "path_id": "PATH-21023-MANUAL"
+    },
+    {
+      "step": 36,
+      "from": "dispatch",
+      "to": "ui",
+      "message": "返回受理、明确成功或实际失败/待核状态。",
+      "type": "response",
+      "api_id": "API-21032",
+      "condition": "管理员有权且明确提交当前等待任务的人工分配。",
+      "path_id": "PATH-21023-MANUAL"
+    },
+    {
+      "step": 37,
+      "from": "ui",
+      "to": "admin",
+      "message": "显示本次真实结果；日量由同一承接处理负责。",
+      "type": "response",
+      "api_id": null,
+      "condition": "管理员有权且明确提交当前等待任务的人工分配。",
+      "path_id": "PATH-21023-MANUAL"
+    },
+    {
+      "step": 38,
+      "from": "ui",
+      "to": "evaluate",
+      "message": "核当前身份与准确对象的人工预检权限。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "当前人员没有该任务的人工分配权限。",
+      "path_id": "PATH-21023-MANUAL-DENY"
+    },
+    {
+      "step": 39,
+      "from": "evaluate",
+      "to": "ui",
+      "message": "返回无权或范围变化，仅披露允许反馈的内容。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "当前人员没有该任务的人工分配权限。",
+      "path_id": "PATH-21023-MANUAL-DENY"
+    },
+    {
+      "step": 40,
+      "from": "ui",
+      "to": "evaluate",
+      "message": "在有权范围预览当前任务与候选。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21031",
+      "condition": "尚未提交分配，管理员只查看或取消编辑。",
+      "path_id": "PATH-21023-MANUAL-VIEW"
+    },
+    {
+      "step": 41,
+      "from": "evaluate",
+      "to": "ui",
+      "message": "返回当前可见状态，查询不取得任务处理占用。",
+      "type": "response",
+      "api_id": "API-21031",
+      "condition": "尚未提交分配，管理员只查看或取消编辑。",
+      "path_id": "PATH-21023-MANUAL-VIEW"
+    },
+    {
+      "step": 42,
+      "from": "admin",
+      "to": "ui",
+      "message": "取消或关闭尚未提交的编辑。",
+      "type": "request",
+      "api_id": null,
+      "condition": "尚未提交分配，管理员只查看或取消编辑。",
+      "path_id": "PATH-21023-MANUAL-VIEW"
+    },
+    {
+      "step": 43,
+      "from": "ui",
+      "to": "ui",
+      "message": "保留原待分配任务或已确认的实际分派状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "尚未提交分配，管理员只查看或取消编辑。",
+      "path_id": "PATH-21023-MANUAL-VIEW"
+    },
+    {
+      "step": 44,
+      "from": "work",
+      "to": "dispatch",
+      "message": "携原任务和本次候选依据提交，最终再次核对。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "提交时任务、所选坐席资格或额度发生变化。",
+      "path_id": "PATH-21023-CHANGED"
+    },
+    {
+      "step": 45,
+      "from": "dispatch",
+      "to": "work",
+      "message": "返回当前冲突或等待依据，不能把旧评估作为永久许可。",
+      "type": "response",
+      "api_id": "API-21032",
+      "condition": "提交时任务、所选坐席资格或额度发生变化。",
+      "path_id": "PATH-21023-CHANGED"
+    },
+    {
+      "step": 46,
+      "from": "work",
+      "to": "work",
+      "message": "原任务仍可处理时重新评估；已有实际结果时核原结果。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "提交时任务、所选坐席资格或额度发生变化。",
+      "path_id": "PATH-21023-CHANGED"
+    },
+    {
+      "step": 47,
+      "from": "work",
+      "to": "dispatch",
+      "message": "核本次原意图及相应尝试结果。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "本次分派明确失败且没有继续执行。",
+      "path_id": "PATH-21023-FAIL"
+    },
+    {
+      "step": 48,
+      "from": "dispatch",
+      "to": "work",
+      "message": "返回已证失败和关联原结果。",
+      "type": "response",
+      "api_id": "API-21032",
+      "condition": "本次分派明确失败且没有继续执行。",
+      "path_id": "PATH-21023-FAIL"
+    },
+    {
+      "step": 49,
+      "from": "work",
+      "to": "work",
+      "message": "原任务仍可处理时，由有权人员重新选择合格坐席。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次分派明确失败且没有继续执行。",
+      "path_id": "PATH-21023-FAIL"
+    },
+    {
+      "step": 50,
+      "from": "work",
+      "to": "dispatch",
+      "message": "提交同次原分派请求。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "本次提交没有可确认结果。",
+      "path_id": "PATH-21023-UNKNOWN"
+    },
+    {
+      "step": 51,
+      "from": "work",
+      "to": "work",
+      "message": "未获可确认响应时保留原请求和意图，标记待核。",
+      "type": "timeout",
+      "api_id": null,
+      "condition": "本次提交没有可确认结果。",
+      "path_id": "PATH-21023-UNKNOWN"
+    },
+    {
+      "step": 52,
+      "from": "work",
+      "to": "result",
+      "message": "按完整原请求或受理引用核同次结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "本次提交没有可确认结果。",
+      "path_id": "PATH-21023-UNKNOWN"
+    },
+    {
+      "step": 53,
+      "from": "result",
+      "to": "work",
+      "message": "返回原业务结果和计量状态，未查清时继续待核。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "本次提交没有可确认结果。",
+      "path_id": "PATH-21023-UNKNOWN"
+    },
+    {
+      "step": 54,
+      "from": "work",
+      "to": "dispatch",
+      "message": "沿原任务和候选依据衔接本次预外呼安排。该原业务请求不记录或切换策略。",
+      "type": "request",
+      "api_id": "API-21032",
+      "condition": "本次预外呼安排已受理，目标尚未实际接听。",
+      "path_id": "PATH-21023-PREDICTIVE"
+    },
+    {
+      "step": 55,
+      "from": "dispatch",
+      "to": "work",
+      "message": "返回安排受理及原操作引用，实际承接仍待可信接听事实。",
+      "type": "response",
+      "api_id": "API-21032",
+      "condition": "本次预外呼安排已受理，目标尚未实际接听。",
+      "path_id": "PATH-21023-PREDICTIVE"
+    },
+    {
+      "step": 56,
+      "from": "work",
+      "to": "work",
+      "message": "原电话执行与接听核验沿 SEQ-21012；排队或响铃不形成本人待办及新增。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次预外呼安排已受理，目标尚未实际接听。",
+      "path_id": "PATH-21023-PREDICTIVE"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21023-MAIN",
+      "name": "管理员分配成功后本人办理",
+      "kind": "main",
+      "condition": "有权管理员为原等待任务选择合格坐席。",
+      "message_steps": [
+        1,
+        41,
+        3,
+        4,
+        5,
+        6,
+        7,
+        42,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21023-NO-ROSTER",
+      "name": "无当前值班坐席",
+      "kind": "alternative",
+      "condition": "当前没有合格值班坐席。",
+      "message_steps": [
+        17,
+        18,
+        19
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-NO-ROSTER"
+      ]
+    },
+    {
+      "id": "PATH-21023-NO-QUAL",
+      "name": "没有匹配作业资格",
+      "kind": "alternative",
+      "condition": "有在班坐席，但模式或业务资格不匹配。",
+      "message_steps": [
+        20,
+        21,
+        22
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-NO-QUAL"
+      ]
+    },
+    {
+      "id": "PATH-21023-FULL",
+      "name": "合格候选全部满额",
+      "kind": "alternative",
+      "condition": "需新增量的合格候选已知可新增量全部为零。",
+      "message_steps": [
+        23
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-FULL"
+      ]
+    },
+    {
+      "id": "PATH-21023-DATA",
+      "name": "必要数据未知",
+      "kind": "alternative",
+      "condition": "班表、日量或资格依据读取失败或未知。",
+      "message_steps": [
+        24,
+        25,
+        26
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-DATA"
+      ]
+    },
+    {
+      "id": "PATH-21023-ORIGINAL",
+      "name": "已有原分派或执行结果",
+      "kind": "alternative",
+      "condition": "任务已有有效分派、已受理执行或合法终局。",
+      "message_steps": [
+        27,
+        28
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-ORIGINAL"
+      ]
+    },
+    {
+      "id": "PATH-21023-STATE-UNKNOWN",
+      "name": "原状态或受理结果待核",
+      "kind": "alternative",
+      "condition": "任务原状态未知或有受理中的分配请求。",
+      "message_steps": [
+        29,
+        30,
+        31
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-STATE-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21023-MANUAL",
+      "name": "原入口人工提交",
+      "kind": "alternative",
+      "condition": "管理员有权且明确提交当前等待任务的人工分配。",
+      "message_steps": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-MANUAL"
+      ]
+    },
+    {
+      "id": "PATH-21023-MANUAL-DENY",
+      "name": "人工权限不适用",
+      "kind": "alternative",
+      "condition": "当前人员没有该任务的人工分配权限。",
+      "message_steps": [
+        38,
+        39
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-MANUAL-DENY"
+      ]
+    },
+    {
+      "id": "PATH-21023-MANUAL-VIEW",
+      "name": "人工只查看、编辑或取消",
+      "kind": "alternative",
+      "condition": "尚未提交分配，管理员只查看或取消编辑。",
+      "message_steps": [
+        40,
+        41,
+        42,
+        43
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-MANUAL-VIEW"
+      ]
+    },
+    {
+      "id": "PATH-21023-CHANGED",
+      "name": "最终条件已变化",
+      "kind": "alternative",
+      "condition": "提交时任务、所选坐席资格或额度发生变化。",
+      "message_steps": [
+        44,
+        45,
+        46
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-CHANGED"
+      ]
+    },
+    {
+      "id": "PATH-21023-FAIL",
+      "name": "明确失败后继续原等待",
+      "kind": "alternative",
+      "condition": "本次分派明确失败且没有继续执行。",
+      "message_steps": [
+        47,
+        48,
+        49
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21023-UNKNOWN",
+      "name": "分派结果未知",
+      "kind": "alternative",
+      "condition": "本次提交没有可确认结果。",
+      "message_steps": [
+        50,
+        51,
+        52,
+        53
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21023-RESULT-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21023-PREDICTIVE",
+      "name": "预外呼安排已受理",
+      "kind": "alternative",
+      "condition": "本次预外呼安排已受理，目标尚未实际接听。",
+      "message_steps": [
+        54,
+        55,
+        56
+      ],
+      "source_alternate_flow_ids": []
+    }
+  ],
+  "source_refs": [
+    "scenarios/SC-21023.json",
+    "memory/business-rules.json",
+    "memory/nurture-strategy-definition.json",
+    "runtime/g2-strategy-decisions-confirmation-20261109.json"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21007",
+    "SEQ-21011",
+    "SEQ-21012"
+  ],
+  "notes": [
+    "路径按条件选择或接续同次处理，表中不同路径不是依次重做同一业务。",
+    "参与方表示业务责任，API 为 G2 确认的待开发逻辑合同；物理协议和电话通道映射沿问题台账核验。",
+    "旧请求与真实已发生事实沿原引用核对，读取权仅裁剪展示，不以当前新写条件重新执行过去业务。",
+    "一名坐席满额时仍核其他合格候选。所有需新增量的合格候选满额才形成该等待原因。",
+    "原坐席超时换人的等待已有原归属，按  核原意图；本图普通等待不清空已有归属。",
+    "实际承接与日量在一致协调边界内形成可核结果；本图分项描述责任，不开放重复超额承接窗口。",
+    "本轮只补G2合同允许的策略上下文传递，不把分配、等待、响铃或接听自动定为策略采用时点。",
+    "本序列不调用API-21041；采用由原任务责任在已明确业务规则下独立记录。",
+    "普通业务和DIRECT适用范围仍按原边界，不能为填充策略数据先造培育任务或流程节点。",
+    "分配和电话职责消费已明确方式与资源。只读查看不调用API-21041，普通原业务不被补造培育前置。",
+    "人工策略补配和任务准备只让原任务重核资格；当前任务与坐席资格、排班与额度仍分别检查，配置保存不等于已承接。"
+  ],
+  "source_story_ids": [
+    "US-21015"
+  ],
+  "source_acceptance_ids": [
+    "AC-21072"
+  ],
+  "interface_basis_fingerprint": "9d763e6454d72b0624c68b0f927a6f5bac98da542574adc3fdb22f3820da8bf8",
+  "source_scenario_sha256": "b2c1ce337de33ff140df13ab5f69bc52b57f29569f8399862a5145e98306569d",
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "直接办理的具体策略维护入口仍待细化；已采纳的节点准备执行时采用不再重复列为待定。"
+  },
+  "current_definition_ref": "memory/nurture-strategy-definition.json"
+}

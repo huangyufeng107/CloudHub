@@ -1,0 +1,542 @@
+{
+  "id": "SC-21018",
+  "name": "主管审核休眠未购回访结果",
+  "file": "scenarios/SC-21018.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21021"
+  ],
+  "primary_story_ids": [
+    "US-21021"
+  ],
+  "ui_surface": "required",
+  "change_type": "new",
+  "domain": "培育任务审核",
+  "trigger": "本次回访结果已保存为休眠未购，进入待主管审核",
+  "expected_result": "有权主管提交可追溯的审核决定。通过后任务转已完成，待审或未通过保持下次回访。",
+  "reuse_scenario_ids": [
+    "SC-21013"
+  ],
+  "priority_basis": "审核状态影响任务完成和回流在途匹配，建议作为独立分支纳入G1评审。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "flow_analysis_status": "structured_business_flow",
+  "summary": "已保存为休眠未购的回访进入独立主管审核。记录原回访及同次审核决定；审核通过才将任务转为已完成。",
+  "business_goal": "由有权主管确认同次审核结果，并让任务状态反映实际审核结论。",
+  "actors": [
+    "有相应审核授权的主管",
+    "云外呼任务审核责任"
+  ],
+  "inherited_story_ids": [
+    "US-21016"
+  ],
+  "source_acceptance_ids": [
+    "AC-21067"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21033",
+    "inputs/source-index.json#SRC-21036",
+    "inputs/source-index.json#SRC-21037"
+  ],
+  "issue_ids": [
+    "ISSUE-21014"
+  ],
+  "preconditions": [
+    "SC-21013 已正式保存一条结果为休眠未购的回访，可按原任务及本轮回访身份定位。待主管审核的任务状态为下次回访。",
+    "审核依据为本轮已保存回访，原回访事实和本轮归档状态独立保留。",
+    "以当前已证授权、任务归属和操作范围控制审核和读取。主管身份对应的生产角色及授权范围由 ISSUE-21014 确认。"
+  ],
+  "key_variants": [
+    "当前可见性和审核提交授权分别核对，角色映射与具体入口待核。",
+    "有据审核通过、明确未通过、提交失败和结果未知分别表达。",
+    "同次重送或结果核对沿原提交，只读确认原事实。",
+    "与回流并发时核当前任务状态和审核依据；未通过后缺计划的处理留待核。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "对休眠未购提交并记录主管审核决定"
+    }
+  ],
+  "boundaries": [
+    "以本次准确休眠未购回访为审核对象。截图其他结果的审核适用性按字典和已明确业务范围核对。",
+    "SRC-21037 的待审列表、原回访详情和单条通过或驳回作为交互参考。具体页面、菜单、主管权限映射及可审核范围不在本阶段确认。",
+    "与回流并发时核原提交及当前任务状态，实际一致性机制、原结果核对凭据留 ISSUE-21014 及 S4 核验。",
+    "审核与人员分派、回访归档、线索是否下发分别处理。本场景限定单条审核，批量、导出、备注要求和缺计划时的接续方式留 ISSUE-21014。"
+  ],
+  "ui_bearing": "有权主管需要查看准确待审对象及原回访、提交单条审核决定并核对原结果。具体页面、菜单和入口留 S6，当前不确认新页面。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "云外呼任务审核责任",
+      "action": "沿原任务和已保存回访定位本次休眠未购待审对象。",
+      "system_response": "读取准确任务、原回访及本轮已有审核状态。对待审对象按有据的下次回访状态进入本分支，核对已处理原审核时保留当前真实状态。",
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "有相应审核授权的主管",
+      "action": "沿有权入口查看待审记录和本轮原回访依据。",
+      "system_response": "按当前可见范围返回准确任务、回访依据、审核状态和任务状态，展示和正式决定分别授权。",
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "有相应审核授权的主管",
+      "action": "选择准确待审对象并提交本次单条审核决定。本主路径为通过。",
+      "system_response": "保留同次原提交依据及所针对的任务和原回访；通过和未通过是同一审核业务分支的两种有据结论。",
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼任务审核责任",
+      "action": "重核当前审核授权、任务归属、准确回访及当前审核状态，并核同次是否已有原处理结果。",
+      "system_response": "仅在原依据及当前状态仍适用时处理新决定。同次重送只核原结果；并发回流导致对象、审核依据或任务状态不清时保留待核。",
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼任务审核责任",
+      "action": "在确认同次审核通过及对应任务状态有据生效后，分别记录审核结论与任务状态。",
+      "system_response": "准确关联本次任务和原回访，任务转为已完成。保留原回访及既有历史；在途匹配按当前有据状态复核。",
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼任务审核责任",
+      "action": "按当前可见范围反馈同次审核结果及对应任务状态。",
+      "system_response": "明确通过显示已完成。提交受理、审核失败、处理结果未知和有据通过分别表达。",
+      "rule_ids": [
+        "BR-21029"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21018-VISIBILITY",
+      "path_id": "ALT-21018-VISIBILITY",
+      "condition": "当前查看权限明确不适用，或无法核实目标可见范围。",
+      "steps": [
+        "按实际结果拒绝或待核，不向当前人暴露原回访或任务详情。",
+        "读取条件未满足时不进入新审核。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21018-WRITE-SCOPE",
+      "path_id": "ALT-21018-WRITE-SCOPE",
+      "condition": "新审核的提交人权限、可审核范围明确不适用或尚不能证实。",
+      "steps": [
+        "保留原已确认状态及拒绝或待核原因，不提交新决定。",
+        "当前可见并不取得审核授权；不把已有租户管理员身份自动映射为主管。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21018-TARGET-CHANGED",
+      "path_id": "ALT-21018-TARGET-CHANGED",
+      "condition": "当前任务、原回访或审核依据变化，已有不同有效决定，或并发回流使本次待审适用性不能确认。",
+      "steps": [
+        "重核准确任务、原回访、当前审核和任务状态。仅能在仍适用且通过提交前复核时处理。",
+        "条件不满足时保留已确认结果，标明冲突或待核，不改投别的回访或任务。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21018-ORIGINAL-RESULT",
+      "path_id": "ALT-21018-ORIGINAL-RESULT",
+      "condition": "同次审核重送，或当前有权查看者核对已知原审核结果。",
+      "steps": [
+        "按可核的同次原提交及目标核对当时的审核结果，当前可见性另行校验。",
+        "有据通过、未通过、明确失败和待核各按原事实表达；查不到同次结果保持待核。核对不提交新审核，不以旧结果覆盖任务当前状态。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21018-NOT-APPROVED",
+      "path_id": "ALT-21018-NOT-APPROVED",
+      "condition": "取得同次主管审核未通过的明确结果。",
+      "steps": [
+        "将未通过关联到准确任务和原回访，本次任务保持下次回访，按当前有效状态纳入适用在途匹配。",
+        "保留原回访与原事项计划。能继续的事项仍沿 SC-21014 的原人、时间和资格规则处理。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21018-MISSING-PLAN",
+      "path_id": "ALT-21018-MISSING-PLAN",
+      "condition": "同次审核明确未通过，任务保持下次回访，但原事项缺少可用下次计划或约定时间。",
+      "steps": [
+        "保留审核结果、下次回访任务状态和缺计划原因，实际接续条件留 ISSUE-21014。",
+        "未补证前不自动填时间、建下次计划、生成新任务或重新分派；缺计划不改变已确认的在途状态。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21018-SAVE-FAILED",
+      "path_id": "ALT-21018-SAVE-FAILED",
+      "condition": "本次新审核得到明确处理失败结果，未取得有效通过或未通过决定。",
+      "steps": [
+        "记录失败原因并保留原已确认审核、任务状态及原提交上下文。",
+        "明确失败不等同于业务审核未通过，不以失败更新任务。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21018-SAVE-UNKNOWN",
+      "path_id": "ALT-21018-SAVE-UNKNOWN",
+      "condition": "同次审核结果未知、超时或确认依据未齐。",
+      "steps": [
+        "保留本次审核和已证状态，按原同次操作核对，取得有据结论前不显示为通过或完成。",
+        "不将未知改写成业务驳回，也不换一条提交自动重做；如读取资格或原依据不足，继续待核。"
+      ],
+      "rule_ids": [
+        "BR-21029"
+      ]
+    }
+  ],
+  "postconditions": [
+    "回访、回访归档、审核决定和任务状态可按同次准确身份分别追溯。",
+    "同次有据审核通过后任务已完成；待审或有据未通过时任务仍为下次回访。提交处理失败、结果未知各按实际证据保留。",
+    "审核、回流及续办各在原有边界内处理。审核不自动触发下发、建任务、续办计划或分派。"
+  ],
+  "acceptance_points": [
+    "AC-21067: 有权主管对准确的待审休眠未购任务提交通过或未通过，审核结果可关联原回访和任务。取得有据的通过结果后任务转已完成，待审或未通过时为下次回访。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "reviewer",
+        "name": "有相应审核授权的主管",
+        "kind": "actor"
+      },
+      {
+        "id": "review",
+        "name": "云外呼任务审核责任",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "review",
+        "type": "start",
+        "order": 1,
+        "label": "休眠未购回访已正式保存"
+      },
+      {
+        "id": "N_ENTER",
+        "lane_id": "review",
+        "type": "action",
+        "order": 2,
+        "label": "定位本轮审核对象，读取当前任务状态",
+        "step_ref": 1
+      },
+      {
+        "id": "N_VIEW",
+        "lane_id": "reviewer",
+        "type": "action",
+        "order": 3,
+        "label": "按有权入口查看准确任务及原回访",
+        "step_ref": 2
+      },
+      {
+        "id": "D_VISIBILITY",
+        "lane_id": "review",
+        "type": "decision",
+        "order": 4,
+        "label": "当前可见范围是否可证？"
+      },
+      {
+        "id": "END_VISIBILITY",
+        "lane_id": "review",
+        "type": "end",
+        "order": 5,
+        "label": "拒绝查看或保留待核"
+      },
+      {
+        "id": "D_INTENT",
+        "lane_id": "review",
+        "type": "decision",
+        "order": 6,
+        "label": "新决定还是核对同次原审核？"
+      },
+      {
+        "id": "N_DECIDE",
+        "lane_id": "reviewer",
+        "type": "action",
+        "order": 7,
+        "label": "提交本次单条通过或未通过",
+        "step_ref": 3
+      },
+      {
+        "id": "N_CHECK",
+        "lane_id": "review",
+        "type": "action",
+        "order": 8,
+        "label": "核同次提交、当前授权及准确任务与回访",
+        "step_ref": 4
+      },
+      {
+        "id": "D_APPLICABLE",
+        "lane_id": "review",
+        "type": "decision",
+        "order": 9,
+        "label": "本次新审核是否仍适用？"
+      },
+      {
+        "id": "N_LOOKUP",
+        "lane_id": "review",
+        "type": "action",
+        "order": 10,
+        "label": "按原提交核对同次结果"
+      },
+      {
+        "id": "END_LOOKUP",
+        "lane_id": "review",
+        "type": "end",
+        "order": 11,
+        "label": "按原事实反馈结果或继续待核"
+      },
+      {
+        "id": "END_WRITE_SCOPE",
+        "lane_id": "review",
+        "type": "end",
+        "order": 12,
+        "label": "授权不适用或待核，保留原状态"
+      },
+      {
+        "id": "END_CHANGED",
+        "lane_id": "review",
+        "type": "end",
+        "order": 13,
+        "label": "准确对象或当前依据变化，保留原结果"
+      },
+      {
+        "id": "D_OUTCOME",
+        "lane_id": "review",
+        "type": "decision",
+        "order": 14,
+        "label": "同次处理取得什么结果？"
+      },
+      {
+        "id": "N_APPROVED",
+        "lane_id": "review",
+        "type": "action",
+        "order": 15,
+        "label": "有据通过，保留审核结果并将任务转为已完成",
+        "step_ref": 5
+      },
+      {
+        "id": "N_NOT_APPROVED",
+        "lane_id": "review",
+        "type": "action",
+        "order": 16,
+        "label": "有据未通过，任务保持下次回访"
+      },
+      {
+        "id": "END_FAILED",
+        "lane_id": "review",
+        "type": "end",
+        "order": 17,
+        "label": "保留明确处理失败及原上下文"
+      },
+      {
+        "id": "N_UNKNOWN",
+        "lane_id": "review",
+        "type": "action",
+        "order": 18,
+        "label": "保留审核待核并沿原提交核对"
+      },
+      {
+        "id": "END_UNKNOWN",
+        "lane_id": "review",
+        "type": "end",
+        "order": 19,
+        "label": "保留已证状态，按实际核对结果反馈"
+      },
+      {
+        "id": "N_FEEDBACK",
+        "lane_id": "review",
+        "type": "action",
+        "order": 20,
+        "label": "按当前可见范围反馈审核与任务状态",
+        "step_ref": 6
+      },
+      {
+        "id": "END_APPROVED",
+        "lane_id": "review",
+        "type": "end",
+        "order": 21,
+        "label": "审核通过，任务已完成"
+      },
+      {
+        "id": "D_PLAN",
+        "lane_id": "review",
+        "type": "decision",
+        "order": 22,
+        "label": "原事项是否有可用续办计划？"
+      },
+      {
+        "id": "END_PLAN",
+        "lane_id": "review",
+        "type": "end",
+        "order": 23,
+        "label": "保留原计划，沿原事项续办规则"
+      },
+      {
+        "id": "END_MISSING_PLAN",
+        "lane_id": "review",
+        "type": "end",
+        "order": 24,
+        "label": "缺计划待处理，保持下次回访"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "N_ENTER"
+      },
+      {
+        "from": "N_ENTER",
+        "to": "N_VIEW"
+      },
+      {
+        "from": "N_VIEW",
+        "to": "D_VISIBILITY"
+      },
+      {
+        "from": "D_VISIBILITY",
+        "to": "D_INTENT",
+        "label": "当前有权查看准确对象"
+      },
+      {
+        "from": "D_VISIBILITY",
+        "to": "END_VISIBILITY",
+        "label": "无当前查看权或范围未证",
+        "path_id": "ALT-21018-VISIBILITY"
+      },
+      {
+        "from": "D_INTENT",
+        "to": "N_DECIDE",
+        "label": "提出新的单条决定"
+      },
+      {
+        "from": "D_INTENT",
+        "to": "N_LOOKUP",
+        "label": "同次重送或核对已知原审核",
+        "path_id": "ALT-21018-ORIGINAL-RESULT"
+      },
+      {
+        "from": "N_LOOKUP",
+        "to": "END_LOOKUP"
+      },
+      {
+        "from": "N_DECIDE",
+        "to": "N_CHECK"
+      },
+      {
+        "from": "N_CHECK",
+        "to": "D_APPLICABLE"
+      },
+      {
+        "from": "D_APPLICABLE",
+        "to": "D_OUTCOME",
+        "label": "新提交，授权和当前待审依据均可证"
+      },
+      {
+        "from": "D_APPLICABLE",
+        "to": "END_WRITE_SCOPE",
+        "label": "新提交，审核授权未通过或未证",
+        "path_id": "ALT-21018-WRITE-SCOPE"
+      },
+      {
+        "from": "D_APPLICABLE",
+        "to": "END_CHANGED",
+        "label": "新提交，授权通过但当前待审依据失效或未证",
+        "path_id": "ALT-21018-TARGET-CHANGED"
+      },
+      {
+        "from": "D_APPLICABLE",
+        "to": "N_LOOKUP",
+        "label": "认出已受理的同次原提交，且有权核对",
+        "path_id": "ALT-21018-ORIGINAL-RESULT"
+      },
+      {
+        "from": "D_OUTCOME",
+        "to": "N_APPROVED",
+        "label": "同次明确通过"
+      },
+      {
+        "from": "D_OUTCOME",
+        "to": "N_NOT_APPROVED",
+        "label": "同次明确未通过",
+        "path_id": "ALT-21018-NOT-APPROVED"
+      },
+      {
+        "from": "D_OUTCOME",
+        "to": "END_FAILED",
+        "label": "处理明确失败，无有效决定",
+        "path_id": "ALT-21018-SAVE-FAILED"
+      },
+      {
+        "from": "D_OUTCOME",
+        "to": "N_UNKNOWN",
+        "label": "处理结果未知",
+        "path_id": "ALT-21018-SAVE-UNKNOWN"
+      },
+      {
+        "from": "N_UNKNOWN",
+        "to": "END_UNKNOWN"
+      },
+      {
+        "from": "N_APPROVED",
+        "to": "N_FEEDBACK"
+      },
+      {
+        "from": "N_FEEDBACK",
+        "to": "END_APPROVED"
+      },
+      {
+        "from": "N_NOT_APPROVED",
+        "to": "D_PLAN"
+      },
+      {
+        "from": "D_PLAN",
+        "to": "END_PLAN",
+        "label": "有可用的原事项续办计划"
+      },
+      {
+        "from": "D_PLAN",
+        "to": "END_MISSING_PLAN",
+        "label": "缺可用续办计划或约定时间",
+        "path_id": "ALT-21018-MISSING-PLAN"
+      }
+    ]
+  }
+}

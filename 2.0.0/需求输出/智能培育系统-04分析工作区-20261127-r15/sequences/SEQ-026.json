@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-026",
+  "scenario_id": "SC-026",
+  "name": "接听并承接预外呼轮次时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "AliCTI 云呼叫",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-03",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "从 SEQ-023 取得实际获选预外呼策略及已核对的本租户目标任务 ID，保留原任务、当前轮和目标的关系",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "呈现该次预外呼，尚未证明已接听",
+      "type": "event",
+      "api_id": "API-006",
+      "condition": "本轮目标已核对为可用且呼叫到达坐席",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 3,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "坐席实际接听当前呼叫",
+      "type": "request",
+      "api_id": "API-006",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "正常人工承接事实由双方接听留痕提供；预外呼是否转 AI 仅由另行核对的本轮结果回调给出，事件 17 或 1061 不代替。",
+      "type": "event",
+      "api_id": "API-006",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "实际坐席接听确认承接；转 AI 时保留计划预外呼任务、原轮和原呼叫，不新建轮次。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留可确定的等待或派发失败情况，未接听不认定承接",
+      "type": "internal",
+      "api_id": null,
+      "condition": "预外呼仍在等待接听或派发失败"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原轮、已执行路径及目标 ID，登记待处理及原因",
+      "type": "internal",
+      "api_id": null,
+      "condition": "配置的预外呼任务不可用或状态待核"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "预外呼仍在等待接听或派发失败",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "配置的预外呼任务不可用或状态待核",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-114",
+    "AC-116",
+    "AC-287",
+    "AC-549"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003",
+    "ISSUE-013"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。",
+    "原型只记录配置目标和模拟去向，预外呼实际执行、回执及联调沿 ISSUE-003 核对。",
+    "使用 SEQ-023 核对的本轮预外呼目标可用状态。生产任务目录与状态证据沿 ISSUE-013 核对。",
+    "仅实际接听建立承接并进入本人跟进中；未接听不形成已承接的待办。挂断进入同轮已跟进；预外呼模式无待跟进入口。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214"
+  ]
+}

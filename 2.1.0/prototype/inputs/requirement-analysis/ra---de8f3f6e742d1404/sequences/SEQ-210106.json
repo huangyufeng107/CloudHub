@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-210106",
+  "scenario_id": "SC-210106",
+  "name": "按评分选择本次预测承接目标时序",
+  "participants": [
+    {
+      "id": "app",
+      "name": "培育平台服务",
+      "kind": "system"
+    },
+    {
+      "id": "cti",
+      "name": "AliCTI",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "app",
+      "to": "app",
+      "message": "读取本次线索评分及版本，检查可用目标与租户资质",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "app",
+      "to": "app",
+      "message": "有评分按普通优先级判断；缺评分只略过需要评分才可判定的策略；其他关键事实缺失仍待处理",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "app",
+      "to": "app",
+      "message": "其他普通策略均明确未命中时选一级兜底。已选目标且尚未拨号时，若原组确实满员，留在原任务等待拨号。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "app",
+      "to": "cti",
+      "message": "提交至已确认可用的预测任务",
+      "type": "external_call",
+      "api_id": "API-210107",
+      "condition": "仅走已核实分任务路径；原组容量恢复后按现有规则继续拨打"
+    },
+    {
+      "step": 5,
+      "from": "cti",
+      "to": "app",
+      "message": "回写任务受理或未知，实际接听另依同通结果",
+      "type": "response",
+      "api_id": "API-210107",
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "app",
+      "to": "app",
+      "message": "同轮重复结果只读回原分派；评分迟到不自动改派",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "notes": [
+    "逐客精确指定坐席仍待供应商补证。目标组满员的等待口径已确认；实际容量信号及拨号调度行为待联调。"
+  ],
+  "source_refs": [
+    "inputs/raw/G2-会话确认记录.md",
+    "inputs/raw/S7-评分承接确认.md"
+  ],
+  "issue_ids": [
+    "ISSUE-210105",
+    "ISSUE-210109"
+  ],
+  "source_acceptance_ids": [
+    "AC-210121",
+    "AC-210122",
+    "AC-210123",
+    "AC-210124"
+  ]
+}

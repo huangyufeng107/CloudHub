@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-065",
+  "scenario_id": "SC-065",
+  "name": "交接至外部系统并核对受理结果时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "发送租户的智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "外部接收系统",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-03",
+      "name": "发送租户有外部交接权限的人员",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取本次下发方式和配置，备妥外部请求及原下发记录；经培育路径关联原任务",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交本次外部下发逻辑请求，保持该次请求和原下发记录对应（模拟）",
+      "type": "request",
+      "api_id": "API-015",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回可归入原请求的业务受理回执（模拟）",
+      "type": "response",
+      "api_id": "API-015",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "将该次受理回执归入原下发记录，确认本次外部交接受理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "核对原下发请求、回执和办理结果",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "展示同一记录的外部交接证据，保持与内部接收流水和门店实收证据的区别",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "外部直发按模板从清洗后的原线索取请求字段；记录直接关联原线索，不生成培育任务 ID",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次是外部对接直发"
+    },
+    {
+      "step": 8,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "按原下发记录发起原次结果核对",
+      "type": "request",
+      "api_id": null,
+      "condition": "未取得明确的请求结果"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "通过实际合同待确认的方式核对原请求的已有办理结果（逻辑交互，模拟）",
+      "type": "request",
+      "api_id": "API-016",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "在模拟场景提供可用的原次核对结果；缺明确凭据仍为未知",
+      "type": "response",
+      "api_id": "API-016",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "已有受理证据时更新同一下发记录；明确失败时沿原请求进入失败重试路径；仍未知则保持待核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 12,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "确认已有明确失败依据，沿原次发起重试",
+      "type": "request",
+      "api_id": null,
+      "condition": "有明确的发送失败依据"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按原次请求重试并保持同一下发记录（逻辑交互，模拟）",
+      "type": "request",
+      "api_id": "API-016",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "本次是外部对接直发",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "清洗后的请求字段已备妥",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "未取得明确的请求结果",
+      "after_main_step": 2,
+      "message_steps": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "有明确的发送失败依据",
+      "after_main_step": 2,
+      "message_steps": [
+        12,
+        13
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "同次请求获得后续业务受理凭据",
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-214",
+    "AC-215",
+    "AC-216"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

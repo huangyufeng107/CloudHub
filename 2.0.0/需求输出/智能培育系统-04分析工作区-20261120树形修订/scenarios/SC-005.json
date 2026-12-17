@@ -1,0 +1,287 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-005",
+  "name": "配置内部账号的有效作业能力",
+  "summary": "保存允许的 AI／云呼叫能力组合，纯管理账号按角色进入管理入口",
+  "actors": [
+    "有账号配置权限的管理人员",
+    "智能培育系统"
+  ],
+  "trigger": "设置作业账号能力或开设纯管理账号",
+  "preconditions": [
+    "被配置账号隶属当前租户，办理人具有账号配置权限。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有账号配置权限的管理人员",
+      "action": "在作业账号选择 AI 外呼、云呼叫或双开，并提交能力配置。",
+      "rule_ids": [
+        "BR-005"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核验至少选择一种作业能力；选择云呼叫时根据持有的接入事实核验该租户的 AliCTI 接入。",
+      "rule_ids": [
+        "BR-005",
+        "BR-006"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保存通过核验的能力组合并让办理人员可核对已开通能力。",
+      "rule_ids": [
+        "BR-005",
+        "BR-006"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "配置对象为纯管理账号",
+      "steps": [
+        "按管理角色授权配置并进入对应管理入口。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 1,
+      "rule_ids": [
+        "BR-005"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "作业账号没有选择任何能力",
+      "steps": [
+        "拒绝保存并提示作业账号至少开通一项能力。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-005"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "condition": "选择云呼叫但没有有效 AliCTI 接入",
+      "steps": [
+        "对应 AliCTI 接入在业务核验中不能作为有效开通依据；事实获得方式待核验。",
+        "拒绝启用云呼叫，提示接入条件未满足。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-006"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "作业账号能力配置符合至少一项及云呼叫接入口径；纯管理账号由角色授权使用相应入口。"
+  ],
+  "acceptance_points": [
+    "AC-009 作业账号可以分别配置仅 AI 外呼、仅云呼叫或 AI 外呼与云呼叫双开，结果显示对应能力。选择云呼叫时，以当前租户具备有效 AliCTI 接入为前提。",
+    "AC-010 纯管理账号依据角色进入对应管理入口。",
+    "AC-011 作业账号未选择任一种作业能力时，系统拒绝保存并提示至少开通一项。",
+    "AC-012 当前租户没有有效 AliCTI 接入时，拒绝启用云呼叫并提示接入条件未满足。"
+  ],
+  "acceptance_ids": [
+    "AC-009",
+    "AC-010",
+    "AC-011",
+    "AC-012"
+  ],
+  "source_story_ids": [
+    "US-005"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-03-账号能力与坐席绑定",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-003",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-SETTINGS.json#TC-I03A"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有账号配置权限的管理人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "设置作业账号能力或开设纯管理账号"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "在作业账号选择 AI 外呼、云呼叫或双开，并提交能力配置。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "按管理角色授权配置并进入对应管理入口。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "核验至少选择一种作业能力；选择云呼叫时根据持有的接入事实核验该租户的 AliCTI 接入。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 7,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "拒绝保存并提示作业账号至少开通一项能力。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "对应 AliCTI 接入在业务核验中不能作为有效开通依据；事实获得方式待核验。"
+      },
+      {
+        "id": "N-ALT-03-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 11,
+        "label": "拒绝启用云呼叫，提示接入条件未满足。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 12,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 13,
+        "label": "保存通过核验的能力组合并让办理人员可核对已开通能力。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 14,
+        "label": "作业账号能力配置符合至少一项及云呼叫接入口径；纯管理账号由角色授权使用相应入口。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "配置对象为纯管理账号",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "作业账号没有选择任何能力",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "label": "选择云呼叫但没有有效 AliCTI 接入",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-02"
+      },
+      {
+        "from": "N-ALT-03-02",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

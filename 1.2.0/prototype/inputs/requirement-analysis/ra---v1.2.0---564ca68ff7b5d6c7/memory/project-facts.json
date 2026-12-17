@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "云外呼平台",
+    "version": "1.2.0",
+    "objective": "接入品牌关联租户及同品牌总部与门店之间线索归属转交、多轮培育接续"
+  },
+  "actors": [
+    {
+      "name": "平台超级管理员",
+      "description": "超管在本平台登记维护品牌档案及租户品牌关联；已有线索租户禁止变品牌及总部/门店身份"
+    },
+    {
+      "name": "总部业务人员",
+      "description": "总部租户下培育、下发；租户管理员、运营人员及当前负责坐席均可转交"
+    },
+    {
+      "name": "门店业务人员",
+      "description": "门店租户下培育、上交；租户管理员、运营人员及当前负责坐席均可转交"
+    }
+  ],
+  "systems": [
+    {
+      "name": "云外呼平台",
+      "description": "本方品牌关联、归属与历轮结果可见边界"
+    },
+    {
+      "name": "AI执行侧",
+      "description": "本期需要的线索/执行/结果接续能力待S4核验"
+    },
+    {
+      "name": "云呼叫执行侧",
+      "description": "预外呼与人工既有能力参照；真实单线索终止与接续契约待核"
+    }
+  ],
+  "scope": {
+    "in": [
+      "超管维护接入品牌资料",
+      "超管关联品牌与总部门店租户",
+      "当前负责租户开展一轮多方式培育",
+      "总部向同品牌门店分发线索",
+      "门店向同品牌总部上交线索",
+      "接收方查看线索基本信息及历轮结果"
+    ],
+    "out": [
+      "门店直接转其他门店",
+      "接收方额外确认接收",
+      "本轮未包含跨租户录音共享",
+      "上线前历史线索的补品牌、培育轮次初始化及迁移到新流转模型"
+    ]
+  },
+  "state_models": [
+    {
+      "id": "STATE-11201",
+      "name": "线索责任租户",
+      "states": [
+        "总部负责",
+        "门店负责"
+      ],
+      "transitions": [
+        "满足转交条件并总部下发成功：总部负责→门店负责",
+        "满足转交条件并门店上交成功：门店负责→总部负责"
+      ],
+      "notes": [
+        "转交前须结束该条执行且确认不再呼叫；失败/未知状态不得冒充成功。"
+      ]
+    },
+    {
+      "id": "STATE-11202",
+      "name": "历轮查看范围",
+      "states": [
+        "当前接收身份：基本信息及历轮结果",
+        "已转出身份：仅转出前已经发生的历史结果"
+      ],
+      "transitions": [
+        "转交成功：源租户进入转出历史范围，目标成为当前接收身份",
+        "同条线索再次转入：新增培育轮次，当前方可看此前历轮"
+      ]
+    },
+    {
+      "id": "STATE-11203",
+      "name": "同条线索执行段衔接",
+      "states": [
+        "人员可发起下一段",
+        "本段执行中",
+        "执行结束待保存结果",
+        "本段结果已保存",
+        "失败或状态待核"
+      ],
+      "transitions": [
+        "人员选择启动：可发起→执行中",
+        "取得明确结束结论：执行中→结束待保存",
+        "保存成功：结束待保存→结果已保存",
+        "上一段结束且结果保存：允许人员另次启动下一方式"
+      ],
+      "notes": [
+        "为产品状态表达，不冒充生产接口状态枚举；真实字段与事件顺序待核。"
+      ]
+    }
+  ],
+  "assumptions": [
+    "SRC207为本方品牌字段及逐步配置的产品方案，待G3整体评审。",
+    "执行侧真实关联/结束/保存/不再呼叫证明由研发联调补证；接口partial/missing保持。",
+    "前序v1.1.1正式批准已失效，当前模拟基底只作参考；实施前重新核对SRC208，不能把旧包当当前有效冻结。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-185",
+    "inputs/source-index.json#SRC-187",
+    "inputs/source-index.json#SRC-188",
+    "inputs/source-index.json#SRC-189",
+    "inputs/source-index.json#SRC-191",
+    "inputs/source-index.json#SRC-193",
+    "inputs/source-index.json#SRC-194",
+    "inputs/source-index.json#SRC-195",
+    "inputs/source-index.json#SRC-204",
+    "inputs/source-index.json#SRC-205",
+    "inputs/source-index.json#SRC-206",
+    "inputs/source-index.json#SRC-207",
+    "inputs/source-index.json#SRC-208",
+    "inputs/source-index.json#SRC-210"
+  ],
+  "identity_rules": [
+    "同品牌线索编码跨媒体/门店统一唯一，不以手机号归并；实际字段和执行映射待S4核验",
+    "同条业务线索再次回总部/同店时新增培育轮次，保留历轮结果"
+  ],
+  "legacy_handling": {
+    "source_ref": "inputs/source-index.json#SRC-205",
+    "initialization_in_scope": false,
+    "history_query": "保留原有查询",
+    "new_model_boundary": "不从旧查询记录自动创建轮次或拼入本版同品牌编码记录"
+  },
+  "product_structure": [
+    {
+      "name": "品牌档案",
+      "description": "账号与租户 → 品牌档案"
+    },
+    {
+      "name": "租户管理",
+      "description": "账号与租户 → 租户管理"
+    },
+    {
+      "name": "线索管理",
+      "description": "客户管理 → 线索管理"
+    },
+    {
+      "name": "线索详情",
+      "description": "由线索管理进入详情及业务弹层"
+    }
+  ],
+  "version_relabel": {
+    "source_ref": "inputs/source-index.json#SRC-210",
+    "previous_label": "1.1.2",
+    "current_label": "1.2.0",
+    "scope_changed": false,
+    "stable_ids_preserved": true
+  }
+}

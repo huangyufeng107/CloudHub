@@ -1,0 +1,907 @@
+{
+  "id": "SC-21008",
+  "name": "坐席继续办理既有事项及跨日续办",
+  "file": "scenarios/SC-21008.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21011",
+    "US-21013",
+    "US-21001",
+    "US-21002"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "primary_story_ids": [
+    "US-21011",
+    "US-21013"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21002"
+  ],
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "原有权坐席",
+    "系统"
+  ],
+  "trigger": "坐席发起新的既有事项继续办理请求，或原已受理操作的实际开始事实、原结果核对及业务日事实进入计量处理。",
+  "business_goal": "坐席继续办理既有事项及跨日续办",
+  "expected_result": "登记当日有效继续量C并更新总量；已满额仍允许旧事项继续，超量明确展示。",
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21004",
+    "AC-21005",
+    "AC-21006",
+    "AC-21031",
+    "AC-21032",
+    "AC-21033",
+    "AC-21034",
+    "AC-21039",
+    "AC-21042"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21013",
+    "inputs/source-index.json#SRC-21014",
+    "inputs/source-index.json#SRC-21015",
+    "inputs/source-index.json#SRC-21016",
+    "inputs/source-index.json#SRC-21017",
+    "inputs/source-index.json#SRC-21012",
+    "inputs/source-index.json#SRC-21006",
+    "inputs/source-index.json#SRC-21008",
+    "inputs/source-index.json#SRC-21001",
+    "inputs/source-index.json#SRC-21018",
+    "inputs/source-index.json#SRC-21019"
+  ],
+  "preconditions": [
+    "新的继续请求核当前原身份、归属、联系限制及资源资格；原已发生实际开始事实核可信原操作和准确身份，不重新套当前新请求资格。",
+    "计量依据真实实际开始及其北京时间业务日；午夜、页面读取和重复通知不是实际开始；来源、时点或身份不能确认留ISSUE-21005。",
+    "排班只影响新任务分派且电话状态独立；满额或班次变化不撤回既有事项，也不否认原已发生实际开始。",
+    "N/C有效分类与M/m派生状态分别核对；配额缺配或读取未知不改判可信已发生事实，不套今天配置批准过去业务。",
+    "后台事实处理与当前可见范围分开；无当前查看者或无可见权不展示受限结果，不授新权限。"
+  ],
+  "key_variants": [
+    "同一事项当日已计N时不再重复计C，同日重拨不重复计。",
+    "达到M不单独阻断既有事项继续；增加的C可能使T>M，显示O。",
+    "北京时间00:00切日保留事项与历史，今天未实际继续时不自动计C。",
+    "额度例外不解除原账号停用、模块权、业务或电话资源限制。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "继续跟进日计量及超量结果",
+      "change_type": "new"
+    }
+  ],
+  "business_operations": [
+    {
+      "business_object": "既有办理事项",
+      "action": "继续办理",
+      "result": "沿原业务条件完成实际办理",
+      "change_type": "retained_context"
+    },
+    {
+      "business_object": "坐席日任务量",
+      "action": "登记继续量",
+      "result": "C/T/R/G/O正确更新",
+      "change_type": "new"
+    }
+  ],
+  "boundaries": [
+    "跨日、已满额、重拨均为本场景分支，不各自新增场景或业务并发配额。",
+    "不以午夜切日删除在办事项或改写历史办理事实。"
+  ],
+  "issue_ids": [
+    "ISSUE-21005",
+    "ISSUE-21007"
+  ],
+  "ui_bearing": "复用既有办理入口及配额结果展示；跨日计量是后台规则，不新增午夜操作页。",
+  "flow_analysis_status": "S3_flow_draft",
+  "responsibility_note": "泳道表达既有人员与系统的业务责任；不声明独立服务、真实接口、事件或事务已经实施，准确身份及一致结果由S4核验。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "原有权坐席",
+      "action": "沿原业务入口提出尚未执行的既有事项继续办理请求。",
+      "system_response": "原已有实际开始通知/重放或原结果核对由独立事实入口处理；日切或查看不当作开始。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21011",
+        "BR-21016"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "系统",
+      "action": "仅对新的继续请求核当前原身份、事项归属、联系限制及资源资格。",
+      "system_response": "原资格通过才执行本次继续；原已发生事实不因当前撤权被丢弃或重新批准。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21018"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "系统",
+      "action": "确认本次实际开始及其真实北京时间业务日。",
+      "system_response": "时点、事项或坐席身份不能确认则待核；午夜、页面读取及重拨不替代实际开始。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "系统",
+      "action": "核准确事项、坐席、实际业务日及该日有效计量上下文。",
+      "system_response": "按准确租户坐席跨业务累计；先核真实N/C，配额仅供后续派生，不因M/m缺配或读取未知否认已发生事实。",
+      "rule_ids": [
+        "BR-21008",
+        "BR-21010",
+        "BR-21011",
+        "BR-21016",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "系统",
+      "action": "按相应实际业务日核有效N/C，无有效分类且实际开始有据才登记C。",
+      "system_response": "原日已N保留N、已C保留C，重放不重复计，迟到不计入到达日；未知分类不伪造计量。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "系统",
+      "action": "核相应业务日T和可证配额上下文，分别表达已知派生值、未配置或待核。",
+      "system_response": "M/m有据时核R/G/O；旧事项超量不因此失去原办理资格，未知配额不清N/C或套今天配置审批过去事实。",
+      "rule_ids": [
+        "BR-21010",
+        "BR-21013",
+        "BR-21014"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "原有权坐席",
+      "action": "当前可见权通过后接收本次继续办理结果及本人有据任务量状态。",
+      "system_response": "后台事实核对分支只展示当前可见原结果，不重新办理或授予当前用户新权。",
+      "rule_ids": [
+        "BR-21002",
+        "BR-21013",
+        "BR-21015",
+        "BR-21018"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21008-01",
+      "condition": "尚未执行的新继续请求，其当前原资格明确不通过。",
+      "steps": [
+        "沿原2.0规则停止本次不合法办理；不能因旧事项可超量继续而绕过原限制。"
+      ],
+      "rule_ids": [
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21008-02",
+      "condition": "仅午夜、页面查看，或可信原结果明确未实际开始。",
+      "steps": [
+        "保留在办事项和历史计数；未实际继续不新增C，日切不删事项或重写历史。"
+      ],
+      "rule_ids": [
+        "BR-21013",
+        "BR-21016"
+      ]
+    },
+    {
+      "id": "ALT-21008-03",
+      "condition": "同事项在该实际业务日已计有效N。",
+      "steps": [
+        "保留原日N，不再计C；原事实核对不重新办理，展示另核当前可见权。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013"
+      ]
+    },
+    {
+      "id": "ALT-21008-04",
+      "condition": "同事项在该实际业务日已有有效C或同次开始事实重放。",
+      "steps": [
+        "保持原日C，不因重放、重拨或迟到重复计。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21013",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21008-05",
+      "condition": "登记或保留计数后T>M。",
+      "steps": [
+        "配额上下文有据时显示相应业务日O；当前新继续请求仍核原资格，原事实不重新办理或套今天M审批过去。"
+      ],
+      "rule_ids": [
+        "BR-21013",
+        "BR-21014"
+      ]
+    },
+    {
+      "id": "ALT-21008-06",
+      "condition": "新请求当前资格，或原实际开始、准确身份、真实业务日及有效分类等必要事实未知。",
+      "steps": [
+        "保留原受理事实，未证内容留ISSUE-21005；不重发、不猜今天、不伪造开始或已计C。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21008-07",
+      "condition": "配额明确未配置。",
+      "steps": [
+        "M/m缺配仅表示对应配额派生未配置，已证实际开始及N/C照实归账；R/G/O不填零或无限，其他能力不整体回退。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21010"
+      ]
+    },
+    {
+      "id": "ALT-21008-FACT",
+      "condition": "原已受理实际开始事实、同次重放或原结果核对进入。",
+      "steps": [
+        "核可信原操作、准确租户坐席事项、实际开始及北京时间业务日，不经当前新请求资格批准过去事实。",
+        "按原实际业务日N/C去重；已N或C保持，无有效分类且原开始有据才记C，迟到不挪今天。",
+        "当前撤权、不当班、满额或配额读取变化不用于拒记已发生有据事实；不重发原办理。",
+        "来源身份时点或有效分类不明继续待S4，不伪造接口或成功计量。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21008-READ-SCOPE",
+      "condition": "无当前查看者，或当前结果可见权不通过/未知。",
+      "steps": [
+        "后台按可信事实去重归账，只限制当前展示，不授新的办理或读取权限。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002",
+        "BR-21017",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21008-QUOTA-UNKNOWN",
+      "condition": "实际开始及有效N/C可证，但相应业务日配额上下文未知。",
+      "steps": [
+        "保留明确计量，仅依赖未知配置的R/G/O待核；不补零、不套今天配置重判过去、不重发业务。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21010",
+        "BR-21013",
+        "BR-21017"
+      ]
+    }
+  ],
+  "postconditions": [
+    "有明确实际开始事实且当天尚无有效分类的事项计C一次；当天已计N/C不重复或转类。",
+    "旧事项在原资格通过时可超量继续；O明确展示，新增是否允许仍按R判断。",
+    "北京时间00:00只切换统计业务日，保留事项和历史；未实际继续不自动计C。",
+    "重拨、重放和正常完成不重复计或返还；配额保存不清零N/C。",
+    "原实际开始按可信原操作、准确身份和真实业务日去重归账，不因当前撤权丢计C，不移到到达日。",
+    "午夜和页面读取不是实际开始；来源、时点或身份缺失只待核，不伪造。",
+    "后台计量与当前可见权分开；原事实核对不重新办理或授新权，M/m派生未知不删除有据N/C。"
+  ],
+  "acceptance_points": [
+    "AC-21031/21032：实际开始才计C；当天已N或C时不重复计，重拨不产生新事项。",
+    "AC-21033/21039：T达到M仍可继续既有事项并显示O，R=max(0,M-T)仍控制新增。",
+    "AC-21034：北京时间日切保留事项/历史，无实际开始不计新日C。",
+    "AC-21042及SRC-21018：原资格独立核验，排班和电话状态独立；配额保存不重置N/C。",
+    "未知与缺配分开，不将日计量需求扩为午夜页面、独立报表或持久任务副本。",
+    "迟到实际开始事实即使当前已撤权或不当班仍核原操作/真实业务日有效N/C；不得到达当前qual或重新办理节点。",
+    "原业务日已N不计C、已C不重计、无分类且原开始有据才C+1；时点或身份缺失待核，不用今天替代。",
+    "当前展示核可见权；午夜、页面读取不产生C；有据N/C不因M/m派生读取未知被删除。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "seat",
+        "name": "原有权坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "system",
+        "type": "start",
+        "label": "新继续请求或原实际开始/业务日事实进入",
+        "order": 1
+      },
+      {
+        "id": "entry_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "新继续请求、原事实核对，还是未开始？",
+        "order": 2
+      },
+      {
+        "id": "request",
+        "lane_id": "seat",
+        "type": "action",
+        "label": "沿原入口继续本人既有事项",
+        "step_ref": 1,
+        "order": 3
+      },
+      {
+        "id": "qual",
+        "lane_id": "system",
+        "type": "action",
+        "label": "仅新继续请求核当前原资格",
+        "step_ref": 2,
+        "order": 5
+      },
+      {
+        "id": "qual_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "新继续请求原资格是否通过？",
+        "order": 7
+      },
+      {
+        "id": "actual",
+        "lane_id": "system",
+        "type": "action",
+        "label": "确认本次实际开始和真实业务日",
+        "step_ref": 3,
+        "order": 9
+      },
+      {
+        "id": "actual_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "本次实际开始事实是否明确？",
+        "order": 12
+      },
+      {
+        "id": "context",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核准确事项坐席及实际业务日上下文",
+        "step_ref": 4,
+        "order": 17
+      },
+      {
+        "id": "config_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "相应业务日配额派生依据状态？",
+        "order": 32
+      },
+      {
+        "id": "count_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "相应实际业务日有效N/C类别？",
+        "order": 21
+      },
+      {
+        "id": "add",
+        "lane_id": "system",
+        "type": "action",
+        "label": "相应业务日无有效分类且有开始事实，记C一次",
+        "step_ref": 5,
+        "order": 24
+      },
+      {
+        "id": "keep_n",
+        "lane_id": "system",
+        "type": "action",
+        "label": "保留原实际业务日N，不计C",
+        "order": 25
+      },
+      {
+        "id": "keep_c",
+        "lane_id": "system",
+        "type": "action",
+        "label": "保留原实际业务日C，不重计",
+        "order": 26
+      },
+      {
+        "id": "metrics",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核实际业务日T与有据配额派生",
+        "step_ref": 6,
+        "order": 30
+      },
+      {
+        "id": "over_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "更新后T是否大于M？",
+        "order": 33
+      },
+      {
+        "id": "over",
+        "lane_id": "system",
+        "type": "action",
+        "label": "显示超量O，仍沿原规则继续",
+        "order": 36
+      },
+      {
+        "id": "show",
+        "lane_id": "seat",
+        "type": "action",
+        "label": "当前有权时接收本次继续及本人量结果",
+        "step_ref": 7,
+        "order": 38
+      },
+      {
+        "id": "ok",
+        "lane_id": "seat",
+        "type": "end",
+        "label": "既有事项及当日分类结果明确",
+        "order": 40
+      },
+      {
+        "id": "day",
+        "lane_id": "system",
+        "type": "action",
+        "label": "保留事项与历史，无开始不计C",
+        "order": 18
+      },
+      {
+        "id": "day_end",
+        "lane_id": "seat",
+        "type": "end",
+        "label": "仅日切或查看，不增加继续量",
+        "order": 22
+      },
+      {
+        "id": "denied",
+        "lane_id": "seat",
+        "type": "end",
+        "label": "原资格不通过，沿原限制反馈",
+        "order": 10
+      },
+      {
+        "id": "unknown",
+        "lane_id": "seat",
+        "type": "end",
+        "label": "必要事实待核，不虚构实际开始",
+        "order": 27
+      },
+      {
+        "id": "fallback",
+        "lane_id": "system",
+        "type": "action",
+        "label": "仅配额派生未配，已证N/C保留",
+        "order": 34
+      },
+      {
+        "id": "fact_verify",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核可信原操作、原实际开始身份及时点",
+        "order": 4
+      },
+      {
+        "id": "fact_status_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "原实际开始及真实业务日是否可信明确？",
+        "order": 6
+      },
+      {
+        "id": "fact_context",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核原租户坐席事项及实际业务日上下文",
+        "order": 8
+      },
+      {
+        "id": "fact_count_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "原实际业务日有效N/C类别？",
+        "order": 11
+      },
+      {
+        "id": "fact_keep_n",
+        "lane_id": "system",
+        "type": "action",
+        "label": "原业务日已N，保持N不计C",
+        "order": 13
+      },
+      {
+        "id": "fact_keep_c",
+        "lane_id": "system",
+        "type": "action",
+        "label": "原业务日已C，不重复计",
+        "order": 14
+      },
+      {
+        "id": "fact_add_c",
+        "lane_id": "system",
+        "type": "action",
+        "label": "原日无有效分类且开始有据，记C一次",
+        "order": 15
+      },
+      {
+        "id": "fact_metrics",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核原业务日计量及有据派生，不套今天配置",
+        "order": 19
+      },
+      {
+        "id": "fact_pending",
+        "lane_id": "system",
+        "type": "action",
+        "label": "保原受理事实，未证身份时点或分类待S4",
+        "order": 16
+      },
+      {
+        "id": "fact_wait",
+        "lane_id": "system",
+        "type": "end",
+        "label": "原事实待核，不假记C或重发办理",
+        "order": 20
+      },
+      {
+        "id": "fact_view_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "当前是否有原结果可见权？",
+        "order": 23
+      },
+      {
+        "id": "fact_show",
+        "lane_id": "seat",
+        "type": "action",
+        "label": "仅查看当前有权原结果，不重新办理",
+        "order": 28
+      },
+      {
+        "id": "fact_ok",
+        "lane_id": "system",
+        "type": "end",
+        "label": "原事实按真实业务日核对，不授新权",
+        "order": 31
+      },
+      {
+        "id": "fact_hidden",
+        "lane_id": "system",
+        "type": "end",
+        "label": "后台原事实计量保留，受限结果未展示",
+        "order": 29
+      },
+      {
+        "id": "quota_pending",
+        "lane_id": "system",
+        "type": "action",
+        "label": "已证N/C保留，仅未证配额派生待核",
+        "order": 35
+      },
+      {
+        "id": "view_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "当前是否可展示本次继续结果？",
+        "order": 37
+      },
+      {
+        "id": "hidden",
+        "lane_id": "system",
+        "type": "end",
+        "label": "保后台结果，不展示无权或未知资料",
+        "order": 39
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "entry_d"
+      },
+      {
+        "from": "entry_d",
+        "to": "request",
+        "label": "原席发起当前继续办理"
+      },
+      {
+        "from": "entry_d",
+        "to": "day",
+        "label": "仅日切或查看，未发起实际办理",
+        "path_id": "ALT-21008-02"
+      },
+      {
+        "from": "request",
+        "to": "qual"
+      },
+      {
+        "from": "qual",
+        "to": "qual_d"
+      },
+      {
+        "from": "qual_d",
+        "to": "actual",
+        "label": "原资格明确通过"
+      },
+      {
+        "from": "qual_d",
+        "to": "denied",
+        "label": "原资格明确不通过",
+        "path_id": "ALT-21008-01",
+        "type": "failure"
+      },
+      {
+        "from": "qual_d",
+        "to": "unknown",
+        "label": "原资格无法确认",
+        "path_id": "ALT-21008-06",
+        "type": "failure"
+      },
+      {
+        "from": "actual",
+        "to": "actual_d"
+      },
+      {
+        "from": "actual_d",
+        "to": "context",
+        "label": "明确发生当天实际开始"
+      },
+      {
+        "from": "actual_d",
+        "to": "day",
+        "label": "明确未发生当天实际开始",
+        "path_id": "ALT-21008-02"
+      },
+      {
+        "from": "actual_d",
+        "to": "unknown",
+        "label": "实际开始事实未知",
+        "path_id": "ALT-21008-06",
+        "type": "failure"
+      },
+      {
+        "from": "day",
+        "to": "day_end"
+      },
+      {
+        "from": "count_d",
+        "to": "add",
+        "label": "当天没有有效N或C"
+      },
+      {
+        "from": "count_d",
+        "to": "keep_n",
+        "label": "当天已有有效N",
+        "path_id": "ALT-21008-03"
+      },
+      {
+        "from": "count_d",
+        "to": "keep_c",
+        "label": "当天已有有效C",
+        "path_id": "ALT-21008-04"
+      },
+      {
+        "from": "count_d",
+        "to": "unknown",
+        "label": "有效计数无法确认",
+        "path_id": "ALT-21008-06",
+        "type": "failure"
+      },
+      {
+        "from": "add",
+        "to": "metrics"
+      },
+      {
+        "from": "keep_n",
+        "to": "metrics"
+      },
+      {
+        "from": "keep_c",
+        "to": "metrics"
+      },
+      {
+        "from": "over_d",
+        "to": "over",
+        "label": "T>M",
+        "path_id": "ALT-21008-05"
+      },
+      {
+        "from": "show",
+        "to": "ok"
+      },
+      {
+        "from": "entry_d",
+        "to": "fact_verify",
+        "label": "原已受理开始事实或原结果核对",
+        "path_id": "ALT-21008-FACT"
+      },
+      {
+        "from": "entry_d",
+        "to": "fact_pending",
+        "label": "入口类别或原操作身份未知",
+        "path_id": "ALT-21008-06"
+      },
+      {
+        "from": "fact_verify",
+        "to": "fact_status_d"
+      },
+      {
+        "from": "fact_status_d",
+        "to": "fact_context",
+        "label": "来源可信且原开始身份与真实业务日明确",
+        "path_id": "ALT-21008-FACT"
+      },
+      {
+        "from": "fact_status_d",
+        "to": "day",
+        "label": "可信原结果明确未实际开始",
+        "path_id": "ALT-21008-02"
+      },
+      {
+        "from": "fact_status_d",
+        "to": "fact_pending",
+        "label": "来源身份时点或实际开始任一未确认",
+        "path_id": "ALT-21008-06"
+      },
+      {
+        "from": "fact_context",
+        "to": "fact_count_d"
+      },
+      {
+        "from": "fact_count_d",
+        "to": "fact_keep_n",
+        "label": "原业务日已有有效N",
+        "path_id": "ALT-21008-03"
+      },
+      {
+        "from": "fact_count_d",
+        "to": "fact_keep_c",
+        "label": "原业务日已有有效C",
+        "path_id": "ALT-21008-04"
+      },
+      {
+        "from": "fact_count_d",
+        "to": "fact_add_c",
+        "label": "原业务日无有效N/C且原开始有据",
+        "path_id": "ALT-21008-FACT"
+      },
+      {
+        "from": "fact_count_d",
+        "to": "fact_pending",
+        "label": "原有效分类或相关上下文无法确认",
+        "path_id": "ALT-21008-06"
+      },
+      {
+        "from": "fact_keep_n",
+        "to": "fact_metrics"
+      },
+      {
+        "from": "fact_keep_c",
+        "to": "fact_metrics"
+      },
+      {
+        "from": "fact_add_c",
+        "to": "fact_metrics"
+      },
+      {
+        "from": "fact_pending",
+        "to": "fact_wait"
+      },
+      {
+        "from": "fact_metrics",
+        "to": "fact_view_d"
+      },
+      {
+        "from": "fact_view_d",
+        "to": "fact_show",
+        "label": "有当前查看者且原结果可见权明确通过"
+      },
+      {
+        "from": "fact_view_d",
+        "to": "fact_hidden",
+        "label": "无当前查看者或无可见权/可见权未知",
+        "path_id": "ALT-21008-READ-SCOPE"
+      },
+      {
+        "from": "fact_show",
+        "to": "fact_ok"
+      },
+      {
+        "from": "context",
+        "to": "count_d"
+      },
+      {
+        "from": "metrics",
+        "to": "config_d"
+      },
+      {
+        "from": "config_d",
+        "to": "over_d",
+        "label": "相应业务日M/m及派生依据明确"
+      },
+      {
+        "from": "config_d",
+        "to": "fallback",
+        "label": "相应业务日M/m明确未配",
+        "path_id": "ALT-21008-07"
+      },
+      {
+        "from": "config_d",
+        "to": "quota_pending",
+        "label": "相应业务日配额未知而实际计量已证",
+        "path_id": "ALT-21008-QUOTA-UNKNOWN"
+      },
+      {
+        "from": "fallback",
+        "to": "view_d"
+      },
+      {
+        "from": "quota_pending",
+        "to": "view_d"
+      },
+      {
+        "from": "over_d",
+        "to": "view_d",
+        "label": "T≤M"
+      },
+      {
+        "from": "over",
+        "to": "view_d"
+      },
+      {
+        "from": "view_d",
+        "to": "show",
+        "label": "有当前查看者且可见权明确通过"
+      },
+      {
+        "from": "view_d",
+        "to": "hidden",
+        "label": "无当前查看者或无可见权/可见权未知",
+        "path_id": "ALT-21008-READ-SCOPE"
+      }
+    ]
+  },
+  "flow_entry_policy": {
+    "new_continue_request": "尚未执行的新继续请求按当前2.0原资格办理；日额度不单独拦旧事项。",
+    "accepted_actual_start_fact": "原已受理实际开始/重放/结果核对，依据可信原操作、准确租户坐席事项、真实业务日及原上下文归账，不重新核当前资格，不重发原办理。",
+    "deduplication": "依实际业务日有效N/C去重；已N保留N、已C保留C，尚无有效分类且原实际开始有据才计C；迟到不挪到到达日。",
+    "no_actual_start": "午夜、页面读取或可信原结果明确未开始不计C；原时点/身份未知只待核，不猜作今天。",
+    "quota_and_display": "有据N/C不因M/m派生未知丢弃；明确缺配显示未配置，未知不补零或无限。当前可见权另核，后台事实处理不授新权。"
+  }
+}

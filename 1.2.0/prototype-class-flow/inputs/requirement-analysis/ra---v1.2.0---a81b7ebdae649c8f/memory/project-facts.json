@@ -1,0 +1,467 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "云外呼平台",
+    "version": "1.2.0",
+    "objective": "以品牌共用业务分类关联主备用流转模板，统一业务数据导入、分配、人工节点处理与监管；线索为首个分类，保留总部↔门店既有规则。总部下发按线索意向门店锚定，无意向同记录留总部待指派。"
+  },
+  "actors": [
+    {
+      "name": "平台超级管理员",
+      "description": "管理品牌档案/租户归属和管理范围内品牌共用分类模板；按管理范围监管业务数据，默认不代处理。"
+    },
+    {
+      "name": "租户管理员",
+      "description": "管理本品牌共用分类模板；在本租户数据权限内导入、分配、处理、推进、转交与主动切备用。"
+    },
+    {
+      "name": "租户运营人员",
+      "description": "在当前负责租户有权业务范围内主动处理、推进、转交与切备用；配置共享不扩大数据范围。"
+    },
+    {
+      "name": "当前负责坐席",
+      "description": "对本人当前负责记录按资格主动处理、推进、转交与切备用。"
+    }
+  ],
+  "systems": [
+    {
+      "name": "云外呼平台",
+      "description": "本方品牌关联、归属与历轮结果可见边界"
+    },
+    {
+      "name": "AI执行侧",
+      "description": "已有处理方式的受理、结束及结果关联；本轮接口仍partial/missing，按SRC-221交研发补证。"
+    },
+    {
+      "name": "云呼叫执行侧",
+      "description": "预外呼与人工既有能力参照；真实单线索终止与接续契约待核"
+    }
+  ],
+  "scope": {
+    "in": [
+      "超管维护接入品牌资料",
+      "超管关联品牌与总部门店租户",
+      "当前负责租户开展一轮多方式培育",
+      "总部向同品牌门店分发线索",
+      "门店向同品牌总部上交线索",
+      "接收方查看线索基本信息及历轮结果",
+      "维护品牌共用业务分类基础资料、字段和取数接口配置",
+      "创建或修改品牌共用流转规则模板",
+      "按业务分类导入并定位业务数据",
+      "租户内分配业务记录至坐席或任务",
+      "人员按模板节点启动处理并确认推进",
+      "人工切换关联备用模板并接续",
+      "超管按品牌租户分类监管业务数据",
+      "业务人员在统一工作区查询及查看记录",
+      "创建业务租户并同次关联品牌",
+      "总部下发按意向门店编码定位同品牌门店租户，无意向时由总部管理员同次选店确认转交",
+      "品牌与门店租户关联维护门店业务编码，匹配异常待核",
+      "在模板后续路径配置通话终态及业务分类多选标签条件，条件组支持全部/任一满足",
+      "分类指定已有多选字段作为标签来源，主备模板与分类字段须兼容",
+      "人员选择满足条件的允许路径，提交复核条件取值及既有门店目标/权限/执行准入",
+      "从业务分类列表独立配置并保存本分类主备用路由模板及接续/条件兼容关系"
+    ],
+    "out": [
+      "门店直接转其他门店",
+      "接收方额外确认接收",
+      "本轮未包含跨租户录音共享",
+      "上线前历史线索的补品牌、培育轮次初始化及迁移到新流转模型",
+      "按规则自动呼叫、自动节点推进或自动故障切备用",
+      "存量自动接管/迁移/绑定模板",
+      "独立模板发布、停用、删除及任意模板跳转",
+      "未经确认的非线索行业业务语义和新执行能力",
+      "独立保存指派门店后再另次转交的新增操作",
+      "自动更新客户意向或将多选跟进门店、计划到店文本当唯一转交目标",
+      "独立标签字典或标签管理模块",
+      "独立通用规则引擎、任意公式脚本或按条件自动推进/转交/起呼",
+      "新增编辑分类时嵌合主备路由配置或借路由保存覆盖分类基础资料",
+      "自动清空失效路由、改绑已有实例、独立路由发布/停用/删除"
+    ]
+  },
+  "state_models": [
+    {
+      "id": "STATE-11201",
+      "name": "线索责任租户",
+      "states": [
+        "总部负责",
+        "门店负责"
+      ],
+      "transitions": [
+        "满足转交条件并总部下发成功：总部负责→门店负责",
+        "满足转交条件并门店上交成功：门店负责→总部负责"
+      ],
+      "notes": [
+        "转交前须结束该条执行且确认不再呼叫；失败/未知状态不得冒充成功。"
+      ]
+    },
+    {
+      "id": "STATE-11202",
+      "name": "历轮查看范围",
+      "states": [
+        "当前接收身份：基本信息及历轮结果",
+        "已转出身份：仅转出前已经发生的历史结果"
+      ],
+      "transitions": [
+        "转交成功：源租户进入转出历史范围，目标成为当前接收身份",
+        "同条线索再次转入：新增培育轮次，当前方可看此前历轮"
+      ]
+    },
+    {
+      "id": "STATE-11203",
+      "name": "同条线索执行段衔接",
+      "states": [
+        "人员可发起下一段",
+        "本段执行中",
+        "执行结束待保存结果",
+        "本段结果已保存",
+        "失败或状态待核"
+      ],
+      "transitions": [
+        "人员选择启动：可发起→执行中",
+        "取得明确结束结论：执行中→结束待保存",
+        "保存成功：结束待保存→结果已保存",
+        "上一段结束且结果保存：允许人员另次启动下一方式"
+      ],
+      "notes": [
+        "为产品状态表达，不冒充生产接口状态枚举；真实字段与事件顺序待核。"
+      ]
+    },
+    {
+      "id": "STATE-11204",
+      "name": "模板保存版本与实例绑定",
+      "states": [
+        "编辑中未保存",
+        "已保存可引用版本",
+        "新记录已固定版本"
+      ],
+      "transitions": [
+        "创建/修改保存通过：产生可识别新版本",
+        "新数据接收成功：固定分类配置版本、主备模板版本及起始节点"
+      ],
+      "notes": [
+        "实例不追随最新配置；不凭编辑保存自动运行，不新增发布生命周期。"
+      ]
+    },
+    {
+      "id": "STATE-11205",
+      "name": "人工节点办理",
+      "states": [
+        "节点待人员办理",
+        "本次处理已受理",
+        "结果待保存",
+        "可人工确认后续节点",
+        "已推进",
+        "办理结果待核",
+        "流程结束"
+      ],
+      "transitions": [
+        "人员启动+准入通过：待办理→本次处理已受理",
+        "实际结束及结果保存：供人员确认后续节点；不自动推进",
+        "人员确认+节点与动作校验通过：同次保存后续节点及必要归属/轮次",
+        "提交结果不明：办理待核，先核对同次结果"
+      ],
+      "notes": [
+        "执行结束、结果保存、归属和节点状态分别表达。不同处理/转交准入按BR-11227，不能混为全局保存条件。"
+      ]
+    },
+    {
+      "id": "STATE-11206",
+      "name": "主动切换备用",
+      "states": [
+        "关联主模板运行",
+        "备用切换待确认",
+        "关联备用模板接续",
+        "切换结果待核"
+      ],
+      "transitions": [
+        "当前负责方有权人员选择：主模板运行→待确认",
+        "映射/资格/无在途等校验通过并保存：待确认→备用接续",
+        "提交结果不明：切换待核，不重复生成切换"
+      ],
+      "notes": [
+        "主→关联备用；不自动回主。原节点执行段及历史不改写，切换本身不改变归属。"
+      ]
+    },
+    {
+      "id": "STATE-11207",
+      "name": "总部线索目标门店",
+      "states": [
+        "意向门店已定位",
+        "待指派门店",
+        "门店匹配待处理",
+        "已成功转交"
+      ],
+      "transitions": [
+        "无意向且总部负责：显示待指派门店；管理员同次选店并确认转交成功才切换归属。",
+        "已有意向经唯一有效映射：显示只读门店目标，人员确认转交成功才切换归属。",
+        "意向有值但映射异常：待核；核对映射有效后恢复按意向锚定。"
+      ],
+      "notes": [
+        "与坐席分配状态、处理状态分别表达；同记录不复制，无自动转交。"
+      ]
+    },
+    {
+      "id": "STATE-11208",
+      "name": "路径条件求值",
+      "states": [
+        "满足",
+        "不满足",
+        "待核"
+      ],
+      "transitions": [
+        "预览按固定规则及当前可核来源求值并说明",
+        "人员确认时重新求值及校验全部原准入；符合才同次保存合法路径推进",
+        "取值变化/不满足/待核保留当前节点并重读核对"
+      ],
+      "notes": [
+        "无条件边无附加门槛，仍须原准入；ALL/ANY按真实布尔及未知分别表达，不自动推进。"
+      ]
+    },
+    {
+      "id": "STATE-11209",
+      "name": "业务分类路由配置可用性",
+      "states": [
+        "路由未配置",
+        "路由配置有效",
+        "路由需复核",
+        "本次路由保存待核"
+      ],
+      "transitions": [
+        "创建分类：基础保存成功，路由可未配置",
+        "独立配置并确认有效主/可选备用及兼容：未配置/需复核→有效，仅影响未来新记录",
+        "基础字段变化导致既有路由不兼容：路由保留但需复核，停止未来新接收",
+        "取消/失败/并发冲突不改变原路由，响应未知先核同次保存结果"
+      ],
+      "notes": [
+        "基础编辑和路由配置各自保存，旧记录保持原快照，无自动执行。"
+      ]
+    }
+  ],
+  "assumptions": [
+    "SRC207为本方品牌字段及逐步配置的产品方案，待G3整体评审。",
+    "执行侧真实关联/结束/保存/不再呼叫证明由研发联调补证；接口partial/missing保持。",
+    "前序v1.1.1正式批准已失效，当前模拟基底只作参考；实施前重新核对SRC208，不能把旧包当当前有效冻结。",
+    "SRC-221已确认本轮主备基数、预配接续及节点/权限方案；SRC-222页面字段和状态待G3整体评审，不冒称用户逐字段确认。",
+    "本轮仅规划新分类模板事实，不修改现有原型；需重新冻结后接入原型。",
+    "SRC-223用户已确认目标规则并开始调整；SRC-224的映射维护、字段和并发方案为本方产品设计，须本轮G3整体评审，旧G3不沿用。",
+    "SRC225/226/227已确认条件需求、组语义、取值范围及标签承载；SRC228为产品设计方案，新结果关联契约已由SRC229接受研发补证后继续设计，生产仍未验证，完整基线仍待G3。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-185",
+    "inputs/source-index.json#SRC-187",
+    "inputs/source-index.json#SRC-188",
+    "inputs/source-index.json#SRC-189",
+    "inputs/source-index.json#SRC-191",
+    "inputs/source-index.json#SRC-193",
+    "inputs/source-index.json#SRC-194",
+    "inputs/source-index.json#SRC-195",
+    "inputs/source-index.json#SRC-204",
+    "inputs/source-index.json#SRC-205",
+    "inputs/source-index.json#SRC-206",
+    "inputs/source-index.json#SRC-207",
+    "inputs/source-index.json#SRC-208",
+    "inputs/source-index.json#SRC-210",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-222",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231"
+  ],
+  "identity_rules": [
+    "新模型业务键为brandId+businessCategoryId+businessCode，同品牌同分类编码唯一，跨分类可同码；平台recordId稳定。",
+    "线索类保留同品牌线索编码唯一，不按手机号合并；字段名称为产品语义，正式协议待S4核验。",
+    "回流复用记录新增培育轮次，节点变更本身不等于新轮次。",
+    "门店路由以brandId+intentionStoreCode精确解析storeCode对应的有效STORE tenantId；编码字符串保留前导0，名称仅展示，不按名称/手机号/首店猜测。"
+  ],
+  "legacy_handling": {
+    "source_ref": "inputs/source-index.json#SRC-219",
+    "initialization_in_scope": false,
+    "history_query": "保留原查询",
+    "history_processing": "保留原处理",
+    "new_model_boundary": "仅机制启用后新进入的数据固定分类与主备版本并建模板实例；存量不补建。旧配置不按同名合并，重复可确证旧记录时保持旧模型。",
+    "unmatchable_old_identity": "无可靠编码时不按手机号或分类名称推断等同；不声明已实现跨旧模型自动查重。"
+  },
+  "product_structure": [
+    {
+      "name": "品牌档案",
+      "description": "账号与租户 → 品牌档案（PAGE-11201，承接）"
+    },
+    {
+      "name": "租户管理",
+      "description": "账号与租户 → 租户管理（PAGE-11202，含创建同次关联品牌P0）"
+    },
+    {
+      "name": "业务分类",
+      "description": "业务管理 → 业务分类（PAGE11205）：基础新增/编辑及字段配置；列表独立路由配置按钮进入专用抽屉，分别保存。"
+    },
+    {
+      "name": "流转规则模板",
+      "description": "业务管理 → 流转规则模板（PAGE-11206，节点及保存版本）"
+    },
+    {
+      "name": "业务数据",
+      "description": "业务管理 → 业务数据（PAGE-11203，统一台账、导入、分配及监管/业务视角）"
+    },
+    {
+      "name": "业务记录详情",
+      "description": "从业务数据进入PAGE-11204，承载节点办理与有权原历史；非独立菜单。"
+    }
+  ],
+  "version_relabel": {
+    "source_ref": "inputs/source-index.json#SRC-210",
+    "previous_label": "1.1.2",
+    "current_label": "1.2.0",
+    "scope_changed": false,
+    "stable_ids_preserved": true
+  },
+  "permission_matrix": [
+    {
+      "role": "平台超管",
+      "brand_configuration": "所管理品牌",
+      "regulatory_query": "所管理品牌/租户/分类",
+      "import_assign": "不因监管自动授予",
+      "process_advance_transfer_switch": "不因监管自动授予",
+      "source_refs": [
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224"
+      ],
+      "status": "product_design_proposal",
+      "manual_store_assignment": "不新增无意向补选门店权限"
+    },
+    {
+      "role": "租户管理员",
+      "brand_configuration": "本品牌共用分类/模板",
+      "business_query": "本租户有权当前/历史",
+      "import_assign": "本租户，沿原有导入/分配资格",
+      "process_advance_transfer_switch": "本租户有权当前记录",
+      "source_refs": [
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224"
+      ],
+      "status": "confirmed_intent_with_design_detail",
+      "manual_store_assignment": "仅当前负责总部租户管理员可在无意向分支选承接门店并确认转交"
+    },
+    {
+      "role": "运营人员",
+      "brand_configuration": "未新增配置权",
+      "business_query": "本租户原有业务资格范围",
+      "import_assign": "未新增全租户导入/分配权",
+      "process_advance_transfer_switch": "本租户有权当前记录",
+      "source_refs": [
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224"
+      ],
+      "status": "confirmed_intent_with_design_detail",
+      "manual_store_assignment": "不新增无意向补选门店权限"
+    },
+    {
+      "role": "当前负责坐席",
+      "brand_configuration": "未新增配置权",
+      "business_query": "本人有权当前/历史记录",
+      "import_assign": "未新增全租户导入/分配权",
+      "process_advance_transfer_switch": "本人当前负责记录",
+      "source_refs": [
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224"
+      ],
+      "status": "confirmed_intent_with_design_detail",
+      "manual_store_assignment": "不新增无意向补选门店权限"
+    }
+  ],
+  "store_destination_design": {
+    "source_refs": [
+      "inputs/source-index.json#SRC-223",
+      "inputs/source-index.json#SRC-224"
+    ],
+    "intention_source": [
+      "intentionStoreCode",
+      "intentionStoreName"
+    ],
+    "mapping_source": "品牌-门店租户单一关联中的storeCode；由平台超管维护，品牌内唯一，与外呼enterpriseId不同。",
+    "mapping_readiness": "允许未齐备配置留待维护，但未齐备不得按该code转交；每次变更有版本并保留历史证据。",
+    "states": [
+      "意向门店已定位",
+      "待指派门店",
+      "门店匹配待处理"
+    ],
+    "no_intention": "code及name均为空的总部线索沿用recordId/业务编码/批次/历史和总部归属；不额外复制一条记录。",
+    "manual_assignment": "仅当前负责总部租户管理员在本次转交选择合法同品牌有效门店后确认；保存指派来源、目标、人员、时间，不把人工目标写回客户原意向。",
+    "match_error": "仅名称或已有code未映射/不唯一/目标停用/非同品牌门店时匹配待处理，不视为无意向开放选店。",
+    "submission": "复核原记录、源意向和映射版本、原负责租户与节点、目标资格及执行结束且不再呼叫，同次保存归属/轮次/节点/事件；失败取消未知不伪成功。",
+    "store_to_hq": "仍沿原有效唯一总部规则；原在门店记录不因无意向自动回总部。",
+    "seat_assignment": "门店目标状态和租户内坐席/任务分配分别记录；配置/选择目标不自动办理、起呼或推进。",
+    "legacy": "仅新模板模型；存量沿原查询/处理，不初始化或迁移。",
+    "design_status": "产品细节待本轮G3整体评审；正式工程与生产映射数据未验证。"
+  },
+  "transition_conditions": {
+    "source_refs": [
+      "inputs/source-index.json#SRC-225",
+      "inputs/source-index.json#SRC-226",
+      "inputs/source-index.json#SRC-227",
+      "inputs/source-index.json#SRC-228"
+    ],
+    "confirmed_user_intent": [
+      "模板路径条件支持状态集合及标签集合",
+      "组ALL/ANY可配，单状态条件多值任一",
+      "当前负责租户本轮最近结束通话；本记录当前已保存标签",
+      "标签复用业务分类指定的multiselect字段，可包含任一/全部"
+    ],
+    "product_design_status": "SRC228字段/取值/三态/版本及界面细节待本轮整体评审；生产接口未验证",
+    "binding": "固定模板版本edgeId/fromNodeId/toNodeId；无条件边保留原准入；配置开启但空rules/values拒绝",
+    "field_identity": "分类指定tagFieldId，模板条件引用稳定fieldId/optionIds；共享模板的分类须共用兼容定义及选项身份，不按名称自动映射",
+    "operators": [
+      "CALL_STATUS_IN",
+      "TAGS_CONTAINS_ANY",
+      "TAGS_CONTAINS_ALL"
+    ],
+    "runtime": "call取当前ownerTenantId+roundId最近实际已结束通话的归一化终态，TRANSFER节点从原段取，不能按本node查或用执行lifecycle/summary替代。tag取record当前有效已保存字段值，省略不清空/显式空集合清空/旧轮晚到不覆盖较新值。",
+    "evaluation": "ALL全明确true；ANY至少一项明确true。可靠无通话/无已保存标签不满足，读取/终态/来源冲突为待核，均不得当true。最新终态待核不回退更旧命中。",
+    "selection": "多路径符合由人员选一条；不满足留当前节点并给原因，不自动选择首边、替代门店或切备用。",
+    "submission": "提交重核选中edge及条件/取值版本、owner/round/原节点和原准入，同次留边/规则/来源值/结果/操作者时间快照。条件满足不能替代执行结束且不再呼叫或门店目标规则。",
+    "versioning": "条件随模板保存版本固定，分类字段和标签定义随记录快照固定；新配置不追改已有实例。主备用各自后续路径判断；备用切换自身仍按原规则。",
+    "legacy": "仅新模板机制，存量保留原查询处理。",
+    "contract_gap": "ISSUE11225 formal契约仍未验证；SRC229已接受研发定义联调与发布前验证、保留missing/partial及条件待核不放行，允许设计继续，非G3冻结。"
+  },
+  "category_routing_operation": {
+    "source_refs": [
+      "inputs/source-index.json#SRC-230",
+      "inputs/source-index.json#SRC-231"
+    ],
+    "function_id": "FUNC-11218",
+    "scenario_id": "SC-11216",
+    "sequence_id": "SEQ-11216",
+    "page_id": "PAGE-11205",
+    "action_id": "ACTION-11220",
+    "design_status": "SRC230明确独立操作，SRC231入口/版本/互不覆盖细节待G3整体评审",
+    "base": "原FUNC09/10新增编辑只基本资料、原字段/必填与取数接口；tagFieldId仍在分类字段配置维护，不显示或写主备模板/备用接续映射。",
+    "route": "已有分类列表独立路由配置，主模板必填、备用至多一个可空、接续映射；只读标签字段/字段版本，校主备条件同源兼容；路由字段单一写入口。",
+    "save_boundary": "路由只patch route并重核读取时分类字段版本+route版本，不改基础/tagFieldId/接口；基础保存不将未提交route当清空。取消/失败/冲突保留原数据，unknown核原请求，不半配或重复。",
+    "readiness": "分类可先保存为路由未配置；接收新数据前须有效主及兼容条件。基础字段变更致路由不兼容时保留route但标需复核、阻未来新输入并引导独立入口；不自动重配或清空。",
+    "snapshot": "新记录固定基础/字段版本、route版本、主备及条件快照；独立保存不启动/转交/切换实例，已实例不追改。"
+  }
+}

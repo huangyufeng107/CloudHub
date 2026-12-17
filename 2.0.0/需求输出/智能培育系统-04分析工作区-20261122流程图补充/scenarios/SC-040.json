@@ -1,0 +1,288 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-040",
+  "name": "接入后不经培育进入待下发",
+  "summary": "接入层获选不经培育下发且具备判定依据时，按绑定模板审核开关分流。开启后待负责坐席触发，关闭后由系统按配置目标发起。缺少判定依据时原任务待处理。",
+  "actors": [
+    "智能培育系统",
+    "本租户管理员"
+  ],
+  "trigger": "新任务在接入判定时获选不经培育的下发动作",
+  "preconditions": [
+    "来件已匹配培育模板，任务有可用的下发模板版本。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "保留本次新建任务及所绑定的模板版本。",
+      "rule_ids": [
+        "BR-032",
+        "BR-084"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对接入可用事实和绑定模板。命中时停止后续培育，并按模板审核开关和目标分流。",
+      "rule_ids": [
+        "BR-084",
+        "BR-095",
+        "BR-033",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "开启审核时登记原任务待下发，满足条件后由负责坐席点击下发。",
+      "rule_ids": [
+        "BR-095"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "待下发任务尚未指派负责坐席",
+      "actor": "本租户管理员",
+      "steps": [
+        "在本租户指派一名可用坐席，保留原任务及其待下发状态。"
+      ],
+      "rule_ids": [
+        "BR-053",
+        "BR-095"
+      ],
+      "resume_step": 3,
+      "resume_label": "已明确负责坐席"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "新版直发缺少适用下发类别判定事实（演示边界待评审）",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留任务及原来件待处理。不新增虚构的培育轮次、回访或话单。"
+      ],
+      "rule_ids": [
+        "BR-084"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 2,
+      "condition": "绑定模板关闭审核且已具备下发执行条件",
+      "actor": "智能培育系统",
+      "steps": [
+        "按模板向所选外部系统或内部租户自动发起，保留原来件、原任务及版本。"
+      ],
+      "rule_ids": [
+        "BR-084",
+        "BR-095"
+      ]
+    }
+  ],
+  "postconditions": [
+    "保留原来件、任务和绑定模板，按相应下发路径取得有效办理结果。"
+  ],
+  "acceptance_points": [
+    "AC-111 接入阶段可配置下发去向，记录原来件、任务及绑定模板。新版规则所需事实可用且命中时，按所绑下发审核开关和目标继续办理。缺少影响判定的事实时保留待处理。历史任务按原绑定模板办理。",
+    "AC-112 原同品牌租户移交需要上游任务 ID。演示基线的手动选店、确认及任务完结按 AC-245、AC-246，交接通道仍按对应接口边界复核。"
+  ],
+  "acceptance_ids": [
+    "AC-111",
+    "AC-112"
+  ],
+  "source_story_ids": [
+    "US-034",
+    "US-063",
+    "US-065",
+    "US-066"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#本系统移交的跨租户流转",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03B",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D02",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D04",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-106",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-108",
+    "inputs/source-index.json#SRC-114"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "本租户管理员",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "新任务在接入判定时获选不经培育的下发动作"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "保留本次新建任务及所绑定的模板版本。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "核对接入可用事实和绑定模板。命中时停止后续培育，并按模板审核开关和目标分流。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02-FACTS",
+        "lane_id": "L-01",
+        "type": "decision",
+        "label": "是否具备当前模板的直发判定依据",
+        "order": 4
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留任务及原来件待处理。不新增虚构的培育轮次、回访或话单。",
+        "order": 5
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "保留原任务待处理",
+        "order": 6
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "是否已有负责坐席"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "在本租户指派一名可用坐席，保留原任务及其待下发状态。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "开启审核时登记原任务待下发，满足条件后由负责坐席点击下发。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "可核对本次办结结果"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "系统向模板配置的外部系统或内部租户发起自动下发。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "记录对应目标的办理结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02-FACTS"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "已有负责坐席"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "待下发任务尚未指派负责坐席",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "已明确负责坐席"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-D02",
+        "label": "命中且开启审核"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-ALT-02-01",
+        "label": "新版直发缺少适用下发类别判定事实（演示边界待评审）",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-D02-FACTS",
+        "to": "N-ALT-03-01",
+        "path_id": "ALT-03",
+        "label": "绑定模板关闭审核且已具备下发执行条件"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      }
+    ]
+  },
+  "notes": "新版直发缺少适用分类依据时待处理为当前演示口径，正式接入分类规则待评审；历史绑定仍按既定口径。 审核开关随模板，在接入阶段命中后同样分手动或自动目标通道。"
+}

@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-025",
+  "scenario_id": "SC-025",
+  "name": "执行 AI 外呼轮次时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "AI外呼平台",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取 SEQ-023 中本轮已核对的本租户AI 外呼目标任务 ID 和可用状态，保留原培育任务、本轮与目标的关联。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按已关联的 AI 外呼任务发起本次执行，沿原轮保留关联",
+      "type": "request",
+      "api_id": "API-004",
+      "condition": "本轮目标已核对为可用",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回本次派发可核对的受理或执行状态",
+      "type": "response",
+      "api_id": "API-004",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "回传同次实际执行和对应呼叫事实",
+      "type": "event",
+      "api_id": "API-005",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对原任务、轮次和当次呼叫，保存取得的实际执行事实",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按已取得的失败或排队事实保留原次状态，不确认为已发生外呼",
+      "type": "internal",
+      "api_id": null,
+      "condition": "派发失败或排队尚未执行"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留目标、原轮及原因，进入待处理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "配置的AI 外呼任务不可用或状态待核"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "派发失败或排队尚未执行",
+      "after_main_step": 3,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "配置的AI 外呼任务不可用或状态待核",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-113",
+    "AC-116"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003",
+    "ISSUE-013"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。",
+    "原型只记录配置目标和模拟去向，AI 外呼实际执行、回执及联调沿 ISSUE-003 核对。",
+    "使用 SEQ-023 核对的本轮AI 外呼目标可用状态。生产任务目录与状态证据沿 ISSUE-013 核对。"
+  ]
+}

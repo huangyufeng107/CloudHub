@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "source_id": "SRC-220",
+  "created_at": "2026-10-22T18:03:29+08:00",
+  "type": "product_design_proposal",
+  "provided_by": "本方产品设计",
+  "human_approved": false,
+  "basis_source_refs": [
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219"
+  ],
+  "scope": "G1已确认范围内的流程方案；后续G2/G3评审，不代表用户逐项确认。",
+  "decisions": [
+    {
+      "key": "category_snapshot",
+      "proposal": "品牌共用新分类以稳定标识和配置版本保存；旧租户分类不按同名合并，新数据保存字段快照。"
+    },
+    {
+      "key": "primary_backup_cardinality",
+      "proposal": "分类可先保存草稿；接收新数据前必须有一个有效主模板版本，备用模板最多一个、可暂不配。主备不得指向同一模板版本；不新增发布、停用、删除操作。",
+      "review_required": true
+    },
+    {
+      "key": "version_binding",
+      "proposal": "新记录接收成功时固定分类配置版本、主模板版本和备用模板版本（如有）；后续配置修改只作用于以后新进入的数据。"
+    },
+    {
+      "key": "node_types",
+      "proposal": "模板支持租户内分配、处理、租户转交、结束节点；每条边由人员确认推进，AI/预外呼/人工由人员另次启动。处理节点允许选择当前已有方式，不增加外部执行能力。"
+    },
+    {
+      "key": "target_scope",
+      "proposal": "模板节点明确负责租户范围与坐席/任务资格；线索分类执行总部↔门店方向约束，不因模板放开门店互转。其他分类本轮示例使用租户内节点，不预置未经确认的行业流转语义。"
+    },
+    {
+      "key": "backup_continuation",
+      "proposal": "分类主备关联中配置主模板节点到备用接续节点的映射；一次可列多个合规接续点，切换人只能从匹配当前节点和当前负责租户的映射中选择。无有效映射则不允许切换。切换不直接改变负责租户、不重放已完成节点。",
+      "review_required": true
+    },
+    {
+      "key": "switch_safety",
+      "proposal": "仅在无执行中、无排队/待重呼且当前节点/归属/办理结果明确时切换；同次切换事件与新节点一起保存；原结果仍归原执行段。未保存结果不伪装成已保存，启动下一处理仍须前段结束且保存。"
+    },
+    {
+      "key": "assignment_vs_start",
+      "proposal": "租户内分配只安排本租户坐席或任务，不改变租户归属、也不自动开启任务或呼叫；已有运行中任务不得通过新分配造成同条记录立即自动呼叫。"
+    },
+    {
+      "key": "operation_guards",
+      "proposal": "处理启动、节点推进、租户转交、模板切换分别校验。转交只保留已确认的执行结束且不再呼叫条件，不额外增加前段结果已保存条件；新方式启动仍检查前段结束且结果保存。"
+    },
+    {
+      "key": "permissions",
+      "proposal": "超管有管理范围内监管查看和品牌配置权，不据此代处理业务；租户管理员管理本品牌分类模板并在本租户导入/分配；运营及当前负责坐席按原资格处理、推进、转交与手动切备用，未经单独授权不扩大全租户导入分配权。",
+      "review_required": true
+    },
+    {
+      "key": "duplicates",
+      "proposal": "同品牌+分类+编码已有新模型记录时返回重复/冲突，不覆盖归属、字段、模板或历史；请求重试返回同次实际结果。合法回流复用记录并新建轮次，不通过重复导入替代转交。"
+    },
+    {
+      "key": "legacy",
+      "proposal": "新机制启用边界前已存在的记录继续原查询与原处理；不建模板实例、不自动接管。若旧模型无可核对业务编码，不按手机号或同名分类推断其与新模型记录相同；可确证命中旧记录的重复提交保留旧模型，不重建新实例。"
+    }
+  ],
+  "not_external_contract": "节点状态、字段名称和保存事务是产品语义，不是已核验生产接口枚举或供应商协议。"
+}

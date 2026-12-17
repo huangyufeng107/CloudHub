@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-073",
+  "source_story_ids": [
+    "US-078"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104"
+  ],
+  "open_issue_ids": [],
+  "name": "以样例试跑并核对规则去向",
+  "summary": "按选定事件显示命中、获选、跳过和待处理规则，保留只读结果。",
+  "actors": [
+    "分配规则配置人员",
+    "智能培育系统"
+  ],
+  "trigger": "有权配置人员需要核对三步配置的业务样例",
+  "preconditions": [
+    "可选用当前打开的明确规则 ID 或该规则的配置草稿。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "分配规则配置人员",
+      "action": "按当前规则选模拟来件、在途与窗口样例，或录入本轮结果，用于验证开关、规则独立窗口和动作目标。",
+      "rule_ids": [
+        "BR-096"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按匹配的配置或原绑定版本模拟清洗和对应培育事件，记录所用条件、数值及去向。",
+      "rule_ids": [
+        "BR-090",
+        "BR-091",
+        "BR-092",
+        "BR-096"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "返回当前事件命中、最高优先级实际执行项和因优先级被跳过项。",
+      "rule_ids": [
+        "BR-092",
+        "BR-096"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "高优先级条件缺少判断数据",
+      "actor": "智能培育系统",
+      "steps": [
+        "明确提示待处理、缺少的字段和阻断规则，并显示因此暂缓的低优先级命中规则。"
+      ],
+      "rule_ids": [
+        "BR-092",
+        "BR-096"
+      ],
+      "resume_step": 3,
+      "resume_label": "展示本次判定"
+    }
+  ],
+  "postconditions": [
+    "试跑结果展示在规则弹窗中，不产生实际任务、来件、下发或转冷记录。"
+  ],
+  "acceptance_points": [
+    "AC-243 试跑按当前分配规则 ID 和版本，结合样例的在途、同号窗口、当前事件及本轮事实。展示同源接续、异源在途开关、同号窗口和实际配置的外呼任务或冷线索规则目标。",
+    "AC-244 试跑可覆盖在途、同号、培育结果或转冷去向，运行前后实际数据一致。"
+  ],
+  "acceptance_ids": [
+    "AC-243",
+    "AC-244"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "分配规则配置人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "有权配置人员需要核对三步配置的业务样例"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按当前规则选模拟来件、在途与窗口样例，或录入本轮结果，用于验证开关、规则独立窗口和动作目标。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按匹配的配置或原绑定版本模拟清洗和对应培育事件，记录所用条件、数值及去向。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "明确提示待处理、缺少的字段和阻断规则，并显示因此暂缓的低优先级命中规则。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "返回当前事件命中、最高优先级实际执行项和因优先级被跳过项。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "判断所需数据足够"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "高优先级条件缺少判断数据",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "展示本次判定"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

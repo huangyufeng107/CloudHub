@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-161",
+  "name": "固定不同账号的菜单归属",
+  "summary": "授权页面的位置不因其他页面权限改变。",
+  "actors": [
+    "有权访问对应页面的人员",
+    "智能培育系统"
+  ],
+  "trigger": "切换账号或角色后打开同一功能",
+  "preconditions": [
+    "核对当前权限与归属。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权访问对应页面的人员",
+      "action": "人员切换账号或角色后查看导航。",
+      "rule_ids": [
+        "BR-236"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "系统按固定归属渲染菜单，仅过滤无权页面和空组。",
+      "rule_ids": [
+        "BR-236"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "无查看权",
+      "actor": "智能培育系统",
+      "steps": [
+        "不展示入口，不借菜单调整扩大权限。"
+      ],
+      "rule_ids": [
+        "BR-236"
+      ]
+    }
+  ],
+  "postconditions": [
+    "授权页面的位置不因其他页面权限改变。"
+  ],
+  "acceptance_points": [
+    "AC-521 有权账号的 AI 服务与用量、AI 充值管理归「呼叫中心 → AI 外呼」，各页面跨栏目入口唯一；只过滤无权页面和空分组，不扩大权限。"
+  ],
+  "acceptance_ids": [
+    "AC-521"
+  ],
+  "source_story_ids": [
+    "US-133"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-203",
+    "inputs/raw/r11-20261125-change-inventory.md"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权访问对应页面的人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "切换账号或角色后打开同一功能"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "人员切换账号或角色后查看导航。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 3,
+        "label": "系统按固定归属渲染菜单，仅过滤无权页面和空组。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 4,
+        "label": "授权页面的位置不因其他页面权限改变。"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "不展示入口，不借菜单调整扩大权限。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-END",
+        "label": "条件满足，继续"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "无查看权"
+      }
+    ]
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-010",
+  "name": "配置天网来件清洗与三步策略",
+  "summary": "通过二级分类级联维护多套具名规则，按三步配置来件清洗、培育策略和下发模板，保留各自唯一 ID。",
+  "actors": [
+    "分配规则配置人员",
+    "智能培育系统"
+  ],
+  "trigger": "为二级业务分类新建或修订分配规则",
+  "preconditions": [
+    "有权维护当前租户配置，业务分类和字段字典可读取。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "分配规则配置人员",
+      "action": "选择二级业务分类，在该分类下创建具名规则或打开已有具体规则的三步弹窗。",
+      "rule_ids": [
+        "BR-011"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "分配规则配置人员",
+      "action": "为当前规则配置流入条件、异源在途过滤开关、该规则独立的同号固定窗口。",
+      "rule_ids": [
+        "BR-011",
+        "BR-090",
+        "BR-091"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "分配规则配置人员",
+      "action": "在培育策略新建或引用同类培育模板，核对条件取值、事件内优先级及动作去向。",
+      "rule_ids": [
+        "BR-030",
+        "BR-092"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "分配规则配置人员",
+      "action": "在下发策略新建或引用下发模板，核对字段映射和三种坐席手动方式。",
+      "rule_ids": [
+        "BR-080",
+        "BR-095"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "智能培育系统",
+      "action": "保存当前规则条件与模板引用，生成可明确用于来件的规则 ID 并展示实际版本。",
+      "rule_ids": [
+        "BR-011",
+        "BR-032"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "二级业务分类不可用或当前租户无配置权限",
+      "actor": "分配规则配置人员",
+      "steps": [
+        "提示不可用原因，保留已有配置。"
+      ],
+      "rule_ids": [
+        "BR-011"
+      ]
+    }
+  ],
+  "postconditions": [
+    "新任务使用匹配时的当前版本，在途任务继续使用已绑定版本。"
+  ],
+  "acceptance_points": [
+    "AC-023 在分步弹窗按二级分类保存一套具名、可用 ID 定位的分配规则，同一分类可保存多套，各规则独立保存流入、异源在途过滤开关、同号窗口和引用模板。进入清洗后先校验同源在途，再按开关处理异源同号，最后进入规则自己的同号窗口。",
+    "AC-024 业务条件使用分类导入字段与字典，标准值支持多选，取值和实际去向可核对。"
+  ],
+  "acceptance_ids": [
+    "AC-023",
+    "AC-024"
+  ],
+  "source_story_ids": [
+    "US-010"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-04-线索导入清洗与培育模板匹配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-019",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "分配规则配置人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "为二级业务分类新建或修订分配规则"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "选择二级业务分类，在该分类下创建具名规则或打开已有具体规则的三步弹窗。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "提示不可用原因，保留已有配置。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "为当前规则配置流入条件、异源在途过滤开关、该规则独立的同号固定窗口。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "在培育策略新建或引用同类培育模板，核对条件取值、事件内优先级及动作去向。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "在下发策略新建或引用下发模板，核对字段映射和三种坐席手动方式。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 9,
+        "label": "保存当前规则条件与模板引用，生成可明确用于来件的规则 ID 并展示实际版本。",
+        "step_ref": 5
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 10,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "二级分类可用"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "二级业务分类不可用或当前租户无配置权限",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05"
+      },
+      {
+        "from": "N-05",
+        "to": "N-END"
+      }
+    ]
+  }
+}

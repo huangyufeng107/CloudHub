@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-021",
+  "scenario_id": "SC-021",
+  "name": "配置培育模板及每轮判定规则时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有权配置培育模板的人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "外呼任务目录（逻辑接口）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从「培育策略」独立菜单或配置流程第二步新建或引用同类培育模板，首条触发事件固定接入后。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交本轮结果、已完成轮次、条件及动作",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在当前事件内设定优先级，指定动作和下发模板",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "校验目标是否必选、归属当前租户及品牌，核对动作类型和可用状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "选择本租户适用冷线索二级分类下的一套可用分配规则",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按当前授权租户、品牌读取可选 AI 外呼任务。",
+      "type": "request",
+      "api_id": "API-023",
+      "condition": "配置 AI 外呼动作",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "模拟返回可选 AI 外呼任务标识和可用状态。",
+      "type": "response",
+      "api_id": "API-023",
+      "condition": "配置 AI 外呼动作",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按当前授权租户、品牌读取可选预外呼任务。",
+      "type": "request",
+      "api_id": "API-024",
+      "condition": "配置预外呼动作",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 9,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "模拟返回可选预外呼任务标识和可用状态。",
+      "type": "response",
+      "api_id": "API-024",
+      "condition": "配置预外呼动作",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从对应动作类型的可用选项中选择本租户的目标任务并记录 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已取得对应类型的可用任务"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保存条件、优先级、目标 ID 和模板版本，回传保存结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "目标校验通过"
+    },
+    {
+      "step": 12,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留配置草稿，提示缺失、越租户、类型不符、失效或状态待核的具体原因，供配置人员重新选择。",
+      "type": "response",
+      "api_id": null,
+      "condition": "目标校验未通过"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    11
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "选中转冷线索去向",
+      "after_main_step": 3,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "配置 AI 外呼或预外呼动作",
+      "after_main_step": 3,
+      "message_steps": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "按当前配置继续办理"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "应选目标缺失、类型或租户不符、已失效或状态待核",
+      "after_main_step": 4,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-101",
+    "AC-102",
+    "AC-103"
+  ],
+  "open_issue_ids": [
+    "ISSUE-013"
+  ],
+  "notes": [
+    "配置阶段使用当前授权租户的任务目录和模拟结果，生产目录来源、授权和状态映射沿 ISSUE-013 核对。"
+  ]
+}

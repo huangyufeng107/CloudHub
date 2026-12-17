@@ -1,0 +1,21 @@
+-- Local verification schema, version 1. All external integrations are simulated.
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tenants(id TEXT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('SUPER','ADMIN','AGENT')), password_salt TEXT NOT NULL, password_hash TEXT NOT NULL, tenant_ids TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), platform TEXT, tenant_id TEXT REFERENCES tenants(id), expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS dictionaries(id TEXT PRIMARY KEY, name_key TEXT NOT NULL UNIQUE, data TEXT NOT NULL, epoch INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS fields(id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id), data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS fields_tenant ON fields(tenant_id);
+CREATE TABLE IF NOT EXISTS categories(id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id), data TEXT NOT NULL, archive TEXT);
+CREATE INDEX IF NOT EXISTS categories_tenant ON categories(tenant_id);
+CREATE TABLE IF NOT EXISTS customers(id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id), owner_id TEXT NOT NULL REFERENCES users(id), data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS customers_scope ON customers(tenant_id, owner_id);
+CREATE TABLE IF NOT EXISTS calls(id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id), user_id TEXT NOT NULL REFERENCES users(id), customer_id TEXT NOT NULL REFERENCES customers(id), phase TEXT NOT NULL, data TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS calls_one_active ON calls(user_id) WHERE phase != 'saved';
+CREATE TABLE IF NOT EXISTS interface_queries(id TEXT PRIMARY KEY, call_id TEXT NOT NULL REFERENCES calls(id), field_id TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY, call_id TEXT NOT NULL UNIQUE REFERENCES calls(id), tenant_id TEXT NOT NULL REFERENCES tenants(id), user_id TEXT NOT NULL REFERENCES users(id), customer_id TEXT NOT NULL REFERENCES customers(id), saved_at TEXT NOT NULL, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS records_customer ON records(customer_id, saved_at);
+CREATE INDEX IF NOT EXISTS records_scope ON records(tenant_id, user_id);
+CREATE TABLE IF NOT EXISTS simulated_events(id TEXT PRIMARY KEY, call_id TEXT NOT NULL UNIQUE REFERENCES calls(id), event_type TEXT NOT NULL, data TEXT NOT NULL);
+PRAGMA user_version = 1;

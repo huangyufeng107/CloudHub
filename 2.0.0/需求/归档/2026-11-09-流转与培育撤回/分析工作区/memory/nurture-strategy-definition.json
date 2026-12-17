@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "version": "2.1.0",
+  "status": "accepted_recommendations_with_scoped_refinements",
+  "source_refs": [
+    "inputs/source-index.json#SRC-21054"
+  ],
+  "confirmed_recommendations": [
+    {
+      "id": "STR-DEC-01",
+      "topic": "配置最小内容",
+      "decision": "策略明确一种人工、预外呼或AI方式；人工沿租户全局分配，预外呼引用本租户任务，AI引用本租户任务及适配场景。只引用原专业资源，不复制线路、机器人或字段定义。",
+      "basis": "D02-TPL-03、及SRC-21054/58/68"
+    },
+    {
+      "id": "STR-DEC-02",
+      "topic": "采用与修改生效",
+      "decision": "当前任务实际进入呼叫节点、准备执行时核当前有效策略并固定本次依据；已采用的执行保持原依据。新进入节点才采用当前有效配置，回流合并、换人和跨日不重新采用、不清零。原流程运行捕获的节点引用不被当前编辑器替换。",
+      "basis": "D02-TPL-04推荐方案及SRC-21068"
+    },
+    {
+      "id": "STR-DEC-03",
+      "topic": "缺配处理",
+      "decision": "缺策略、资源失效或字段不兼容时保留已接收资料和已建任务，明确等待原因，不猜默认、不重复建任务。已发生电话和回访按原事实收尾。",
+      "basis": "D02-TPL-05及SRC-21068"
+    },
+    {
+      "id": "STR-DEC-04",
+      "topic": "跨租户归属",
+      "decision": "先按原转交确定实际承接租户，再读取该租户自己的策略。各租户管理员只维护本租户的节点策略安排，其他租户配置不被本次保存替换。",
+      "basis": "D02-TPL-08推荐方案及SRC-21068"
+    },
+    {
+      "id": "STR-DEC-05",
+      "topic": "直接办理来源",
+      "decision": "直接办理保持无节点；需培育时，AI/预外呼在原任务详情维护本地策略选用，人工合法直接事项在原执行安排选策略。管理员维护、运营沿原权限使用，缺配重核原任务，已采用保持；",
+      "basis": "来源原则；确认具体入口方向。",
+      "history": [
+        {
+          "at": "2026-11-09T07:32:56+08:00",
+          "decision": "保留无节点直接办理；需要培育时从原专业任务或原执行安排带入本租户策略，普通直接办理不增加培育前置。具体AI/预外呼任务编辑及人工直接安排的页面写入衔接单独跟踪，不从分类默认或查看者身份兜底。"
+        }
+      ]
+    }
+  ],
+  "configuration": {
+    "name": {
+      "required": true,
+      "rule": "非空可辨识名称；不新增未约定的同名或长度限制"
+    },
+    "tenant": {
+      "source": "当前有权管理租户",
+      "editable": false
+    },
+    "mode": {
+      "required": true,
+      "values": [
+        "MANUAL",
+        "PREDICTIVE",
+        "AI"
+      ],
+      "single": true
+    },
+    "execution": {
+      "MANUAL": "由当前任务与坐席资格选人，不绑定坐席模板",
+      "PREDICTIVE": "本租户已存在、有权且可用的预外呼任务，保存时复核",
+      "AI": "本租户有权可用的AI任务及该任务适配场景，保存时复核"
+    },
+    "followup_limits": {
+      "required": false,
+      "condition": "当前正式回访结果",
+      "value": "配置时必须是正整数；未配置不假定上限；终态和审核处理优先于后续次数判断"
+    },
+    "routing_conditions": "沿原流转节点条件编辑器；不再在策略复制另一套流程出口"
+  },
+  "implementation_refinements": [
+    {
+      "topic": "保存",
+      "choice": "正常保存仅接受当前已明确必需内容完整且引用可核的配置；不增加独立草稿、发布、停用或删除操作。旧评审方案保留为待完善，需管理员补齐并明确保存后才可新选用。",
+      "status": "minimal_implementation_within_existing_create_modify_scope"
+    },
+    {
+      "topic": "补配恢复",
+      "choice": "未采用任务在配置或引用修复事件后由原任务责任重核同一办理位置并接续；只读查询不触发采用。已采用任务保留快照，资源不可用时沿原执行安排处理，不覆盖旧电话及回访事实。",
+      "status": "flow_refinement_of_confirmed_preservation_rule"
+    },
+    {
+      "topic": "跨租户配置承载",
+      "choice": "沿原节点实际承接租户的安排，当前租户只保存自己的一份策略引用；原整模板保存继续使用，其他租户引用保留。",
+      "status": "reuse_of_v200_execution_arrangement_boundary"
+    }
+  ],
+  "still_pending": [
+    {
+      "id": "D02-S4-TIMEOUT",
+      "note": "起算、分钟阈值及复杂推荐规则继续按ISSUE-21016细化，不添加默认值。"
+    }
+  ],
+  "excluded": [
+    "新增发布审核/停用/删除/回滚",
+    "坐席手工采用或切换策略",
+    "按手机号合并任务",
+    "覆盖真实历史",
+    "将2.0原型当作已开发服务"
+  ],
+  "direct_entry_completion_status": "G1已确认、S3流程已细化；S4至S8贯通及核验仍未完成。"
+}

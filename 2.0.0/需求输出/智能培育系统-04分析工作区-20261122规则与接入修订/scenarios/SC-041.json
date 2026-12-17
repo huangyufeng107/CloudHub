@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-041",
+  "name": "在应用接入配置企微应用",
+  "summary": "超管保存企微应用配置及可用品牌和租户，并核对保存结果。",
+  "actors": [
+    "超管",
+    "智能培育系统"
+  ],
+  "trigger": "需要新增或调整企微应用接入配置及可用范围",
+  "preconditions": [
+    "主流程由具备企微接入配置权限的超管办理。",
+    "企微节点为应用接入本系统依赖的细分配置。超管维护 AppSecret 及跨租户可用范围，本租户依赖配置按 SC-094 办理。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "超管",
+      "action": "进入「应用接入」的「企微接入」配置区，填写或修改应用名称、AppID、AppSecret、应用描述和可用品牌、租户，提交保存。",
+      "rule_ids": [
+        "BR-054"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对维护权限后保存企微应用配置及其可用品牌和租户。",
+      "rule_ids": [
+        "BR-054"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "超管",
+      "action": "重新进入配置区，核对已保存的配置状态和适用范围。",
+      "rule_ids": [
+        "BR-054"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "尝试提交的人员无维护权限",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝本次保存，保留原配置。"
+      ],
+      "rule_ids": [
+        "BR-054"
+      ]
+    }
+  ],
+  "postconditions": [
+    "已保存的配置及可用品牌和租户可复核。",
+    "企微实际授权和接通判定独立核对，归 ISSUE-004。"
+  ],
+  "acceptance_points": [
+    "AC-235 超管可在「应用接入」的「企微接入」配置区维护应用名称、AppID、AppSecret、应用描述、可用品牌和租户。保存后重新进入可核对已保存的配置状态和适用范围。",
+    "AC-236 无维护权限的人员尝试保存企微接入配置时，原配置保持不变。"
+  ],
+  "acceptance_ids": [
+    "AC-235",
+    "AC-236"
+  ],
+  "source_story_ids": [
+    "US-074"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-16-企微接入配置",
+    "inputs/source-index.json#SRC-037",
+    "inputs/source-index.json#SRC-042",
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "超管",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要新增或调整企微应用接入配置及可用范围"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "维护应用信息、接入凭据及可用品牌和租户，提交保存",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 3,
+        "label": "提交者具备维护权限？"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "拒绝保存，保留原配置"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "本次配置未修改"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "保存企微应用配置及其可用品牌和租户",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "重新进入配置区核对已保存的配置状态和适用范围",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "企微应用配置可核对"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "具有维护权限"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01",
+        "label": "无维护权限",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

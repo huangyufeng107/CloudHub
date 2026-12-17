@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-009",
+  "scenario_id": "SC-009",
+  "name": "接收天网来件并复用同次处理状态时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "外部系统天网",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "调用智能培育系统提供的线索接收接口，提交新来件或重送原次请求（逻辑请求）",
+      "type": "request",
+      "api_id": "API-001",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按租户、来源应用和请求标识识别原次来件",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "登记新来件的租户、来源应用、请求标识、线索原键和实际值，按已配置导入字段及适用分类逐条校验",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按处理结果把待清洗的新来件交给有序节点判断",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回已能取得的对应处理状态或结果（逻辑回执）",
+      "type": "response",
+      "api_id": "API-001",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回原次处理中状态或已完成结果，不二次建档或执行后续动作（逻辑回执）",
+      "type": "response",
+      "api_id": "API-001",
+      "condition": "命中原次请求",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "标识为新请求，按各自的原线索记录进入业务清洗；同手机号不同原键各自保留",
+      "type": "internal",
+      "api_id": null,
+      "condition": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "命中原次请求",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按新请求登记",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-020",
+    "AC-021",
+    "AC-022"
+  ],
+  "open_issue_ids": [
+    "ISSUE-002"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

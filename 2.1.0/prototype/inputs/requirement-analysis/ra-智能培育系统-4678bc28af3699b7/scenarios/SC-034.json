@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-034",
+  "name": "接收超七天企微跟进异常提醒",
+  "summary": "本轮连续超过 7 天无有效进展时，仅向承接坐席显示「企微跟进异常」。当前未跟进时段只提醒一次。",
+  "actors": [
+    "智能培育系统",
+    "本轮承接坐席"
+  ],
+  "trigger": "有效推送后企微轮次仍在进行",
+  "preconditions": [
+    "可识别企微轮次、本轮当前承接坐席、推送状态及是否仍在办理。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "从首次推送成功，或正在办理时最近一次有效进展回包的系统收到时间开始计算。",
+      "rule_ids": [
+        "BR-047"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "超过 7 天且该时段尚未通知时，标记企微跟进异常并提醒本轮承接坐席。",
+      "rule_ids": [
+        "BR-048"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本轮承接坐席",
+      "action": "在「坐席工作台 → 培育工作台」查看当前任务的企微跟进异常。",
+      "rule_ids": [
+        "BR-048"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "时长在 7 天及以内，或本轮尚未推送成功、已完成",
+      "actor": "智能培育系统",
+      "steps": [
+        "沿本轮办理状态显示。跟进提醒仍保持未生成或已停止。"
+      ],
+      "rule_ids": [
+        "BR-047",
+        "BR-048"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 1,
+      "condition": "进行中收到可关联本轮的有效企微进展",
+      "actor": "智能培育系统",
+      "steps": [
+        "登记系统收到时间，清除当前异常并开始新的连续跟进时段。本轮继续等待完成回包。"
+      ],
+      "rule_ids": [
+        "BR-046",
+        "BR-047"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 1,
+      "condition": "重复检查同一连续超时段",
+      "actor": "智能培育系统",
+      "steps": [
+        "回看该时段已有提醒。维持异常标记及原提醒记录。"
+      ],
+      "rule_ids": [
+        "BR-048"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "提醒归属当前轮及其承接坐席。新有效进展关闭原时段，完成后该轮停止计时。"
+  ],
+  "acceptance_points": [
+    "AC-137 本轮首次推送成功时起算。收到同任务同轮次的有效进展回包即记为已跟进，保留原任务和轮次，按系统收到该有效进展的时间重新计时。",
+    "AC-138 进行中的轮次连续满 7 天及以内不提示。连续超过 7 天仍无新的有效企微回包时标记「企微跟进异常」，在培育工作台提醒当前承接坐席。",
+    "AC-139 未成功推送前不计时。无效、无法归入本轮或重复的回包均不重算。连续超时的同一段只提醒一次，反复检查或打开工作台不重复登记。",
+    "AC-140 有效进展清除当前超时标记，从收到进展重算，在下一独立连续超时段可再提醒。有效完成回包关闭该轮提醒并进入下发优先判定。"
+  ],
+  "acceptance_ids": [
+    "AC-137",
+    "AC-138",
+    "AC-139",
+    "AC-140"
+  ],
+  "source_story_ids": [
+    "US-042"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-12-企微培育跟进异常提醒",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-109",
+    "inputs/source-index.json#SRC-110"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "系统核对本轮企微跟进状态"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从首次推送成功，或正在办理时最近一次有效进展回包的系统收到时间开始计算。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "本轮仍在办理且连续超过 7 天？"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "沿本轮办理状态显示。跟进提醒仍保持未生成或已停止。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "登记系统收到时间，清除当前异常并开始新的连续跟进时段。本轮继续等待完成回包。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 8,
+        "label": "同一连续超时段是否已提醒？"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "回看该时段已有提醒。维持异常标记及原提醒记录。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "超过 7 天且该时段尚未通知时，标记企微跟进异常并提醒本轮承接坐席。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 12,
+        "label": "在「坐席工作台 → 培育工作台」查看当前任务的企微跟进异常。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 13,
+        "label": "提醒归属当前轮及其承接坐席。新有效进展关闭原时段，完成后该轮停止计时。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-D02",
+        "label": "本轮仍在办理且严格超过 7 天"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "时长在 7 天及以内，或本轮尚未推送成功、已完成",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "进行中收到可关联本轮的有效企微进展",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-02",
+        "label": "本段尚未登记提醒"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "label": "本段已有提醒",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": "评审原型打开培育工作台按当前系统时钟检查，也可使用「满 7 天」「超过 7 天」控件演示边界。无效、重复或无法关联的回包沿用原跟进起点及提醒。"
+}

@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-031",
+  "name": "核对企微好友关系并处理查询异常",
+  "summary": "可区别明确好友、明确非好友和查询失败，按事实推送、提示添加后重推或重新查询",
+  "actors": [
+    "智能培育系统",
+    "企业微信",
+    "本轮承接坐席"
+  ],
+  "trigger": "当前企微轮次走好友核验分支",
+  "preconditions": [
+    "当前轮走好友核验分支，可定位本轮应承接的企微账号和原线索手机号。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按已选坐席对应的企微账号和线索手机号提出好友关系查询。",
+      "rule_ids": [
+        "BR-044"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "企业微信",
+      "action": "提供可确认的好友关系查询结果。",
+      "rule_ids": [
+        "BR-044"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "明确为好友时允许当前轮进入推送。",
+      "rule_ids": [
+        "BR-044"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "接口明确返回非好友",
+      "actor": "智能培育系统",
+      "steps": [
+        "在当前轮提示添加企微好友，并提供“重新推送企微培育任务”入口。"
+      ],
+      "rule_ids": [
+        "BR-044"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "查询失败或无法明确好友关系",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留当前轮和已选人员，提供重新查询；不把失败展示成非好友。"
+      ],
+      "rule_ids": [
+        "BR-044"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 2,
+      "condition": "坐席重新查询或在明确非好友分支完成添加后重新推送",
+      "actor": "本轮承接坐席",
+      "steps": [
+        "使用对应入口继续当前轮的查询或推送；重新查询时按再次取得的明确事实选择原分支。"
+      ],
+      "rule_ids": [
+        "BR-044"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "明确好友、明确非好友和查询失败能追溯至原轮及其承接坐席。"
+  ],
+  "acceptance_points": [
+    "AC-128 按该分支确定的坐席企微账号和线索手机号查询好友关系。若结果明确为好友，则推送本轮企微培育任务。",
+    "AC-129 结果明确为非好友时提示添加好友并提供“重新推送企微培育任务”入口。查询失败时保留本轮和已选坐席，提供重新查询入口，不提示添加好友。",
+    "AC-130 重新查询后查到好友则允许推送，明确查到非好友再进入添加和重新推送分支；从重新推送入口提交的是当前轮任务。"
+  ],
+  "acceptance_ids": [
+    "AC-128",
+    "AC-129",
+    "AC-130"
+  ],
+  "source_story_ids": [
+    "US-039"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "企业微信",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-03",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "当前企微轮次走好友核验分支"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按已选坐席对应的企微账号和线索手机号提出好友关系查询。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "提供可确认的好友关系查询结果。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "在当前轮提示添加企微好友，并提供“重新推送企微培育任务”入口。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "保留当前轮和已选人员，提供重新查询；不把失败展示成非好友。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 9,
+        "label": "使用对应入口继续当前轮的查询或推送；重新查询时按再次取得的明确事实选择原分支。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-03",
+        "type": "end",
+        "order": 10,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "明确为好友时允许当前轮进入推送。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "明确好友、明确非好友和查询失败能追溯至原轮及其承接坐席。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "接口明确返回非好友",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "查询失败或无法明确好友关系",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "label": "坐席重新查询或在明确非好友分支完成添加后重新推送",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

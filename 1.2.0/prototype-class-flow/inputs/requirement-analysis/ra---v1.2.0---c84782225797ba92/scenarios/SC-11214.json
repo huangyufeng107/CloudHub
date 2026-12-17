@@ -1,0 +1,398 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11214",
+  "name": "业务人员在统一工作区查询及查看记录",
+  "status": "draft_for_business_review",
+  "summary": "统一查询记录、批次和详情，动态分类字段与旧数据入口并存。",
+  "actors": [
+    "有权租户管理员、运营或坐席",
+    "云外呼平台"
+  ],
+  "trigger": "业务人员需要按分类定位记录并接续处理",
+  "preconditions": [
+    "已登录且具有本次数据查看资格。",
+    "监管和业务共享同一记录，权限分别核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权租户管理员、运营或坐席",
+      "action": "进入统一业务数据工作区。",
+      "system_response": "按登录身份选监管或业务视角。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "核定本次可见品牌、租户、分类及历史范围。",
+      "system_response": "共享配置不赋予全品牌数据权。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "有权租户管理员、运营或坐席",
+      "action": "按有权范围筛选分类、租户或导入批次并查询。",
+      "system_response": "菜单与直接访问执行同一权限。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "读取同一台账和有权批次，区分新模型和存量。",
+      "system_response": "存量提供原查询和原处理，不能补建模板。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "有权租户管理员、运营或坐席",
+      "action": "查看查询结果并选择一条记录打开详情。",
+      "system_response": "没有记录时展示真实空状态。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "重新核定详情权限，按分类快照、当前归属/历史截止和原版本展示。",
+      "system_response": "当前有权详情区分意向原值、人工指派轨迹与总部目标待指派/待核；HQ管理员在合法转交另次同次确认，查询不独立保存指派；监管和历史仍只读。 当前有权详情逐路径显示固定edgeId条件组、MATCHED/UNMATCHED/PENDING、通话/标签来源及不匹配原因；查询不执行路径、不改标签。旧转出方仍按截止裁剪。 有权记录详情分别展示固定基础与路由版本；配置列表未配置/需复核是入站资格状态，不与运行中路径条件三态或坐席待分配混用。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11214-DENY",
+      "condition": "无权查询或伪造直接链接",
+      "steps": [
+        "拒绝访问，不能跨范围泄露记录。"
+      ]
+    },
+    {
+      "id": "ALT-11214-READ",
+      "condition": "读取失败或结果待核",
+      "steps": [
+        "显示失败/待核，不把读取失败展示成没有记录。"
+      ]
+    },
+    {
+      "id": "ALT-11214-EMPTY",
+      "condition": "成功查询但没有匹配记录",
+      "steps": [
+        "展示真实空状态，可调整条件另次查询。"
+      ]
+    },
+    {
+      "id": "ALT-11214-DETAIL",
+      "condition": "打开详情时资格变化或读取失败",
+      "steps": [
+        "详情再次鉴权和读取，不展示旧缓存冒充有权当前详情。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "按实际权限和历史快照展示真实结果，不改变归属、执行、模板或旧数据模型。"
+  ],
+  "acceptance_points": [
+    "AC-11238：工作区统一承载数据台账、导入批次及记录详情，展示字段按分类变化，旧入口可定位对应记录或批次。",
+    "AC-11239：业务人员仍按当前负责或有权历史范围查看；线索已转出方按截止裁剪，再次承接按当前身份，不因品牌共用配置获得全品牌业务数据权。",
+    "AC-11240：仅新进入的数据使用模板；存量保留原查询和原处理，不自动迁移或绑定新模板。分类配置或名称变化后新模型历史按保存快照可读。",
+    "待指派/待核显示的是同条总部记录；无权者不能经查询/直达/缓存取得指派权，转出后仍不见下游新目标事实。",
+    "当前有权人能区分未配条件/条件匹配/不匹配/待核；多匹配仍人选，不把读取失败当空标签；不见下游新call/标签的历史视角不得借条件面板泄漏。",
+    "条件面板按每条规则的字段身份展示期望及实际值和各自来源/版本；不同字段即使optionId同名也不混用，历史截止视角不露下游新值。"
+  ],
+  "source_story_ids": [
+    "US-11213",
+    "US-11202",
+    "US-11210"
+  ],
+  "source_acceptance_ids": [
+    "AC-11238",
+    "AC-11239",
+    "AC-11240",
+    "AC-11242",
+    "AC-11243",
+    "AC-11244",
+    "AC-11251"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234",
+    "inputs/source-index.json#SRC-238"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11219",
+    "ISSUE-11220",
+    "ISSUE-11221"
+  ],
+  "business_rule_ids": [
+    "BR-11207",
+    "BR-11211",
+    "BR-11219",
+    "BR-11223",
+    "BR-11230",
+    "BR-11232"
+  ],
+  "assumptions": [
+    "新增权限的具体范围见SRC-220产品方案，待整体评审。"
+  ],
+  "notes": [
+    "列表查询与详情查看为独立业务操作；角色视角和筛选字段不另造重复功能。",
+    "查询无保存事务，没有虚构查询前审批；取消浏览直接结束，不产生业务变更。",
+    "SRC-223为本轮用户路由规则及调整授权；SRC-224的storeCode映射、并发与字段状态为产品设计，待本轮分析核验及整体G3，不视为用户已逐字段批准。",
+    "SRC-225/226确认路径条件、ALL/ANY及当前租户本轮最近结束通话；SRC-227/234确定复用分类已有多选字段，逐规则fieldId/optionId直接引用。SRC-228的路径身份、三值求值及版本提交细节待本轮整体G3；不沿用旧审批。",
+    "SRC-230/231/233/234：分类基础与路由配置分别保存；路由仅关联一个模板固定版本并显示节点说明，不维护基础字段或另选标签来源。兼容校验逐条核模板规则fieldId是否为该分类已显示多选字段及optionId有效。",
+    "SRC-233/234修订：分类列表独立关联一个模板保存版本并展示节点说明；不配置备用或接续映射，不再指定单一标签来源。路径标签规则逐条以fieldId/optionId引用分类已有已显示多选字段，按各字段当前有效已保存值判定；旧实例及历史不改写。本工作事实待重新全局核验及真实G3。",
+    "SRC-238：业务配置/业务管理统一为业务管理一级菜单；业务分类与存量分类共用一入口，原分类归属东风日产，自定义字段及取数接口字典整合在分类页。导入与分配完整保留，经批次详情查看业务数据；合并入口不迁移旧记录执行模型或扩大接口/业务权限。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "有权租户管理员、运营或坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "需要定位业务记录或查看处理轨迹"
+      },
+      {
+        "id": "OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "进入统一业务数据工作区",
+        "step_ref": 1
+      },
+      {
+        "id": "SCOPE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "建立当前/历史业务权限范围",
+        "step_ref": 2
+      },
+      {
+        "id": "FILTER",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "选择分类、批次或当前/历史并查询",
+        "step_ref": 3
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 5,
+        "label": "当前查询权限通过？"
+      },
+      {
+        "id": "DENY",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 6,
+        "label": "拒绝无权访问；直接链接同样校验"
+      },
+      {
+        "id": "READ",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 7,
+        "label": "查询同一台账及有权批次\n存量明确路由原查询",
+        "step_ref": 4
+      },
+      {
+        "id": "LOADED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 8,
+        "label": "取得可核对查询结果？"
+      },
+      {
+        "id": "FAIL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 9,
+        "label": "查询失败/待核，不能用空列表冒充"
+      },
+      {
+        "id": "EMPTY",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 10,
+        "label": "本次结果有记录？"
+      },
+      {
+        "id": "NONE",
+        "lane_id": "human",
+        "type": "end",
+        "order": 11,
+        "label": "显示真实空状态及查询条件"
+      },
+      {
+        "id": "SELECT",
+        "lane_id": "human",
+        "type": "action",
+        "order": 12,
+        "label": "查看列表，选择一条记录打开详情",
+        "step_ref": 5
+      },
+      {
+        "id": "DETAIL",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 13,
+        "label": "再次鉴权并展示有权条件三态/依据\n旧转出视角不露下游新call/标签",
+        "step_ref": 6
+      },
+      {
+        "id": "DETAIL_OK",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 14,
+        "label": "详情可按当前权限加载？"
+      },
+      {
+        "id": "DETAIL_FAIL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 15,
+        "label": "归属/资格变化或读取失败\n不展示过期数据"
+      },
+      {
+        "id": "DONE",
+        "lane_id": "human",
+        "type": "end",
+        "order": 16,
+        "label": "查看有权详情；按资格另次办理"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "OPEN"
+      },
+      {
+        "from": "OPEN",
+        "to": "SCOPE"
+      },
+      {
+        "from": "SCOPE",
+        "to": "FILTER"
+      },
+      {
+        "from": "FILTER",
+        "to": "CHECK"
+      },
+      {
+        "from": "CHECK",
+        "to": "DENY",
+        "label": "无权",
+        "path_id": "ALT-11214-DENY"
+      },
+      {
+        "from": "CHECK",
+        "to": "READ",
+        "label": "有权"
+      },
+      {
+        "from": "READ",
+        "to": "LOADED"
+      },
+      {
+        "from": "LOADED",
+        "to": "FAIL",
+        "label": "失败/待核",
+        "path_id": "ALT-11214-READ"
+      },
+      {
+        "from": "LOADED",
+        "to": "EMPTY",
+        "label": "查询成功"
+      },
+      {
+        "from": "EMPTY",
+        "to": "NONE",
+        "label": "无记录",
+        "path_id": "ALT-11214-EMPTY"
+      },
+      {
+        "from": "EMPTY",
+        "to": "SELECT",
+        "label": "有记录"
+      },
+      {
+        "from": "SELECT",
+        "to": "DETAIL"
+      },
+      {
+        "from": "DETAIL",
+        "to": "DETAIL_OK"
+      },
+      {
+        "from": "DETAIL_OK",
+        "to": "DETAIL_FAIL",
+        "label": "无权或失败",
+        "path_id": "ALT-11214-DETAIL"
+      },
+      {
+        "from": "DETAIL_OK",
+        "to": "DONE",
+        "label": "有权且成功"
+      }
+    ]
+  }
+}

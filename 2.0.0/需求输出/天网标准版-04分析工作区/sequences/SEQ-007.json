@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-007",
+  "scenario_id": "SC-007",
+  "name": "维护坐席选填的关联企微账号时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有坐席配置权限的管理人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交新增或修订的坐席资料，按需填入关联企微账号",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按已有坐席约束核对并保存坐席资料与已填企微账号",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "重新打开坐席资料核对关联",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "显示已保存的关联账号；后续进入企微承接时按实际轮次规则核对有效账号",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "其余坐席校验满足时允许保存企微账号空值",
+      "type": "internal",
+      "api_id": null,
+      "condition": "关联企微账号留空而其他坐席校验已满足"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回保存成功，重新打开时企微账号保持为空",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "本期坐席只提供企微账号关联字段，独立企微登录账号管理不在范围内",
+      "type": "response",
+      "api_id": null,
+      "condition": "需要独立管理企微登录账号"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "关联企微账号留空而其他坐席校验已满足",
+      "after_main_step": 2,
+      "message_steps": [
+        5,
+        6
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "打开坐席资料核对空值",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "需要独立管理企微登录账号",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-016",
+    "AC-017",
+    "AC-234"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

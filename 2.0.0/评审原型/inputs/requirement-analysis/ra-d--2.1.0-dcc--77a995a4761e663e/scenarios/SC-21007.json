@@ -1,0 +1,1026 @@
+{
+  "id": "SC-21007",
+  "name": "向坐席新增承接一项业务办理事项",
+  "file": "scenarios/SC-21007.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21010",
+    "US-21013",
+    "US-21001",
+    "US-21002",
+    "US-21009"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "primary_story_ids": [
+    "US-21010",
+    "US-21013"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21002"
+  ],
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "原业务有权分派或承接人员",
+    "接收坐席",
+    "系统"
+  ],
+  "trigger": "新的合法承接请求进入，或原已受理承接的结果核对、可信明确成功事实进入日计量处理。",
+  "business_goal": "向坐席新增承接一项业务办理事项",
+  "expected_result": "新控制具备条件时先核额度与原资格，成功承接后登记N；满额暂停新增并反馈缺口。",
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21004",
+    "AC-21005",
+    "AC-21006",
+    "AC-21027",
+    "AC-21028",
+    "AC-21029",
+    "AC-21030",
+    "AC-21039",
+    "AC-21040",
+    "AC-21041",
+    "AC-21042"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21012",
+    "inputs/source-index.json#SRC-21013",
+    "inputs/source-index.json#SRC-21015",
+    "inputs/source-index.json#SRC-21016",
+    "inputs/source-index.json#SRC-21017",
+    "inputs/source-index.json#SRC-21014",
+    "inputs/source-index.json#SRC-21006",
+    "inputs/source-index.json#SRC-21008",
+    "inputs/source-index.json#SRC-21001",
+    "inputs/source-index.json#SRC-21011",
+    "inputs/source-index.json#SRC-21007",
+    "inputs/source-index.json#SRC-21018",
+    "inputs/source-index.json#SRC-21019"
+  ],
+  "preconditions": [
+    "对新请求按各项已配控制及原资格分别核验；原已受理结果核对按准确原上下文归账，不重批过去业务。",
+    "班次与M/m分别判断配置和生效状态；仅对应明确缺配能力沿SC-21006原规则，不据一项缺配绕过另一项已生效控制，不新增启用开关。",
+    "已配排班只影响新任务分派，电话状态独立；班次或配额读取未知不当未配。",
+    "配额保存成功后用于后续新的新增承接判断，N/C不清零且已生效配额不可清空；既有成功事实不因后续配置变化重新判输赢。",
+    "原请求结果及迟到事实需可信来源、准确原操作和实际北京时间业务日；不能确认留ISSUE-21005待核；当前可见权只限制展示。"
+  ],
+  "key_variants": [
+    "R>0且原资格通过才可新增；N<m时在分派中优先补齐，不预留容量。",
+    "R=0时暂停新增，即使保底未达也不突破M。",
+    "同一事项重拨、重复提交和同次承接事件不重复计N。",
+    "AI批量任务创建或名单导入不等同单个人工坐席承接事项。",
+    "同日回到原席仍有有效计数时保留原N/C；已退量则重新按新增核验。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "新增承接的日计量",
+      "change_type": "new"
+    },
+    {
+      "name": "新增承接额度资格及显示保底缺口",
+      "change_type": "new"
+    }
+  ],
+  "business_operations": [
+    {
+      "business_object": "原有业务办理事项",
+      "action": "新增承接",
+      "result": "按原业务规则成功承接",
+      "change_type": "retained_context"
+    },
+    {
+      "business_object": "坐席日任务量",
+      "action": "登记新增量并判断额度",
+      "result": "N/T/R/G按规则更新",
+      "change_type": "new"
+    }
+  ],
+  "boundaries": [
+    "原承接流程受影响，日计量和额度判断是本轮新增责任，不能据场景iteration归为未变能力。",
+    "现有租户范围与计量规则适用。",
+    "不统一新增发起人必须有本人电话坐席或上线的门槛，原具体入口条件保持。"
+  ],
+  "issue_ids": [
+    "ISSUE-21001",
+    "ISSUE-21005",
+    "ISSUE-21007"
+  ],
+  "ui_bearing": "复用既有承接入口及允许/暂停反馈；后台计量无需独立页面。",
+  "flow_analysis_status": "structured_business_flow",
+  "supporting_story_ids": [
+    "US-21009"
+  ],
+  "responsibility_note": "泳道表达既有人员与系统的业务责任；不声明独立服务、真实接口、事件或事务已经实施，准确身份及一致结果由S4核验。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "原业务有权分派或承接人员",
+      "action": "沿原业务入口提出尚未受理的新承接请求；原已受理结果/可信事实由系统入口分支核对。",
+      "system_response": "取得原业务事项、目标租户坐席及本次操作上下文；批量任务或名单不直接当作本人承接。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21011",
+        "BR-21018"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "系统",
+      "action": "仅对新请求核当前原资格及适用排班对新任务分派的条件。",
+      "system_response": "班次已配则按相应时段判断；班次明确未配只对排班限制沿原规则，仍核已生效配额；原电话和资源资格不被替代。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21007",
+        "BR-21018"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "系统",
+      "action": "分别区分M/m及必要计量事实已知、明确缺配与未知。",
+      "system_response": "M/m明确缺配仅跳过该额度预检，仍执行已配班次及原资格；成功后核对计量，未证计量不把原已成功业务重发或改判失败；未知M/m不当缺配。",
+      "rule_ids": [
+        "BR-21008",
+        "BR-21010",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "系统",
+      "action": "按新请求的租户、准确坐席、独立事项和相应北京时间业务日核对有效计数。",
+      "system_response": "已保留N/C的同日回转按SC-21009处理；无有效计数含此前已退量才作为新增。已受理结果不经本新请求门槛，走事实入口。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21015",
+        "BR-21016"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "系统",
+      "action": "读取最新成功保存的M/m及当日N/C，计算T、R、G。",
+      "system_response": "M/m已生效时计算R=max(0,M-T)，R>0才可新增且N<m时优先补齐；明确未配M/m不填R为零或无限。",
+      "rule_ids": [
+        "BR-21010",
+        "BR-21014"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "系统",
+      "action": "在最终承接前复核当前配置、当日计数及原资格。",
+      "system_response": "提交新的承接前分别复核当前原资格、已配班次及已生效M/m；若此时M/m已补齐，按真实当日计数核R。M/m仍明确未配不新增额度计数读取门槛，N/C不清零。",
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21018"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "系统",
+      "action": "仅沿新请求的原业务执行承接，核对最终明确结果。",
+      "system_response": "明确成功后登记；失败不计成功N，未知核对原已受理请求，不用当前门槛重新发起或假定成功。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21017",
+        "BR-21018"
+      ]
+    },
+    {
+      "step": 8,
+      "actor": "系统",
+      "action": "对原业务明确成功结果核有效计量分类，只在尚缺有效新增N且依据明确时登记一次。",
+      "system_response": "已有有效N/C或后续合法退量则保持正确净计量，不重计、不复活；业务已成功但计量依据未知时仅计量待核，不重发原业务。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 9,
+      "actor": "系统",
+      "action": "按本次有效计数更新当日任务量派生结果。",
+      "system_response": "T=N+C；该业务日配额上下文明确时计算R/G/O，明确缺配不补零或无限。迟到事实按原实际业务日，不套今天配置改写既有业务结论。",
+      "rule_ids": [
+        "BR-21013",
+        "BR-21014"
+      ]
+    },
+    {
+      "step": 10,
+      "actor": "接收坐席",
+      "action": "仅在当前可见权通过时接收既有结果或本人配额状态。",
+      "system_response": "后台核对事实不授予当前用户新权限；无当前查看者或不可见时仅保留后台结果，不泄露受限细节。",
+      "rule_ids": [
+        "BR-21002",
+        "BR-21014",
+        "BR-21017"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21007-01",
+      "condition": "尚未受理的新请求，其当前原资格或已配排班条件明确不通过。",
+      "steps": [
+        "停止本次新增，返回原具体原因；配额维护权不授予业务或电话资格。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21007-02",
+      "condition": "身份、配置、计数或排班等必要事实未知或读取失败。",
+      "steps": [
+        "保留已知事实，反馈待核/失败；不冒充未配置、零量或成功，接口事实留S4。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21007-03",
+      "condition": "现有或新建坐席配额明确未配置。",
+      "steps": [
+        "只对明确未配置的M/m沿SC-21006原规则，继续执行已配班次及原业务资格；不因该额度未配要求计数预检通过才允许原业务。",
+        "最终提交若M/m已生效则重核真实当日量；原业务明确成功后计量依据未知仅计量待核，不重发或改判原业务。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21010"
+      ]
+    },
+    {
+      "id": "ALT-21007-04",
+      "condition": "新请求核对到同日回原席仍有有效N/C。",
+      "steps": [
+        "引用SC-21009保留原分类，原业务适用资格仍核验，不重复新增；原已受理事实走独立事实核对入口。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21015",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21007-05",
+      "condition": "新请求适用已生效M/m且R=0，包括T达到或超过M而N仍低于m。",
+      "steps": [
+        "暂停新增并展示G；不因保底未达突破最大量，也不预留保底容量。"
+      ],
+      "rule_ids": [
+        "BR-21014"
+      ]
+    },
+    {
+      "id": "ALT-21007-06",
+      "condition": "最终提交前配置、计数、排班或原资格已变化且不再满足。",
+      "steps": [
+        "按最新成功保存配置与当前事实反馈本次不能新增；既有N/C不清零，不承诺提前预检永久占用容量。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21007-07",
+      "condition": "原承接最终明确失败。",
+      "steps": [
+        "沿原业务失败处理，不登记本次成功N，保持既有有效计数。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21007-08",
+      "condition": "原承接或计量一致结果尚未确认。",
+      "steps": [
+        "不误报成功、不因重试重复承接或重复计数；如何取得明确结果在S4核验，不新增手工计数修正能力。",
+        "原业务成功已明确而只有计量依据未知时，保留原成功事实，仅计量待核，不能回头套当前条件重发或否认原成功。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21007-FACT",
+      "condition": "原已受理请求的结果核对，或可信明确业务事实到达。",
+      "steps": [
+        "先核对可信原操作、准确事项/坐席、实际业务日和原上下文，不因当前休息、满额或新写权限变化重新拒记已发生业务。",
+        "原结果失败不计成功N；原结果/身份/实际时点或相关变更不能确认继续待核。",
+        "已明确成功则按原业务日有效净计量去重；已处理或后续合法退量不复活，尚缺有效N才登记，不把迟到事实放到到达日。",
+        "不重新执行业务、不自动追溯当前新配额；原始服务及事件证据仍由S4核验。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21011",
+        "BR-21012",
+        "BR-21015",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21007-SCHEDULE-MISSING",
+      "condition": "新请求班次明确未配置，但M/m可能已生效。",
+      "steps": [
+        "仅排班限制沿原规则，继续核M/m及其R，不因缺班绕过配额。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21008",
+        "BR-21010",
+        "BR-21014"
+      ]
+    },
+    {
+      "id": "ALT-21007-READ-SCOPE",
+      "condition": "后台核对无当前查看者，或当前查看者没有结果可见权/可见性无法确认。",
+      "steps": [
+        "后台按可信原上下文去重处理；不展示受限结果，也不把后台事实处理当作授予新写权限。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002",
+        "BR-21017",
+        "BR-21018"
+      ]
+    }
+  ],
+  "postconditions": [
+    "只有明确成功的新承接形成一次有效N；重复事实和当日仍保留分类的回转不重复计。",
+    "满额暂停新增且保底缺口仍可显示；失败或未知不伪造成功量。",
+    "最新成功保存的配额作用于后续新增承接，N/C不清零；不建立容量预留或电话并发配额。",
+    "原业务权限与适用排班、资源条件继续有效；后台计量没有独立台账页或任务副本。",
+    "原已受理明确事实按原身份和实际业务日去重处理，不因当前休息、满额或新写权限变化被当作新请求拒记；当前展示仍核可见权。",
+    "缺配按能力分别衔接，未配班次不绕过已生效M/m，未配M/m不绕过已配班次；已确认计数不清零。"
+  ],
+  "acceptance_points": [
+    "AC-21001: 使用2.0已有稳定账号身份及有权租户成员关系，不另建DCC登录身份。",
+    "AC-21002: 现有五种生产角色及公共成员角色与模块授权分别表达；坐席不成为第六种生产角色。",
+    "AC-21003: 同品牌不能自动取得其他租户的数据或操作权限。",
+    "AC-21004: 电话能力通过准确成员关联解析账号、租户和企业；不凭姓名猜配。",
+    "AC-21005: AliCti直接使用云呼叫坐席工号，不增加第二层工号映射。",
+    "AC-21006: 关联坐席本身不自动启用坐席、授Cloud权或代替本人在线条件。",
+    "AC-21027: 新增控制生效必须同时满足配置补齐和计数规则明确，不把保存单个字段视为所有条件已满足。",
+    "AC-21028: 承接成功按单条业务办理事项计N+1；重拨、重复提交或同次事件重试不重复计入。",
+    "AC-21029: 旧事项转入另一坐席算接收坐席当日新增；同日回转原席仍有有效计数时保留原N/C分类。",
+    "AC-21030: 同一租户同一准确坐席跨业务合计，按北京时间自然日统计，不因同名或相同工号文本跨坐席合并。",
+    "AC-21039: 当日总量T=N+C，可新增量R=max(0,M-T)，新增保底缺口G=max(0,m-N)，超量O=max(0,T-M)。",
+    "AC-21040: R为0时暂停新增，即使N未达到m也不突破最大量，并显示保底缺口。",
+    "AC-21041: N未达m时显示保底缺口，不预留固定容量；此规则不等于承诺无条件达到保底量。",
+    "AC-21042: 额度允许不自动授予身份、业务、电话或资源权限；不同租户坐席不共用额度，不把AI批量任务创建当作单个坐席承接。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "requester",
+        "name": "原业务有权分派或承接人员",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "系统",
+        "kind": "system"
+      },
+      {
+        "id": "receiver",
+        "name": "接收坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "system",
+        "type": "start",
+        "label": "新承接或原已受理结果/事实进入",
+        "order": 1
+      },
+      {
+        "id": "request",
+        "lane_id": "requester",
+        "type": "action",
+        "label": "提出准确事项与目标坐席",
+        "step_ref": 1,
+        "order": 3
+      },
+      {
+        "id": "qual",
+        "lane_id": "system",
+        "type": "action",
+        "label": "仅新请求核当前原资格及各自适用控制",
+        "step_ref": 2,
+        "order": 5
+      },
+      {
+        "id": "qual_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "新请求资格及排班条件是否明确？",
+        "order": 7
+      },
+      {
+        "id": "config",
+        "lane_id": "system",
+        "type": "action",
+        "label": "区分已配、未配和未知",
+        "step_ref": 3,
+        "order": 13
+      },
+      {
+        "id": "config_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "本次M/m配置状态？",
+        "order": 15
+      },
+      {
+        "id": "count",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核新请求相应业务日有效分类",
+        "step_ref": 4,
+        "order": 16
+      },
+      {
+        "id": "count_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "目标是否已有有效N/C？",
+        "order": 18
+      },
+      {
+        "id": "calc",
+        "lane_id": "system",
+        "type": "action",
+        "label": "读取最新配置计算T/R/G",
+        "step_ref": 5,
+        "order": 21
+      },
+      {
+        "id": "cap_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "可新增量R是否大于0？",
+        "order": 23
+      },
+      {
+        "id": "final",
+        "lane_id": "system",
+        "type": "action",
+        "label": "最终提交前复核最新条件",
+        "step_ref": 6,
+        "order": 24
+      },
+      {
+        "id": "final_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "最终条件是否仍允许新增？",
+        "order": 26
+      },
+      {
+        "id": "accept",
+        "lane_id": "system",
+        "type": "action",
+        "label": "沿原业务承接并核对结果",
+        "step_ref": 7,
+        "order": 27
+      },
+      {
+        "id": "result_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "最终承接结果是否明确成功？",
+        "order": 30
+      },
+      {
+        "id": "register",
+        "lane_id": "system",
+        "type": "action",
+        "label": "明确成功事实据业务日幂等登记有效N",
+        "step_ref": 8,
+        "order": 34
+      },
+      {
+        "id": "metrics",
+        "lane_id": "system",
+        "type": "action",
+        "label": "按相应业务日及可证配置更新派生量",
+        "step_ref": 9,
+        "order": 37
+      },
+      {
+        "id": "show",
+        "lane_id": "receiver",
+        "type": "action",
+        "label": "当前可见权通过后查看本人或原请求可见结果",
+        "step_ref": 10,
+        "order": 40
+      },
+      {
+        "id": "ok",
+        "lane_id": "receiver",
+        "type": "end",
+        "label": "新增承接及日计量结果明确",
+        "order": 42
+      },
+      {
+        "id": "denied",
+        "lane_id": "requester",
+        "type": "end",
+        "label": "本次不新增，反馈明确资格原因",
+        "order": 10
+      },
+      {
+        "id": "unknown",
+        "lane_id": "requester",
+        "type": "end",
+        "label": "事实待核，不伪造成功或缺配",
+        "order": 29
+      },
+      {
+        "id": "fallback",
+        "lane_id": "system",
+        "type": "action",
+        "label": "仅缺配M/m沿原规则；已配班次仍执行",
+        "order": 17
+      },
+      {
+        "id": "retained",
+        "lane_id": "system",
+        "type": "action",
+        "label": "真实同日回转引用SC-21009，保留有效N/C",
+        "order": 19
+      },
+      {
+        "id": "full",
+        "lane_id": "receiver",
+        "type": "end",
+        "label": "暂停新增并显示保底缺口G",
+        "order": 25
+      },
+      {
+        "id": "changed",
+        "lane_id": "requester",
+        "type": "end",
+        "label": "最新条件不允许，本次不新增",
+        "order": 28
+      },
+      {
+        "id": "failed",
+        "lane_id": "requester",
+        "type": "end",
+        "label": "原承接失败，不增加成功N",
+        "order": 31
+      },
+      {
+        "id": "pending",
+        "lane_id": "requester",
+        "type": "end",
+        "label": "结果待核，不重做或重复计量",
+        "order": 32
+      },
+      {
+        "id": "entry_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "本次是新请求还是原已受理结果核对？",
+        "order": 2
+      },
+      {
+        "id": "schedule_missing",
+        "lane_id": "system",
+        "type": "action",
+        "label": "仅班次明确缺配沿原规则，仍核已生效M/m",
+        "order": 11
+      },
+      {
+        "id": "quota_mode_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "无有效计数时本次M/m处理模式？",
+        "order": 20
+      },
+      {
+        "id": "quota_skip",
+        "lane_id": "system",
+        "type": "action",
+        "label": "仅跳过未配M/m额度限制，仍核原资格及已配班次",
+        "order": 22
+      },
+      {
+        "id": "fact_verify",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核可信原操作、实际业务日及原上下文",
+        "order": 4
+      },
+      {
+        "id": "fact_status_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "原受理结果和准确事实是否明确？",
+        "order": 6
+      },
+      {
+        "id": "fact_prepare",
+        "lane_id": "system",
+        "type": "action",
+        "label": "结合原成功及后续明确变化核原业务日有效净计量",
+        "order": 8
+      },
+      {
+        "id": "fact_count_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "原业务日有效计量是否已明确？",
+        "order": 12
+      },
+      {
+        "id": "fact_keep",
+        "lane_id": "system",
+        "type": "action",
+        "label": "保留已正确计量或合法退量结果，不复活",
+        "order": 35
+      },
+      {
+        "id": "fact_add",
+        "lane_id": "system",
+        "type": "action",
+        "label": "只登记原业务日尚缺的有效N，不新发业务",
+        "order": 14
+      },
+      {
+        "id": "fact_metrics",
+        "lane_id": "system",
+        "type": "action",
+        "label": "核对原业务日计量，迟到不挪到今天",
+        "order": 38
+      },
+      {
+        "id": "fact_failed",
+        "lane_id": "system",
+        "type": "action",
+        "label": "原业务明确失败，不登记成功N",
+        "order": 9
+      },
+      {
+        "id": "view_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "当前是否存在有权结果查看者？",
+        "order": 39
+      },
+      {
+        "id": "hidden",
+        "lane_id": "system",
+        "type": "action",
+        "label": "仅保留后台处理，不展示无权或未知结果",
+        "order": 41
+      },
+      {
+        "id": "hidden_end",
+        "lane_id": "system",
+        "type": "end",
+        "label": "后台事实保留，未授予当前用户新权限",
+        "order": 43
+      },
+      {
+        "id": "post_success_d",
+        "lane_id": "system",
+        "type": "decision",
+        "label": "业务已成功后，有效计量分类是否可确认？",
+        "order": 33
+      },
+      {
+        "id": "accounting_pending_success",
+        "lane_id": "system",
+        "type": "end",
+        "label": "原承接成功已知，仅未证日计量待核，不重发业务",
+        "order": 36
+      }
+    ],
+    "edges": [
+      {
+        "from": "request",
+        "to": "qual"
+      },
+      {
+        "from": "qual",
+        "to": "qual_d"
+      },
+      {
+        "from": "qual_d",
+        "to": "denied",
+        "label": "原资格或已配班次明确不通过",
+        "path_id": "ALT-21007-01",
+        "type": "failure"
+      },
+      {
+        "from": "qual_d",
+        "to": "unknown",
+        "label": "无明确拒绝原因但原资格或班次状态未知",
+        "path_id": "ALT-21007-02",
+        "type": "failure"
+      },
+      {
+        "from": "config",
+        "to": "config_d"
+      },
+      {
+        "from": "config_d",
+        "to": "count",
+        "label": "M/m已生效，必要计量依据可确认"
+      },
+      {
+        "from": "config_d",
+        "to": "fallback",
+        "label": "M/m明确未配，其他已配控制仍保留",
+        "path_id": "ALT-21007-03"
+      },
+      {
+        "from": "config_d",
+        "to": "unknown",
+        "label": "配置状态未知或读取失败",
+        "path_id": "ALT-21007-02",
+        "type": "failure"
+      },
+      {
+        "from": "count",
+        "to": "count_d"
+      },
+      {
+        "from": "count_d",
+        "to": "retained",
+        "label": "当前已有有效N或C",
+        "path_id": "ALT-21007-04"
+      },
+      {
+        "from": "count_d",
+        "to": "unknown",
+        "label": "有效计数无法确认",
+        "path_id": "ALT-21007-02",
+        "type": "failure"
+      },
+      {
+        "from": "calc",
+        "to": "cap_d"
+      },
+      {
+        "from": "cap_d",
+        "to": "final",
+        "label": "R>0"
+      },
+      {
+        "from": "cap_d",
+        "to": "full",
+        "label": "R=0",
+        "path_id": "ALT-21007-05"
+      },
+      {
+        "from": "final",
+        "to": "final_d"
+      },
+      {
+        "from": "final_d",
+        "to": "accept",
+        "label": "当前条件明确仍满足"
+      },
+      {
+        "from": "final_d",
+        "to": "changed",
+        "label": "当前条件明确已不满足",
+        "path_id": "ALT-21007-06"
+      },
+      {
+        "from": "final_d",
+        "to": "unknown",
+        "label": "当前条件无法确认",
+        "path_id": "ALT-21007-02",
+        "type": "failure"
+      },
+      {
+        "from": "accept",
+        "to": "result_d"
+      },
+      {
+        "from": "result_d",
+        "to": "failed",
+        "label": "承接明确失败",
+        "path_id": "ALT-21007-07",
+        "type": "failure"
+      },
+      {
+        "from": "result_d",
+        "to": "pending",
+        "label": "承接或一致计量结果未知",
+        "path_id": "ALT-21007-08",
+        "type": "failure"
+      },
+      {
+        "from": "register",
+        "to": "metrics"
+      },
+      {
+        "from": "show",
+        "to": "ok"
+      },
+      {
+        "from": "start",
+        "to": "entry_d"
+      },
+      {
+        "from": "entry_d",
+        "to": "request",
+        "label": "明确为尚未受理的新请求"
+      },
+      {
+        "from": "entry_d",
+        "to": "fact_verify",
+        "label": "原请求结果核对或原已受理事实",
+        "path_id": "ALT-21007-FACT"
+      },
+      {
+        "from": "entry_d",
+        "to": "pending",
+        "label": "入口类别或原操作身份未知",
+        "path_id": "ALT-21007-08"
+      },
+      {
+        "from": "qual_d",
+        "to": "config",
+        "label": "原资格通过且已配班次允许新分派"
+      },
+      {
+        "from": "qual_d",
+        "to": "schedule_missing",
+        "label": "原资格通过且班次明确未配",
+        "path_id": "ALT-21007-SCHEDULE-MISSING"
+      },
+      {
+        "from": "schedule_missing",
+        "to": "config"
+      },
+      {
+        "from": "count_d",
+        "to": "quota_mode_d",
+        "label": "没有有效计数，含此前已退量"
+      },
+      {
+        "from": "quota_mode_d",
+        "to": "calc",
+        "label": "M/m已生效"
+      },
+      {
+        "from": "quota_mode_d",
+        "to": "quota_skip",
+        "label": "M/m明确未配",
+        "path_id": "ALT-21007-03"
+      },
+      {
+        "from": "quota_skip",
+        "to": "final"
+      },
+      {
+        "from": "retained",
+        "to": "view_d"
+      },
+      {
+        "from": "fact_verify",
+        "to": "fact_status_d"
+      },
+      {
+        "from": "fact_status_d",
+        "to": "fact_prepare",
+        "label": "可信原成功、准确身份及实际业务日明确",
+        "path_id": "ALT-21007-FACT"
+      },
+      {
+        "from": "fact_status_d",
+        "to": "fact_failed",
+        "label": "可信原结果明确失败且身份业务日明确",
+        "path_id": "ALT-21007-FACT"
+      },
+      {
+        "from": "fact_status_d",
+        "to": "pending",
+        "label": "来源或原结果身份业务日任一未确认",
+        "path_id": "ALT-21007-08"
+      },
+      {
+        "from": "fact_prepare",
+        "to": "fact_count_d"
+      },
+      {
+        "from": "fact_count_d",
+        "to": "fact_keep",
+        "label": "原业务日已正确计量，或后续合法退量已明确",
+        "path_id": "ALT-21007-FACT"
+      },
+      {
+        "from": "fact_count_d",
+        "to": "fact_add",
+        "label": "原业务日尚缺有效N且相关变更事实已明确",
+        "path_id": "ALT-21007-FACT"
+      },
+      {
+        "from": "fact_count_d",
+        "to": "pending",
+        "label": "有效分类净计量或变更事实不能确认",
+        "path_id": "ALT-21007-08"
+      },
+      {
+        "from": "fact_keep",
+        "to": "fact_metrics"
+      },
+      {
+        "from": "fact_add",
+        "to": "fact_metrics"
+      },
+      {
+        "from": "fact_metrics",
+        "to": "view_d"
+      },
+      {
+        "from": "fact_failed",
+        "to": "view_d"
+      },
+      {
+        "from": "metrics",
+        "to": "view_d"
+      },
+      {
+        "from": "view_d",
+        "to": "show",
+        "label": "存在当前查看者且可见权明确通过"
+      },
+      {
+        "from": "view_d",
+        "to": "hidden",
+        "label": "无当前查看者，或无可见权/可见权未知",
+        "path_id": "ALT-21007-READ-SCOPE"
+      },
+      {
+        "from": "hidden",
+        "to": "hidden_end"
+      },
+      {
+        "from": "fallback",
+        "to": "final"
+      },
+      {
+        "from": "result_d",
+        "to": "post_success_d",
+        "label": "承接明确成功"
+      },
+      {
+        "from": "post_success_d",
+        "to": "register",
+        "label": "原业务日尚缺有效新增N且计量依据明确"
+      },
+      {
+        "from": "post_success_d",
+        "to": "fact_keep",
+        "label": "已存在正确有效分类，或后续合法退量已明确",
+        "path_id": "ALT-21007-FACT"
+      },
+      {
+        "from": "post_success_d",
+        "to": "accounting_pending_success",
+        "label": "准确分类或计量依据尚未确认",
+        "path_id": "ALT-21007-08"
+      }
+    ]
+  },
+  "flow_entry_policy": {
+    "new_request": "尚未受理的新承接或新变更，核当前原业务资格及分别适用的已配排班、已生效配额。",
+    "accepted_fact_or_original_result": "原已受理操作的结果核对或可信明确成功事实，核原准确身份、原操作、实际业务日及原上下文；不按当前班次、R或当前新写权限重新判断已发生业务，也不变相重发原操作。",
+    "display": "后台依据可信原事实完成去重计量与当前用户可见性分开；无当前查看者或当前无可见权，不展示受限结果，亦不授予新承接、转派或维护权限。",
+    "unknown": "原结果、真实身份、实际业务时点或相关变更事实不能确认时沿ISSUE-21005待核，不推测为今天的新请求、未配置或成功。",
+    "missing_by_capability": "班次与M/m按能力分别判断缺配；班次明确未配只让该排班限制沿原规则，已生效M/m照常核验；M/m明确未配只让该额度限制沿原规则，已配班次照常核验。读取未知不当缺配。"
+  }
+}

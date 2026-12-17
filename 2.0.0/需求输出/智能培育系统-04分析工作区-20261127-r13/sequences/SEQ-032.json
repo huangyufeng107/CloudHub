@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-032",
+  "scenario_id": "SC-032",
+  "name": "整理并推送企微移交包时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "企业微信",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-03",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "从本人企微轮次发起移交包推送；原需核验的分支已确认好友或由坐席确认添加。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位原任务和当前企微轮，核对承接关系并整理原任务关联回访资料。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "组织原任务 ID、本轮企微回访 ID 和关联回访资料，并向企微接收侧推送同轮移交包（逻辑请求）。",
+      "type": "request",
+      "api_id": "API-011",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提供可核对本次推送成功或失败的事实（逻辑结果）。",
+      "type": "response",
+      "api_id": "API-011",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "取得本轮首次有效推送成功事实后保存首次成功时间，开始计时并交 SEQ-033 等待进展或完成回包。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原任务、轮次、企微回访 ID 和已选坐席。缺首次成功事实时，计时保持未开始。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "推送失败或尚无本轮推送成功事实"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "在原轮显示已有推送结果和同轮重推入口，尚未操作时保持原状态。",
+      "type": "response",
+      "api_id": null,
+      "condition": "推送失败或尚无本轮推送成功事实"
+    },
+    {
+      "step": 8,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "从本人原轮提交同一移交包的模拟重推，沿原任务及本轮企微回访 ID 办理。",
+      "type": "request",
+      "api_id": null,
+      "condition": "承接坐席提交同轮重推",
+      "evidence_mode": "logical_mock"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "推送失败或尚无本轮推送成功事实",
+      "after_main_step": 4,
+      "message_steps": [
+        6,
+        7,
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "评审模拟中，承接坐席提交同轮重推后沿原请求核对本次结果"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-131",
+    "AC-132",
+    "AC-133"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "本时序在评审原型按本地模拟发起、失败和重推。首次成功后的重推沿用已存首次成功时间。未操作重推时保留原轮。",
+    "API-011 的真实投递、接收方、成功凭证和重送合同仍为 missing。生产结果未知时需沿原次查询核对，确认可重试后才同轮重推；原次查询、超时与幂等协议按 ISSUE-004 核验。"
+  ]
+}

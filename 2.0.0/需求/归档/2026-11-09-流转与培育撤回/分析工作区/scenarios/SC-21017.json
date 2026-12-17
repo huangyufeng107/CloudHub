@@ -1,0 +1,989 @@
+{
+  "id": "SC-21017",
+  "name": "生成培育任务并衔接已跟进完成线索的回流",
+  "file": "scenarios/SC-21017.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21020"
+  ],
+  "primary_story_ids": [
+    "US-21020"
+  ],
+  "ui_surface": "not_required",
+  "change_type": "new",
+  "domain": "培育任务",
+  "trigger": "需要培育的留资线索或已有培育线索首次有效接入，或有据新回流。",
+  "expected_result": "首次有效需培育来件形成一条任务，流转模板确定外呼路径。新回流命中适用在途时沿原任务，无在途时新建并进入正常流转及分派。",
+  "reuse_scenario_ids": [
+    "SC-21010"
+  ],
+  "priority_basis": "沿用既有 P0，本次按用户澄清细化接入和任务生成。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3",
+  "flow_analysis_status": "business_flow_refined",
+  "summary": "按已接入且有据的上游需培育值生成首次任务。重送核原结果，已证回流按同租户 hclueid 处理，缺绑保留已证任务并等待流转。",
+  "business_goal": "确保回流进入可接续的培育任务并保持已完成历史。",
+  "actors": [
+    "上游业务系统",
+    "本方培育任务处理系统"
+  ],
+  "inherited_story_ids": [
+    "US-21014"
+  ],
+  "source_acceptance_ids": [
+    "AC-21063",
+    "AC-21064",
+    "AC-21065",
+    "AC-21070",
+    "AC-21071",
+    "AC-21095"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21027",
+    "inputs/source-index.json#SRC-21028",
+    "inputs/source-index.json#SRC-21031",
+    "inputs/source-index.json#SRC-21032",
+    "inputs/source-index.json#SRC-21033",
+    "inputs/source-index.json#SRC-21034",
+    "inputs/source-index.json#SRC-21035",
+    "inputs/source-index.json#SRC-21036",
+    "inputs/source-index.json#SRC-21038",
+    "inputs/source-index.json#SRC-21039",
+    "inputs/source-index.json#SRC-21040",
+    "inputs/source-index.json#SRC-21041",
+    "inputs/source-index.json#SRC-21055",
+    "memory/nurture-strategy-definition.json"
+  ],
+  "issue_ids": [
+    "ISSUE-21013",
+    "ISSUE-21016"
+  ],
+  "preconditions": [
+    "首次来件由 SC-21010 按实际二级分类、来源、原键及导入模板核对。是否需要培育由上游通过适用导入模板提供。",
+    "新回流须有证据表明原线索已跟进完成，并取得可核的 hclueid 及本次回流所属租户。",
+    "匹配采用准确任务当前状态。休眠未购待审或未通过时为下次回访，主管明确审核通过后才转已完成。"
+  ],
+  "key_variants": [
+    "首次有效导入待建任务的培育线索时，形成一条培育任务。",
+    "同次来件重送只核原结果，新的回流才核在途。",
+    "新回流仅在可信所属租户内按 hclueid 匹配状态为下次回访的任务。唯一适用且提交前复核通过才合并。",
+    "命中后仅更新允许覆盖且有效的新线索值。未传或显式留空的字段、来源状态、关联 clueid 清单及坐席填写的当前业务字段保持已有值。",
+    "提交前若主管通过使候选变为已完成，或匹配依据有其他变动，沿原来件重核。明确无适用在途才生成新任务 ID，关联原 hclueid，按正常规则分配和流转。",
+    "新办理核本二级有效模板，实际字段和路径兼容时可复用流转模板；",
+    "需要培育的留资线索首次有效接入后直接生成一条培育任务，保留原分类和来源原键。",
+    "适用导入模板中的上游需培育值只用于首次进入培育的判定。已证新回流仍沿原同租户 hclueid 规则。",
+    "首次有效需培育来件直接生成任务；流转模板组织后续路径，呼叫节点单选策略后核其适用执行配置。",
+    "流转模板继续组织业务路径及外呼方式。",
+    "同任务回流合并沿原任务跟进次数，新建培育任务按新任务统计，来源线索身份仍可追溯。",
+    "回流合并继续保留原任务及历史；新任务独立统计。当前节点何时取得策略以及修改影响范围待定。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "按在途状态生成或合并培育任务"
+    }
+  ],
+  "boundaries": [
+    "上游业务系统负责准备和导入已形成的培育线索，本方从对应业务数据接入开始处理。",
+    "同 hclueid 的其他租户任务不进入本次匹配。无法核实回流所属租户、原键、任务状态或查询结果时待核。",
+    "合并沿原在途任务及办理上下文，只按本次允许覆盖的线索字段逐项应用有效新值。来源状态、关联 clueid 清单、坐席填写当前值及已封存历史均保持。",
+    "上游新回流、原来件重送及原跟进人的计划续办分别处理。任务形成、正常分配、实际承接、本人待办及接收量分别记录。",
+    "主管审核独立由 SC-21018 处理。本场景只消费有据任务状态。实际来件凭据、覆盖字段清单、留空编码、入口及模板映射留 ISSUE-21013。",
+    "已证重送或唯一在途沿原配置，模板兼容性核对面向新运行。回执只返回接入结果，任务处理结果在本方单独记录。实际绑定及分配衔接待 D01。",
+    "需要培育的留资保留原 clueid。任务生成、正常分配、模板启动和坐席承接分别认定。新回流仍按可核 hclueid 匹配，派生原键及对应关系继续补证。",
+    "等待分配采用新规则，已有承接及回流归属仍按对应真实事实处理。",
+    "新建任务的跟进次数按新任务统计；同一在途任务合并保留原累计次数。"
+  ],
+  "ui_bearing": "本次只确认任务处理责任及结果。专用页面或新操作入口待后续页面规划。",
+  "responsibility_note": "上游提供已形成培育数据。本方核准首次来件、重送或新回流。新回流以所属租户、hclueid 和下次回访状态确定适用任务，提交前复核依据。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "上游业务系统",
+      "action": "上游按适用导入模板传入对应分类的业务数据和需培育依据。",
+      "system_response": "本方从业务数据进入后开始处理。上游筛选、归并和转换保持原责任。",
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本方培育任务处理系统",
+      "action": "从 SC-21010 已证接入资料核实际分类、来源、原键、导入字段及上游需培育值。",
+      "system_response": "保留原来件及有据历史。新回流所需的可信所属租户、hclueid 或原办理事实不足时待核。",
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028",
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本方培育任务处理系统",
+      "action": "识别同次来件重送、首次待生成或已跟进完成后的有据新回流。",
+      "system_response": "同次重送只核原结果。确认首次进入建任务；有据的新回流进入所属租户的在途匹配。",
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "本方培育任务处理系统",
+      "action": "对首次有效接入且符合培育条件的来件直接生成一条培育任务。",
+      "system_response": "保留原分类、来源、原键及本次来件关联。需培育留资以原 clueid 追溯，任务 ID 独立。",
+      "rule_ids": [
+        "BR-21027"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "本方培育任务处理系统",
+      "action": "核对本次任务生成或合并的真实结果。",
+      "system_response": "明确成功、明确失败及结果未知分别表达。结果未知时沿原来件核对。",
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "本方培育任务处理系统",
+      "action": "记录有据的生成或合并结果，并保留原任务及跟进历史。",
+      "system_response": "生成、合并及原历史可回查；同一任务合并保持原实际采用和累计次数，不把回流作为换策略指令。",
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "本方培育任务处理系统",
+      "action": "按实际入口核新任务的流转引用或准确专业任务直接设置，准备执行时交原任务责任取得策略依据。",
+      "system_response": "分类流转缺绑保持已接收待流转；DIRECT按原任务本地设置取得策略，不造节点。仅策略缺配保留原任务等待，实际采用和坐席承接仍分别记录。",
+      "rule_ids": [
+        "BR-21030",
+        "BR-21027",
+        "BR-21028"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21017-SOURCE-PENDING",
+      "path_id": "ALT-21017-SOURCE-PENDING",
+      "condition": "本次来件、来源、准确线索、所属租户或首次／回流／重送性质不可确认。",
+      "steps": [
+        "保留已知资料及原来件上下文待核。",
+        "暂缓任务生成和合并。同号或关联 clueid 不作为 hclueid 的替代。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "id": "ALT-21017-REPLAY",
+      "path_id": "ALT-21017-REPLAY",
+      "condition": "已证为同次原来件重送。",
+      "steps": [
+        "只沿原来件核对原任务处理。已明确的结果按原结果返回，未知保留待核。",
+        "只读核对不重新匹配、覆盖或创建任务，也不重做分派。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "id": "ALT-21017-RETURN-MERGE",
+      "path_id": "ALT-21017-RETURN-MERGE",
+      "condition": "已证为跟进完成后的新回流，在所属租户内按 hclueid 找到唯一适用、当前状态为下次回访的任务，且提交前复核仍成立。",
+      "steps": [
+        "复核原来件、所属租户、准确目标及其当前状态。休眠未购待审或未通过按下次回访判断。",
+        "仅在已确认可覆盖的线索字段上使用有效新值；未传或显式留空保留对应原值。来源状态、关联 clueid 清单和坐席填写的当前业务字段保持已有值。",
+        "记录合并结果及原来件关联。沿同一在途任务及办理上下文继续，保留历史快照。 沿原捕获配置接续，当前新模板变动不重开原任务。",
+        "保留同一任务、累计次数、原办理及已有策略采用历史；回流本身不重新绑定策略。"
+      ],
+      "rule_ids": [
+        "BR-21028",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21017-RETURN-NEW",
+      "path_id": "ALT-21017-RETURN-NEW",
+      "condition": "已证为跟进完成后的新回流，所属租户及 hclueid 可核，且提交时仍明确无状态为下次回访的适用任务。",
+      "steps": [
+        "用新培育任务 ID 生成一条任务，保留原 hclueid 及本次来件关联，原任务和历史继续保留。",
+        "新任务进入待分配，等待有权管理员指派。创建成功与实际坐席承接、本人待办及计量分别记录。",
+        "新任务独立统计完成次数，实际策略取得按新办理入口核定，不复制旧任务采用历史。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21017-INFLIGHT-PENDING",
+      "path_id": "ALT-21017-INFLIGHT-PENDING",
+      "condition": "同一所属租户内匹配多条候选、任务状态或在途查询未知，或覆盖字段依据不足。",
+      "steps": [
+        "保留原来件、可确认候选和已知历史。多候选、查询未知或状态未知都不能当作已确认无适用在途。",
+        "补证后按原来件核对，唯一适用才合并，明确无适用任务才进入新建分支。字段适用或有效性不可确认时保留当前值待核。"
+      ],
+      "rule_ids": [
+        "BR-21028",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21017-STATE-CHANGED",
+      "path_id": "ALT-21017-STATE-CHANGED",
+      "condition": "匹配后、任务写入前，目标状态、唯一性或匹配依据改变，或原无适用结论已无法确认。",
+      "steps": [
+        "停下本次写入。若主管审核通过使原候选转为已完成，保留该任务状态和历史，不继续覆盖。",
+        "按同一原来件重新核对原处理结果及所属租户、hclueid、适用在途状态。先前命中失效不直接转新建；只有明确本次尚未处理且重核确认无适用在途，才能按新建条件处理。"
+      ],
+      "rule_ids": [
+        "BR-21028",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21017-TASK-FAILED",
+      "path_id": "ALT-21017-TASK-FAILED",
+      "condition": "本次新建或合并明确失败。",
+      "steps": [
+        "保留明确失败、原来件和已有任务及跟进历史。",
+        "合并失败沿原操作核对，不把失败当作没有在途。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "id": "ALT-21017-TASK-UNKNOWN",
+      "path_id": "ALT-21017-TASK-UNKNOWN",
+      "condition": "本次新建或合并结果尚不能确认。",
+      "steps": [
+        "保留原来件及同次处理上下文待核。先查原结果，避免重复写入。",
+        "已确认的任务、历史和坐席事实保持原状。"
+      ],
+      "rule_ids": [
+        "BR-21027",
+        "BR-21028"
+      ]
+    },
+    {
+      "id": "ALT-21017-NEW-ROUTE",
+      "path_id": "ALT-21017-NEW-ROUTE",
+      "condition": "新办理的分类模板无有效绑定、字段不兼容、首路径或资源不明。",
+      "steps": [
+        "明确缺绑时保留已证任务、原来件及已接收、待流转状态。其他配置异常保留可证事实和待核原因。",
+        "新运行等待有效配置，具体启动时点和分配衔接按 D01-04 核对。"
+      ],
+      "rule_ids": [
+        "BR-21030"
+      ]
+    },
+    {
+      "id": "ALT-21017-NEW-DIRECT",
+      "path_id": "ALT-21017-NEW-DIRECT",
+      "condition": "经核为准确 AI 或预外呼专用任务入口且满足原任务资格。",
+      "steps": [
+        "从准确专业任务本地培育设置读取兼容策略，保留原任务、业务及直接周期。",
+        "未采用者在原责任实际准备时取得依据；缺配保留等待，已有采用不换规则，不新建流程节点。"
+      ],
+      "rule_ids": [
+        "BR-21030"
+      ]
+    },
+    {
+      "id": "ALT-21017-NO-CALL",
+      "path_id": "ALT-21017-NO-CALL",
+      "condition": "新运行的合法首路径明确无需呼叫。",
+      "steps": [
+        "沿原流转结果处理，不为了配置策略强行生成电话安排或坐席承接。"
+      ],
+      "rule_ids": []
+    },
+    {
+      "id": "ALT-21017-STRATEGY-PENDING",
+      "path_id": "ALT-21017-STRATEGY-PENDING",
+      "condition": "当前呼叫节点或直接办理准备所需策略缺配、资源失效、不兼容或准确依据不可核。",
+      "steps": [
+        "保留已接收资料、已建任务和准确办理位置，显示待配置或待核原因；不改变原接入回执。",
+        "真实配置修复或后续原任务准备时重核原对象；不重复建任务、默认换资源或直接拨打。"
+      ],
+      "rule_ids": [],
+      "design_status": "confirmed_direction_refined_in_S3"
+    },
+    {
+      "id": "ALT-21017-CONFIG-RECOVERY",
+      "path_id": "ALT-21017-CONFIG-RECOVERY",
+      "condition": "原任务在准确直接上下文准备，或相关配置/引用实际修复后检查原待配任务。",
+      "steps": [
+        "定位原任务和原业务/节点或直接周期，不走重新接入或建任务步骤。",
+        "复核当前负责租户、任务状态、采用记录及当前必要配置，适用才继续原准备路径。"
+      ],
+      "rule_ids": []
+    },
+    {
+      "id": "ALT-21017-RECOVERY-NOOP",
+      "path_id": "ALT-21017-RECOVERY-NOOP",
+      "condition": "原任务已结束或不再属于本次配置修复的准确适用范围。",
+      "steps": [
+        "保留原任务及历史，不因修复生成替代任务、改绑或派发。"
+      ],
+      "rule_ids": []
+    },
+    {
+      "id": "ALT-21017-RECOVERY-UNKNOWN",
+      "path_id": "ALT-21017-RECOVERY-UNKNOWN",
+      "condition": "原上下文、当前状态、采用记录或原次结果尚不可核。",
+      "steps": [
+        "保留原身份及待核原因，先核同次处理；不把未知当未采用。"
+      ],
+      "rule_ids": [
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21017-ADOPTED-KEEP",
+      "path_id": "ALT-21017-ADOPTED-KEEP",
+      "condition": "原任务在准确办理上下文已有实际采用依据。",
+      "steps": [
+        "资源失效或真实执行未知交原异常责任，不用当前设置覆盖。"
+      ],
+      "rule_ids": []
+    },
+    {
+      "id": "ALT-21017-ADOPT-FAIL",
+      "path_id": "ALT-21017-ADOPT-FAIL",
+      "condition": "本次采用记录处理明确失败。",
+      "steps": [
+        "保留原任务和真实失败，不进入新执行；后续准备仍按同一原上下文及原次处理边界。"
+      ],
+      "rule_ids": []
+    },
+    {
+      "id": "ALT-21017-ADOPT-UNKNOWN",
+      "path_id": "ALT-21017-ADOPT-UNKNOWN",
+      "condition": "本次采用结果未知。",
+      "steps": [
+        "先核原次采用结果；不换新处理重复采用、重建任务或计量。"
+      ],
+      "rule_ids": [
+        "BR-21017"
+      ]
+    }
+  ],
+  "postconditions": [
+    "确认首次生成时形成一条培育任务。新回流明确无适用在途时才生成新任务 ID，关联原 hclueid 后按正常规则分配与流转。",
+    "唯一适用且复核仍成立时只更新现有在途任务的可覆盖线索字段。未传、显式留空和三类排除字段均保持已有值。",
+    "保留原任务、历史快照、原来件及任务处理结果。旧来件重送只核原结果。",
+    "多候选、未知状态或匹配变化走原来件待核。主管通过后已完成的原候选不被覆盖，也不直接触发新建。",
+    "任务生成或合并不会直接产生坐席承接、本人待办或接收量。",
+    "明确缺绑时保留已证新任务及原接入结果，等待有效模板。绑定冲突、失效或依据未知分别核对。",
+    "新任务创建与策略采用是不同环节；仅到达有据节点执行准备环节才采用，回流合并不改变已采用依据。"
+  ],
+  "acceptance_points": [
+    "AC-21063: 培育线索首次进入培育任务生成时形成一条培育任务。",
+    "AC-21064: 已跟进完成的培育线索发生有据的新回流时，仅在该回流所属租户内按 hclueid 匹配状态为下次回访的在途培育任务。命中唯一适用任务后，当前可覆盖的线索字段按有效新值覆盖，未传或显式留空保留原值。来源状态、关联 clueid 清单和坐席填写的当前业务字段均保留已有值。沿命中任务继续办理并保留历史快照。",
+    "AC-21065: 已跟进完成的培育线索发生有据的新回流时，仅在该回流所属租户内按 hclueid 确认无状态为下次回访的适用任务，才生成一条具有新任务 ID 的培育任务。新任务关联原 hclueid 并进入待分配，等待有权管理员指派。租户、任务状态或查询结果不明确时保留待核。",
+    "AC-21070: 需要培育的留资线索，按对应分类导入模板完成首次有效接入后直接生成一条培育任务，保留原分类、实际来源及可证原键。",
+    "AC-21071: 需培育的留资或培育线索有效流入后，任务流转模板负责生成培育任务及确定进入 AI 外呼、预外呼或人工外呼的执行路径。首次建任务、同次重送、回流及模板缺绑继续按已确认规则处理。",
+    "人工分配成功后形成待办，预外呼在本人实际接听后承接；原事项续办沿原跟进人。",
+    "AC-21095: 回流合并保留原任务、历史、次数及已采用策略；无在途新建任务独立计次。新任务到达有据呼叫节点准备执行时才采用当前策略；已接收待流转时不伪造已采用。",
+    ": 仅需培育的直接事项首次在原准确直接上下文准备执行时固定策略；未采用者读取当前有效设置，已采用者在改配、回流合并、跨日和换人后保持原依据及累计次数，不伪造流程节点。",
+    ": 基础接入合法但策略缺配时，保留已接收资料及已建培育任务并显示待配置；普通直接业务沿2.0。补齐保存后原责任重核同一任务并接续，查询/保存不直接起呼或计量；未知保存沿原次核对。",
+    ": 策略就绪后交本租户全局分配及原排班/接收量资格检查；无可用坐席或满额沿原等待，人工接管仍沿原边界。保存本身不指定坐席、不拨号、不计承接/跟进；已采用任务不得借安排修改换策略或清零。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "upstream",
+        "name": "上游业务系统",
+        "kind": "external_system"
+      },
+      {
+        "id": "task",
+        "name": "本方培育任务处理系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "task",
+        "type": "start",
+        "order": 1,
+        "label": "收到有效接入处理或原任务准备/配置修复触发"
+      },
+      {
+        "id": "N-IMPORT",
+        "lane_id": "upstream",
+        "type": "action",
+        "order": 4,
+        "label": "按模板传入分类、线索及适用需培育值",
+        "step_ref": 1
+      },
+      {
+        "id": "N-IDENTIFY",
+        "lane_id": "task",
+        "type": "action",
+        "order": 5,
+        "label": "核原接入、需培育值及来件与原键",
+        "step_ref": 2
+      },
+      {
+        "id": "N-CLASSIFY",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 6,
+        "label": "同次重送、首次生成还是有据新回流？",
+        "step_ref": 3
+      },
+      {
+        "id": "N-SOURCE-PENDING",
+        "lane_id": "task",
+        "type": "end",
+        "order": 7,
+        "label": "保留原来件，来源或来件性质待核"
+      },
+      {
+        "id": "N-REPLAY",
+        "lane_id": "task",
+        "type": "action",
+        "order": 8,
+        "label": "只读核对该原来件的任务结果"
+      },
+      {
+        "id": "N-REPLAY-END",
+        "lane_id": "task",
+        "type": "end",
+        "order": 9,
+        "label": "保留已证原结果或原待核状态"
+      },
+      {
+        "id": "N-CHECK-INFLIGHT",
+        "lane_id": "task",
+        "type": "action",
+        "order": 10,
+        "label": "仅在所属租户内按 hclueid 查下次回访任务"
+      },
+      {
+        "id": "N-INFLIGHT",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 11,
+        "label": "适用的在途匹配结果？"
+      },
+      {
+        "id": "N-INFLIGHT-PENDING",
+        "lane_id": "task",
+        "type": "end",
+        "order": 12,
+        "label": "保留回流和有据候选，等待核实"
+      },
+      {
+        "id": "N-MERGE-CHECK",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 13,
+        "label": "提交前唯一候选、下次回访状态及覆盖依据仍有效？"
+      },
+      {
+        "id": "N-NEW-CHECK",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 14,
+        "label": "提交前仍明确无适用在途？"
+      },
+      {
+        "id": "N-RECHECK",
+        "lane_id": "task",
+        "type": "action",
+        "order": 15,
+        "label": "停止写入，沿同一原来件重核原结果和匹配依据"
+      },
+      {
+        "id": "N-RECHECK-END",
+        "lane_id": "task",
+        "type": "end",
+        "order": 16,
+        "label": "保留当前事实及待核来件"
+      },
+      {
+        "id": "N-MERGE",
+        "lane_id": "task",
+        "type": "action",
+        "order": 17,
+        "label": "按有效新值更新可覆盖线索字段，空缺与排除项留原值"
+      },
+      {
+        "id": "N-CREATE",
+        "lane_id": "task",
+        "type": "action",
+        "order": 18,
+        "label": "为有效首次培育来件直接生成一条任务",
+        "step_ref": 4
+      },
+      {
+        "id": "N-RETURN-CREATE",
+        "lane_id": "task",
+        "type": "action",
+        "order": 19,
+        "label": "以新任务 ID 承接并关联原 hclueid"
+      },
+      {
+        "id": "N-RESULT",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 20,
+        "label": "本次写入结果？",
+        "step_ref": 5
+      },
+      {
+        "id": "N-FAILED",
+        "lane_id": "task",
+        "type": "end",
+        "order": 21,
+        "label": "明确失败，保留原处理上下文"
+      },
+      {
+        "id": "N-UNKNOWN",
+        "lane_id": "task",
+        "type": "end",
+        "order": 22,
+        "label": "结果待核，沿原来件查证"
+      },
+      {
+        "id": "N-RECORD",
+        "lane_id": "task",
+        "type": "action",
+        "order": 23,
+        "label": "记录任务结果及原历史",
+        "step_ref": 6
+      },
+      {
+        "id": "N-DONE",
+        "lane_id": "task",
+        "type": "end",
+        "order": 30,
+        "label": "同一在途任务接续，保留原历史与采用依据"
+      },
+      {
+        "id": "N-TASK-OUTCOME",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 25,
+        "label": "沿原任务或进入新办理？"
+      },
+      {
+        "id": "N-NEW-ROUTE",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 26,
+        "label": "按实际入口核新任务的流转引用或准确专业任务直接设置，准备执行时交原任务责任取得策略依据。",
+        "step_ref": 7
+      },
+      {
+        "id": "END-NEW-TEMPLATE",
+        "lane_id": "task",
+        "type": "action",
+        "order": 27,
+        "label": "沿新运行准确节点的原捕获引用进入实际准备"
+      },
+      {
+        "id": "END-NEW-DIRECT",
+        "lane_id": "task",
+        "type": "action",
+        "order": 28,
+        "label": "准确专业任务DIRECT按已保存的本地培育设置准备，不建立流程节点"
+      },
+      {
+        "id": "END-NEW-PENDING",
+        "lane_id": "task",
+        "type": "end",
+        "order": 29,
+        "label": "保留已证任务，等待有效流转配置"
+      },
+      {
+        "id": "END-NO-CALL",
+        "lane_id": "task",
+        "type": "end",
+        "order": 32,
+        "label": "合法无需呼叫路径，沿原流转结果"
+      },
+      {
+        "id": "D-TRIGGER",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 2,
+        "label": "本次处理的可信触发？"
+      },
+      {
+        "id": "N-PREPARE-EXISTING",
+        "lane_id": "task",
+        "type": "action",
+        "order": 34,
+        "label": "定位原待处理任务及准确业务/节点或直接周期；核可信触发、负责租户和当前状态"
+      },
+      {
+        "id": "D-PREPARE-EXISTING",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 35,
+        "label": "原任务是否仍可在同一上下文准备？"
+      },
+      {
+        "id": "END-PREPARE-SKIP",
+        "lane_id": "task",
+        "type": "end",
+        "order": 36,
+        "label": "已结束或不再适用：保留原任务和历史，不重新派发"
+      },
+      {
+        "id": "END-PREPARE-UNKNOWN",
+        "lane_id": "task",
+        "type": "end",
+        "order": 37,
+        "label": "原任务或原次结果待核：保留等待，不换请求重建"
+      },
+      {
+        "id": "N-PREPARE-BASIS",
+        "lane_id": "task",
+        "type": "action",
+        "order": 38,
+        "label": "先读取本任务在准确办理上下文是否已有实际采用记录"
+      },
+      {
+        "id": "D-ADOPTED",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 39,
+        "label": "本次采用记录是否已存在？"
+      },
+      {
+        "id": "END-ADOPTED-KEEP",
+        "lane_id": "task",
+        "type": "end",
+        "order": 40,
+        "label": "保留原实际策略及任务次数；资源异常沿原执行责任处理"
+      },
+      {
+        "id": "N-READ-SELECTED",
+        "lane_id": "task",
+        "type": "action",
+        "order": 41,
+        "label": "未采用者按节点原引用或直接任务设置/人工安排读取当前策略，并重核准确租户、资源、分类与可用性"
+      },
+      {
+        "id": "D-PREPARE-VALID",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 42,
+        "label": ""
+      },
+      {
+        "id": "N-ADOPT",
+        "lane_id": "task",
+        "type": "action",
+        "order": 43,
+        "label": "为原任务的准确办理上下文记录本次实际采用依据；不建立流程节点或新的培育任务"
+      },
+      {
+        "id": "D-ADOPT-RESULT",
+        "lane_id": "task",
+        "type": "decision",
+        "order": 44,
+        "label": "采用记录处理结果？"
+      },
+      {
+        "id": "END-PREPARED",
+        "lane_id": "task",
+        "type": "end",
+        "order": 45,
+        "label": "采用明确后交原执行/分派责任；尚未拨号或承接计量"
+      },
+      {
+        "id": "END-ADOPT-FAIL",
+        "lane_id": "task",
+        "type": "end",
+        "order": 46,
+        "label": "采用明确失败：保留原任务及原因，未进入新执行"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-IMPORT",
+        "to": "N-IDENTIFY"
+      },
+      {
+        "from": "N-IDENTIFY",
+        "to": "N-CLASSIFY"
+      },
+      {
+        "from": "N-CLASSIFY",
+        "to": "N-CREATE",
+        "label": "确认首次待生成"
+      },
+      {
+        "from": "N-CLASSIFY",
+        "to": "N-CHECK-INFLIGHT",
+        "label": "已跟进完成后的有据新回流"
+      },
+      {
+        "from": "N-CLASSIFY",
+        "to": "N-REPLAY",
+        "label": "确认原来件重送",
+        "type": "alternate",
+        "path_id": "ALT-21017-REPLAY"
+      },
+      {
+        "from": "N-CLASSIFY",
+        "to": "N-SOURCE-PENDING",
+        "label": "来源或来件性质未明",
+        "type": "failure",
+        "path_id": "ALT-21017-SOURCE-PENDING"
+      },
+      {
+        "from": "N-REPLAY",
+        "to": "N-REPLAY-END"
+      },
+      {
+        "from": "N-CHECK-INFLIGHT",
+        "to": "N-INFLIGHT"
+      },
+      {
+        "from": "N-INFLIGHT",
+        "to": "N-MERGE-CHECK",
+        "label": "明确唯一适用",
+        "type": "alternate",
+        "path_id": "ALT-21017-RETURN-MERGE"
+      },
+      {
+        "from": "N-INFLIGHT",
+        "to": "N-NEW-CHECK",
+        "label": "明确无适用",
+        "type": "alternate",
+        "path_id": "ALT-21017-RETURN-NEW"
+      },
+      {
+        "from": "N-INFLIGHT",
+        "to": "N-INFLIGHT-PENDING",
+        "label": "多候选、状态或查询未知",
+        "type": "failure",
+        "path_id": "ALT-21017-INFLIGHT-PENDING"
+      },
+      {
+        "from": "N-MERGE-CHECK",
+        "to": "N-MERGE",
+        "label": "尚未处理，唯一匹配与字段依据明确"
+      },
+      {
+        "from": "N-MERGE-CHECK",
+        "to": "N-RECHECK",
+        "label": "已有原处理、目标转已完成或其他依据变化",
+        "type": "failure",
+        "path_id": "ALT-21017-STATE-CHANGED"
+      },
+      {
+        "from": "N-MERGE-CHECK",
+        "to": "N-INFLIGHT-PENDING",
+        "label": "匹配不变但字段有效性不可确认",
+        "type": "failure",
+        "path_id": "ALT-21017-INFLIGHT-PENDING"
+      },
+      {
+        "from": "N-NEW-CHECK",
+        "to": "N-RETURN-CREATE",
+        "label": "仍明确无适用且未处理"
+      },
+      {
+        "from": "N-NEW-CHECK",
+        "to": "N-RECHECK",
+        "label": "已有原处理、匹配变化或结论未知",
+        "type": "failure",
+        "path_id": "ALT-21017-STATE-CHANGED"
+      },
+      {
+        "from": "N-RECHECK",
+        "to": "N-RECHECK-END"
+      },
+      {
+        "from": "N-MERGE",
+        "to": "N-RESULT"
+      },
+      {
+        "from": "N-CREATE",
+        "to": "N-RESULT"
+      },
+      {
+        "from": "N-RETURN-CREATE",
+        "to": "N-RESULT"
+      },
+      {
+        "from": "N-RESULT",
+        "to": "N-RECORD",
+        "label": "明确成功"
+      },
+      {
+        "from": "N-RESULT",
+        "to": "N-FAILED",
+        "label": "明确失败",
+        "type": "failure",
+        "path_id": "ALT-21017-TASK-FAILED"
+      },
+      {
+        "from": "N-RESULT",
+        "to": "N-UNKNOWN",
+        "label": "结果未知",
+        "type": "failure",
+        "path_id": "ALT-21017-TASK-UNKNOWN"
+      },
+      {
+        "from": "N-RECORD",
+        "to": "N-TASK-OUTCOME"
+      },
+      {
+        "from": "N-TASK-OUTCOME",
+        "to": "N-DONE",
+        "label": "已合并至原在途任务"
+      },
+      {
+        "from": "N-TASK-OUTCOME",
+        "to": "N-NEW-ROUTE",
+        "label": "已证首次或回流新建"
+      },
+      {
+        "from": "N-NEW-ROUTE",
+        "to": "END-NEW-DIRECT",
+        "label": "准确专用任务入口合规",
+        "path_id": "ALT-21017-NEW-DIRECT"
+      },
+      {
+        "from": "N-NEW-ROUTE",
+        "to": "END-NEW-PENDING",
+        "label": "缺绑、冲突或依据未知",
+        "path_id": "ALT-21017-NEW-ROUTE"
+      },
+      {
+        "from": "N-START",
+        "to": "D-TRIGGER"
+      },
+      {
+        "from": "D-TRIGGER",
+        "to": "N-IMPORT",
+        "label": "原有效来件或回流处理"
+      },
+      {
+        "from": "D-TRIGGER",
+        "to": "N-PREPARE-EXISTING",
+        "label": "原任务准备或真实配置修复",
+        "path_id": "ALT-21017-CONFIG-RECOVERY"
+      },
+      {
+        "from": "N-PREPARE-EXISTING",
+        "to": "D-PREPARE-EXISTING"
+      },
+      {
+        "from": "D-PREPARE-EXISTING",
+        "to": "END-PREPARE-SKIP",
+        "label": "已结束或明确不再适用",
+        "path_id": "ALT-21017-RECOVERY-NOOP"
+      },
+      {
+        "from": "D-PREPARE-EXISTING",
+        "to": "END-PREPARE-UNKNOWN",
+        "label": "身份、状态或原次结果不可确认",
+        "path_id": "ALT-21017-RECOVERY-UNKNOWN"
+      },
+      {
+        "from": "D-PREPARE-EXISTING",
+        "to": "N-PREPARE-BASIS",
+        "label": "原任务及上下文仍适用"
+      },
+      {
+        "from": "N-PREPARE-BASIS",
+        "to": "D-ADOPTED"
+      },
+      {
+        "from": "D-ADOPTED",
+        "to": "END-ADOPTED-KEEP",
+        "label": "已有实际采用",
+        "path_id": "ALT-21017-ADOPTED-KEEP"
+      },
+      {
+        "from": "D-ADOPTED",
+        "to": "N-READ-SELECTED",
+        "label": "明确尚未采用"
+      },
+      {
+        "from": "D-ADOPTED",
+        "to": "END-PREPARE-UNKNOWN",
+        "label": "采用记录未知",
+        "path_id": "ALT-21017-RECOVERY-UNKNOWN"
+      },
+      {
+        "from": "N-READ-SELECTED",
+        "to": "D-PREPARE-VALID"
+      },
+      {
+        "from": "D-PREPARE-VALID",
+        "to": "N-ADOPT",
+        "label": "当前全部必要条件明确满足"
+      },
+      {
+        "from": "D-PREPARE-VALID",
+        "to": "END-PREPARE-UNKNOWN",
+        "label": "原上下文、采用或配置结果待核",
+        "path_id": "ALT-21017-RECOVERY-UNKNOWN"
+      },
+      {
+        "from": "N-ADOPT",
+        "to": "D-ADOPT-RESULT"
+      },
+      {
+        "from": "D-ADOPT-RESULT",
+        "to": "END-PREPARED",
+        "label": "成功或准确原成功已核"
+      },
+      {
+        "from": "D-ADOPT-RESULT",
+        "to": "END-ADOPT-FAIL",
+        "label": "明确失败",
+        "path_id": "ALT-21017-ADOPT-FAIL"
+      },
+      {
+        "from": "D-ADOPT-RESULT",
+        "to": "END-PREPARE-UNKNOWN",
+        "label": "结果未知，核同次原处理",
+        "path_id": "ALT-21017-ADOPT-UNKNOWN"
+      },
+      {
+        "from": "END-NEW-DIRECT",
+        "to": "N-PREPARE-BASIS",
+        "label": "保留原任务及准确直接上下文"
+      },
+      {
+        "from": "END-NEW-TEMPLATE",
+        "to": "N-PREPARE-BASIS",
+        "label": "到达有据呼叫节点准备执行"
+      }
+    ]
+  },
+  "flow_notes": [
+    "首次生成不以策略绑定完成为前置；接入、建任务、准备采用和实际执行分开。",
+    "普通无需培育的直接业务不进入本场景的新培育前置。",
+    "准备/修复触发由原任务责任处理；从已有任务接续，不通过重新导入或页面刷新触发。"
+  ],
+  "confirmation_boundary": "recommendations_accepted_direct_entry_detail_retained",
+  "current_definition_ref": "memory/nurture-strategy-definition.json"
+}

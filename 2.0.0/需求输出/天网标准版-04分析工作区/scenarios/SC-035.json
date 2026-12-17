@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-035",
+  "name": "按能力配置智能体关联",
+  "summary": "从系统设置同一表单按租户分别保存并读回智能填单和通话分析的独立智能体 ID",
+  "actors": [
+    "租户管理员或超管",
+    "智能培育系统"
+  ],
+  "trigger": "需要登记或调整智能填单、通话分析使用的智能体",
+  "preconditions": [
+    "操作者已登录，可定位需维护的租户；已从外部取得本次要登记的智能体 ID，智能体主要在阿里百炼创建。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "租户管理员或超管",
+      "action": "发起目标租户的智能体关联维护。",
+      "rule_ids": [
+        "BR-049"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "确认租户管理员仅能维护本租户，超管仅能维护有权管理的目标租户。",
+      "rule_ids": [
+        "BR-049"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "租户管理员或超管",
+      "action": "在系统设置「智能体关联」的同一表单分别填写或调整智能填单和通话分析的智能体 ID，并提交保存。",
+      "rule_ids": [
+        "BR-049"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "核对两项均填写时 ID 不同，按能力保存目标租户的配置。",
+      "rule_ids": [
+        "BR-049"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "租户管理员或超管",
+      "action": "重新进入该租户配置，按能力核对已保存的关联。",
+      "rule_ids": [
+        "BR-049"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "无目标租户维护权限",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝维护，保留原有配置。"
+      ],
+      "rule_ids": [
+        "BR-049"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 3,
+      "condition": "智能填单和通话分析均填写且 ID 相同",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝保存并保留原有配置。"
+      ],
+      "rule_ids": [
+        "BR-049"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "已保存的 ID 可按租户及能力读回。智能填单和通话分析各自使用其关联。"
+  ],
+  "acceptance_points": [
+    "AC-225 本租户管理员或有权管理目标租户的超管可进入系统设置「智能体关联」，在同一表单分别维护智能填单和通话分析的智能体 ID。保存后再次进入可按能力读回关联。",
+    "AC-226 智能体 ID 主要由阿里百炼平台提供，智能培育系统分别按智能填单、通话分析的配置使用对应关联。",
+    "AC-238 两项能力均填写时校验 ID 不同。二者配置同一 ID 或操作者无目标租户维护权限时，保留已保存配置。"
+  ],
+  "acceptance_ids": [
+    "AC-225",
+    "AC-226",
+    "AC-238"
+  ],
+  "source_story_ids": [
+    "US-069"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-13-智能填单智能分析与智能体关联",
+    "inputs/source-index.json#SRC-026",
+    "inputs/source-index.json#SRC-021",
+    "inputs/source-index.json#SRC-036",
+    "inputs/source-index.json#SRC-041"
+  ],
+  "open_issue_ids": [
+    "ISSUE-010"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "租户管理员或超管",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要维护某租户的智能体关联"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "发起目标租户的智能体关联维护",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 3,
+        "label": "具备目标租户维护权限？",
+        "step_ref": 2
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 4,
+        "label": "拒绝维护，保留原配置"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "在同一表单按能力填写 ID 并提交",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 6,
+        "label": "两项均填写且使用相同 ID？"
+      },
+      {
+        "id": "N-ALT-02",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "拒绝保存，保留原配置"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "按能力保存目标租户关联",
+        "step_ref": 4
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "重新进入并按能力读回关联",
+        "step_ref": 5
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "两项能力各自使用对应关联"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "有权限"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "label": "无权限",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "两项 ID 不同或存在未填写的项"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-02",
+        "label": "两项均填写且 ID 相同",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05"
+      },
+      {
+        "from": "N-05",
+        "to": "N-END"
+      }
+    ]
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-128",
+  "name": "显式重新提交已完成质检申诉审核",
+  "summary": "显式重新提交已完成质检申诉审核；当前仅形成r10评审草案。",
+  "actors": [
+    "本租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "需要重新审核本租户已完成申诉",
+  "preconditions": [
+    "当前账号、品牌租户、角色及原业务记录范围可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员",
+      "action": "对原终态申诉显式发起重新提交审核",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136",
+        "BR-181"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本租户管理员",
+      "action": "填写本次逐项意见及新回复后提交",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136",
+        "BR-181"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "复核原终态与草稿版本，保存新审核中草稿",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136",
+        "BR-181"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "保持旧生效结论及分数，等待独立审批后留存前次历史",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136",
+        "BR-181"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 3,
+      "condition": "不是有权终态、已有冲突草稿或保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝重提并保留旧结论及历史"
+      ],
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136",
+        "BR-181"
+      ]
+    }
+  ],
+  "postconditions": [
+    "本次结果可按原业务记录、操作者和当前版本追溯，失败不产生部分有效变更。"
+  ],
+  "acceptance_points": [
+    "AC-406 本租户管理员可对已完成审核的申诉显式重新提交审核，填写本次逐项意见和回复形成新审核中草稿；新审批前保持旧生效结论及分数，审批完成后保留前次回复、逐项结论、审批人与时间作为历史，不覆盖历史。"
+  ],
+  "source_story_ids": [
+    "US-116"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要重新审核本租户已完成申诉"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "对原终态申诉显式发起重新提交审核",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "填写本次逐项意见及新回复后提交",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "复核原终态与草稿版本，保存新审核中草稿",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D-01",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 5,
+        "label": "不是有权终态、已有冲突草稿或保存失败？"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "拒绝重提并保留旧结论及历史"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "本分支办理结束"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "保持旧生效结论及分数，等待独立审批后留存前次历史",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "完成本次范围内业务操作"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D-01"
+      },
+      {
+        "from": "N-D-01",
+        "to": "N-ALT-01-01",
+        "label": "是",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D-01",
+        "to": "N-04",
+        "label": "否"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  },
+  "acceptance_ids": [
+    "AC-406"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "scope": "in_scope",
+  "review_status": "draft"
+}

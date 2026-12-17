@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-025",
+  "name": "执行 AI 外呼轮次",
+  "summary": "将该次 AI 呼叫与原培育任务及本轮关联，记录已执行、排队或失败等实际状态",
+  "actors": [
+    "智能培育系统",
+    "AI外呼平台"
+  ],
+  "trigger": "培育模板命中 AI 外呼动作",
+  "preconditions": [
+    "绑定模板命中 AI 外呼，本轮及相应 AI 外呼任务可识别。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按培育模板选定的本租户AI 外呼任务 ID 核对可用性，保留目标和原培育轮次关联。 AI目标使用当前租户/品牌/页面授权目录的稳定ID，不按名称猜测；无目标、不可用或待核保留原轮及草稿。",
+      "rule_ids": [
+        "BR-036",
+        "BR-164",
+        "BR-165",
+        "BR-166"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "AI外呼平台",
+      "action": "按已关联的 AI 外呼任务办理该次 AI 呼叫。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "根据取得的实际执行事实记录本轮及其对应呼叫，供回访与话单对账。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "派发失败或排队尚未执行",
+      "actor": "智能培育系统",
+      "steps": [
+        "保存已知派发失败或排队事实，不记录为已发生一次外呼。"
+      ],
+      "rule_ids": [
+        "BR-036"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 1,
+      "condition": "配置的AI 外呼任务不可用或状态待核",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留目标、原轮及原因，进入待处理。"
+      ],
+      "rule_ids": [
+        "BR-036"
+      ]
+    }
+  ],
+  "postconditions": [
+    "外呼任务和该次执行状态可与原培育任务、本轮核对。"
+  ],
+  "acceptance_points": [
+    "AC-113 AI 外呼按模板选定的同租户 AI 外呼任务 ID 关联当轮，记录实际目标身份，执行可追溯到原培育任务及当次呼叫。原型以待执行登记验证目标，不发起生产外呼。",
+    "AC-116 目标任务不可用或状态待核时，保留原轮待处理并显示原因，不切换到另一任务。派发失败或排队但未实际执行时记实际状态。尚未接听的预外呼不按已承接处理。",
+    "AC-385 AI业务场景及AI外呼任务需要引用租户时统一读取本系统租户管理数据；普通创建账号按其授权租户列表读取，超管按其全部品牌管理授权读取对应租户，不另造名称列表或示例租户。",
+    "AC-386 场景、任务与培育目标目录使用稳定租户ID和任务/场景关联ID保存归属；名称只展示，重名、改名或无明确归属的旧示例不得靠名称或当前打开者自动归属。",
+    "AC-387 读取和保存时校验账号、当前租户、品牌、AI模块及对应页面权限；不可用租户不可选择，权限或目录失效显示原因并保留已保存状态，不借配置读取扩展数据权限。",
+    "AC-388 保存AI业务场景后，AI外呼任务列表与培育策略目标目录均读取已保存的相同场景/任务关联；返回后或重新读取可见新保存关联，未保存草稿不进入目录。",
+    "AC-389 本地已关联状态与供应商平台任务状态区分。仅本地关联时不伪称平台任务已创建、已运行或已拨打，不复制已有平台任务，不虚构外呼统计。",
+    "AC-394 AI任务目录只接纳有明确同租户、同品牌证据的任务及保存关联；未知归属、反向跨租户归属和无AI模块权限的数据不因打开页面而变成本租户数据。"
+  ],
+  "acceptance_ids": [
+    "AC-113",
+    "AC-116",
+    "AC-385",
+    "AC-386",
+    "AC-387",
+    "AC-388",
+    "AC-389",
+    "AC-394"
+  ],
+  "source_story_ids": [
+    "US-035",
+    "US-111",
+    "US-112",
+    "US-113"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-06-外呼执行",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-104",
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "AI外呼平台",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "培育模板命中 AI 外呼动作"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按培育模板选定的本租户AI 外呼任务 ID 核对可用性，保留目标和原培育轮次关联。 AI目标使用当前租户/品牌/页面授权目录的稳定ID，不按名称猜测；无目标、不可用或待核保留原轮及草稿。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "label": "核对本步骤结果",
+        "order": 3
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "保留目标、原轮及原因，进入待处理。",
+        "order": 4
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "保留本分支处理结果",
+        "order": 5
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "按已关联的 AI 外呼任务办理该次 AI 呼叫。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 7,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "保存已知派发失败或排队事实，不记录为已发生一次外呼。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "根据取得的实际执行事实记录本轮及其对应呼叫，供回访与话单对账。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "外呼任务和该次执行状态可与原培育任务、本轮核对。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "派发失败或排队尚未执行",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "配置的AI 外呼任务不可用或状态待核",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      }
+    ]
+  }
+}

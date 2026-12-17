@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-116",
+  "scenario_id": "SC-116",
+  "name": "定时批量提交有归属的结束通话并归档质检回包时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "智能质检 Agent",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "message": "到达演示截止时间后，读取已结束的本租户坐席云话单和培育工作台通话。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "message": "匹配原坐席、原通话、任务和轮次；查已启用 Agent、冻结执行所用模型版本并按通话去重。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "type": "request",
+      "message": "按原通话逻辑标识和模型版本分批提交已结束的话单，演示采用本地模拟。",
+      "api_id": "API-026",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "返回对应通话的质检细项、分数、判定证据，或无需质检原因。",
+      "api_id": "API-026",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "message": "验证原品牌、租户、通话、坐席、请求和模型版本，归档一次有效结果并记入本次执行批次。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "message": "待处理并写明阻断原因，未核清的通话暂不提交。",
+      "api_id": null,
+      "condition": "Agent 未配置或未启用、模型未启用或坐席账号归属待核"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "message": "按原通话记录明确失败，保留请求和尝试信息以供重试。",
+      "api_id": null,
+      "condition": "已提交但请求超时或服务失败"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "message": "记录失败；只有接收的有效结果进入质检明细，已写入的明细可用于重建批次关联。",
+      "api_id": null,
+      "condition": "返回缺失、校验失败或暂不能写入"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "Agent 未配置或未启用、模型未启用或坐席账号归属待核",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "已提交但请求超时或服务失败",
+      "after_main_step": 3,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "返回缺失、校验失败或暂不能写入",
+      "after_main_step": 5,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "notes": [
+    "原通话按原请求处理并记录所用 Agent 和模型版本，得到质检明细、无需质检原因或待核与失败状态。",
+    "演示批量请求采用逻辑／模拟。正式后台调度和 Agent 合同归 ISSUE-017。"
+  ],
+  "acceptance_ids": [
+    "AC-354",
+    "AC-355",
+    "AC-356"
+  ],
+  "open_issue_ids": [
+    "ISSUE-017"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-119"
+  ]
+}

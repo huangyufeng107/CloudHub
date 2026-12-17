@@ -1,0 +1,407 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11208",
+  "scenario_id": "SC-11208",
+  "name": "维护、查看与删除品牌共用流转规则模板时序",
+  "status": "working_revision_pending_gate_review",
+  "participants": [
+    {
+      "id": "user",
+      "name": "平台超管或本品牌租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云外呼平台交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "本方流转规则模板版本维护",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "本方配置、记录及操作状态存储",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "从模板列表选择新增、编辑、查看详情或删除；新增节点初始为空，详情为同一配置的只读展示，不将版本查看作为独立主要入口。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "请求本次有权操作上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "读取本品牌可用模板及原版本内容、现有处理能力；新建模板准备空编辑上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回有权上下文与当前版本，或无权/不存在/读取失败",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 4
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回可办理内容和当前版本；失败则给出明确原因",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 5
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次上下文或失败反馈；不以加载失败冒充空数据",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 6
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "在当前编辑抽屉添加/删除条件、改变ALL/ANY或条件类型、选择多选字段，或关闭后再次开启附加条件。",
+      "type": "request",
+      "api_id": null,
+      "condition": "新增/编辑配置的普通交互；不是保存或新业务操作",
+      "step": 7
+    },
+    {
+      "from": "ui",
+      "to": "ui",
+      "message": "先读取当前表单草稿，再在原抽屉局部协调更新；保留滚动容器、位置、节点展开状态、焦点及未改控件。关闭条件只隐藏其配置并保留mode/rules，重新开启恢复原草稿；改变判断类型或字段时仅重置不再相容的值。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "普通编辑；删除/添加高度变化仅按合法滚动边界夹取，校验定位错误和显式新增节点可定向定位",
+      "step": 8
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "仍在当前配置位置继续操作；各字段输入不丢失，不重开抽屉或跳回顶部；未保存草稿不当作服务已提交。",
+      "type": "response",
+      "api_id": null,
+      "condition": "普通编辑局部更新完成",
+      "step": 9
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "提交前取消本次办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "人员取消分支",
+      "step": 10
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "结束本次办理，不提交变更",
+      "type": "response",
+      "api_id": null,
+      "condition": "取消分支，与确认提交互斥",
+      "step": 11
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "新建模板时节点为空，由人员逐个添加空白节点并明确名称、类型、职责、允许方式、起点与后续路径；每条稳定edge可选开启ALL/ANY条件，通话状态IN多值，或直接选择业务分类已有多选fieldId及选项的包含任一/全部；无条件沿原人工准入。",
+      "type": "request",
+      "api_id": null,
+      "condition": "新增或编辑分支；查看详情与删除为下列独立互斥办理分支",
+      "step": 12
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交本次完整办理意图及原版本/同次请求关联；正式字段由工程定义",
+      "type": "request",
+      "api_id": null,
+      "condition": "新增或编辑且人员确认保存分支",
+      "step": 13
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "重核原版本、节点/职责/合法方向/起点与可达结束；条件开启时rules及各rule所选值不可空，组/类型/运算符/稳定fieldId及optionIds有效；关闭条件不增加结果门槛。",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交时重新核对，不只信任前端上下文",
+      "step": 14
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回当前资格、版本/状态校验及同次请求既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 15
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝无权、校验不符或结果待核的新办理，说明具体原因",
+      "type": "response",
+      "api_id": null,
+      "condition": "校验失败/同次结果尚待核；不进入提交分支",
+      "step": 16
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "在原模板稳定标识下同次保存节点、稳定edge及其条件为新版本；原版本不改，分类关联及已有实例不自动升级。",
+      "type": "request",
+      "api_id": null,
+      "condition": "资格、版本及所选动作条件满足；同次尚未办理",
+      "step": 17
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回本次明确保存结果，或明确失败、结果待核；同次重复只返回既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 18
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对同次实际办理结果，禁止通过新请求重复办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "响应丢失或结果待核；属于本次必要核对",
+      "step": 19
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回同次已成功/未成功/仍待核的实际状态",
+      "type": "response",
+      "api_id": null,
+      "condition": "核对分支",
+      "step": 20
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回新模板保存版本及路径条件配置供分类兼容关联；条件不是独立发布规则引擎，不自动执行或新增生命周期。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次结果明确成功，包括重复请求核对为既有成功",
+      "step": 21
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回明确失败或仍待核，不宣称新状态已生效",
+      "type": "response",
+      "api_id": null,
+      "condition": "明确失败或核对后仍未知，与成功分支互斥",
+      "step": 22
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次实际结果及允许的后续入口；后续业务仍由人员另次发起",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 23
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "点击列表“查看详情”，读取该模板当前精确版本；有历史配置时可在详情内展开只读查看。",
+      "type": "request",
+      "api_id": null,
+      "condition": "查看详情分支，与新增/编辑/删除互斥",
+      "step": 24
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "重核本品牌配置查看资格，读取模板固定版本、起始节点、节点职责/方式/路径及各条件。",
+      "type": "request",
+      "api_id": null,
+      "condition": "查看详情",
+      "step": 25
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回有权只读详情或无权/不存在/读取失败；不保存新版本，不影响分类与记录引用。",
+      "type": "response",
+      "api_id": null,
+      "condition": "查看详情",
+      "step": 26
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "按与新增/编辑一致的节点字段展示详情；不可修改，历史配置为次级只读信息。",
+      "type": "response",
+      "api_id": null,
+      "condition": "查看详情明确成功",
+      "step": 27
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "点击删除模板并核对名称和引用信息；可取消，不提交变更。",
+      "type": "request",
+      "api_id": null,
+      "condition": "删除分支，与其他操作互斥",
+      "step": 28
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "按模板稳定ID读取本品牌删除资格、当前版本与分类当前/历史版本、业务记录/批次及待核配置引用；引用状态无法可靠核定时不可删除。",
+      "type": "request",
+      "api_id": null,
+      "condition": "删除确认前",
+      "step": 29
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回实际引用与可删除资格；被分类当前/历史版本、业务记录/批次或待核配置引用时说明阻断原因，原模板与记录保持。",
+      "type": "response",
+      "api_id": null,
+      "condition": "删除引用核对",
+      "step": 30
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "有权且无引用时确认本次删除；取消则关闭且不提交。",
+      "type": "request",
+      "api_id": null,
+      "condition": "删除确认；与取消互斥",
+      "step": 31
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交本模板ID、原版本、预览引用指纹及同次请求标识；提交重新核资格、版本与引用，不信任旧预览。",
+      "type": "request",
+      "api_id": null,
+      "condition": "确认删除",
+      "step": 32
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "仅资格有效、当前版本/全部引用仍一致且无引用时保存本次删除结果；存在引用、发生变化或待核则拒绝，不修改既有分类或记录。",
+      "type": "request",
+      "api_id": null,
+      "condition": "删除准入通过",
+      "step": 33
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回删除明确成功/明确失败/结果待核；同次重复返回原结果，不重复删除。",
+      "type": "response",
+      "api_id": null,
+      "condition": "删除提交后",
+      "step": 34
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "响应未知时先按原同次请求核对删除结果，不生成新请求反复删除。",
+      "type": "request",
+      "api_id": null,
+      "condition": "删除结果待核",
+      "step": 35
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回此前已删除/未删除/仍待核的实际结果；不把未知当成功。",
+      "type": "response",
+      "api_id": null,
+      "condition": "删除同次核对",
+      "step": 36
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "明确成功才从可选模板列表移除；失败保留原模板，待核保留同次核对入口；已存记录及旧引用不被删除或改写。",
+      "type": "response",
+      "api_id": null,
+      "condition": "删除实际反馈",
+      "step": 37
+    }
+  ],
+  "source_story_ids": [
+    "US-11207"
+  ],
+  "source_acceptance_ids": [
+    "AC-11222",
+    "AC-11223",
+    "AC-11224",
+    "AC-11246",
+    "AC-11247",
+    "AC-11250",
+    "AC-11258",
+    "AC-11259"
+  ],
+  "source_refs": [
+    "scenarios/SC-11208.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234",
+    "inputs/source-index.json#SRC-235",
+    "inputs/source-index.json#SRC-236"
+  ],
+  "notes": [
+    "SRC-221为本轮G2实际确认；产品逻辑与内部责任拆分不等于真实服务、端点或生产接口已验证。",
+    "本方内部消息api_id为null；not_required能力不画成外部调用。真实执行映射与排他合同仍partial/missing，按已接受研发补证安排发布前验证。",
+    "各消息condition表达互斥或条件性路径，不将所有消息理解为一次必经的无条件顺序；不虚构自动重试、恢复端点或供应商字段。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "条件附着固定模板版本的稳定edgeId/fromNodeId/toNodeId；可选ALL/ANY，callstatus以IN命中任一所选结果状态，按rule.fieldId引用的分类多选字段以CONTAINS_ANY/CONTAINS_ALL判断；只限定可人工确认路径，不自动选边、推进、转交或起呼。",
+    "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。",
+    "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。",
+    "SRC-235是当前滚动/条件草稿缺陷反馈，作为原模板编辑验收细化；SRC-236补录历史已请求且已实施的模板详情、删除与空白新增节点能力，不扩展自动运行或发布。",
+    "新版本生成是编辑的保存结果；查看详情与删除各有独立可验收结果。删除被引用模板受保护，未知结果同次核对，不凭列表消失即宣称已删除。"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11225"
+  ]
+}

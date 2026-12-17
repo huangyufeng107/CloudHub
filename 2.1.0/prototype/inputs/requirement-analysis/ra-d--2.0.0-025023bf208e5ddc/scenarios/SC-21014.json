@@ -1,0 +1,248 @@
+{
+  "id": "SC-21014",
+  "name": "按原事项计划由原跟进人接续",
+  "file": "scenarios/SC-21014.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21017"
+  ],
+  "primary_story_ids": [
+    "US-21017"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "domain": "坐席作业",
+  "trigger": "本轮回访确认仍需后续跟进。",
+  "expected_result": "在同一事项保存客户约定及下次时间，由原跟进人接续，话后归档和实际开始分别记录。",
+  "reuse_scenario_ids": [
+    "SC-21008"
+  ],
+  "priority_basis": "建议列入合并主线，待本轮G1确认。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "原跟进人",
+    "云呼叫系统"
+  ],
+  "business_goal": "在同一事项保存客户约定及下次时间，由原跟进人接续，话后归档和实际开始分别记录。",
+  "source_acceptance_ids": [
+    "AC-21053",
+    "AC-21054",
+    "AC-21088"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21024",
+    "inputs/source-index.json#SRC-21016",
+    "inputs/source-index.json#SRC-21055"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21002",
+    "US-21011"
+  ],
+  "preconditions": [
+    "上轮结果确定需要继续并在原事项记录下次动作和时间。",
+    "已定位准确线索、原事项、上轮办理和原跟进人。"
+  ],
+  "key_variants": [
+    "原事项保存计划及到期本身均不产生新承接或计量。",
+    "同日已有有效N/C保留原分类，跨日以真实实际开始及业务日判断。",
+    "人工真实开始的具体事件、到期展示及逾期阈值仍待核。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "在DCC原事项按下次计划及原跟进人接续作业"
+    }
+  ],
+  "boundaries": [
+    "电话和作业资格仍沿原权限。排班及日最大量的新增控制不另作已承接事项继续门槛。",
+    "预外呼计划和已接听的本人待办分开，计划到期不产生已接听记录。",
+    "资格失效只进入待处理，后续分派需沿原权限确认。"
+  ],
+  "issue_ids": [
+    "ISSUE-21009",
+    "ISSUE-21010",
+    "ISSUE-21016"
+  ],
+  "ui_bearing": "复用坐席本人作业及回访记录，具体到期提示与队列安排待页面阶段核对。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "原跟进人",
+      "action": "提交需继续的回访结果与下次计划",
+      "system_response": "保留客户约定时间并归档本次回访。",
+      "rule_ids": [
+        "BR-21024"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云呼叫系统",
+      "action": "核上轮收尾、客户约定到期及当前办理资格",
+      "system_response": "保留原事项、原跟进人和准确计划。",
+      "rule_ids": [
+        "BR-21024"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "原跟进人",
+      "action": "在约定时间按当前权限继续办理",
+      "system_response": "按实际拨出或接听事实和本次话后归档记录新的办理轮次。",
+      "rule_ids": [
+        "BR-21024"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21014-01",
+      "condition": "上一轮执行、重试或必需结果仍在处理或待核。",
+      "steps": [
+        "保留原计划和历史，先按原请求核对上轮结果。",
+        "上轮未收尾前保持待办事实，下一轮等待。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023",
+        "BR-21024"
+      ]
+    },
+    {
+      "id": "ALT-21014-04",
+      "condition": "已尝试继续但实际开始事实尚未确认或身份、时点待核。",
+      "steps": [
+        "保留原计划和同次请求，只核对原事实。",
+        "无可信实际开始时不记本次C，不重造新跟进。"
+      ],
+      "rule_ids": [
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21024"
+      ]
+    }
+  ],
+  "postconditions": [
+    "下次计划和新跟进均回链原事项，原历史可核对。",
+    "已实际开始则沿SC-21008登记或保持有效计量。本轮结束后转SC-21013。"
+  ],
+  "acceptance_points": [
+    "AC-21053: 在原事项上保留下次动作和约定时间。本轮结果独立归档，计划的保存或到期不计为新承接。"
+  ],
+  "flow_analysis_status": "retained_after_scope_withdrawal",
+  "summary": "在同一事项保存客户约定及下次时间，由原跟进人接续，话后归档和实际开始分别记录。",
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "agent",
+        "name": "原跟进人",
+        "kind": "actor"
+      },
+      {
+        "id": "cloud",
+        "name": "云呼叫系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "start",
+        "lane_id": "agent",
+        "type": "start",
+        "label": "本轮回访确认仍需后续跟进。",
+        "order": 1
+      },
+      {
+        "id": "step-1",
+        "lane_id": "agent",
+        "type": "action",
+        "label": "提交需继续的回访结果与下次计划",
+        "order": 2,
+        "step_ref": 1
+      },
+      {
+        "id": "step-2",
+        "lane_id": "cloud",
+        "type": "action",
+        "label": "核上轮收尾、客户约定到期及当前办理资格",
+        "order": 3,
+        "step_ref": 2
+      },
+      {
+        "id": "step-3",
+        "lane_id": "agent",
+        "type": "action",
+        "label": "在约定时间按当前权限继续办理",
+        "order": 4,
+        "step_ref": 3
+      },
+      {
+        "id": "check",
+        "lane_id": "cloud",
+        "type": "decision",
+        "label": "本次结果及适用条件",
+        "order": 5
+      },
+      {
+        "id": "done",
+        "lane_id": "cloud",
+        "type": "end",
+        "label": "在同一事项保存客户约定及下次时间，由原跟进人接续，话后归档和实际开始分别记录。",
+        "order": 6
+      },
+      {
+        "id": "ALT-21014-01",
+        "lane_id": "cloud",
+        "type": "end",
+        "label": "保留原计划和历史，先按原请求核对上轮结果。 上轮未收尾前保持待办事实，下一轮等待。",
+        "order": 7
+      },
+      {
+        "id": "ALT-21014-04",
+        "lane_id": "cloud",
+        "type": "end",
+        "label": "保留原计划和同次请求，只核对原事实。 无可信实际开始时不记本次C，不重造新跟进。",
+        "order": 8
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "step-1"
+      },
+      {
+        "from": "step-1",
+        "to": "step-2"
+      },
+      {
+        "from": "step-2",
+        "to": "step-3"
+      },
+      {
+        "from": "step-3",
+        "to": "check"
+      },
+      {
+        "from": "check",
+        "to": "done",
+        "label": "主线明确结果"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21014-01",
+        "label": "上一轮执行、重试或必需结果仍在处理或待核。",
+        "path_id": "ALT-21014-01"
+      },
+      {
+        "from": "check",
+        "to": "ALT-21014-04",
+        "label": "已尝试继续但实际开始事实尚未确认或身份、时点待核。",
+        "path_id": "ALT-21014-04"
+      }
+    ]
+  }
+}

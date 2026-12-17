@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-033",
+  "scenario_id": "SC-033",
+  "name": "接收企微回包并按完成结果推进时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "企业微信",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提供带原任务 ID 和本轮企微回访 ID 的进展或完成回包",
+      "type": "event",
+      "api_id": "API-012",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对两个 ID，并把取得的适用字段写入对应本轮回访",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "确认收到匹配原任务和本轮的有效完成回包，将本轮适用字段及其绑定版本交 SEQ-023 判断下一步。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "把有效进展写入本轮；仍在进行时按收到时间重算，等待有效完成回包",
+      "type": "internal",
+      "api_id": null,
+      "condition": "回包属于有效进展，尚不构成有效完成"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "两个标识有缺失或不匹配时，不写成该轮有效结果，既不重算也不推进",
+      "type": "internal",
+      "api_id": null,
+      "condition": "缺 ID 或 ID 组合无法对应本次回访"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "回包属于有效进展，尚不构成有效完成",
+      "after_main_step": 2,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "缺 ID 或 ID 组合无法对应本次回访",
+      "after_main_step": 1,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-134",
+    "AC-135",
+    "AC-136"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

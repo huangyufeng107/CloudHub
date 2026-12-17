@@ -1,0 +1,41 @@
+# 云培育中心 2.0.0 历史资料
+
+打开[本地评审原型](评审原型/index.html)查看当前演示。需求、原型、产品规格和工程交接状态见[项目续作核对](../分析输出/20261214-项目续作核对.md)。
+
+当前正式需求基线为 [r22 冻结需求](需求输出/智能培育系统-04分析工作区-20261210-r22/index.html)。[r11 冻结包](需求输出/智能培育系统-04分析工作区-20261125-r11/deliverables/智能培育系统-prototype-input-v2.0.0-20261125-184032-112043.zip)供历史追溯。预外呼提示音清空与实际播放留给研发联调。
+
+智能培育系统的首个接入场景是接收外部系统「天网」的线索。
+
+- 2026-11-25 修订 r10 已同步原型自 r9 后全部已确认变更，当时为评审版，未冻结；r9 作为历史冻结版本保留。 [r10 评审包](需求输出/智能培育系统-04分析工作区-20261125-r10/deliverables/智能培育系统-2.0.0-20261125-需求评审包-r10.zip) · [修订说明](需求输出/智能培育系统-04分析工作区-20261125-r10/outputs/r10-revision-notes.md) · [评审导航](需求输出/智能培育系统-04分析工作区-20261125-r10/index.html) · [本轮核对](需求输出/智能培育系统-04分析工作区-20261125-r10/outputs/r10-review-validation.md)
+
+- 2026-11-24 修订 r9 已完成 S9 冻结交付，基线 ID 为 `ra-智能培育系统-58a053f200b70966`。汇总任务外呼及原轮回访、下发独立配置和管理员审核、规则与批次、菜单和字典迁移、质检模型与定时 Agent。正式接口、权威目录、自动下发参数、生产质检调度和联调继续待核。 [r9 冻结需求包](需求输出/智能培育系统-04分析工作区-20261124-r9/deliverables/智能培育系统-prototype-input-v2.0.0-20261124-071645-231675.zip) · [r9 修订说明](需求输出/智能培育系统-04分析工作区-20261124-r9/outputs/r9-revision-notes.md) · [r9 功能及验收](需求输出/智能培育系统-04分析工作区-20261124-r9/outputs/feature-list.md) · [r9 S8 核验](需求输出/智能培育系统-04分析工作区-20261124-r9/runtime/r9-s8-consistency-review.md) · [原型交接契约](需求输出/智能培育系统-04分析工作区-20261124-r9/deliverables/prototype-handoff.json)
+
+- 2026-11-22 修订 r8 汇总 r7 后确认的下发、应用接入与预评级、人工在线和策略配置、直发及导入失败流水。2026-11-23 已通过 G3，S9 已完成冻结交付。 [r8 正式冻结包](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/deliverables/智能培育系统-prototype-input-v2.0.0-20261123-094906-934707.zip) · [原型交接契约](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/deliverables/prototype-handoff.json) · [交付清单](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/deliverables/delivery-manifest.json) · [S8 复验报告](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/verification-report.json) · [S3 复验记录](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/s3-flow-check.json) · [S8 核验说明](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/s8-consistency-review.md) · [修订场景清单](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/business-scenario-list.md) · [功能清单](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/feature-list.md) · [S7 核验](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/s7-feature-check.json) · [页面结构图](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/page-structure-atlas.html) · [页面规划](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/menu-and-page-planning-reference.md) · [S6 核验](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/s6-page-check.json) · [交互时序明细](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/interaction-sequence-design.md) · [S5 核验](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/s5-sequence-check.json) · [接口核验矩阵](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/system-sequence-interface-verification-matrix.md) · [S4 核验](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/s4-interface-check.json) · [r8 需求文档](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/product-structure-and-business-process-baseline.md) · [r8 需求评审包](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/deliverables/智能培育系统-2.0.0-20261122-需求评审包-r8.zip) · [场景清单](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/outputs/business-scenario-list.md) · [G1 前评审核验](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/r8-review-validation.md) · [S3 核验](需求输出/智能培育系统-04分析工作区-20261122规则与接入修订/runtime/s3-flow-check.json)
+
+- 2026-11-22 修订 r7 收录当前原型业务流程图，并补充模板下发审核开关、坐席触发及外部系统或内部租户目标。G3 已确认，S9 已完成冻结交付。 [r7 需求文档](需求输出/智能培育系统-04分析工作区-20261122流程图补充/outputs/product-structure-and-business-process-baseline.md) · [当前原型流程图](需求输出/智能培育系统-04分析工作区-20261122流程图补充/outputs/assets/current-prototype-business-flow.svg) · [新增下发分支](需求输出/智能培育系统-04分析工作区-20261122流程图补充/outputs/assets/delivery-review-switch.svg) · [r7 G1 前需求评审包](需求输出/智能培育系统-04分析工作区-20261122流程图补充/deliverables/智能培育系统-2.0.0-20261122-需求评审包-r7.zip) · [S4 接口核验](需求输出/智能培育系统-04分析工作区-20261122流程图补充/runtime/s4-interface-check.json) · [S5 时序核验](需求输出/智能培育系统-04分析工作区-20261122流程图补充/runtime/s5-sequence-check.json) · [S6 页面结构图](需求输出/智能培育系统-04分析工作区-20261122流程图补充/outputs/page-structure-atlas.html) · [S7 功能清单](需求输出/智能培育系统-04分析工作区-20261122流程图补充/outputs/feature-list.md) · [S8 核验及 G3 快照](需求输出/智能培育系统-04分析工作区-20261122流程图补充/runtime/s8-consistency-review.md) · [G3 冻结需求包 r7](需求输出/智能培育系统-04分析工作区-20261122流程图补充/deliverables/智能培育系统-prototype-input-v2.0.0-20261122-174203-620587.zip) · [原型交接契约](需求输出/智能培育系统-04分析工作区-20261122流程图补充/deliverables/prototype-handoff.json)
+
+- 2026-11-21 修订 r6 同步企微指定与改派、坐席好友核验与移交、进展回包和跟进提醒，以及完成回包的下发优先判定。G3 已确认，S9 已完成冻结交付。 [需求文档](需求输出/智能培育系统-04分析工作区-20261121企微修订/outputs/product-structure-and-business-process-baseline.md) · [企微修订说明](需求输出/智能培育系统-04分析工作区-20261121企微修订/outputs/r6-revision-notes.md) · [G1 前需求评审包 r6](需求输出/智能培育系统-04分析工作区-20261121企微修订/deliverables/智能培育系统-2.0.0-20261121-需求评审包-r6.zip) · [S3 核验](需求输出/智能培育系统-04分析工作区-20261121企微修订/runtime/s3-flow-check.json) · [S4 接口核验](需求输出/智能培育系统-04分析工作区-20261121企微修订/runtime/s4-interface-check.json) · [S5 时序核验](需求输出/智能培育系统-04分析工作区-20261121企微修订/runtime/s5-sequence-check.json) · [S6 页面结构](需求输出/智能培育系统-04分析工作区-20261121企微修订/outputs/page-structure-atlas.html) · [S7 功能清单](需求输出/智能培育系统-04分析工作区-20261121企微修订/outputs/feature-list.md) · [S8 核验及 G3 快照](需求输出/智能培育系统-04分析工作区-20261121企微修订/runtime/s8-consistency-review.md) · [G3 冻结需求包 r6](需求输出/智能培育系统-04分析工作区-20261121企微修订/deliverables/智能培育系统-prototype-input-v2.0.0-20261122-140726-928109.zip) · [原型交接契约](需求输出/智能培育系统-04分析工作区-20261121企微修订/deliverables/prototype-handoff.json)
+
+- 2026-11-20 修订 r5 汇总同号线索关联、上一轮培育条件、两类下发、多店派生和两步配置。结构核验通过，当前待 G1 范围确认。 [需求评审包 r5](需求输出/智能培育系统-04分析工作区-20261120下发修订/deliverables/智能培育系统-2.0.0-20261120-需求评审包-r5.zip) · [修订说明](需求输出/智能培育系统-04分析工作区-20261120下发修订/outputs/r5-revision-notes.md) · [核验报告](需求输出/智能培育系统-04分析工作区-20261120下发修订/runtime/verification-report.json)
+
+- 2026-11-20 修订 r4 确认树形培育策略、同父优先级与逐级兜底。已通过 G3 并完成 S9 冻结交付。 [需求修订](需求输出/智能培育系统-04分析工作区-20261120树形修订/inputs/raw/智能培育系统-树形培育策略确认-20261120.md) · [场景清单](需求输出/智能培育系统-04分析工作区-20261120树形修订/outputs/business-scenario-list.md) · [S3 核验](需求输出/智能培育系统-04分析工作区-20261120树形修订/runtime/s3-flow-check.json) · [接口核验矩阵](需求输出/智能培育系统-04分析工作区-20261120树形修订/outputs/system-sequence-interface-verification-matrix.md) · [交互时序明细](需求输出/智能培育系统-04分析工作区-20261120树形修订/outputs/interaction-sequence-design.md) · [页面规划](需求输出/智能培育系统-04分析工作区-20261120树形修订/outputs/menu-and-page-planning-reference.md) · [页面结构图](需求输出/智能培育系统-04分析工作区-20261120树形修订/outputs/page-structure-atlas.html) · [功能清单](需求输出/智能培育系统-04分析工作区-20261120树形修订/outputs/feature-list.md) · [确认基线](需求输出/智能培育系统-04分析工作区-20261120树形修订/outputs/product-structure-and-business-process-baseline.md) · [S8 核验](需求输出/智能培育系统-04分析工作区-20261120树形修订/runtime/s8-consistency-review.md) · [G3 冻结需求包](需求输出/智能培育系统-04分析工作区-20261120树形修订/deliverables/智能培育系统-prototype-input-v2.0.0-20261120-121407-282680.zip)
+- 2026-11-19 修订 r3 已通过 G3 并完成 S9 冻结交付。 [需求文档](需求输出/智能培育系统-04分析工作区-20261119修订/outputs/product-structure-and-business-process-baseline.md) · [接口核验矩阵](需求输出/智能培育系统-04分析工作区-20261119修订/outputs/system-sequence-interface-verification-matrix.md) · [交互时序明细](需求输出/智能培育系统-04分析工作区-20261119修订/outputs/interaction-sequence-design.md) · [功能清单](需求输出/智能培育系统-04分析工作区-20261119修订/outputs/feature-list.md) · [页面规划](需求输出/智能培育系统-04分析工作区-20261119修订/outputs/menu-and-page-planning-reference.md) · [页面结构图](需求输出/智能培育系统-04分析工作区-20261119修订/outputs/page-structure-atlas.html) · [S8 核验](需求输出/智能培育系统-04分析工作区-20261119修订/runtime/s8-consistency-review.md) · [G3 冻结需求包](需求输出/智能培育系统-04分析工作区-20261119修订/deliverables/智能培育系统-prototype-input-v2.0.0-20261120-093103-495799.zip) · [需求评审包 r3](需求输出/智能培育系统-04分析工作区-20261119修订/deliverables/智能培育系统-2.0.0-20261119-需求评审包-r3.zip) · [历史评审包 r2](需求输出/智能培育系统-04分析工作区-20261119修订/deliverables/智能培育系统-2.0.0-20261119-需求评审包-r2.zip)
+- [2026-11-18 冻结需求包](需求输出/天网标准版-04分析工作区/deliverables/智能培育系统-prototype-input-v2.0.0-20261118-140808-818133.zip) · [天网场景早期 RTL 规划](需求输出/天网标准版-RTL/启动规划.md)
+
+呼叫拦截下保留「AI 外呼黑名单」。租户管理员按原权限维护本租户的业务分类和业务字段。
+
+本历史需求基线和评审原型使用版本号 2.0.0。部分需求文件沿用评审时的 2.1.0 编号。
+
+## 历史 DCC 资料
+
+普通线索接入后，需坐席承接的任务进入待分配队列，由有权限的租户管理员按排班、上线方式和日量选择坐席。后续在线索原任务上跟进、审核、回流和交接结果。
+
+「坐席作业」按本人坐席范围显示待联络客户，提供回访及通话成效。有权管理员从侧栏进入「任务分配」和「任务审核」，在当前租户办理。
+
+「系统管理 → 基础数据字典」提供东风日产的通用业务字典。原「取数接口字典」用于接口配置和授权。
+
+- [打开评审原型](评审原型/index.html) · [对照 1.2.0 的当前原型变更](评审原型/index.html?view=changes) · [历史阶段记录](评审原型/version-history.html)
+- [场景清单](需求/分析工作区/outputs/business-scenario-list.md) · [需求功能清单](需求/分析工作区/outputs/feature-list.md)
+- [工作计划](需求/合并工作清单/2.1工作计划与时序盘点.md) · [待确认事项](需求/合并工作清单/2.1剩余范围对照与待确认.md)
+- [2.0.0 回归与开发联调](需求/合并工作清单/2.0.0原型全量回归与开发交付核验-20261112.md)
+- [历史班次口径](需求/合并工作清单/2.0.0三项口径确认与修复-20261113.md)

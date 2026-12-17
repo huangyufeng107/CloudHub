@@ -1,0 +1,255 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-073",
+  "source_story_ids": [
+    "US-078"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104",
+    "inputs/source-index.json#SRC-106"
+  ],
+  "open_issue_ids": [],
+  "name": "选择接入层或父策略试跑并核对去向",
+  "summary": "在接入层或指定父策略的后续组只读试跑，展示同级判断、兜底、目标及路径。",
+  "actors": [
+    "分配规则配置人员",
+    "智能培育系统"
+  ],
+  "trigger": "有权配置人员需要核对三步配置及策略树",
+  "preconditions": [
+    "可选用当前打开的明确规则 ID 或该规则的配置草稿。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "分配规则配置人员",
+      "action": "选择分配规则、来件样例、在途和窗口情形。在树形模板选择接入层或指定父策略，并录入本轮结果。",
+      "rule_ids": [
+        "BR-096",
+        "BR-098"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按当前配置或在途原版本和路径模拟清洗与策略判定，仅在选定组内比较优先级。不限制的条件行从组合中略过。",
+      "rule_ids": [
+        "BR-090",
+        "BR-091",
+        "BR-096",
+        "BR-098",
+        "BR-099",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "返回选定策略组、路径、条件、命中、最终获选、跳过或待处理和对应目标。试跑不写业务数据。",
+      "rule_ids": [
+        "BR-096",
+        "BR-098",
+        "BR-100"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "当前组高优先级条件缺少影响判断的数据",
+      "actor": "智能培育系统",
+      "steps": [
+        "显示导致暂缓的条件及取值。标记较低优先级命中及兜底暂缓，返回只读待处理结果。"
+      ],
+      "rule_ids": [
+        "BR-096",
+        "BR-098",
+        "BR-099"
+      ],
+      "resume_step": 3,
+      "resume_label": "展示本次判定"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "当前组普通策略均明确未命中",
+      "actor": "智能培育系统",
+      "steps": [
+        "显示该组兜底的动作与目标，按当前配置模拟。"
+      ],
+      "rule_ids": [
+        "BR-096",
+        "BR-098"
+      ],
+      "resume_step": 3,
+      "resume_label": "返回只读兜底结果"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 2,
+      "condition": "父策略或在途任务绑定版本无法核对",
+      "actor": "智能培育系统",
+      "steps": [
+        "反馈需要核对的策略或版本，保留业务数据。"
+      ],
+      "rule_ids": [
+        "BR-096",
+        "BR-100"
+      ],
+      "resume_step": 3,
+      "resume_label": "返回提示"
+    }
+  ],
+  "postconditions": [
+    "可核对本次试跑的规则、版本、完整证据和模拟去向；来件、任务、模板配置及下发记录与试跑前一致。"
+  ],
+  "acceptance_points": [
+    "AC-243 试跑结合分配规则 ID 和版本、在途和同号情形及样例数据。可选接入层或指定父策略的后续组，选中真实在途任务时使用其绑定版本和当前策略。结果展示路径、当前组、优先级、命中、执行、跳过或暂缓、兜底及目标。",
+    "AC-244 试跑不写入来件、任务、模板配置或下发记录。涉及在途任务时沿用绑定版本事实。"
+  ],
+  "acceptance_ids": [
+    "AC-243",
+    "AC-244"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "分配规则配置人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "有权配置人员需要核对三步配置及策略树"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "选择分配规则、来件样例、在途和窗口情形。在树形模板选择接入层或指定父策略，并录入本轮结果。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按当前配置或在途原版本和路径模拟清洗与策略判定，仅在选定组内比较优先级。不限制的条件行从组合中略过。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "显示导致暂缓的条件及取值。标记较低优先级命中及兜底暂缓，返回只读待处理结果。"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "label": "显示该组兜底的动作与目标，按当前配置模拟。",
+        "order": 6
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "label": "反馈需要核对的策略或版本，保留业务数据。",
+        "order": 7
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "返回选定策略组、路径、条件、命中、最终获选、跳过或待处理和对应目标。试跑不写业务数据。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "判断所需数据足够"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "当前组高优先级条件缺少影响判断的数据",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "展示本次判定"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "path_id": "ALT-02",
+        "label": "当前组普通策略均明确未命中"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-03",
+        "label": "返回只读兜底结果"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "path_id": "ALT-03",
+        "label": "父策略或在途任务绑定版本无法核对"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-03",
+        "label": "返回提示"
+      }
+    ]
+  }
+}

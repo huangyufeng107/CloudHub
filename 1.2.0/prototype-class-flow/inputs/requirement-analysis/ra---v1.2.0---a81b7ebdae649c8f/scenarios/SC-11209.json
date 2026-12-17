@@ -1,0 +1,451 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11209",
+  "name": "按业务分类导入并定位业务数据",
+  "status": "draft_for_business_review",
+  "summary": "按品牌共用分类导入新数据，依据品牌+分类+编码识别；统一台账、批次和模板实例引用同一记录。",
+  "actors": [
+    "本租户具备导入权限的人员",
+    "云外呼平台"
+  ],
+  "trigger": "需要接收一批属于某业务分类的数据",
+  "preconditions": [
+    "沿用租户导入资格，当前方案由租户管理员在本租户导入。",
+    "新分类已有有效主模板；备用可选。",
+    "存量继续原查询和原处理，不因再次提交自动迁入。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户具备导入权限的人员",
+      "action": "在业务数据工作区发起本次导入。",
+      "system_response": "确定当前负责租户与品牌。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11221",
+        "BR-11223",
+        "BR-11224",
+        "BR-11231",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示有权分类及字段要求、编码名称和当前配置版本。",
+      "system_response": "线索保留已有意向门店编码/名称，编码作为字符串不丢前导零；意向字段不变成导入即自动转交指令。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11221",
+        "BR-11223",
+        "BR-11224",
+        "BR-11231",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本租户具备导入权限的人员",
+      "action": "选择分类并提交数据，预览校验结果后确认导入。",
+      "system_response": "同手机号不同编码仍按独立记录核对。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11221",
+        "BR-11223",
+        "BR-11224",
+        "BR-11231",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "复核资格和配置版本，逐条按品牌+分类+编码查重及校验字段。 读取并核SC-11216独立路由版本及当前基础字段兼容；无配置/主缺失/需复核时拒新模板入站。",
+      "system_response": "已有记录只给出重复/冲突，不覆盖归属、字段、模板或历史；可确证旧记录保持旧模型。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11221",
+        "BR-11223",
+        "BR-11224",
+        "BR-11231",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "保存合格新记录及批次明细，固定分类/主备版本并初始化起始节点。",
+      "system_response": "逐条结果可核；原意向原值保存，未提供意向不因缺少转交目标而造门店记录；总部当前记录目标待指派或待核，起始节点不自动推进。 新记录同时固定基础/标签定义快照、路由配置版本和主备条件，不追改旧记录或为存量初始化。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11221",
+        "BR-11223",
+        "BR-11224",
+        "BR-11231",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "返回成功、重复、失败和待核数量及有权记录定位。",
+      "system_response": "没有任何新数据通过时也返回实际批次结果，不虚报创建；初始化不呼叫。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11221",
+        "BR-11223",
+        "BR-11224",
+        "BR-11231",
+        "BR-11232"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11209-CANCEL",
+      "condition": "提交前取消本次操作",
+      "steps": [
+        "不提交本次请求，不改变记录或配置。"
+      ]
+    },
+    {
+      "id": "ALT-11209-INVALID",
+      "condition": "资格、配置、当前版本或本次业务条件不满足",
+      "steps": [
+        "导入无权或配置已变/不齐备\n拒绝整次请求并说明原因",
+        "反馈具体原因；当前数据保持原实际状态。"
+      ]
+    },
+    {
+      "id": "ALT-11209-UNKNOWN",
+      "condition": "读写失败或本次结果不能确定",
+      "steps": [
+        "不展示成功；区分明确失败和结果待核。",
+        "结果待核先核对同次请求的实际结果，不能用新请求重复创建或推进。"
+      ]
+    },
+    {
+      "id": "ALT-11209-ROWS",
+      "condition": "部分或全部行重复、字段错误或不能确认为新数据",
+      "steps": [
+        "逐行记录重复或失败原因，不覆盖既有归属、字段、模板和历史。",
+        "有合格新行时只保存合格新记录；无新行时只保存实际批次结果。",
+        "批次结果明确列出成功、重复、失败及待核，不能把导入完成等同所有行创建成功。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "批次按逐条实际结果反馈；可同时存在成功、重复、失败和待核记录。",
+    "仅合格新记录固定模板并初始化起始节点，不自动启动呼叫。",
+    "取消或整批资格/配置失败时不新增记录；结果未知先核对同次批次实际结果。"
+  ],
+  "acceptance_points": [
+    "AC-11225：导入前选择有权业务分类，字段、业务编码名称和必填校验随分类配置变化，至少用线索类和另一分类验收。",
+    "AC-11226：业务记录在同品牌、同业务分类内编码唯一，跨分类可以同码；线索分类保留品牌内线索编码唯一。不以手机号归并，平台记录ID稳定。",
+    "AC-11227：导入结果能在统一台账定位并继续分配/处理；同条业务重复接收不得覆盖当前归属及既有历史，冲突给出明确处理结果。",
+    "导入不回填客户意向、不自动下发；总部无意向同条记录待指派，有编码但匹配异常待核；门店自有线索不因无意向自动上交总部。"
+  ],
+  "source_story_ids": [
+    "US-11208",
+    "US-11202",
+    "US-11206"
+  ],
+  "source_acceptance_ids": [
+    "AC-11225",
+    "AC-11226",
+    "AC-11227",
+    "AC-11242",
+    "AC-11255"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11218",
+    "ISSUE-11219",
+    "ISSUE-11222"
+  ],
+  "business_rule_ids": [
+    "BR-11218",
+    "BR-11219",
+    "BR-11221",
+    "BR-11223",
+    "BR-11224",
+    "BR-11231",
+    "BR-11232"
+  ],
+  "assumptions": [
+    "SRC-220细化方案供业务评审，不是已核验供应商能力或G2/G3确认。"
+  ],
+  "notes": [
+    "批次内重复/冲突属于逐条结果，整次拒绝用于资格或分类配置无效；请求结果待核不得重建成功行。",
+    "线索类与至少一个非线索类验收动态字段和跨分类同码。",
+    "既有本方线索入站API契约由S4单列，不把此上传界面当正式通用入站接口已验证。",
+    "SRC-223为本轮用户路由规则及调整授权；SRC-224的storeCode映射、并发与字段状态为产品设计，待本轮分析核验及整体G3，不视为用户已逐字段批准。",
+    "SRC-230/231：分类基础与路由配置为独立操作；tagFieldId仍由基础字段维护，路由drawer只读核兼容。不新增外部执行或改写原记录快照。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "本租户具备导入权限的人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "需要接收一批属于某业务分类的数据"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "从工作区发起导入",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示分类字段与配置版本",
+        "step_ref": 2
+      },
+      {
+        "id": "N-CHOOSE",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "选择分类、提交数据\n核对预览并确认",
+        "step_ref": 3
+      },
+      {
+        "id": "N-CONFIRM",
+        "lane_id": "human",
+        "type": "decision",
+        "order": 5,
+        "label": "是否确认本次办理？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "取消本次办理，不保存本次变更"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 7,
+        "label": "已取消"
+      },
+      {
+        "id": "N-CHECK",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "复核导入资格及配置版本\n逐条校验并分类，重复/错行不覆盖",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "整批资格与配置仍有效？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "导入无权或配置已变/不齐备\n拒绝整次请求并说明原因"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "human",
+        "type": "end",
+        "order": 11,
+        "label": "本次未办理，说明原因"
+      },
+      {
+        "id": "N-COMMIT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "保存原意向值/新记录及批次\n固定版本，初始化不执行",
+        "step_ref": 5
+      },
+      {
+        "id": "N-COMMITTED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 17,
+        "label": "取得明确成功结果？"
+      },
+      {
+        "id": "N-UNKNOWN-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 18,
+        "label": "反馈失败或待核\n待核先核对同次结果，不能盲目重试"
+      },
+      {
+        "id": "N-UNKNOWN",
+        "lane_id": "human",
+        "type": "end",
+        "order": 19,
+        "label": "本次未确认成功"
+      },
+      {
+        "id": "N-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 20,
+        "label": "反馈逐条结果及有权定位\n总部目标待指派/待核不造副本",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "human",
+        "type": "end",
+        "order": 21,
+        "label": "导入实际结果和记录定位可核对"
+      },
+      {
+        "id": "N-HAS-NEW",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 12,
+        "label": "本批有合格新记录？"
+      },
+      {
+        "id": "N-NO-NEW",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 13,
+        "label": "无新记录，仅保存批次逐条结果\n重复/错误不覆盖任何既有记录"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-CHOOSE"
+      },
+      {
+        "from": "N-CHOOSE",
+        "to": "N-CONFIRM"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消",
+        "path_id": "ALT-11209-CANCEL",
+        "type": "cancel"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CHECK",
+        "label": "确认"
+      },
+      {
+        "from": "N-CHECK",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "不通过",
+        "path_id": "ALT-11209-INVALID",
+        "type": "failure"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-HAS-NEW",
+        "label": "通过"
+      },
+      {
+        "from": "N-COMMIT",
+        "to": "N-COMMITTED"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-UNKNOWN-RESPONSE",
+        "label": "失败或待核",
+        "path_id": "ALT-11209-UNKNOWN",
+        "type": "failure"
+      },
+      {
+        "from": "N-UNKNOWN-RESPONSE",
+        "to": "N-UNKNOWN"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-RESPONSE",
+        "label": "明确成功"
+      },
+      {
+        "from": "N-RESPONSE",
+        "to": "N-SUCCESS"
+      },
+      {
+        "from": "N-HAS-NEW",
+        "to": "N-COMMIT",
+        "label": "有合格新行"
+      },
+      {
+        "from": "N-HAS-NEW",
+        "to": "N-NO-NEW",
+        "label": "仅重复/错行，无新行",
+        "path_id": "ALT-11209-ROWS"
+      },
+      {
+        "from": "N-NO-NEW",
+        "to": "N-COMMITTED"
+      }
+    ]
+  }
+}

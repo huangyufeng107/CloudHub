@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-026",
+  "name": "接听并承接预外呼轮次",
+  "summary": "实际接听后承接该轮，可核对预外呼任务、原培育任务和当次呼叫",
+  "actors": [
+    "智能培育系统",
+    "AliCTI 云呼叫",
+    "本轮承接坐席"
+  ],
+  "trigger": "培育模板命中预外呼且呼叫到达坐席",
+  "preconditions": [
+    "培育模板命中预外呼；已能定位本轮和对应预外呼任务。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "关联对应预外呼任务和原培育轮次。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "AliCTI 云呼叫",
+      "action": "向坐席发来该次预外呼。",
+      "rule_ids": [
+        "BR-036"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本轮承接坐席",
+      "action": "实际接听该次预外呼。",
+      "rule_ids": [
+        "BR-037"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "依据实际接听确认承接，并关联原培育任务、本轮和当次呼叫。",
+      "rule_ids": [
+        "BR-036",
+        "BR-037"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "呼入仍在等待接听或派发失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "保存可确认的当前执行状态，暂不确认坐席承接。"
+      ],
+      "rule_ids": [
+        "BR-036",
+        "BR-037"
+      ],
+      "id": "ALT-01"
+    }
+  ],
+  "postconditions": [
+    "仅有实际接听事实的预外呼成为已承接轮次。"
+  ],
+  "acceptance_points": [
+    "AC-114 预外呼关联相应预外呼任务，在坐席实际接听时确认承接，并可关联原培育任务和当次呼叫。",
+    "AC-116 派发失败或排队但未实际执行时记录该次执行状态。尚未实际接听的预外呼不按已承接处理。"
+  ],
+  "acceptance_ids": [
+    "AC-114",
+    "AC-116"
+  ],
+  "source_story_ids": [
+    "US-035"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-06-外呼执行",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "AliCTI 云呼叫",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-03",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "培育模板命中预外呼且呼叫到达坐席"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "关联对应预外呼任务和原培育轮次。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "向坐席发来该次预外呼。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "保存可确认的当前执行状态，暂不确认坐席承接。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 7,
+        "label": "实际接听该次预外呼。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "依据实际接听确认承接，并关联原培育任务、本轮和当次呼叫。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "仅有实际接听事实的预外呼成为已承接轮次。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "呼入仍在等待接听或派发失败",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  }
+}

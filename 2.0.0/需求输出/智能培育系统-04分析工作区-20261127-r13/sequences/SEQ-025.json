@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-025",
+  "scenario_id": "SC-025",
+  "name": "执行 AI 外呼轮次时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "AI外呼平台",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "从 SEQ-023 取得实际获选AI 外呼策略及其已核对的本租户目标任务 ID，保留原培育任务、当前轮和目标的关联",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按已关联目标发起本次AI 外呼执行，保留同次执行及原轮的关系",
+      "type": "request",
+      "api_id": "API-004",
+      "condition": "本轮目标已核对为可用",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回本次可取得的受理、排队、明确失败或实际执行状态（模拟结果）",
+      "type": "response",
+      "api_id": "API-004",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "回传同次实际执行和对应呼叫事实",
+      "type": "event",
+      "api_id": "API-005",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "以原任务、轮次和同次呼叫保存实得结果。有效完成事实归档后才用于 SEQ-029 和后续策略判定",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留确定的失败或排队事实，尚未实际执行的状态不计作本轮完成",
+      "type": "internal",
+      "api_id": null,
+      "condition": "派发失败或排队尚未执行"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原轮、已执行路径及目标 ID，登记待处理及原因",
+      "type": "internal",
+      "api_id": null,
+      "condition": "配置的AI 外呼任务不可用或状态待核"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "派发失败或排队尚未执行",
+      "after_main_step": 3,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "配置的AI 外呼任务不可用或状态待核",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-113",
+    "AC-116",
+    "AC-385",
+    "AC-386",
+    "AC-387",
+    "AC-388",
+    "AC-389",
+    "AC-394"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003",
+    "ISSUE-013"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。",
+    "原型只记录配置目标和模拟去向，AI 外呼实际执行、回执及联调沿 ISSUE-003 核对。",
+    "使用 SEQ-023 核对的本轮AI 外呼目标可用状态。生产任务目录与状态证据沿 ISSUE-013 核对。",
+    "匹配的普通策略或兜底只执行其已选AI 目标。策略路径由系统内部关联，生产执行与有效完成映射由 ISSUE-003 核验。",
+    "按培育模板选定的本租户AI 外呼任务 ID 核对可用性，保留目标和原培育轮次关联。 AI目标使用当前租户/品牌/页面授权目录的稳定ID，不按名称猜测；无目标、不可用或待核保留原轮及草稿。"
+  ]
+}

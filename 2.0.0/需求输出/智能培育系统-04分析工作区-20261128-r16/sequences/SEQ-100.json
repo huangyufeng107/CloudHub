@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-100",
+  "scenario_id": "SC-100",
+  "name": "由负责坐席提交下发审批时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "打开本人的待下发任务，按绑定方式选择目标；直发只核对已确定对象及意向门店。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "复核责任、原任务、原轮次、模板版本、下发类型、模式、目标数量与授权。 待下发提交审核前按原轮和绑定版本核对并记录拟发送内容；缺必填字段不创建审核、不发送。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交下发审核申请。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "登记原任务待下发审核、暂不生成任何下发流水，交本租户管理员从独立菜单核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝重复、越权或过期申请，保留原记录。",
+      "type": "response",
+      "api_id": null,
+      "condition": "已有待审或已发送、当前状态或权限变化、目标失效"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "维持原待下发事实，不发起发送。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本方保存失败"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "查看驳回原因，重新核对目标并提交，留存前次审核记录。",
+      "type": "response",
+      "api_id": null,
+      "condition": "申请被驳回后负责坐席重提"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "已有待审或已发送、当前状态或权限变化、目标失效",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "本方保存失败",
+      "after_main_step": 4,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "申请被驳回后负责坐席重提",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-310",
+    "AC-311",
+    "AC-312",
+    "AC-547"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212"
+  ],
+  "notes": [
+    "本系统内的办理与原下发传输动作分别保留。"
+  ]
+}

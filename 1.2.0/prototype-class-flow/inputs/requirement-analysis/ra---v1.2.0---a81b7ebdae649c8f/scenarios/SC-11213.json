@@ -1,0 +1,373 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11213",
+  "name": "超管按品牌租户分类监管业务数据",
+  "status": "draft_for_business_review",
+  "summary": "在统一台账以监管权限查看分类记录、导入及流转轨迹，不需冒用租户。",
+  "actors": [
+    "平台超级管理员",
+    "云外呼平台"
+  ],
+  "trigger": "超管需要检查其管理范围的数据和处理轨迹",
+  "preconditions": [
+    "已登录且具有本次数据查看资格。",
+    "监管和业务共享同一记录，权限分别核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "平台超级管理员",
+      "action": "进入统一业务数据工作区。",
+      "system_response": "按登录身份选监管或业务视角。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "核定本次可见品牌、租户、分类及历史范围。",
+      "system_response": "共享配置不赋予全品牌数据权。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "平台超级管理员",
+      "action": "按有权范围筛选分类、租户或导入批次并查询。",
+      "system_response": "菜单与直接访问执行同一权限。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "读取同一台账和有权批次，区分新模型和存量。",
+      "system_response": "存量提供原查询和原处理，不能补建模板。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "平台超级管理员",
+      "action": "查看查询结果并选择一条记录打开详情。",
+      "system_response": "没有记录时展示真实空状态。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "重新核定详情权限，按分类快照、当前归属/历史截止和原版本展示。",
+      "system_response": "有权监管可区分意向匹配/无意向人工指派/待指派或待核状态；只读，不代总部管理员选店，不扩大存量或历史可见范围。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11223",
+        "BR-11230",
+        "BR-11232"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11213-DENY",
+      "condition": "无权查询或伪造直接链接",
+      "steps": [
+        "拒绝访问，不能跨范围泄露记录。"
+      ]
+    },
+    {
+      "id": "ALT-11213-READ",
+      "condition": "读取失败或结果待核",
+      "steps": [
+        "显示失败/待核，不把读取失败展示成没有记录。"
+      ]
+    },
+    {
+      "id": "ALT-11213-EMPTY",
+      "condition": "成功查询但没有匹配记录",
+      "steps": [
+        "展示真实空状态，可调整条件另次查询。"
+      ]
+    },
+    {
+      "id": "ALT-11213-DETAIL",
+      "condition": "打开详情时资格变化或读取失败",
+      "steps": [
+        "详情再次鉴权和读取，不展示旧缓存冒充有权当前详情。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "按实际权限和历史快照展示真实结果，不改变归属、执行、模板或旧数据模型。"
+  ],
+  "acceptance_points": [
+    "AC-11236：超管具有所管理品牌/租户/分类的监管查看视角，菜单、列表、详情与直接访问资格一致；监管查看不自动赋予业务代处理权限。",
+    "AC-11237：监管查询和业务处理读取同一记录及实际轨迹，不需要冒用业务租户身份或建立第二份线索表。",
+    "超管在品牌—租户关联维护门店映射不等于业务代指派；监管详情不得提供替总部无意向选择门店的办理权限。"
+  ],
+  "source_story_ids": [
+    "US-11212"
+  ],
+  "source_acceptance_ids": [
+    "AC-11236",
+    "AC-11237"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11221"
+  ],
+  "business_rule_ids": [
+    "BR-11207",
+    "BR-11211",
+    "BR-11219",
+    "BR-11223",
+    "BR-11230",
+    "BR-11232"
+  ],
+  "assumptions": [
+    "新增权限的具体范围见SRC-220产品方案，待整体评审。"
+  ],
+  "notes": [
+    "列表查询与详情查看为独立业务操作；角色视角和筛选字段不另造重复功能。",
+    "查询无保存事务，没有虚构查询前审批；取消浏览直接结束，不产生业务变更。",
+    "SRC-223为本轮用户路由规则及调整授权；SRC-224的storeCode映射、并发与字段状态为产品设计，待本轮分析核验及整体G3，不视为用户已逐字段批准。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "平台超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "需要定位业务记录或查看处理轨迹"
+      },
+      {
+        "id": "OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "进入统一业务数据工作区",
+        "step_ref": 1
+      },
+      {
+        "id": "SCOPE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "建立监管管理范围",
+        "step_ref": 2
+      },
+      {
+        "id": "FILTER",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "选择品牌/租户/分类并查询",
+        "step_ref": 3
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 5,
+        "label": "当前查询权限通过？"
+      },
+      {
+        "id": "DENY",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 6,
+        "label": "拒绝无权访问；直接链接同样校验"
+      },
+      {
+        "id": "READ",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 7,
+        "label": "查询同一台账及有权批次\n存量明确路由原查询",
+        "step_ref": 4
+      },
+      {
+        "id": "LOADED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 8,
+        "label": "取得可核对查询结果？"
+      },
+      {
+        "id": "FAIL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 9,
+        "label": "查询失败/待核，不能用空列表冒充"
+      },
+      {
+        "id": "EMPTY",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 10,
+        "label": "本次结果有记录？"
+      },
+      {
+        "id": "NONE",
+        "lane_id": "human",
+        "type": "end",
+        "order": 11,
+        "label": "显示真实空状态及查询条件"
+      },
+      {
+        "id": "SELECT",
+        "lane_id": "human",
+        "type": "action",
+        "order": 12,
+        "label": "查看列表，选择一条记录打开详情",
+        "step_ref": 5
+      },
+      {
+        "id": "DETAIL",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 13,
+        "label": "展示有权监管详情及目标状态\n客户意向与人工指派分开，只读",
+        "step_ref": 6
+      },
+      {
+        "id": "DETAIL_OK",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 14,
+        "label": "详情可按当前权限加载？"
+      },
+      {
+        "id": "DETAIL_FAIL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 15,
+        "label": "归属/资格变化或读取失败\n不展示过期数据"
+      },
+      {
+        "id": "DONE",
+        "lane_id": "human",
+        "type": "end",
+        "order": 16,
+        "label": "查看有权基本资料及真实轨迹\n监管无代处理入口"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "OPEN"
+      },
+      {
+        "from": "OPEN",
+        "to": "SCOPE"
+      },
+      {
+        "from": "SCOPE",
+        "to": "FILTER"
+      },
+      {
+        "from": "FILTER",
+        "to": "CHECK"
+      },
+      {
+        "from": "CHECK",
+        "to": "DENY",
+        "label": "无权",
+        "path_id": "ALT-11213-DENY"
+      },
+      {
+        "from": "CHECK",
+        "to": "READ",
+        "label": "有权"
+      },
+      {
+        "from": "READ",
+        "to": "LOADED"
+      },
+      {
+        "from": "LOADED",
+        "to": "FAIL",
+        "label": "失败/待核",
+        "path_id": "ALT-11213-READ"
+      },
+      {
+        "from": "LOADED",
+        "to": "EMPTY",
+        "label": "查询成功"
+      },
+      {
+        "from": "EMPTY",
+        "to": "NONE",
+        "label": "无记录",
+        "path_id": "ALT-11213-EMPTY"
+      },
+      {
+        "from": "EMPTY",
+        "to": "SELECT",
+        "label": "有记录"
+      },
+      {
+        "from": "SELECT",
+        "to": "DETAIL"
+      },
+      {
+        "from": "DETAIL",
+        "to": "DETAIL_OK"
+      },
+      {
+        "from": "DETAIL_OK",
+        "to": "DETAIL_FAIL",
+        "label": "无权或失败",
+        "path_id": "ALT-11213-DETAIL"
+      },
+      {
+        "from": "DETAIL_OK",
+        "to": "DONE",
+        "label": "有权且成功"
+      }
+    ]
+  }
+}

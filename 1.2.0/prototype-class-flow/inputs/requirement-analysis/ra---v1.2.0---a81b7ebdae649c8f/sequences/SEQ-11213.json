@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11213",
+  "scenario_id": "SC-11213",
+  "name": "超管按品牌租户分类监管业务数据时序",
+  "status": "incremental_product_design_pending_G3",
+  "participants": [
+    {
+      "id": "user",
+      "name": "平台超级管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云外呼平台交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "本方统一业务查询及详情授权",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "本方配置、记录及操作状态存储",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "从既有导入与分配/批次详情业务数据进入同一台账，选择分类/租户/当前或历史/批次及目标待指派或匹配待核条件；不新增菜单。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交列表查询条件及登录资格上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "service",
+      "to": "service",
+      "message": "核定本次查询范围：所管理品牌/租户/分类的监管范围，监管查看不自动授予业务代处理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝无权条件或直接访问，不返回越权行",
+      "type": "response",
+      "api_id": null,
+      "condition": "资格或筛选范围不满足",
+      "step": 4
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "读取同一业务台账的有权记录及其批次上下文；旧数据仅路由原查询",
+      "type": "request",
+      "api_id": null,
+      "condition": "资格已核定",
+      "step": 5
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回明确列表结果（可为空）或读取失败/待核",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 6
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回有权列表和目标状态摘要；待指派门店与坐席/任务执行责任区分，历史裁剪不泄露后续目标或客户意向。",
+      "type": "response",
+      "api_id": null,
+      "condition": "查询明确完成，可为空",
+      "step": 7
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回读取失败/范围待核，不能当作无记录",
+      "type": "response",
+      "api_id": null,
+      "condition": "未取得可核定查询结果",
+      "step": 8
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示真实列表、空状态或错误状态",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 9
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "选择一条记录打开详情",
+      "type": "request",
+      "api_id": null,
+      "condition": "列表取得有权记录；详情独立办理",
+      "step": 10
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "按稳定记录身份提交详情请求，重新带登录资格上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 11
+    },
+    {
+      "from": "service",
+      "to": "service",
+      "message": "重新核定详情资格和当前/历史范围；品牌共享配置不授予全品牌数据权",
+      "type": "internal",
+      "api_id": null,
+      "condition": null,
+      "step": 12
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "读取允许详情、分类字段快照、固定模板/节点及原段轨迹；线索转出方按结果发生和转出截止裁剪",
+      "type": "request",
+      "api_id": null,
+      "condition": "详情资格及范围可核定",
+      "step": 13
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回本次有权详情及历史快照或读取失败",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 14
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回有权详情、原客户意向及目标解析/来源快照与原轨迹；转出方仅按既定截止范围，监管不因此代选店或代处理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "详情资格和读取明确完成",
+      "step": 15
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回无权/归属变化/读取失败/范围待核，不展示旧缓存冒充当前有权数据",
+      "type": "response",
+      "api_id": null,
+      "condition": "详情失败分支",
+      "step": 16
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示实际有权详情或失败；业务动作按资格另次发起，监管不代处理",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 17
+    }
+  ],
+  "source_story_ids": [
+    "US-11212"
+  ],
+  "source_acceptance_ids": [
+    "AC-11236",
+    "AC-11237"
+  ],
+  "source_refs": [
+    "scenarios/SC-11213.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224"
+  ],
+  "notes": [
+    "SRC-221为本轮G2实际确认；产品逻辑与内部责任拆分不等于真实服务、端点或生产接口已验证。",
+    "本方内部消息api_id为null；not_required能力不画成外部调用。真实执行映射与排他合同仍partial/missing，按已接受研发补证安排发布前验证。",
+    "各消息condition表达互斥或条件性路径，不将所有消息理解为一次必经的无条件顺序；不虚构自动重试、恢复端点或供应商字段。",
+    "列表查询与详情查看是两个独立操作；监管与业务为权限视角，不按角色复制业务能力。",
+    "本轮页面可在同一工作区承载记录及导入批次，查询条件与批次定位不构造第二份业务表。",
+    "SRC-223为用户确认业务事实；SRC-224的本方映射、版本、页面字段及留痕方案仍待本轮G3整体评审，不是已冻结或生产接口证据。",
+    "同一记录状态查询/详情展示是原操作明细；无意向只有当前总部ADMIN可经SEQ-11204下发操作同次补选，列表筛选和监管不是指派授权。"
+  ],
+  "open_issue_ids": []
+}

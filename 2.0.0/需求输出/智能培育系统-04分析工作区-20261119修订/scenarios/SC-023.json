@@ -1,0 +1,460 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-023",
+  "name": "按接入后及本轮培育完成推进任务",
+  "summary": "只在当前事件比较规则，用刚完成一轮的事实确定后续去向。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "新任务接入或当前培育轮次完成",
+  "preconditions": [
+    "任务持有固定版本，事件、轮次与取值可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按任务绑定版本识别「接入后」或「本轮培育完成」事件。",
+      "rule_ids": [
+        "BR-032",
+        "BR-033",
+        "BR-092"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "读取接入字段，或者读取刚完成轮次的通话状态、回访结果、线索状态、意向等级及已完成轮次。",
+      "rule_ids": [
+        "BR-034"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "只在当前事件内执行最高优先级的一条规则。命中继续培育时核对所配置目标，关联到原任务的实际轮次。",
+      "rule_ids": [
+        "BR-034",
+        "BR-092"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "原已绑定版本的接入规则含上一轮字段",
+      "actor": "智能培育系统",
+      "steps": [
+        "沿用该版本对首轮不适用条件的既有处理。"
+      ],
+      "rule_ids": [
+        "BR-033"
+      ],
+      "resume_step": 2,
+      "resume_label": "继续办理"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "高优先级规则缺少影响判定的适用字段",
+      "actor": "智能培育系统",
+      "steps": [
+        "当前轮进入待处理，记录所缺字段和规则，暂缓低优先级规则。"
+      ],
+      "rule_ids": [
+        "BR-034",
+        "BR-092"
+      ],
+      "resume_step": 2,
+      "resume_label": "原轮需用事实补齐"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 2,
+      "condition": "本轮适用事实齐全且无后续规则命中",
+      "actor": "智能培育系统",
+      "steps": [
+        "以无后续规则命中为原因结束原培育任务。"
+      ],
+      "rule_ids": [
+        "BR-034",
+        "BR-035"
+      ]
+    },
+    {
+      "id": "ALT-04",
+      "after_step": 3,
+      "condition": "最高优先级命中下发去向",
+      "actor": "智能培育系统",
+      "steps": [
+        "登记待下发并停止开启新轮，等待负责坐席手动确认。"
+      ],
+      "rule_ids": [
+        "BR-095"
+      ]
+    },
+    {
+      "id": "ALT-05",
+      "after_step": 3,
+      "condition": "最高优先级命中转冷线索",
+      "actor": "智能培育系统",
+      "steps": [
+        "交给命中动作显式指定的本租户冷线索分配规则办理，成功后原任务按转冷结束。"
+      ],
+      "rule_ids": [
+        "BR-093"
+      ]
+    },
+    {
+      "id": "ALT-06",
+      "after_step": 3,
+      "condition": "命中动作的外呼任务或目标分配规则不可用或状态待核",
+      "actor": "智能培育系统",
+      "steps": [
+        "记录所选目标和原因，保留原轮待处理。"
+      ],
+      "rule_ids": [
+        "BR-034",
+        "BR-036",
+        "BR-093"
+      ]
+    },
+    {
+      "id": "ALT-07",
+      "after_step": 2,
+      "condition": "接入后未命中可执行的首轮规则",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留已建任务和绑定版本，将原轮转待处理。"
+      ],
+      "rule_ids": [
+        "BR-033",
+        "BR-034",
+        "BR-092"
+      ]
+    },
+    {
+      "id": "ALT-08",
+      "after_step": 3,
+      "condition": "最高优先级命中结束培育",
+      "actor": "智能培育系统",
+      "steps": [
+        "记录结束原因及对应轮次，结束培育任务。"
+      ],
+      "rule_ids": [
+        "BR-035",
+        "BR-092"
+      ]
+    }
+  ],
+  "postconditions": [
+    "能核对本轮、所用事实、获选规则及下一去向。后续轮数随模板及各轮结果变化。"
+  ],
+  "acceptance_points": [
+    "AC-107 接入后规则用于首轮，配置首条固定接入后。",
+    "AC-108 本轮完成只读该轮归档事实，同一事件按优先级只执行最高命中。",
+    "AC-109 高优先级规则缺少影响结论的字段时在同轮待处理，命中的较低优先级规则暂缓。已命中动作的目标任务或规则不可用时保留本轮并记录原因，数据足以判定且无后续规则命中时结束任务。明确不适用的通话条件不得借用其他轮数据。"
+  ],
+  "acceptance_ids": [
+    "AC-107",
+    "AC-108",
+    "AC-109"
+  ],
+  "source_story_ids": [
+    "US-033"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "新任务接入或当前培育轮次完成"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "按任务绑定版本识别「接入后」或「本轮培育完成」事件。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "沿用该版本对首轮不适用条件的既有处理。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "读取接入字段，或者读取刚完成轮次的通话状态、回访结果、线索状态、意向等级及已完成轮次。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 6,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "当前轮进入待处理，记录所缺字段和规则，暂缓低优先级规则。"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "以无后续规则命中为原因结束原培育任务。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-07-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "保留已建任务和绑定版本，将原轮转待处理。"
+      },
+      {
+        "id": "N-ALT-07-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "只在当前事件内执行最高优先级的一条规则。命中继续培育时核对所配置目标，关联到原任务的实际轮次。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 13,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-06-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "记录所选目标和原因，保留原轮待处理。",
+        "order": 14
+      },
+      {
+        "id": "N-ALT-06-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "保留本分支处理结果",
+        "order": 15
+      },
+      {
+        "id": "N-ALT-04-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 16,
+        "label": "登记待下发并停止开启新轮，等待负责坐席手动确认。"
+      },
+      {
+        "id": "N-ALT-04-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 17,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-05-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 18,
+        "label": "交给命中动作显式指定的本租户冷线索分配规则办理，成功后原任务按转冷结束。"
+      },
+      {
+        "id": "N-ALT-05-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 19,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-ALT-08-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 20,
+        "label": "记录结束原因及对应轮次，结束培育任务。"
+      },
+      {
+        "id": "N-ALT-08-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 21,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 22,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "执行当前模板的本事件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "原已绑定版本的接入规则含上一轮字段",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-02",
+        "label": "继续办理"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "适用事实足以取得命中"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "高优先级规则缺少影响判定的适用字段",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-02",
+        "label": "原轮需用事实补齐"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "label": "本轮适用事实齐全且无后续规则命中",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-END",
+        "label": "命中继续培育"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-04-01",
+        "label": "最高优先级命中下发去向",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-ALT-04-01",
+        "to": "N-ALT-04-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-05-01",
+        "label": "最高优先级命中转冷线索",
+        "path_id": "ALT-05"
+      },
+      {
+        "from": "N-ALT-05-01",
+        "to": "N-ALT-05-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-06-01",
+        "label": "命中动作的外呼任务或目标分配规则不可用或状态待核",
+        "path_id": "ALT-06"
+      },
+      {
+        "from": "N-ALT-06-01",
+        "to": "N-ALT-06-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-07-01",
+        "label": "接入后未命中可执行的首轮规则",
+        "path_id": "ALT-07"
+      },
+      {
+        "from": "N-ALT-07-01",
+        "to": "N-ALT-07-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-08-01",
+        "label": "最高优先级命中结束培育",
+        "path_id": "ALT-08"
+      },
+      {
+        "from": "N-ALT-08-01",
+        "to": "N-ALT-08-END"
+      }
+    ]
+  }
+}

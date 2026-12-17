@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-142",
+  "scenario_id": "SC-142",
+  "name": "结算线索评级并精确回填时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "阿里百炼线索智能评级服务",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "使用现有智能体集成已解析的原次评级；失败、超时沿现有集成处理，不新增返回合同。",
+      "type": "response",
+      "api_id": "API-027",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "复核请求与对象归属、原规则和字段快照；人工值与AI值分别判断所属集合。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "双命中输出智能体实际返回评级，否则输出场景默认值；无有效默认值保留异常。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "将唯一结算结果写入对应既有字段，保留人工/AI原值和判定原因，按原轮恢复下发及续培判断。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "拒绝覆盖其他轮次和已结算结果，不重复下发；无法安全写入的结果待处理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "重复、迟到、错租户或目标归属无法核对"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "重复、迟到、错租户或目标归属无法核对",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-435",
+    "AC-436",
+    "AC-437",
+    "AC-438"
+  ],
+  "open_issue_ids": [
+    "ISSUE-021"
+  ],
+  "notes": [
+    "业务逻辑及本地原型证据；外部协议如有使用仍以接口核验状态为准。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-202"
+  ]
+}

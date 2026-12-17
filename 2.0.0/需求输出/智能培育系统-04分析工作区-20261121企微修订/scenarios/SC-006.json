@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-006",
+  "name": "建立内部账号和坐席的有效绑定",
+  "summary": "保存并可核对有效的一对一关系，冲突或跨租户请求保留原关系",
+  "actors": [
+    "有坐席配置权限的管理人员",
+    "智能培育系统"
+  ],
+  "trigger": "需要在当前租户为坐席建立作业身份",
+  "preconditions": [
+    "办理人有当前租户坐席维护权限。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有坐席配置权限的管理人员",
+      "action": "在当前租户选定坐席和需要绑定的内部账号，提交绑定。",
+      "rule_ids": [
+        "BR-007"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对对象有效、同属当前租户且没有任何已生效的一对一冲突。",
+      "rule_ids": [
+        "BR-007"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保存并返回可核对的本租户有效绑定关系。",
+      "rule_ids": [
+        "BR-007"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "内部账号已绑定另一有效坐席",
+      "steps": [
+        "提示重复，保留原有效绑定。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-007"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "内部账号属于其他租户或坐席将形成多个有效账号关系",
+      "steps": [
+        "拒绝形成新绑定，保留既有有效关系。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-007"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "同租户内的有效坐席和内部账号维持合法一对一绑定。"
+  ],
+  "acceptance_points": [
+    "AC-013 将当前租户有效而未发生冲突的内部账号绑定到有效坐席后，保存并可核对两者关系。",
+    "AC-014 尝试把已经绑定其他坐席的内部账号再绑定到另一坐席时，提示重复并保留原绑定。",
+    "AC-015 尝试用另一租户的内部账号建立坐席绑定，或使一个坐席同时保有多个有效内部账号关系时，不产生新的冲突绑定。"
+  ],
+  "acceptance_ids": [
+    "AC-013",
+    "AC-014",
+    "AC-015"
+  ],
+  "source_story_ids": [
+    "US-006"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-03-账号能力与坐席绑定",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-003",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-SETTINGS.json#TC-I03B"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有坐席配置权限的管理人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要在当前租户为坐席建立作业身份"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "在当前租户选定坐席和需要绑定的内部账号，提交绑定。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "核对对象有效、同属当前租户且没有任何已生效的一对一冲突。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "提示重复，保留原有效绑定。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "拒绝形成新绑定，保留既有有效关系。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 9,
+        "label": "保存并返回可核对的本租户有效绑定关系。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 10,
+        "label": "同租户内的有效坐席和内部账号维持合法一对一绑定。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "内部账号已绑定另一有效坐席",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "内部账号属于其他租户或坐席将形成多个有效账号关系",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

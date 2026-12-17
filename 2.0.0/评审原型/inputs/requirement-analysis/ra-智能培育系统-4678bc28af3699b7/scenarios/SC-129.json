@@ -1,0 +1,359 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-129",
+  "name": "查询与维护本租户外呼敏感词",
+  "summary": "查询与维护本租户外呼敏感词；当前仅形成r10评审草案。",
+  "actors": [
+    "本租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "需要维护当前租户敏感词资料",
+  "preconditions": [
+    "当前账号、品牌租户、角色及原业务记录范围可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员",
+      "action": "输入编码或内容条件查询敏感词",
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "读取当前品牌租户的授权列表和版本并分页显示",
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本租户管理员",
+      "action": "填写新增敏感词资料后提交",
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "校验本租户管理员、字段、版本和扣分范围后保存新增记录",
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "智能培育系统",
+      "action": "返回最新列表及保存结果",
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "选择修改已有敏感词",
+      "actor": "本租户管理员",
+      "steps": [
+        "按准确记录ID打开修改并提交",
+        "复核字段、当前版本及权限后保存并读回"
+      ],
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "选择删除已有敏感词",
+      "actor": "本租户管理员",
+      "steps": [
+        "按准确记录ID确认删除",
+        "复核范围与当前版本后删除并刷新列表"
+      ],
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 4,
+      "condition": "字段非法、权限变化、版本过期或保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "不产生部分有效修改，保留原数据并反馈"
+      ],
+      "rule_ids": [
+        "BR-182",
+        "BR-184"
+      ]
+    }
+  ],
+  "postconditions": [
+    "本次结果可按原业务记录、操作者和当前版本追溯，失败不产生部分有效变更。"
+  ],
+  "acceptance_points": [
+    "AC-410 本租户管理员查询外呼敏感词库，可按关键词、类别编码或名称搜索、分页，查看编码、类别、词句、扣分和可选最高扣分限制；不包含其他品牌租户记录。",
+    "AC-411 本租户管理员新增敏感词时填写有效类别编码、类别名称及关键词/句式，设置1至100整数扣分，可选1至100整数最高扣分限制；校验成功后独立保存并在当前列表读回。",
+    "AC-412 本租户管理员按准确词条ID及当前版本修改敏感词和扣分限制，保存成功后读回修改结果；该操作不重新计算历史质检结果，也不代表已训练或发布供应商模型。",
+    "AC-413 本租户管理员确认删除准确敏感词条后，该条从当前租户列表移除；取消、范围变化、版本过期或保存失败时保留原词条。",
+    "AC-414 敏感词库查询和写入复核当前租户品牌及维护资格；缺必填、扣分或上限非法、并发变化和保存失败均不得部分修改。超管、坐席不因查看质检结果获得词库维护权。"
+  ],
+  "source_story_ids": [
+    "US-114"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要维护当前租户敏感词资料"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "输入编码或内容条件查询敏感词",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "读取当前品牌租户的授权列表和版本并分页显示",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D-01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 4,
+        "label": "选择修改已有敏感词？"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "按准确记录ID打开修改并提交"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "复核字段、当前版本及权限后保存并读回"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "本分支办理结束"
+      },
+      {
+        "id": "N-D-02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 8,
+        "label": "选择删除已有敏感词？"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "按准确记录ID确认删除"
+      },
+      {
+        "id": "N-ALT-02-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "复核范围与当前版本后删除并刷新列表"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "本分支办理结束"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "填写新增敏感词资料后提交",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 13,
+        "label": "校验本租户管理员、字段、版本和扣分范围后保存新增记录",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D-03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 14,
+        "label": "字段非法、权限变化、版本过期或保存失败？"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 15,
+        "label": "不产生部分有效修改，保留原数据并反馈"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 16,
+        "label": "本分支办理结束"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 17,
+        "label": "返回最新列表及保存结果",
+        "step_ref": 5
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 18,
+        "label": "完成本次范围内业务操作"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D-01"
+      },
+      {
+        "from": "N-D-01",
+        "to": "N-ALT-01-01",
+        "label": "是",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D-01",
+        "to": "N-D-02",
+        "label": "否"
+      },
+      {
+        "from": "N-D-02",
+        "to": "N-ALT-02-01",
+        "label": "是",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-02"
+      },
+      {
+        "from": "N-ALT-02-02",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D-02",
+        "to": "N-03",
+        "label": "否"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-D-03"
+      },
+      {
+        "from": "N-D-03",
+        "to": "N-ALT-03-01",
+        "label": "是",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-D-03",
+        "to": "N-05",
+        "label": "否"
+      },
+      {
+        "from": "N-05",
+        "to": "N-END"
+      }
+    ]
+  },
+  "acceptance_ids": [
+    "AC-410",
+    "AC-411",
+    "AC-412",
+    "AC-413",
+    "AC-414"
+  ],
+  "open_issue_ids": [
+    "ISSUE-019"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "scope": "in_scope",
+  "review_status": "draft"
+}

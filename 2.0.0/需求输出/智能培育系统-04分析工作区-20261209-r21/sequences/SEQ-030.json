@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-030",
+  "scenario_id": "SC-030",
+  "name": "确定企微培育本轮的承接路径时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "本租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-03",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对原任务、本轮及紧邻上一轮，区分首个实际步骤、AI、人工、预外呼和连续企微分支。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "首个实际步骤为企微或紧邻上一轮为 AI 外呼时，登记本轮企微待指定并交 SEQ-039。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在坐席工作台培育作业中的分配审核「企微待指定」页签呈现原任务、本轮和待指定事项。",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "沿 SEQ-039 直接提交合格坐席，按该场景核验并保存指派。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "same_logical_event_as": "SEQ-039"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原任务、当前轮、企微回访 ID 和绑定版本。有效指派后沿原分支继续，尚未有效指派则保持待指定。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "将当前企微轮交给实际承接紧邻上一轮人工或预外呼且可继续承接的原坐席，沿 SEQ-031 核验好友。",
+      "type": "event",
+      "api_id": null,
+      "condition": "紧邻上一轮是人工外呼或预外呼且原实际坐席可承接"
+    },
+    {
+      "step": 7,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "从本人原轮进入 SEQ-031，使用本人有效企微账号及原线索手机号办理核验。",
+      "type": "request",
+      "api_id": null,
+      "condition": "紧邻上一轮是人工外呼或预外呼且原实际坐席可承接",
+      "same_logical_event_as": "SEQ-031"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "复用仍合格的原企微坐席，交付新轮待推送事项及本轮企微回访 ID。",
+      "type": "event",
+      "api_id": null,
+      "condition": "紧邻上一轮也是企微且坐席仍可承接、企微账号有效"
+    },
+    {
+      "step": 9,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "从本人本轮沿 SEQ-032 推送移交包，使用新轮的企微回访 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": "紧邻上一轮也是企微且坐席仍可承接、企微账号有效",
+      "same_logical_event_as": "SEQ-032"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原任务、当前企微轮、该轮企微回访 ID 与版本，登记企微待改派并交 SEQ-039。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "需接续的坐席无有效账号或不可承接"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在坐席工作台培育作业中的分配审核「企微待改派」页签呈现当前轮及原承接分支。",
+      "type": "event",
+      "api_id": null,
+      "condition": "需接续的坐席无有效账号或不可承接"
+    },
+    {
+      "step": 12,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "沿 SEQ-039 直接改派有有效企微账号且符合本轮资格的本租户坐席。保存后由新坐席在原任务与原轮沿原分支继续，需核验时以本人有效企微账号核验。",
+      "type": "request",
+      "api_id": null,
+      "condition": "需接续的坐席无有效账号或不可承接",
+      "same_logical_event_as": "SEQ-039"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "紧邻上一轮是人工外呼或预外呼且原实际坐席可承接",
+      "after_main_step": 1,
+      "message_steps": [
+        6,
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "紧邻上一轮也是企微且坐席仍可承接、企微账号有效",
+      "after_main_step": 1,
+      "message_steps": [
+        8,
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "需接续的坐席无有效账号或不可承接",
+      "after_main_step": 1,
+      "message_steps": [
+        10,
+        11,
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-124",
+    "AC-125",
+    "AC-126",
+    "AC-127"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "指派与改派是 SEQ-039 的同次本方办理，好友查询和推送分别交 SEQ-031、SEQ-032。此处传递责任及原轮身份，不另行重复外部调用。",
+    "坐席资格和好友等真实映射按 ISSUE-004 核验。本时序只编排已接受的逻辑及模拟范围。"
+  ]
+}

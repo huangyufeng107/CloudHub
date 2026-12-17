@@ -1,0 +1,437 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-023",
+  "scenario_id": "SC-023",
+  "name": "按当前策略的直属后续组推进任务时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "外呼任务目录（逻辑接口）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位原任务、原轮次、已绑定版本和实际执行路径。接入定位根层。已办结轮次先取得 SEQ-062 的下发判定，已有该轮结论则沿用。原绑定平铺版本按其事件办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "接入在绑定模板根层读取本次来件的来件条件，未发生的回访不参与判断。已办结轮次明确未命中下发后，按原任务、原轮和绑定版本读取直属父策略已完成轮的实际通话状态、回访结果、线索状态、意向等级及渠道适用标签。接入或续培规则适用预评级时，只使用经 SEQ-076 核对的本次有效结果。按同组优先级比较，略过不限行。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "首次接入，或本轮已有效完成且下发明确未命中"
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "选择本组实际获选的动作和目标。可确定的高优先级普通策略先于低优先级策略，只有本组普通规则明确均未命中且有配置时，才使用本组末位兜底。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "首次接入，或本轮已有效完成、下发明确未命中且判断所需的适用事实齐备，且本组普通规则或适用兜底可确定获选动作"
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "复核已获选下一动作绑定的目标。目录调用只核本次获选的 AI 外呼或预外呼目标身份和可用性。冷线索规则由本系统按当前租户及目标二级分类核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本组已确定需核对目标的获选动作，尚未进入下发办理或待处理早停分支"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "获选培育动作执行后，在同一任务记录策略、兜底标记和上下轮关系，开启首轮或下一轮。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本组实际获选培育动作且目标、承接前提与原次状态核对通过"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按绑定的旧模板处理首轮不适用的上一轮字段，保留原版规则和事件",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原已绑定版本的接入规则含上一轮字段"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "当前组高优先级规则缺少影响结论的事实时，记录缺失原因并保持原任务原轮待处理。取得有效预评级或补齐其他原轮事实后重判原组。等待期间暂停被影响的低优先级规则和兜底。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入组或直属后续组的高优先级规则缺少影响结论的数据"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "先完成绑定下发模板判定。明确未命中且后续组无可执行去向时，按原轮记录结案。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "某轮明确不下发且为叶子，或后续组明确无可获选规则且未配置适用兜底"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿 SEQ-062 判断绑定规则。命中时停止续培、复用原轮下发事项；零门店进入下发待确认，确认后沿同一事项续办。完整授权且免审的内部、外部均自动办理；需审先提审。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已办结轮次命中绑定的下发模板"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "将本组实际获选的目标规则 ID 及原任务、原轮交 SEQ-072。指定同租户冷线索规则办理成功并保存关联结果后结束原任务",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本组获选转冷线索"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录获选目标和待处理原因，保持原轮、模板版本与已执行路径。目标恢复后沿原次复核，暂缓目标动作和新轮次",
+      "type": "internal",
+      "api_id": null,
+      "condition": "获选动作的外呼任务或冷线索规则不可用、状态待核"
+    },
+    {
+      "step": 12,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "接入未获选可执行规则且未配适用兜底时，保留原任务及绑定版本为待处理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入组所有普通规则均明确未命中且没有兜底"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按获选的明确结束动作结案，记录原轮、实际策略和结束原因",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本组获选明确结束培育"
+    },
+    {
+      "step": 14,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "只在当前组普通策略明确均未命中时执行已配置的独立末位兜底。兜底只承接该组，无筛选条件且不挂后续组。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本组普通策略均明确未命中且已配置本组兜底"
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按获选动作中的 AI 外呼任务 ID、原任务所归租户及品牌核对目标",
+      "type": "request",
+      "api_id": "API-023",
+      "condition": "实际获选动作为 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 16,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "模拟返回本次获选的 AI 外呼目标归属及可用、不可用或待核证据，供当前动作复核。",
+      "type": "response",
+      "api_id": "API-023",
+      "condition": "实际获选动作为 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 17,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按获选动作中的预外呼任务 ID、原任务所归租户及品牌核对目标",
+      "type": "request",
+      "api_id": "API-024",
+      "condition": "实际获选动作为预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 18,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "模拟返回本次获选的预外呼目标归属及可用、不可用或待核证据，供当前动作复核。",
+      "type": "response",
+      "api_id": "API-024",
+      "condition": "实际获选动作为预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 19,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按接入获选的明确待处理动作保留原任务、来件、绑定版本和实际配置原因，不开启下一轮。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入层实际获选转待处理"
+    },
+    {
+      "step": 20,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "接入层获选直发时交 SEQ-040。核对策略已选的固定对象和清洗后的意向门店，按绑定审核开关办理。若需要坐席确认，沿 SEQ-040 登记原任务待下发并取得负责人后确认固定目标。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入层实际获选直发且具备相应依据"
+    },
+    {
+      "step": 21,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿用 SEQ-062 留下的原轮待处理原因。仅在补齐影响下发判断的适用数据后，回到原轮重判下发。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已办结轮次的下发判断缺少适用事实"
+    },
+    {
+      "step": 22,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "交 SC-095／SEQ-076 核对原任务所属租户的预评分应用。启用且可用时才通过该子流程查询，带回可归属原线索、原任务及原轮的本次有效评级或待核状态。缺证时保留原轮，并按当前组优先级处理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "进入首次接入根层或下发明确未命中后的直属后续组，且适用规则需要预评级事实"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "原已绑定版本的接入规则含上一轮字段",
+      "after_main_step": 1,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "接入组或直属后续组的高优先级规则缺少影响结论的数据",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "原轮需用事实补齐"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "某轮明确不下发且为叶子，或后续组明确无可获选规则且未配置适用兜底",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "已办结轮次命中绑定的下发模板",
+      "after_main_step": 1,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "本组获选转冷线索",
+      "after_main_step": 4,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "condition": "获选动作的外呼任务或冷线索规则不可用、状态待核",
+      "after_main_step": 4,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ]
+    },
+    {
+      "id": "PATH-07",
+      "condition": "接入组所有普通规则均明确未命中且没有兜底",
+      "after_main_step": 2,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-07"
+      ]
+    },
+    {
+      "id": "PATH-08",
+      "condition": "本组获选明确结束培育",
+      "after_main_step": 4,
+      "message_steps": [
+        13
+      ],
+      "source_alternate_ids": [
+        "ALT-08"
+      ]
+    },
+    {
+      "id": "PATH-09",
+      "condition": "本组普通策略均明确未命中且已配置本组兜底",
+      "after_main_step": 2,
+      "message_steps": [
+        14
+      ],
+      "source_alternate_ids": [
+        "ALT-09"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "执行获选兜底"
+    },
+    {
+      "id": "PATH-10",
+      "condition": "实际获选动作为 AI 外呼",
+      "after_main_step": 3,
+      "message_steps": [
+        15,
+        16
+      ],
+      "source_alternate_ids": [],
+      "resume_main_step": 4,
+      "resume_condition": "取得 AI 外呼目录核对结果"
+    },
+    {
+      "id": "PATH-11",
+      "condition": "实际获选动作为预外呼",
+      "after_main_step": 3,
+      "message_steps": [
+        17,
+        18
+      ],
+      "source_alternate_ids": [],
+      "resume_main_step": 4,
+      "resume_condition": "取得预外呼目录核对结果"
+    },
+    {
+      "id": "PATH-12",
+      "condition": "接入层实际获选转待处理",
+      "after_main_step": 3,
+      "message_steps": [
+        19
+      ],
+      "source_alternate_ids": [
+        "ALT-10"
+      ]
+    },
+    {
+      "id": "PATH-13",
+      "condition": "接入层实际获选直发且具备相应依据",
+      "after_main_step": 3,
+      "message_steps": [
+        20
+      ],
+      "source_alternate_ids": [
+        "ALT-11"
+      ]
+    },
+    {
+      "id": "PATH-14",
+      "condition": "已办结轮次的下发判断缺少适用事实",
+      "after_main_step": 1,
+      "message_steps": [
+        21
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 1,
+      "resume_condition": "原轮所缺的下发判定事实已补齐"
+    },
+    {
+      "id": "PATH-15",
+      "condition": "进入首次接入根层或下发明确未命中后的直属后续组，且适用规则需要预评级事实",
+      "after_main_step": 1,
+      "message_steps": [
+        22
+      ],
+      "source_alternate_ids": [],
+      "resume_main_step": 2,
+      "resume_condition": "从 SEQ-076 取得可归属的评级或缺失状态，回本组判断"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-107",
+    "AC-108",
+    "AC-109",
+    "AC-248",
+    "AC-385",
+    "AC-386",
+    "AC-387",
+    "AC-388",
+    "AC-389",
+    "AC-394"
+  ],
+  "open_issue_ids": [
+    "ISSUE-013",
+    "ISSUE-015"
+  ],
+  "notes": [
+    "SEQ-062 提供已办结轮次的下发判定。命中走 PATH-04，缺少适用事实走 PATH-14，只有明确未命中才比较直属后续组。",
+    "标签按上一轮任务、轮次和对应话单读取。人工、AI、预外呼各用自己的标签。企微轮无通话标签条件。标签生成仍由外部处理。",
+    "历史平铺模板、在途任务继续沿原绑定版本及策略路径。旧轮次条件只按历史配置回显，新增规则不提供该条件。",
+    "PATH-10 和 PATH-11 是步骤 3 获选动作后的互斥目录核对分支，对应 API-023 和 API-024 的逻辑结果。仅调用实际获选培育方式的目录，生产目录及状态映射沿 ISSUE-013 核验。",
+    "本地原型的同租户同品牌目标快照仅提供模拟待外呼证据。正式状态待核时保持原轮和已有策略路径。",
+    "PATH-04 对应 SC-023 的 ALT-04，沿 SEQ-062/074 按完成轮绑定模板办理。PATH-13 对应 ALT-11，沿 SEQ-040 办理固定意向门店的接入直发。",
+    "配置时父任务条件字典沿 SEQ-021。执行按原轮已有业务事实及绑定版本判断，目录检查仅用于本次已获选的外呼目标。",
+    "SC-095／SEQ-076 处理首次接入和直属续培中适用的预评级条件。API-025 只由 SEQ-076 引用。状态待核保留原任务和原轮，暂停受缺证影响的低优先级规则及兜底。",
+    "定位任务绑定版本及触发来源，接入定位根层，已办结定位实际父策略和完成轮次。历史任务按绑定版本办理。 AI目标使用当前租户/品牌/页面授权目录的稳定ID，不按名称猜测；无目标、不可用或待核保留原轮及草稿。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-023.json"
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-067",
+  "name": "从下发记录下载已生成交接包",
+  "summary": "从可访问的下发记录取得文件，并在同一记录上保留实际导出事实。",
+  "actors": [
+    "有下载权限的业务人员",
+    "智能培育系统"
+  ],
+  "trigger": "有下载权限的业务人员需要取出已生成的交接包。",
+  "preconditions": [
+    "下发记录选择下载包方式且文件已生成；操作者在该记录的查看和下载权限内。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有下载权限的业务人员",
+      "action": "在可访问的下发记录中定位已生成的交接包并发起下载。",
+      "rule_ids": [
+        "BR-088"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按该次下发记录及访问权限提供已生成的文件。",
+      "rule_ids": [
+        "BR-088"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "将实际导出事实记录到同一条下发记录。",
+      "rule_ids": [
+        "BR-088"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "操作者缺少该记录的下载权限",
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "steps": [
+        "拒绝下载，仍保留原有包生成事实。"
+      ],
+      "rule_ids": [
+        "BR-088"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "尚未发生实际导出",
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "steps": [
+        "该记录仅保留已发生的包生成事实，不登记实际导出。"
+      ],
+      "rule_ids": [
+        "BR-088"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "成功下载及包生成分别可从同一条下发记录核对。"
+  ],
+  "acceptance_points": [
+    "AC-219 有权人员从已生成包的下发记录下载文件，实际导出事实可在同一下发记录核对。",
+    "AC-220 包仅生成便只记生成事实；缺少下载授权时不能通过记录下载文件。"
+  ],
+  "acceptance_ids": [
+    "AC-219",
+    "AC-220"
+  ],
+  "source_story_ids": [
+    "US-067"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/source-index.json#SRC-001",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D04"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有下载权限的业务人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "有下载权限的业务人员需要取出已生成的交接包。"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "在可访问的下发记录中定位已生成的交接包并发起下载。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按该次下发记录及访问权限提供已生成的文件。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "拒绝下载，仍保留原有包生成事实。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "该记录仅保留已发生的包生成事实，不登记实际导出。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 9,
+        "label": "将实际导出事实记录到同一条下发记录。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 10,
+        "label": "成功下载及包生成分别可从同一条下发记录核对。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "操作者缺少该记录的下载权限",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "尚未发生实际导出",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

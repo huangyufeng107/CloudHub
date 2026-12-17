@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-006",
+  "scenario_id": "SC-006",
+  "name": "建立内部账号和坐席的有效绑定时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有坐席配置权限的管理人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交当前租户选定坐席与内部账号的绑定",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对两对象有效、同属当前租户且没有有效的一对一绑定冲突",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保存并返回可核对的有效绑定",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示内部账号已与另一有效坐席绑定，保留原关系",
+      "type": "response",
+      "api_id": null,
+      "condition": "内部账号已绑定另一有效坐席"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝跨租户或一对一冲突的新绑定，保留原有效关系",
+      "type": "response",
+      "api_id": null,
+      "condition": "内部账号属于其他租户或坐席将形成多个有效账号关系"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "内部账号已绑定另一有效坐席",
+      "after_main_step": 2,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "内部账号属于其他租户或坐席将形成多个有效账号关系",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-013",
+    "AC-014",
+    "AC-015"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

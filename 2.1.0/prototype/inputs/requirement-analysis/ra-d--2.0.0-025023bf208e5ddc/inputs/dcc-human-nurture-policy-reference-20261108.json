@@ -1,0 +1,73 @@
+{
+  "id": "SRC-21054",
+  "captured_on": "2026-11-08",
+  "source_files": [
+    {
+      "path": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/js/03-strategy-configurator.js",
+      "sha256": "c8b322d21ba0ab8807f96faf1a005877d174834af809d9e18d0440d50e00db34"
+    },
+    {
+      "path": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/js/19-nurture-task-page.js",
+      "sha256": "ba1645f0be26a1281d78e607af806501f104741a694615c6cfbdbcf86a40301b"
+    },
+    {
+      "path": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/docs/核心文档/DccLead_功能文档.html",
+      "sha256": "2cbbc52177e49190ac6754cfa899251fc07ccf0695c74dc9474bc5fc23c79b53"
+    }
+  ],
+  "scope": "原坐席回访表单和当前任务已完成跟进次数",
+  "findings": [
+    {
+      "module": "跟进次数配置",
+      "fields": [
+        "回访结果（预置只读）",
+        "跟进次数上限（正整数，最小 1）"
+      ],
+      "behavior": "按当前回访结果查询上限，文档以已完成跟进次数判断，达到上限后停止生成人工跟进任务。",
+      "example_values": [
+        "休眠失联",
+        "战败",
+        "无效结案"
+      ],
+      "source": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/docs/核心文档/DccLead_功能文档.html:3861",
+      "fusion_question": "本任务和同一线索跨任务的计数范围、结果变更是否重算，以及与 2.1 终态和回流任务的关系。"
+    },
+    {
+      "module": "原坐席回访表单",
+      "fields": [
+        "接触状态",
+        "回访结果",
+        "回访描述",
+        "下次回访时间",
+        "意向等对应字段"
+      ],
+      "behavior": "结果选项与接触状态联动，适用结果要求下次时间，回访描述保存必填。",
+      "source": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/js/19-nurture-task-page.js:1055",
+      "fusion_direction": "沿原工作台和 2.0 字段配置复用回访填写及校验。"
+    }
+  ],
+  "limits": [
+    "历史材料用于核对已完成跟进次数和原回访表单。",
+    "原回访结果与当前任务状态的字段映射以实际业务数据核验。"
+  ],
+  "excerpts": [
+    {
+      "file": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/js/03-strategy-configurator.js",
+      "start": 198,
+      "end": 218,
+      "text": "    pageId: 'followCountConfigPage',\n    title: '跟进次数配置',\n    desc: '管理不同线索状态下的人工跟进次数上限，支持跟进次数快速编辑和完整规则维护。',\n    addLabel: '新增配置',\n    search: [\n      { label: '关键字', field: 'keyword', type: 'text' }\n    ],\n    actions: [],\n    columns: [\n      { label: '#', field: 'sortOrder', width: 70 },\n      { label: '回访结果', field: 'leadStatus', width: 260 },\n      { label: '跟进次数', field: 'followUpCount', width: 120 }\n    ],\n    form: [\n      { label: '回访结果', field: 'leadStatus', type: 'readonly' },\n      { label: '跟进次数', field: 'followUpCount', type: 'number', required: true }\n    ]\n  },\n  manualUnconnected: {\n    pageId: 'manualUnconnectedConfigPage',\n    title: '未接通激活配置',"
+    },
+    {
+      "file": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/js/19-nurture-task-page.js",
+      "start": 1055,
+      "end": 1067,
+      "text": "async function saveManualVisit(task, original, converted, session, decision) {\n  const candidate = converted ? DccLowScoreVisit.conversion(original, decision.actions) : { ...original };\n  if (!candidate.visitDesc?.trim()) {\n    visitSubmitBusy = false; session.release(); visitRuleDialog = null;\n    visitSubmitError = '请填写回访描述后重新提交。'; renderNurtureTaskPage(); return;\n  }\n    visitSubmitBusy = false; session.release(); visitRuleDialog = null;\n    visitSubmitError = converted ? '转换后的回访结果需要填写下次回访时间；请补充后重新提交。' : '当前回访结果需要填写下次回访时间。'; renderNurtureTaskPage(); return;\n  }\n  visitSubmitBusy = true; visitRuleDialog = null; renderNurtureTaskPage();\n  try {\n    const saved = await DccLowScoreVisit.save(candidate);"
+    },
+    {
+      "file": "/Users/huhaowen/Documents/038-云外呼平台/DCC&AI 外呼/DCC/DccLead.assets/docs/核心文档/DccLead_功能文档.html",
+      "start": 3817,
+      "end": 3888,
+      "text": "  <div class=\"table-wrap\">    <table>      <thead>        <tr><th>系统名称</th><th>涉及板块</th><th>功能范围</th></tr>      </thead>      <tbody>        <tr>          <td>DCC培育 · SaaS平台</td>          <td>维护「回访结果 → 跟进次数上限」的对应关系。含 2 项统计摘要、1 项关键字筛选、3 列配置列表（序号／回访结果／跟进次数）、行内「跟进次数」快速编辑弹窗以及查看／编辑／删除。本页<strong>不提供新增与导入导出</strong>，配置项由系统按回访结果预置，仅允许调整跟进次数。</td>        </tr>      </tbody>    </table>  </div>  <div class=\"table-wrap\" style=\"margin-top:16px;\">    <table>      <thead>        <tr><th>背景与目标</th><th>说明</th></tr>      </thead>      <tbody>        <tr><td>背景</td><td>同一个回访结果下人工最多跟进几次，此前没有统一口径：坐席可能对同一条线索反复回访，既占用产能也容易引起客户反感。需要一个集中维护的次数上限配置。</td></tr>        <tr><td>目标</td><td>把「回访结果 → 跟进次数上限」固化为集中配置：运营可在列表上直接点开跟进次数做快速修改，也可通过编辑弹窗完整维护。配置项按回访结果预置，不支持新增，避免出现无意义的组合。</td></tr>      </tbody>    </table>  </div>  <div class=\"table-wrap\" style=\"margin-top:16px;\">    <table>      <thead>        <tr><th>不在本次范围</th><th>说明</th></tr>      </thead>      <tbody>        <tr><td>配置项的新增与导入导出</td><td>配置项按回访结果预置，本页不支持新增记录，也不提供导入导出</td></tr>        <tr><td>回访结果枚举的维护</td><td>回访结果选项由系统统一提供，本页只读展示，不提供维护入口</td></tr>        <tr><td>超限后的拦截与提示文案</td><td>本页只维护次数上限，达到上限后的提示与拦截行为由外呼执行环节承担</td></tr>        <tr><td>跟进次数与实际外呼任务的联动细则</td><td>任务生成逻辑不在本页描述，见「推送预外呼配置」「回访工单配置」</td></tr>      </tbody>    </table>  </div></div><!-- 二. 逻辑说明 --><div class=\"section\" id=\"tab-15-fuc-logic\">  <div class=\"section-title\">逻辑说明</div>  <div class=\"section-desc\">核心业务流程、页面跳转路径与数据流转关系。本页以「回访结果」为唯一维度维护跟进次数上限。</div>  <div class=\"table-wrap\">    <table>      <thead>        <tr><th>角色</th><th>入口</th><th>职责与链路</th></tr>      </thead>      <tbody>亦可查看详情、删除配置</td></tr>        <tr><td>DCC 服务端 / 外呼引擎</td><td>线索跟进时点</td><td>按线索当前回访结果查询对应的跟进次数上限 → 统计该线索已完成的跟进次数 → 达到或超过上限时不再生成人工跟进任务</td></tr>        <tr><td>AI 外呼系统 / 坐席工作台</td><td>外部依赖</td><td>承载实际的人工跟进执行，回传跟进次数供上限判断使用</td></tr>      </tbody>    </table>  </div>  <div class=\"table-wrap\" style=\"margin-top:16px;\">    <table>      <thead><tr><th>流程名称</th><th>说明</th></tr></thead>      <tbody>        <tr><td>快速编辑流程</td><td>点击列表中的「跟进次数」数值 → 弹出「确认操作」弹窗（字段为当前列名，必填）→ 输入新数值 → 保存后提示「更新成功」，列表原地刷新。</td></tr>        <tr><td>完整编辑流程</td><td>点击行内「编辑」→ 打开编辑弹窗（回访结果只读、跟进次数可编辑）→ 保存后提示「编辑成功」，列表刷新。</td></tr>        <tr><td>只读字段约束</td><td>编辑弹窗中「回访结果」为只读字段，不可修改；新增入口不提供，配置项由系统预置。</td></tr>        <tr><td>数值校验</td><td>跟进次数为正整数（最小 1）；快速编辑与完整编辑使用同一校验口径，非法值阻断保存。</td></tr>        <tr><td>列表排序</td><td>按序号升序展示，序号与规则 ID（FUC-{三位序号}）一一对应。</td></tr>      </tbody>    </table>  </div></div>"
+    }
+  ]
+}

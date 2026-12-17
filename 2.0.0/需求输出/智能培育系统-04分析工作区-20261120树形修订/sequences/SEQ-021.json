@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-021",
+  "scenario_id": "SC-021",
+  "name": "配置树形培育模板和各级兜底时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有权配置培育模板的人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "外呼任务目录（逻辑接口）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从「培育策略」独立菜单或三步弹窗第二步打开本二级分类的同一培育模板，选择新建或引用。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "配置接入层及各父策略的直属后续组。接入条件使用来件，后续使用本轮结果。普通策略保存「不限」字段时省去比较方式和值。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在同组调整普通策略优先级，固定一个末位无条件培育兜底。为各策略配置实际动作与目标，并指定下发模板。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对树形层次、普通与末位兜底、终止动作不挂后续组。组合条件略过「不限」行，只有「不限」时按无附加条件。核对动作所需目标和已选下发模板。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "为转冷节点选择本租户冷线索二级分类中可用的分配规则，提交该规则 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按已授权租户、品牌及 AI 外呼类型查询可选任务。",
+      "type": "request",
+      "api_id": "API-023",
+      "condition": "当前配置节点选择 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "模拟返回 AI 外呼任务 ID、名称、租户品牌归属及可用状态。",
+      "type": "response",
+      "api_id": "API-023",
+      "condition": "当前配置节点选择 AI 外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "按已授权租户、品牌及预外呼类型查询可选任务。",
+      "type": "request",
+      "api_id": "API-024",
+      "condition": "当前配置节点选择预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 9,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "模拟返回预外呼任务 ID、名称、租户品牌归属及可用状态。",
+      "type": "response",
+      "api_id": "API-024",
+      "condition": "当前配置节点选择预外呼",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从模拟返回的本租户可用 AI 外呼任务中选定目标 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已取得可用的 AI 外呼任务"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回已保存的模板版本。独立菜单和三步弹窗回显同一策略树、条件、目标及引用。",
+      "type": "response",
+      "api_id": null,
+      "condition": "模板配置保存成功"
+    },
+    {
+      "step": 12,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留配置草稿，提示目标缺失、类型或租户不符、失效或状态待核的具体原因，供配置人员重新选择。",
+      "type": "response",
+      "api_id": null,
+      "condition": "目标校验未通过"
+    },
+    {
+      "step": 13,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示兜底缺失、重复、顺序错误或终止去向挂有后续组的具体配置位置，保留草稿供修正。",
+      "type": "response",
+      "api_id": null,
+      "condition": "树形结构校验未通过"
+    },
+    {
+      "step": 14,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按配置人员主动选择，把旧平铺版本可适用的接入规则带入新草稿，保留原版本及已绑定任务。后续组由配置人员在具体父策略下重新配置。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从模拟返回的本租户可用预外呼任务中选定目标 ID。",
+      "type": "request",
+      "api_id": null,
+      "condition": "已取得可用的预外呼任务"
+    },
+    {
+      "step": 16,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "保存校验通过的新树形版本，记录条件、同组顺序、兜底、下发模板引用和动作绑定目标 ID。已绑定任务继续按原版本及路径办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "树形结构与目标校验通过"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    16,
+    11
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "选中转冷线索去向",
+      "after_main_step": 3,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "已选目标规则"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "当前配置节点选择 AI 外呼",
+      "after_main_step": 3,
+      "message_steps": [
+        6,
+        7,
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "核对 AI 外呼目标的选择和当前状态"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "应选目标缺失、类型或租户不符、已失效或状态待核",
+      "after_main_step": 4,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "兜底缺失、重复、位置不正确或终止去向挂有后续组",
+      "after_main_step": 4,
+      "message_steps": [
+        13
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "配置人员主动把旧平铺模板改用树形",
+      "after_main_step": 1,
+      "message_steps": [
+        14
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "接入草稿可继续配置"
+    },
+    {
+      "id": "PATH-06",
+      "condition": "当前配置节点选择预外呼",
+      "after_main_step": 3,
+      "message_steps": [
+        8,
+        9,
+        15
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "核对预外呼目标的选择和当前状态"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-101",
+    "AC-102",
+    "AC-103",
+    "AC-247",
+    "AC-249",
+    "AC-250"
+  ],
+  "open_issue_ids": [
+    "ISSUE-013"
+  ],
+  "notes": [
+    "同一个配置节点按选定的外呼方式进入对应目录分支。没有可用任务时保留目标空缺及模拟状态交配置校验。",
+    "API-023、API-024 仅使用授权范围内的逻辑目录与模拟结果。正式目录、授权和任务状态映射由 ISSUE-013 核对。",
+    "转冷目标查询、树形校验、配置保存以及旧版本兼容均由智能培育系统处理。"
+  ]
+}

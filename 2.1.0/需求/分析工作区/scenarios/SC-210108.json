@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210108",
+  "name": "按已确认规则执行线路切换或降级",
+  "summary": "补切换/降级触发、备用选择、生效核对和恢复责任，供应商控制契约待补。",
+  "actors": [
+    "培育平台",
+    "外呼供应商"
+  ],
+  "trigger": "明确触发已确认线路处置条件",
+  "preconditions": [
+    "已有可核实的降级条件和合法备用线路。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "外呼供应商",
+      "action": "返回原线路与呼叫结果证据",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "区分线路故障与客户侧结果，检查备用授权及同号占用",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼供应商",
+      "action": "按已核实契约执行选路并回传结果供本方核对",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210108-1",
+      "condition": "条件未命中或备用不可用",
+      "steps": [
+        "按规则保留原安排或记录受限原因"
+      ]
+    },
+    {
+      "id": "ALT-210108-2",
+      "condition": "原通话在途或处置未知",
+      "steps": [
+        "保留原轮待核，不重复起呼"
+      ]
+    }
+  ],
+  "postconditions": [
+    "取得有据切换结果或受限/待核，不绕过号码频控。"
+  ],
+  "acceptance_points": [
+    "管理员发现线路故障后，沿用任务编辑手动换到有权且可用的号码池，恢复后手动切回。记录原配置、目标配置、实际回读结果和关联任务。",
+    "客户忙和无人接听沿各自呼叫结果处理。线路故障由有权管理员判断并手动处置。",
+    "切换线路后保留原业务任务和轮次及同号频控累计；实际新增通话尝试单独记录，不借换线重新计算号码总限或提前释放原在途占用。",
+    "备用号码池不可用、保存结果未知或原通话仍在途时，记录对应受限或待核结果，不重复起呼。运行中修改是否需暂停及生效时点留待联调。"
+  ],
+  "source_story_ids": [
+    "US-210108"
+  ],
+  "source_acceptance_ids": [
+    "AC-210129",
+    "AC-210130",
+    "AC-210131",
+    "AC-210132"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210106",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108"
+  ],
+  "issue_ids": [
+    "ISSUE-210101",
+    "ISSUE-210106",
+    "ISSUE-210107",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      },
+      {
+        "id": "cti",
+        "name": "外呼供应商",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "app",
+        "type": "start",
+        "order": 1,
+        "label": "明确触发已确认线路处置条件"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "cti",
+        "type": "action",
+        "order": 2,
+        "label": "返回原线路与呼叫结果证据",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "区分线路故障与客户侧结果，检查备用授权及同号占用",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "符合降级且原通话可安全收敛？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "cti",
+        "type": "action",
+        "order": 5,
+        "label": "按已核实契约执行选路并回传结果供本方核对",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "cti",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "按规则保留原安排或记录受限原因"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "保留原轮待核，不重复起呼"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "条件未命中或备用不可用",
+        "type": "alternate",
+        "path_id": "ALT-210108-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "原通话在途或处置未知",
+        "type": "alternate",
+        "path_id": "ALT-210108-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  }
+}

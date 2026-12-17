@@ -1,0 +1,402 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11211",
+  "name": "人员按模板节点启动处理并确认推进",
+  "status": "draft_for_business_review",
+  "summary": "人员主动启动当前节点处理，或另次确认已配置后续节点；分开核定执行、结果、租户归属和节点推进。",
+  "actors": [
+    "当前负责租户有权业务人员",
+    "云外呼平台"
+  ],
+  "trigger": "记录进入一个可处理节点，或需要向后续节点接续",
+  "preconditions": [
+    "新模板机制记录，版本和当前节点明确。",
+    "操作人员具备当前负责租户及本条记录资格。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "当前负责租户有权业务人员",
+      "action": "打开有权业务记录的当前节点。",
+      "system_response": "定位同一台账记录。",
+      "rule_ids": [
+        "BR-11219",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示固定版本、节点路径及执行/保存/归属状态。",
+      "system_response": "不能以受理等同执行结束，或以结果返回等同保存。",
+      "rule_ids": [
+        "BR-11223",
+        "BR-11227"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "当前负责租户有权业务人员",
+      "action": "选择并主动启动本次允许的处理方式；若本次为确认推进，选择已配置的下一节点/目标后确认，见备选路径。",
+      "system_response": "另一办理类型为人员确认推进，见备选路径。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11225"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "复核本次动作的当前归属/节点、资格与路径。处理启动须前段结束且结果保存；转交须执行结束且确认不再呼叫，不额外要求结果先保存。",
+      "system_response": "按所选动作分别给出准入结论，不混用启动与转交条件。",
+      "rule_ids": [
+        "BR-11226",
+        "BR-11227"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "登记本次执行段并沿既有SC-11203人员所选方式办理。",
+      "system_response": "真实执行与结果归原段，不自动推进节点。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11229"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "返回实际受理/执行段状态；后续结束和结果保存继续按原段归档。",
+      "system_response": "待核先核对同次办理，下一动作仍需人员发起。",
+      "rule_ids": [
+        "BR-11227",
+        "BR-11229"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11211-CANCEL",
+      "condition": "人员取消本次办理",
+      "steps": [
+        "不启动、不推进。"
+      ]
+    },
+    {
+      "id": "ALT-11211-GUARD",
+      "condition": "本次所选处理启动、节点推进或转交不满足对应条件",
+      "steps": [
+        "无权、节点变化、在途、前段未保存或资源不适用时拒绝启动。",
+        "推进路径或转交准入不满足时，不推进、不切归属；不能因启动条件不同而给转交额外增加结果保存条件。"
+      ]
+    },
+    {
+      "id": "ALT-11211-UNKNOWN",
+      "condition": "本次处理受理或节点推进结果失败/待核",
+      "steps": [
+        "保留原执行段关联并核对同次结果，不盲目重复启动。",
+        "推进结果待核先核对同次实际结果，不重复推进或追加轮次。"
+      ]
+    },
+    {
+      "id": "ALT-11211-ADVANCE",
+      "condition": "本次动作是人员确认推进",
+      "steps": [
+        "人员选择已配置的下一节点及合法目标。",
+        "平台复核当前归属、固定版本、节点路径及该次动作条件。",
+        "租户内分配复用SC-11210；租户转交复用SC-11204/05的已确认约束。",
+        "转交仅校验执行结束且不再呼叫，不额外要求先保存结果。",
+        "通过后同次保存节点轨迹及必要的租户归属、轮次，后续仍由人主动启动。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "本次实际启动或推进结果可核对，其他动作不自动执行。",
+    "新节点执行实例独立；合法回流新增轮次，节点变更本身不自动新增轮次。"
+  ],
+  "acceptance_points": [
+    "AC-11230：节点由人员确认推进，处理方式也由人员主动启动；选择模板不自动发起呼叫或转交。",
+    "AC-11231：线索分类同一条记录串行执行，上一方式结束且结果保存后才可另次启动；实际转交核对执行结束及不再呼叫，不额外增加前段结果已保存条件。",
+    "AC-11232：受理、结束、保存、归属与节点推进分别确认；办理状态待核先核对同次实际结果，不能重复推进或制造重复执行。"
+  ],
+  "source_story_ids": [
+    "US-11210"
+  ],
+  "source_acceptance_ids": [
+    "AC-11230",
+    "AC-11231",
+    "AC-11232"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11216",
+    "ISSUE-11217"
+  ],
+  "business_rule_ids": [
+    "BR-11204",
+    "BR-11205",
+    "BR-11210",
+    "BR-11215",
+    "BR-11219",
+    "BR-11221",
+    "BR-11223",
+    "BR-11225",
+    "BR-11226",
+    "BR-11227",
+    "BR-11229",
+    "BR-11230"
+  ],
+  "assumptions": [
+    "本图为一次人员节点操作；SC-11203保留执行侧真实泳道，不在本图伪造执行系统已完成。"
+  ],
+  "notes": [
+    "允许已配回访边时创建新的节点执行实例；本次操作结束后另次由人员办理，不由演示图自动循环。",
+    "非线索分类示例使用租户内处理；处理方式只能复用已有能力，不自动获得其他行业业务语义。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "当前负责租户有权业务人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "需要办理当前模板节点"
+      },
+      {
+        "id": "OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "打开有权记录的当前节点",
+        "step_ref": 1
+      },
+      {
+        "id": "CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示固定版本、节点及允许路径\n分别展示执行/保存/归属状态",
+        "step_ref": 2
+      },
+      {
+        "id": "CHOOSE",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "选择本次启动方式\n或选择下一节点/目标并确认",
+        "step_ref": 3
+      },
+      {
+        "id": "CONFIRM",
+        "lane_id": "human",
+        "type": "decision",
+        "order": 5,
+        "label": "是否确认本次办理？"
+      },
+      {
+        "id": "CANCEL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 6,
+        "label": "取消本次办理"
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 7,
+        "label": "核对当前归属/节点/资格与路径\n启动：前段结束且结果保存\n转交：结束且不再呼叫",
+        "step_ref": 4
+      },
+      {
+        "id": "VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 8,
+        "label": "本次所选动作准入通过？"
+      },
+      {
+        "id": "INVALID",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 9,
+        "label": "说明资格/路径/执行条件不满足\n不启动、不推进、不转交"
+      },
+      {
+        "id": "REJECT",
+        "lane_id": "human",
+        "type": "end",
+        "order": 10,
+        "label": "本次未办理"
+      },
+      {
+        "id": "ACTION",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 11,
+        "label": "人员确认的本次动作？"
+      },
+      {
+        "id": "RUN",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "登记本次独立执行段\n沿SC-11203按人员所选方式办理",
+        "step_ref": 5
+      },
+      {
+        "id": "ADVANCE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 13,
+        "label": "保存新节点及轨迹\n需转交则同次切归属并新增轮次"
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 14,
+        "label": "本次动作明确成功？"
+      },
+      {
+        "id": "UNKNOWN",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 15,
+        "label": "反馈失败或结果待核\n先核对同次执行段/推进结果"
+      },
+      {
+        "id": "PENDING",
+        "lane_id": "human",
+        "type": "end",
+        "order": 16,
+        "label": "不盲目重发或重复新增轮次"
+      },
+      {
+        "id": "RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 17,
+        "label": "反馈实际执行段或推进结果\n不自动启动下一动作",
+        "step_ref": 6
+      },
+      {
+        "id": "DONE",
+        "lane_id": "human",
+        "type": "end",
+        "order": 18,
+        "label": "本次办理完成，后续由人发起"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "OPEN"
+      },
+      {
+        "from": "OPEN",
+        "to": "CONTEXT"
+      },
+      {
+        "from": "CONTEXT",
+        "to": "CHOOSE"
+      },
+      {
+        "from": "CHOOSE",
+        "to": "CONFIRM"
+      },
+      {
+        "from": "CONFIRM",
+        "to": "CANCEL",
+        "label": "取消",
+        "path_id": "ALT-11211-CANCEL",
+        "type": "cancel"
+      },
+      {
+        "from": "CONFIRM",
+        "to": "CHECK",
+        "label": "确认"
+      },
+      {
+        "from": "CHECK",
+        "to": "VALID"
+      },
+      {
+        "from": "VALID",
+        "to": "INVALID",
+        "label": "不通过",
+        "path_id": "ALT-11211-GUARD",
+        "type": "failure"
+      },
+      {
+        "from": "INVALID",
+        "to": "REJECT"
+      },
+      {
+        "from": "VALID",
+        "to": "ACTION",
+        "label": "通过"
+      },
+      {
+        "from": "ACTION",
+        "to": "RUN",
+        "label": "启动处理"
+      },
+      {
+        "from": "ACTION",
+        "to": "ADVANCE",
+        "label": "确认推进",
+        "path_id": "ALT-11211-ADVANCE"
+      },
+      {
+        "from": "RUN",
+        "to": "RESULT"
+      },
+      {
+        "from": "ADVANCE",
+        "to": "RESULT"
+      },
+      {
+        "from": "RESULT",
+        "to": "UNKNOWN",
+        "label": "失败/待核",
+        "path_id": "ALT-11211-UNKNOWN",
+        "type": "failure"
+      },
+      {
+        "from": "UNKNOWN",
+        "to": "PENDING"
+      },
+      {
+        "from": "RESULT",
+        "to": "RESPONSE",
+        "label": "明确成功"
+      },
+      {
+        "from": "RESPONSE",
+        "to": "DONE"
+      }
+    ]
+  }
+}

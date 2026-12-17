@@ -1,0 +1,717 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21003",
+  "scenario_id": "SC-21003",
+  "name": "坐席日期班次保存与跨日原结果核对",
+  "participants": [
+    {
+      "id": "user",
+      "name": "有权维护或结果核对人员",
+      "kind": "actor"
+    },
+    {
+      "id": "page",
+      "name": "日期排班页面交互",
+      "kind": "system"
+    },
+    {
+      "id": "identity",
+      "name": "本方身份与对象范围责任",
+      "kind": "system"
+    },
+    {
+      "id": "schedule",
+      "name": "本方排班处理责任",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "本方原请求结果核对责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "user",
+      "to": "page",
+      "message": "定位有权坐席、月份和待安排日期；未配置日期也可提出首次安排。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "page",
+      "to": "identity",
+      "message": "读取当前身份及坐席有权对象范围；callerContext由可信认证取得，tenantId/目标引用仅用于定位。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "identity",
+      "to": "identity",
+      "message": "基于当前认证身份确定本人/本租户/明确授权对象范围，不采用前端自报角色或目标成员角色鉴权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "identity",
+      "to": "page",
+      "message": "返回当前读取/维护范围与可靠目标上下文；调用者成员和被管理成员分开，授权超管可无目标租户成员，维护人可无本人电话席。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "page",
+      "to": "schedule",
+      "message": "读取准确tenantId+seatId+month的当前日期安排和原值依据。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "管理员不要求本人电话席；目标资源可尚未关联成员，历史只读。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "schedule",
+      "to": "page",
+      "message": "返回已配或明确未配日期、固定班次和有权日期编辑范围。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "page",
+      "to": "user",
+      "message": "展示准确日期现值/未配置；今天未来只对有维护权者显示固定三班与休息选项，不自动补整月。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "user",
+      "to": "page",
+      "message": "确认所选固定班次，页面保留本次requestId及准确坐席日期目标。",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "page",
+      "to": "schedule",
+      "message": "提交tenantId、seatId、requestId、originalStateRef、date及shift。",
+      "type": "request",
+      "api_id": "API-21006",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "先核当前读取对象资格及同次请求结果；已成功/待核只返回原结果，尚未处理才进入新写入检查。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 12,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "新写入最终复核维护权、准确目标、日期今天/未来、固定枚举和原安排依据；不能借跨日原请求核对重复写入。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 13,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "保存准确日期安排；只供对应日期后续新任务分派，不改变账号/电话状态，不撤销已受理事项。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 14,
+      "from": "schedule",
+      "to": "page",
+      "message": "明确成功：返回该次savedDateShift、结果引用及对应日期后续新分派作用范围。",
+      "type": "response",
+      "api_id": "API-21006",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "step": 15,
+      "from": "page",
+      "to": "user",
+      "message": "显示该次安排成功；后续当前安排如再变化，应与该次结果分别表达，不重复生效。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN"
+    },
+    {
+      "from": "schedule",
+      "to": "schedule",
+      "message": "配置保存成功后，供管理员下次分配时核对；原请求回放沿同次结果。",
+      "api_id": null,
+      "type": "internal",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "path_id": "PATH-21003-MAIN",
+      "step": 16
+    },
+    {
+      "step": 17,
+      "from": "user",
+      "to": "page",
+      "message": "核对原保存请求，不提出新改班。",
+      "type": "request",
+      "api_id": null,
+      "condition": "存在已知旧请求，当前有读取对象权且原结果明确成功；日期现在可以已成为历史，当前维护权也可以已变化。",
+      "path_id": "PATH-21003-REPLAY"
+    },
+    {
+      "step": 18,
+      "from": "page",
+      "to": "result",
+      "message": "携原operationRef或完整requestId+operationKind+targetRef查询准确坐席日期的原结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "存在已知旧请求，当前有读取对象权且原结果明确成功；日期现在可以已成为历史，当前维护权也可以已变化。",
+      "path_id": "PATH-21003-REPLAY"
+    },
+    {
+      "step": 19,
+      "from": "result",
+      "to": "result",
+      "message": "仅核当前读取对象范围及查询依据一致性；不重新执行今天/未来限制、维护权、原值或固定班次新写入校验。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "存在已知旧请求，当前有读取对象权且原结果明确成功；日期现在可以已成为历史，当前维护权也可以已变化。",
+      "path_id": "PATH-21003-REPLAY"
+    },
+    {
+      "step": 20,
+      "from": "result",
+      "to": "page",
+      "message": "返回该次原已保存班次及原结果；当前日期安排可另有后续值或读取未知。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "存在已知旧请求，当前有读取对象权且原结果明确成功；日期现在可以已成为历史，当前维护权也可以已变化。",
+      "path_id": "PATH-21003-REPLAY"
+    },
+    {
+      "step": 21,
+      "from": "page",
+      "to": "user",
+      "message": "原成功与当前安排分别显示；昨日成功今日核对仍成功，不重复调用API-21006或覆盖后续安排。",
+      "type": "response",
+      "api_id": null,
+      "condition": "存在已知旧请求，当前有读取对象权且原结果明确成功；日期现在可以已成为历史，当前维护权也可以已变化。",
+      "path_id": "PATH-21003-REPLAY"
+    },
+    {
+      "step": 22,
+      "from": "page",
+      "to": "schedule",
+      "message": "查询有权坐席目标月份及历史日期现安排。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "本次意图明确为新改班，所选日期已属于历史，不存在待核或已成功原请求要先核对。",
+      "path_id": "PATH-21003-HISTORY"
+    },
+    {
+      "step": 23,
+      "from": "schedule",
+      "to": "page",
+      "message": "返回该日期现值和历史只读范围，不授新写入资格。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "本次意图明确为新改班，所选日期已属于历史，不存在待核或已成功原请求要先核对。",
+      "path_id": "PATH-21003-HISTORY"
+    },
+    {
+      "step": 24,
+      "from": "page",
+      "to": "user",
+      "message": "展示历史安排，只读不发起新保存；不是拒绝查询旧成功请求。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次意图明确为新改班，所选日期已属于历史，不存在待核或已成功原请求要先核对。",
+      "path_id": "PATH-21003-HISTORY"
+    },
+    {
+      "step": 25,
+      "from": "page",
+      "to": "schedule",
+      "message": "沿本次requestId提交准确目标、日期、班次及原安排依据。",
+      "type": "request",
+      "api_id": "API-21006",
+      "condition": "请求明确尚未处理；最终维护权/目标、日期、固定班次或原值校验不通过，其中日期可能在编辑后跨日变历史。",
+      "path_id": "PATH-21003-NEW-REFUSAL"
+    },
+    {
+      "step": 26,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "先按当前读取对象权辨原请求；已成功/待核不进入本路径。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "请求明确尚未处理；最终维护权/目标、日期、固定班次或原值校验不通过，其中日期可能在编辑后跨日变历史。",
+      "path_id": "PATH-21003-NEW-REFUSAL"
+    },
+    {
+      "step": 27,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "仅真正新写入检查当前维护、今天/未来及固定班次、原值依据；失败不修改确认安排。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "请求明确尚未处理；最终维护权/目标、日期、固定班次或原值校验不通过，其中日期可能在编辑后跨日变历史。",
+      "path_id": "PATH-21003-NEW-REFUSAL"
+    },
+    {
+      "step": 28,
+      "from": "schedule",
+      "to": "page",
+      "message": "明确拒绝并反馈实际无维护权、目标失效、新历史日期、非法班次或原值冲突原因。",
+      "type": "response",
+      "api_id": "API-21006",
+      "condition": "请求明确尚未处理；最终维护权/目标、日期、固定班次或原值校验不通过，其中日期可能在编辑后跨日变历史。",
+      "path_id": "PATH-21003-NEW-REFUSAL"
+    },
+    {
+      "step": 29,
+      "from": "page",
+      "to": "user",
+      "message": "保留可继续草稿和原已确认安排，核对后再决定下一明确意图，不把旧成功改报为失败。",
+      "type": "response",
+      "api_id": null,
+      "condition": "请求明确尚未处理；最终维护权/目标、日期、固定班次或原值校验不通过，其中日期可能在编辑后跨日变历史。",
+      "path_id": "PATH-21003-NEW-REFUSAL"
+    },
+    {
+      "step": 30,
+      "from": "page",
+      "to": "schedule",
+      "message": "读取当前准确坐席月份安排。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "日期安排读取明确失败，不能形成新写入原值依据。",
+      "path_id": "PATH-21003-READ-FAIL"
+    },
+    {
+      "step": 31,
+      "from": "schedule",
+      "to": "page",
+      "message": "明确读取失败，不提供伪造未配置或原值依据。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "日期安排读取明确失败，不能形成新写入原值依据。",
+      "path_id": "PATH-21003-READ-FAIL"
+    },
+    {
+      "step": 32,
+      "from": "page",
+      "to": "user",
+      "message": "保留目标和可继续输入，不进入新保存；不影响另有可核对原请求的真实结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "日期安排读取明确失败，不能形成新写入原值依据。",
+      "path_id": "PATH-21003-READ-FAIL"
+    },
+    {
+      "step": 33,
+      "from": "page",
+      "to": "schedule",
+      "message": "读取当前准确坐席月份安排。",
+      "type": "request",
+      "api_id": "API-21005",
+      "condition": "当前日期安排/依据未知，不是已确认未配置。",
+      "path_id": "PATH-21003-READ-UNKNOWN"
+    },
+    {
+      "step": 34,
+      "from": "schedule",
+      "to": "page",
+      "message": "返回未知或可靠子集，不补早班、休息或空依据。",
+      "type": "response",
+      "api_id": "API-21005",
+      "condition": "当前日期安排/依据未知，不是已确认未配置。",
+      "path_id": "PATH-21003-READ-UNKNOWN"
+    },
+    {
+      "step": 35,
+      "from": "page",
+      "to": "user",
+      "message": "保留当前目标并显示未知；若另有原请求，只走原请求核对，不以猜测现值重新写入。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前日期安排/依据未知，不是已确认未配置。",
+      "path_id": "PATH-21003-READ-UNKNOWN"
+    },
+    {
+      "step": 36,
+      "from": "page",
+      "to": "identity",
+      "message": "请求当前坐席日期的有权范围上下文。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "当前读取目标对象无权，包含原请求结果核对也无读取权。",
+      "path_id": "PATH-21003-DENY"
+    },
+    {
+      "step": 37,
+      "from": "identity",
+      "to": "page",
+      "message": "明确拒绝当前对象读取；不因知道原requestId授予读取或维护资格。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "当前读取目标对象无权，包含原请求结果核对也无读取权。",
+      "path_id": "PATH-21003-DENY"
+    },
+    {
+      "step": 38,
+      "from": "page",
+      "to": "user",
+      "message": "显示无权，不查询无权排班/请求结果，也不执行新保存。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前读取目标对象无权，包含原请求结果核对也无读取权。",
+      "path_id": "PATH-21003-DENY"
+    },
+    {
+      "step": 39,
+      "from": "page",
+      "to": "schedule",
+      "message": "沿本次requestId提交准确日期安排。",
+      "type": "request",
+      "api_id": "API-21006",
+      "condition": "本次新写入校验通过，但保存得到明确失败结果。",
+      "path_id": "PATH-21003-SAVE-FAIL"
+    },
+    {
+      "step": 40,
+      "from": "schedule",
+      "to": "schedule",
+      "message": "保存失败不改变账号、电话或已有任务，不通过默认班次掩盖失败。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次新写入校验通过，但保存得到明确失败结果。",
+      "path_id": "PATH-21003-SAVE-FAIL"
+    },
+    {
+      "step": 41,
+      "from": "schedule",
+      "to": "page",
+      "message": "明确保存失败；原确认安排保持，不声称新班次已供分派使用。",
+      "type": "response",
+      "api_id": "API-21006",
+      "condition": "本次新写入校验通过，但保存得到明确失败结果。",
+      "path_id": "PATH-21003-SAVE-FAIL"
+    },
+    {
+      "step": 42,
+      "from": "page",
+      "to": "user",
+      "message": "显示本次失败，保留草稿及已确认原值，不重复触发生效。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次新写入校验通过，但保存得到明确失败结果。",
+      "path_id": "PATH-21003-SAVE-FAIL"
+    },
+    {
+      "step": 43,
+      "from": "page",
+      "to": "schedule",
+      "message": "沿本次requestId发送准确日期安排，保留操作类型和坐席日期targetRef。",
+      "type": "request",
+      "api_id": "API-21006",
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "path_id": "PATH-21003-UNKNOWN"
+    },
+    {
+      "step": 44,
+      "from": "page",
+      "to": "page",
+      "message": "页面观察：原API-21006请求尚未取得可确认响应，operationRef可能未获；服务端业务结果未知，保留原requestId，不伪造失败应答。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "path_id": "PATH-21003-UNKNOWN",
+      "observes_request_step": 42,
+      "observed_api_id": "API-21006",
+      "outcome_observation": "no_confirmable_response"
+    },
+    {
+      "step": 45,
+      "from": "page",
+      "to": "page",
+      "message": "保留原requestId、日期、目标与输入，不因午夜生成新请求重发，也不把未知改成历史未保存。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "path_id": "PATH-21003-UNKNOWN"
+    },
+    {
+      "step": 46,
+      "from": "page",
+      "to": "result",
+      "message": "以已有operationRef或原requestId+operationKind+targetRef核对，不要求伪造本方操作引用。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "path_id": "PATH-21003-UNKNOWN"
+    },
+    {
+      "step": 47,
+      "from": "result",
+      "to": "result",
+      "message": "核当前读取对象范围，核对同次结果；不重做日期或新写入维护权审批。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "path_id": "PATH-21003-UNKNOWN"
+    },
+    {
+      "step": 48,
+      "from": "result",
+      "to": "page",
+      "message": "原结果仍待核/不可确认；日期变历史不把该请求改判为未保存。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "path_id": "PATH-21003-UNKNOWN"
+    },
+    {
+      "step": 49,
+      "from": "page",
+      "to": "user",
+      "message": "显示原请求待核并保留当前已知安排；后续明确成功改走原成功结果展示，不再次保存。",
+      "type": "response",
+      "api_id": null,
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "path_id": "PATH-21003-UNKNOWN"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21003-MAIN",
+      "name": "固定班次新安排或调整成功",
+      "kind": "main",
+      "condition": "本次是尚未处理的新写入，具维护权，日期为今天/未来，班次和原值依据通过，保存明确成功。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-SUPER",
+        "ALT-21003-MISSING"
+      ]
+    },
+    {
+      "id": "PATH-21003-REPLAY",
+      "name": "跨日旧成功结果核对",
+      "kind": "alternative",
+      "condition": "存在已知旧请求，当前有读取对象权且原结果明确成功；日期现在可以已成为历史，当前维护权也可以已变化。",
+      "message_steps": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-REPLAY"
+      ]
+    },
+    {
+      "id": "PATH-21003-HISTORY",
+      "name": "新历史日期只读",
+      "kind": "alternative",
+      "condition": "本次意图明确为新改班，所选日期已属于历史，不存在待核或已成功原请求要先核对。",
+      "message_steps": [
+        22,
+        23,
+        24
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-HISTORY"
+      ]
+    },
+    {
+      "id": "PATH-21003-NEW-REFUSAL",
+      "name": "新写入最终资格或值冲突拒绝",
+      "kind": "alternative",
+      "condition": "请求明确尚未处理；最终维护权/目标、日期、固定班次或原值校验不通过，其中日期可能在编辑后跨日变历史。",
+      "message_steps": [
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-DENY",
+        "ALT-21003-HISTORY",
+        "ALT-21003-INVALID",
+        "ALT-21003-CONFLICT"
+      ]
+    },
+    {
+      "id": "PATH-21003-READ-FAIL",
+      "name": "日期安排读取明确失败",
+      "kind": "alternative",
+      "condition": "日期安排读取明确失败，不能形成新写入原值依据。",
+      "message_steps": [
+        30,
+        31,
+        32
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21003-READ-UNKNOWN",
+      "name": "日期安排读取未知",
+      "kind": "alternative",
+      "condition": "当前日期安排/依据未知，不是已确认未配置。",
+      "message_steps": [
+        33,
+        34,
+        35
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21003-DENY",
+      "name": "无当前读取对象权限",
+      "kind": "alternative",
+      "condition": "当前读取目标对象无权，包含原请求结果核对也无读取权。",
+      "message_steps": [
+        36,
+        37,
+        38
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-DENY"
+      ]
+    },
+    {
+      "id": "PATH-21003-SAVE-FAIL",
+      "name": "新保存明确失败",
+      "kind": "alternative",
+      "condition": "本次新写入校验通过，但保存得到明确失败结果。",
+      "message_steps": [
+        39,
+        40,
+        41,
+        42
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21003-UNKNOWN",
+      "name": "保存超时及跨日继续核对",
+      "kind": "alternative",
+      "condition": "新保存结果未知或调用超时；跨日后原结果仍待核。",
+      "message_steps": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21003-UNKNOWN"
+      ]
+    }
+  ],
+  "notes": [
+    "全部本方接口均为G2确认用作S5设计依据的partial合同草案、implementation_status=not_developed；不是现成API或生产联调结论。",
+    "参与方是用户、页面和本方逻辑处理责任，不表示部署服务、网络边界或外部厂商调用。URL、HTTP方法和认证协议不在此虚构。",
+    "paths仅为消息阅读索引，不是新增alt渲染事实或执行脚本。各路径按其条件选用；消息总编号不是要求将互斥结果依次执行。",
+    "未知响应消息描述调用方观察到的交互结果，含超时未收到可确认业务应答；不声称服务端发出了失败应答。",
+    "旧请求核对仍核当前读取对象范围；只有尚未处理的新写入核维护权、目标当前状态及相应新写入规则。",
+    "历史日期限制只适用于尚未处理的新写入。已成功或待核请求的结果核对先于当前新写入资格，跨日不能误报未保存。",
+    "调用API-21006后处理责任仍须先辨同次结果再校验新写入，不能仅依赖页面预查API-21010防止并发重放。",
+    "未取得网络/业务响应由调用页面内部观察，不画成服务端已经返回明确失败；随后沿原标识核对。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21003.json",
+    "inputs/source-index.json#SRC-21020",
+    "interfaces/interface-index.json#API-21001",
+    "interfaces/interface-index.json#API-21005",
+    "interfaces/interface-index.json#API-21006",
+    "interfaces/interface-index.json#API-21010"
+  ],
+  "design_scope": "保留该场景已确认的独立业务责任。",
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21006",
+    "US-21001"
+  ],
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21013",
+    "AC-21014",
+    "AC-21021"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21023"
+  ]
+}

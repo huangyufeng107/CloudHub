@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-072",
+  "source_story_ids": [
+    "US-077"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-104",
+    "inputs/source-index.json#SRC-106",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-209"
+  ],
+  "open_issue_ids": [],
+  "name": "按指定分配规则办理转冷线索",
+  "summary": "接入或续育获选转冷时，按指定本租户规则办理，目标成功保存后结束原任务。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "接入普通规则或接入兜底明确获选转冷，或当前父策略完成后下发未命中并获选转冷",
+  "preconditions": [
+    "原任务仍可办理，命中规则明确选择了本租户适用冷线索二级分类的一套可用分配规则。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "按当前获选策略核对目标规则 ID、同租户冷线索分类和可用性，保留原任务、适用轮次及模板版本。",
+      "rule_ids": [
+        "BR-093",
+        "BR-098"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "将线索交给选定的冷线索分配规则并登记实际办理结果。",
+      "rule_ids": [
+        "BR-093"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "成功保存目标办理结果后，以转冷线索结束原任务，同时记录触发策略、轮次及冷线索去向。",
+      "rule_ids": [
+        "BR-035",
+        "BR-093",
+        "BR-100"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "目标冷线索分配规则不可用",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原轮待处理、记录原因，待目标规则可以办理后再继续。"
+      ],
+      "rule_ids": [
+        "BR-093"
+      ],
+      "resume_step": 1,
+      "resume_label": "重新核对已可办理的目标"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "目标规则办理失败或转冷结果保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原轮待处理及原次依据，清理未提交变更。恢复后沿原次重新办理。"
+      ],
+      "rule_ids": [
+        "BR-093"
+      ],
+      "resume_step": 1,
+      "resume_label": "沿原次核对后重新办理"
+    }
+  ],
+  "postconditions": [
+    "新去向的冷线索规则可核对，原培育任务终止，处理可追溯到触发它的原轮。"
+  ],
+  "acceptance_points": [
+    "AC-241 接入后或续轮时命中转冷，记录原任务、执行轮次和结束原因，将线索交给指定 ID 的本租户冷线索分类分配规则。目标办理成功后结束原任务并保留版本和关联结果。",
+    "AC-242 目标规则不可用时原任务留在本轮待处理，恢复后按原轮重试。保存失败不得产生部分转冷记录或重复目标任务。"
+  ],
+  "acceptance_ids": [
+    "AC-241",
+    "AC-242"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "接入普通规则或接入兜底明确获选转冷，或当前父策略完成后下发未命中并获选转冷"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 2,
+        "label": "按当前获选策略核对目标规则 ID、同租户冷线索分类和可用性，保留原任务、适用轮次及模板版本。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "保留原轮待处理、记录原因，待目标规则可以办理后再继续。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "将线索交给选定的冷线索分配规则并登记实际办理结果。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 5,
+        "label": "转冷结果是否已成功保存"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "保留原轮待处理及原次依据，清理未提交变更。恢复后沿原次重新办理。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "成功保存目标办理结果后，以转冷线索结束原任务，同时记录触发策略、轮次及冷线索去向。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02",
+        "label": "冷线索目标有效"
+      },
+      {
+        "from": "N-01",
+        "to": "N-ALT-01-01",
+        "label": "目标冷线索分配规则不可用",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-01",
+        "label": "重新核对已可办理的目标"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "目标办理成功且结果已保存"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "目标规则办理失败或转冷结果保存失败",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-01",
+        "label": "沿原次核对后重新办理"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": "回访结果选下次回访时，预约时间减本轮提交时间必须严格大于配置天数阈值，符合其他回访结果的分支不受影响。命中后再独立等待所配置天数才触发下一轮冷线索分配；按每满 24 小时，接入即转冷时以命中时间起算，历史未配置仍即时处理，原型调度不等于生产调度。"
+}

@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210109",
+  "name": "在线路小时配额内准入呼叫",
+  "summary": "补线路对象、窗口、计数点、并发扣量和未知结果核对。",
+  "actors": [
+    "培育平台"
+  ],
+  "trigger": "一次呼叫需取得线路额度准入",
+  "preconditions": [
+    "额度对象、时窗、计数点和超限路径须先确认。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "培育平台",
+      "action": "定位线路额度窗口与既有分配记录",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "并发核对额度及号码频控，区分有据消耗和待核消耗",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "培育平台",
+      "action": "记录唯一准入及依据，按有据事实更新消耗",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210109-1",
+      "condition": "达到上限或同号受限",
+      "steps": [
+        "按已确认规则记录阻止、等待或备用线路"
+      ]
+    },
+    {
+      "id": "ALT-210109-2",
+      "condition": "拨打或计数事实未知",
+      "steps": [
+        "保留待核额度与证据，不自动释放"
+      ]
+    }
+  ],
+  "postconditions": [
+    "明确本次可执行、等待、拒绝或待核，原请求不重复消耗。"
+  ],
+  "acceptance_points": [
+    "在计量对象、窗口、额度及计数点已确认的验收场景下，显示本次准入依据和当前消耗；相同计量对象按相同窗口归集，不把号码日限或坐席当日接听数显示为线路小时额度。",
+    "并发请求及重复结果不会导致同一额度被重复消耗或超出已确认上限；核对同一请求只读取原结果，计数按已确认的真实事实处理，不因页面刷新或任务换名重新起算。",
+    "达到小时上限时，按已确认的阻止、等待或备用线路规则给出本次结果并记录原因；该选择尚未确认时保留待决，不自动选择未经授权的其他线路。",
+    "原拨打或计数事实未知时保留明确待核依据，不将未知当作零消耗或自动释放额度；换线路仍继续核对①的同号次数与占用，小时额度和号码频控分别验收。"
+  ],
+  "source_story_ids": [
+    "US-210109"
+  ],
+  "source_acceptance_ids": [
+    "AC-210133",
+    "AC-210134",
+    "AC-210135",
+    "AC-210136"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210106",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108"
+  ],
+  "issue_ids": [
+    "ISSUE-210106",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "app",
+        "type": "start",
+        "order": 1,
+        "label": "一次呼叫需取得线路额度准入"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "app",
+        "type": "action",
+        "order": 2,
+        "label": "定位线路额度窗口与既有分配记录",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "并发核对额度及号码频控，区分有据消耗和待核消耗",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "额度与同号检查均通过？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "app",
+        "type": "action",
+        "order": 5,
+        "label": "记录唯一准入及依据，按有据事实更新消耗",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "app",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "按已确认规则记录阻止、等待或备用线路"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "保留待核额度与证据，不自动释放"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "达到上限或同号受限",
+        "type": "alternate",
+        "path_id": "ALT-210109-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "拨打或计数事实未知",
+        "type": "alternate",
+        "path_id": "ALT-210109-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  },
+  "scope": "deferred",
+  "delivery_disposition": "首期延期。保留 G1 分析与 G2 线路决策的依据及关联验收。"
+}

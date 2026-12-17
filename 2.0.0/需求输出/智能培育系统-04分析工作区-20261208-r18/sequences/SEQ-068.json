@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-068",
+  "scenario_id": "SC-068",
+  "name": "按授权租户和批次核对培育交接统计时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有报表权限的租户人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "选择有权查看的租户与天网批次，查询培育和交接统计",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按本租户有权批次读取任务、轮次及交接事实。下发待确认可以查看，实际提交和成功回执数均为零。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按实际目标读取外部应用回执、内部接收流水、包记录与门店实收凭证。应用受理一次只计该应用，同一总部的一笔接收保留全部门店明细。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回授权批次的各阶段统计与可查凭据",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从批次事实下钻核对原任务、所用方式与可查凭据",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "按同一租户与批次权限返回对应的关联记录",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "同源原次请求重送沿原事实，漏斗不重复计数",
+      "type": "internal",
+      "api_id": null,
+      "condition": "同一来源的原次请求被重送"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "只有受理回执时计外部接口交接受理；门店实收缺证不记作已实收",
+      "type": "internal",
+      "api_id": null,
+      "condition": "只有外部受理回执，没有门店实收证据"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按另一授权租户的批次和权限范围重新查询",
+      "type": "request",
+      "api_id": null,
+      "condition": "切换到另一授权租户"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝超出授权的数据请求，相关记录不进统计或下钻",
+      "type": "response",
+      "api_id": null,
+      "condition": "试图查询超出授权范围的数据"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "同一来源的原次请求被重送",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "沿原计数分别核对交接证据",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "只有外部受理回执，没有门店实收证据",
+      "after_main_step": 3,
+      "message_steps": [
+        8
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "返回分别计数的证据",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "切换到另一授权租户",
+      "after_main_step": 1,
+      "message_steps": [
+        9
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "按新授权范围汇总",
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "试图查询超出授权范围的数据",
+      "after_main_step": 1,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-221",
+    "AC-222",
+    "AC-223",
+    "AC-224",
+    "AC-461"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。",
+    "获授权坐席可看到分配给自己的导入批次及其中任务；关联本人任务使用实际承接/分配关系，不只按创建人过滤。管理员按原授权范围查看，未分配给本人的其他任务不因共享批次而开放。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-068.json"
+  ]
+}

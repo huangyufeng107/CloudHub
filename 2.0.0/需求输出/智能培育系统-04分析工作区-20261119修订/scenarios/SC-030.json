@@ -1,0 +1,262 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-030",
+  "name": "确定企微培育本轮的承接路径",
+  "summary": "按本任务的首轮或紧邻上一轮确定待指定、接续或查好友路径",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "进入企微培育轮次",
+  "preconditions": [
+    "培育模板命中企微动作，能定位当前轮与紧邻上一轮事实。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "判定本轮为首个实际步骤或识别紧邻上一轮的作业方式。",
+      "rule_ids": [
+        "BR-042"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "首轮或前一轮为 AI 时登记待本租户管理员指定坐席。",
+      "rule_ids": [
+        "BR-042"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "以本轮企微回访实例继续相应指定、复用或好友关系路径。",
+      "rule_ids": [
+        "BR-042",
+        "BR-045"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "紧邻上一轮是人工外呼或预外呼且原实际坐席可承接",
+      "actor": "智能培育系统",
+      "steps": [
+        "沿上一轮的实际坐席和对应企微账号进入好友查询。"
+      ],
+      "rule_ids": [
+        "BR-042"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 1,
+      "condition": "紧邻上一轮也是企微且坐席仍可承接、企微账号有效",
+      "actor": "智能培育系统",
+      "steps": [
+        "沿用上一轮坐席，使用本轮企微回访 ID 推送。"
+      ],
+      "rule_ids": [
+        "BR-042",
+        "BR-045"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 1,
+      "condition": "需接续的坐席无有效账号或不可承接",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留本轮并转本租户管理员指定；原需查好友的分支改为以新指定账号查询。"
+      ],
+      "rule_ids": [
+        "BR-043"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "当前轮具备可追溯的承接路径、候选身份或待分派状态。"
+  ],
+  "acceptance_points": [
+    "AC-124 企微为本任务首个实际培育步骤，或紧邻上一轮为 AI 外呼时，由租户管理员指定已关联企微账号的坐席。路径为人工外呼、AI 外呼、企微时采用紧邻上一轮 AI 的分支。",
+    "AC-125 紧邻上一轮为人工外呼或预外呼时，使用该轮实际承接坐席和该坐席对应的企微账号，进入好友查询。",
+    "AC-126 紧邻上一轮同为企微时，上一轮坐席仍可承接且账号有效则由其接续；本次推送使用本轮企微回访 ID。",
+    "AC-127 应承接坐席无有效企微账号或不可承接时，本轮待分派，由本租户管理员指定具备有效企微账号的坐席。原需查好友的分支用新账号查询。"
+  ],
+  "acceptance_ids": [
+    "AC-124",
+    "AC-125",
+    "AC-126",
+    "AC-127"
+  ],
+  "source_story_ids": [
+    "US-038"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-026",
+    "inputs/user-stories.md#req-tw-14-租户管理员指派坐席",
+    "inputs/user-stories.md#req-tw-15-本期排除项和坐席企微账号选填",
+    "inputs/source-index.json#SRC-028",
+    "inputs/source-index.json#SRC-037"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "进入企微培育轮次"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "判定本轮为首个实际步骤或识别紧邻上一轮的作业方式。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "沿上一轮的实际坐席和对应企微账号进入好友查询。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "沿用上一轮坐席，使用本轮企微回访 ID 推送。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "保留本轮并转本租户管理员指定；原需查好友的分支改为以新指定账号查询。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "首轮或前一轮为 AI 时登记待本租户管理员指定坐席。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "以本轮企微回访实例继续相应指定、复用或好友关系路径。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "当前轮具备可追溯的承接路径、候选身份或待分派状态。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "紧邻上一轮是人工外呼或预外呼且原实际坐席可承接",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "紧邻上一轮也是企微且坐席仍可承接、企微账号有效",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-03-01",
+        "label": "需接续的坐席无有效账号或不可承接",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-037",
+  "scenario_id": "SC-037",
+  "name": "培育任务生成通话记录后自动分析时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "外部智能体服务（主要为阿里百炼）",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "培育任务生成通话记录后自动发起分析，读取该任务所属租户的通话分析关联",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "汇总当前任务通话记录，并在该租户内按客户手机号匹配历史通话标签、小结及填单信息",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "使用通话分析专用 ID 提交本次汇总的数据",
+      "type": "request",
+      "api_id": "API-014",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "外部处理并返回通话分析结果。标签生成及是否与小结同次处理由外部决定",
+      "type": "response",
+      "api_id": "API-014",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对返回的分析结果是否可用",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保存可用的分析结果，并在前端展示已保存的结果",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "未配置关联时在前端显示缺省值，人工可继续",
+      "type": "internal",
+      "api_id": null,
+      "condition": "未配置通话分析关联"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "等待本次调用结果超时后在前端显示缺省值，人工可继续",
+      "type": "internal",
+      "api_id": null,
+      "condition": "调用超时"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "结果不可用时在前端显示缺省值，人工可继续",
+      "type": "internal",
+      "api_id": null,
+      "condition": "分析结果不可用"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "未配置通话分析关联",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "调用超时",
+      "after_main_step": 3,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "分析结果不可用",
+      "after_main_step": 5,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-228"
+  ],
+  "open_issue_ids": [
+    "ISSUE-010"
+  ],
+  "notes": [
+    "API-014 按本轮 G2 通过的逻辑接口和模拟结果表达，实际应用和调用合同由 ISSUE-010 核验。"
+  ]
+}

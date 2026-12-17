@@ -1,0 +1,249 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11216",
+  "scenario_id": "SC-11216",
+  "name": "独立保存业务分类路由配置时序",
+  "status": "working_revision_pending_gate_review",
+  "participants": [
+    {
+      "id": "user",
+      "name": "平台超管或本品牌租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "分类列表及独立路由配置抽屉",
+      "kind": "system"
+    },
+    {
+      "id": "route",
+      "name": "本方分类路由配置保存责任",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "基础字段、模板与独立路由版本存储责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "user",
+      "to": "ui",
+      "message": "在已存在分类的列表行点击独立“路由配置”，按稳定分类ID进入，不进入新增/编辑基础表单。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "route",
+      "message": "请求本次有权路由配置上下文；不是提交完整分类保存。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "route",
+      "to": "store",
+      "message": "重核本品牌配置管理资格，读取稳定分类ID、BASE/字段版本、已添加且显示的各多选字段定义、原ROUTE版本及同品牌已保存模板版本。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "store",
+      "to": "route",
+      "message": "返回可核定的BASE与原ROUTE双版本上下文；未配置、无权、读取失败或版本未知分别表达。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "route",
+      "to": "ui",
+      "message": "返回单一关联模板固定版本草稿及该精确版本的节点说明、逐条件字段兼容性与实际配置状态；不返回备用/接续或标签来源指定控件。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "ui",
+      "to": "user",
+      "message": "展示独立路由抽屉：一个必选关联模板；选择后立即只读显示模板名称/版本、起点、各节点名称/职责/允许方式、后续路径及条件；未选择显示引导，不假定节点列表是线性流。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "user",
+      "to": "ui",
+      "message": "提交前取消本次路由配置。",
+      "type": "request",
+      "api_id": null,
+      "condition": "取消分支，与确认保存互斥"
+    },
+    {
+      "step": 8,
+      "from": "ui",
+      "to": "user",
+      "message": "关闭草稿，不修改BASE或ROUTE，不运行任何实例。",
+      "type": "response",
+      "api_id": null,
+      "condition": "提交前取消"
+    },
+    {
+      "step": 9,
+      "from": "user",
+      "to": "ui",
+      "message": "选择本品牌有效模板精确版本，核对只读节点说明及每条条件的fieldId/optionIds属于本分类已显示多选字段，再确认保存。",
+      "type": "request",
+      "api_id": null,
+      "condition": "有权独立路由保存意图；不是分类基础保存或实例运行"
+    },
+    {
+      "step": 10,
+      "from": "ui",
+      "to": "route",
+      "message": "提交仅ROUTE字段patch、稳定分类ID、预览时BASE/字段版本与原ROUTE版本及同次请求标识；不携带可覆盖的分类基础资料。",
+      "type": "request",
+      "api_id": null,
+      "condition": "确认保存分支"
+    },
+    {
+      "step": 11,
+      "from": "route",
+      "to": "store",
+      "message": "提交时复核权限、当前BASE/字段与原ROUTE双版本、单一必填模板、品牌/职责/节点及各rule.fieldId/optionIds兼容；不新增标签指定，不修改分类字段或取数接口。",
+      "type": "request",
+      "api_id": null,
+      "condition": "不信前端只读/旧预览；BASE或ROUTE变化必须重新读取确认"
+    },
+    {
+      "step": 12,
+      "from": "store",
+      "to": "route",
+      "message": "返回双版本、模板及兼容准入实际结论，或同次既有成功/失败/待核。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 13,
+      "from": "route",
+      "to": "ui",
+      "message": "拒绝无权、版本变化、模板缺失或字段/条件不兼容；保留草稿并提示重读，不清空旧路由、不写半套配置。",
+      "type": "response",
+      "api_id": null,
+      "condition": "准入失败或原同次仍待核，不进入新保存"
+    },
+    {
+      "step": 14,
+      "from": "route",
+      "to": "store",
+      "message": "双版本与权限仍成立时，仅保存一个模板精确引用及兼容结果、生成可识别ROUTE版本；BASE名称/字段/接口不被覆盖，不保存备用模板或接续映射。",
+      "type": "request",
+      "api_id": null,
+      "condition": "全部准入通过且同次未保存"
+    },
+    {
+      "step": 15,
+      "from": "store",
+      "to": "route",
+      "message": "返回路由保存完整成功、明确失败或结果待核；失败无半配，同次重复只返回原实际结果，不再生成第二份路由版本。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 16,
+      "from": "route",
+      "to": "store",
+      "message": "按原同次请求核对实际路由版本及保存结果，不重发配置或按最新模板替换原提交。",
+      "type": "request",
+      "api_id": null,
+      "condition": "响应丢失或结果待核"
+    },
+    {
+      "step": 17,
+      "from": "store",
+      "to": "route",
+      "message": "返回同次已成功、明确未成功或仍待核；未知不当成功。",
+      "type": "response",
+      "api_id": null,
+      "condition": "核对分支"
+    },
+    {
+      "step": 18,
+      "from": "route",
+      "to": "ui",
+      "message": "返回明确保存成功及新ROUTE版本/可用摘要，BASE保持；仅供后续新记录固定，不运行、迁移或替换现有实例。",
+      "type": "response",
+      "api_id": null,
+      "condition": "明确成功或核对为原已成功"
+    },
+    {
+      "step": 19,
+      "from": "route",
+      "to": "ui",
+      "message": "返回明确失败/仍待核，不宣称可收新数据或配置已生效，保留可核对上下文。",
+      "type": "response",
+      "api_id": null,
+      "condition": "失败或核对后仍未知"
+    },
+    {
+      "step": 20,
+      "from": "ui",
+      "to": "user",
+      "message": "显示本次实际结果；新记录入站仍重核BASE与有效单一模板路由，已有记录及原条件快照不追改，不自动起呼。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "notes": [
+    "SRC-230为用户实际要求独立路由配置操作；SRC-231为本方分权/版本/页面方案待本轮整体G3，不是已冻结或生产实现。SRC-229研发补证接受及既有partial/missing、production未验证边界不扩大。",
+    "API-11210为本方内部配置能力族，本图内部消息api_id=null，不新增远端端点/调用或生产合同证据；路由保存不运行、起呼、推进或切换已有实例。",
+    "AC-11250在本场景仅为已保存模板条件的兼容/合法依赖重核，条件编辑及保存仍由SC-11208承担。",
+    "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。",
+    "基础与路由独立保存：BASE只维护分类名称、编码名称、自定义字段/必填及原取数接口；ROUTE只保存一个关联模板的精确版本，逐条件fieldId核对本分类已显示多选字段及稳定选项。字段变化破坏兼容时保留引用、标需复核并拦未来新输入；已有记录固定原BASE/ROUTE/模板/条件及各字段定义快照，不追改。",
+    "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。",
+    "节点说明是关联所选模板精确版本的只读视图，不新增模板内容修改入口。"
+  ],
+  "source_story_ids": [
+    "US-11206",
+    "US-11207"
+  ],
+  "source_acceptance_ids": [
+    "AC-11219",
+    "AC-11221",
+    "AC-11249",
+    "AC-11250",
+    "AC-11253",
+    "AC-11254",
+    "AC-11255",
+    "AC-11256",
+    "AC-11257"
+  ],
+  "source_refs": [
+    "scenarios/SC-11216.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11220",
+    "ISSUE-11223"
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-098",
+  "name": "按生命周期维护培育业务配置",
+  "summary": "保存新配置标识和版本，按有效引用确定启停状态。",
+  "actors": [
+    "本租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "管理员在当前租户打开三类配置列表",
+  "preconditions": [
+    "当前账号、租户及办理对象有效。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员",
+      "action": "定位本租户的分配规则、培育策略或下发模板。",
+      "rule_ids": [
+        "BR-118",
+        "BR-119"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "打开当前配置及其可追溯版本；核对该对象是否可选。",
+      "rule_ids": [
+        "BR-118",
+        "BR-119"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本租户管理员",
+      "action": "确认复制配置后编辑独立副本。",
+      "rule_ids": [
+        "BR-118",
+        "BR-119"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "保存新配置标识和版本，按有效引用确定启停状态。",
+      "rule_ids": [
+        "BR-118",
+        "BR-119"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "管理员选择启用或停用",
+      "actor": "智能培育系统",
+      "steps": [
+        "核对新结构与依赖，保存启停结果，原业务绑定继续按原版本读取。"
+      ],
+      "rule_ids": [
+        "BR-118",
+        "BR-119"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "管理员确认删除",
+      "actor": "智能培育系统",
+      "steps": [
+        "核对当前引用；无引用时删除可选入口，有引用时返回原因。"
+      ],
+      "rule_ids": [
+        "BR-118",
+        "BR-119"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 3,
+      "condition": "取消复制确认或原版本已变化",
+      "actor": "智能培育系统",
+      "steps": [
+        "保持原配置，不创建副本。"
+      ],
+      "rule_ids": [
+        "BR-118",
+        "BR-119"
+      ]
+    }
+  ],
+  "postconditions": [
+    "保存新配置标识和版本，按有效引用确定启停状态。"
+  ],
+  "acceptance_points": [
+    "AC-300 查看当前配置及保留的历史版本，历史清洗节点在详情中只读。",
+    "AC-301 确认复制才生成独立配置 ID 和 v1.0 并打开副本编辑，取消确认时无写入，确认后退出编辑仍可找到副本。",
+    "AC-302 只有当前可用二级分类、现代结构且适用引用可用时才启用；旧规则及无效引用的副本保存为停用。",
+    "AC-303 停用项退出新任务选择及路由，已绑定原任务及原来件继续按原版本办理。",
+    "AC-304 删除前须确认，仍被当前配置引用时阻止删除，原绑定版本保留可查。",
+    "AC-305 从旧规则编辑或复制时采用来件清洗、培育策略两步，明确保存流入条件、同号窗口及有效模板后才能启用。"
+  ],
+  "acceptance_ids": [
+    "AC-300",
+    "AC-301",
+    "AC-302",
+    "AC-303",
+    "AC-304",
+    "AC-305"
+  ],
+  "source_story_ids": [
+    "US-090"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "管理员在当前租户打开三类配置列表"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "定位本租户的分配规则、培育策略或下发模板。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "打开当前配置及其可追溯版本；核对该对象是否可选。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对办理条件与结论"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "核对新结构与依赖，保存启停结果，原业务绑定继续按原版本读取。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-ALT-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "核对当前引用；无引用时删除可选入口，有引用时返回原因。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "确认复制配置后编辑独立副本。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 10,
+        "label": "核对办理条件与结论"
+      },
+      {
+        "id": "N-ALT-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 11,
+        "label": "保持原配置，不创建副本。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 12,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 13,
+        "label": "保存新配置标识和版本，按有效引用确定启停状态。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 14,
+        "label": "原业务结果可追溯"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "管理员选择启用或停用"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02",
+        "path_id": "ALT-02",
+        "label": "管理员确认删除"
+      },
+      {
+        "from": "N-ALT-02",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合办理条件"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-03",
+        "path_id": "ALT-03",
+        "label": "取消复制确认或原版本已变化"
+      },
+      {
+        "from": "N-ALT-03",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "符合办理条件"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": []
+}

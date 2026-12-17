@@ -1,0 +1,730 @@
+{
+  "id": "SC-21010",
+  "name": "接收上游业务系统导入的留资与培育线索",
+  "file": "scenarios/SC-21010.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21014"
+  ],
+  "primary_story_ids": [
+    "US-21014"
+  ],
+  "ui_surface": "not_required",
+  "change_type": "new",
+  "domain": "线索接入",
+  "trigger": "上游通过本系统实时接入接口传入二级分类编码和适用导入模板数据。",
+  "expected_result": "按适用分类及有据原键接入，保留来源及关联，在同次接口请求返回本次接入结果。",
+  "reuse_scenario_ids": [],
+  "priority_basis": "沿用既有 P0，本次按用户澄清细化接入和任务生成。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "flow_analysis_status": "structured_business_flow",
+  "summary": "云呼叫通过实时接口按实际分类模板校验上游数据及需培育值，同次返回接入结果。已有效接收且明确缺绑时回已接收、待流转。",
+  "business_goal": "以来源和原主键准确定位线索",
+  "actors": [
+    "上游业务系统",
+    "云外呼系统"
+  ],
+  "inherited_story_ids": [],
+  "source_acceptance_ids": [
+    "AC-21043",
+    "AC-21044",
+    "AC-21045",
+    "AC-21060",
+    "AC-21068",
+    "AC-21069"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21012",
+    "inputs/source-index.json#SRC-21027",
+    "inputs/source-index.json#SRC-21028",
+    "inputs/source-index.json#SRC-21038",
+    "inputs/source-index.json#SRC-21039",
+    "inputs/source-index.json#SRC-21040"
+  ],
+  "issue_ids": [
+    "ISSUE-21008",
+    "ISSUE-21011",
+    "ISSUE-21013"
+  ],
+  "preconditions": [
+    "本场景从上游导入对应分类的业务数据开始。筛选、归并或已有转换按实际来源准备，符合条件的首次培育任务由云呼叫生成。",
+    "留资按原 clueiD 定位。带 hclueiD 的培育按该键定位；派生培育的实际来源原键及映射待 ISSUE-21013 核对。",
+    "能证明准确来源身份和本次处理上下文时才定位记录。手机号用于联系和同号规则，有据的来源关系另行保留。",
+    "上游已按二级分类传入对应业务数据。已核来源授权，适用字段及办理配置沿 2.0 分类自定义导入设计，实际字段和绑定仍待合同核对。",
+    "云呼叫定义并提供实时接入接口，上游按对应自定义导入模板传数据及适用的是否需要培育值。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "上游业务系统",
+      "action": "上游通过本方实时接口传入二级分类及适用模板字段，包含适用的是否需要培育值、原键及来件凭据。",
+      "system_response": "云呼叫取得可信来源及原来件上下文。",
+      "rule_ids": [
+        "BR-21019"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼系统",
+      "action": "核可信来源、品牌租户授权及同次来件。",
+      "system_response": "已证重送核原接入结果。来件身份或内容冲突保留待核。确认新来件才读取当前分类配置。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "云外呼系统",
+      "action": "按传入编码定位「线索」下唯一启用且本来源可用的二级分类。",
+      "system_response": "读取实际分类自定义导入字段及适用的来源映射。准确专用任务入口另核目标任务分类及权限。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼系统",
+      "action": "按分类导入模板核原键、映射、类型、字典、适用必填及上游需培育值。",
+      "system_response": "留资按原 clueid 定位，其他线索按有据的相应来源原键定位。需培育取适用模板中已校验的上游值，缺证时保留原因。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼系统",
+      "action": "核对适用的原留资关联和培育来源状态，记录本次可证的接入资料。",
+      "system_response": "有据值、字段定义及来件凭据可追溯。来源状态及关联的缺项和映射待核分别记录。留资沿其适用资料接入。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21022",
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼系统",
+      "action": "核同次接入结果。对可确认适用新分类流转的来件，核实际模板是否明确缺绑。",
+      "system_response": "有效接收且明确缺绑时，记录已接收、待流转。接入失败、结果未知和其他配置异常各自核对。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "云外呼系统",
+      "action": "向上游返回同次实时接入结果。",
+      "system_response": "回执表达已接收、已接收待流转或相应的接入异常。任务生成、分派和承接沿后续处理。",
+      "rule_ids": [
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 8,
+      "actor": "云外呼系统",
+      "action": "根据已校验的实际分类及需培育值，衔接适用办理路径。",
+      "system_response": "需培育的留资转 SC-21017。已有培育线索沿原规则，普通留资按适用入口办理。",
+      "rule_ids": [
+        "BR-21019",
+        "BR-21027",
+        "BR-21030"
+      ]
+    },
+    {
+      "step": 9,
+      "actor": "云外呼系统",
+      "action": "普通留资需要开启新办理时核其实际入口、模板及首分支。",
+      "system_response": "已证分类模板和首分支有效才启动，已证专用入口沿对应任务直接办理。已知缺绑或配置待核时等待有效配置。",
+      "rule_ids": [
+        "BR-21030"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21010-LOCAL",
+      "path_id": "ALT-21010-LOCAL",
+      "condition": "明确为普通留资，原 clueid 可证，按适用导入模板判定进入原留资办理。",
+      "steps": [
+        "按来源和每条原 clueiD 分别定位留资。留资沿本分类的办理入口核模板或准确任务。",
+        "已有关联按原证据保留，本次不强制新增培育关联或培育来源状态。"
+      ],
+      "rule_ids": [
+        "BR-21019"
+      ]
+    },
+    {
+      "id": "ALT-21010-IDENTITY",
+      "path_id": "ALT-21010-IDENTITY",
+      "condition": "可信来源、租户授权或准确原键缺失、冲突，或无法定位准确线索。",
+      "steps": [
+        "保存可证的来件上下文及原因，准确线索保持待核。",
+        "同手机号、同名、近似字段或其他类型主键不代替来源原身份；未知来源不得默认成留资或培育。"
+      ],
+      "rule_ids": [
+        "BR-21019"
+      ]
+    },
+    {
+      "id": "ALT-21010-REPLAY",
+      "path_id": "ALT-21010-REPLAY",
+      "condition": "已证明同次重送，或来件身份、内容冲突或暂无法确认。",
+      "steps": [
+        "确认同次重送时核对同次原结果。原成功复用准确结果；原明确失败保留失败事实；原结果未知或重送身份未证维持待核。",
+        "核对原结果不重复接入或重新触发后续任务；缺少原记录也不能直接判定本次为新来件。",
+        "已成功的原操作按原配置核结果。若同一来件凭据的分类或原键冲突，记录冲突并保留原结果。",
+        "同次实时重送回原接入结果，保留原回执的状态语义。"
+      ],
+      "rule_ids": [
+        "BR-21019"
+      ]
+    },
+    {
+      "id": "ALT-21010-LINK",
+      "path_id": "ALT-21010-LINK",
+      "condition": "培育来件的原留资关联未提供、仅部分有证或存在冲突。",
+      "steps": [
+        "逐条保存有据的原留资关联，未提供的留空，未证或冲突的待核。",
+        "已确认的培育身份仍保留；关联依据与物理映射按 ISSUE-21008 或 ISSUE-21013 核对。"
+      ],
+      "rule_ids": [
+        "BR-21019"
+      ]
+    },
+    {
+      "id": "ALT-21010-STATE",
+      "path_id": "ALT-21010-STATE",
+      "condition": "培育来源状态未知，或来源原值可证而正式映射未确认。",
+      "steps": [
+        "状态未取得时保持未知；原值有据时照实保留，映射待核按 ISSUE-21011 跟进。",
+        "后续有权本人待办按实际可证状态表达，缺失项保持原状。"
+      ],
+      "rule_ids": [
+        "BR-21022"
+      ]
+    },
+    {
+      "id": "ALT-21010-SAVE",
+      "path_id": "ALT-21010-SAVE",
+      "condition": "新来件的本次接入保存明确失败，或结果仍未知。",
+      "steps": [
+        "明确失败时返回可证接入失败结果。结果未知时保留原上下文，按同次请求核对。",
+        "已证的线索事实不因本次结果未知被覆盖；未确认前不标记本次接入成功或进入后续任务处理。"
+      ],
+      "rule_ids": [
+        "BR-21019",
+        "BR-21022"
+      ]
+    },
+    {
+      "id": "ALT-21010-CATEGORY",
+      "path_id": "ALT-21010-CATEGORY",
+      "condition": "二级编码缺失、不可用、非线索二级、与来件或专用任务分类冲突。",
+      "steps": [
+        "区分已证不适用与配置或事实未知，记录有据的分类失败或待核原因。",
+        "停止新办理。实际错误码、回执及是否接收为待处理由 D01-01／05 核对。"
+      ],
+      "rule_ids": [
+        "BR-21030"
+      ]
+    },
+    {
+      "id": "ALT-21010-FIELDS",
+      "path_id": "ALT-21010-FIELDS",
+      "condition": "适用必填缺失、映射冲突、类型或字典错误，或校验依据未知。",
+      "steps": [
+        "保存有据的字段校验原因。有效字段和问题字段分别定位。",
+        "校验未满足时停止开启新办理，原来件处理结果按实际协议核对。",
+        "适用需培育值缺失、非法或冲突时按导入模板校验，保留失败或待核原因。"
+      ],
+      "rule_ids": [
+        "BR-21030"
+      ]
+    },
+    {
+      "id": "ALT-21010-TEMPLATE",
+      "path_id": "ALT-21010-TEMPLATE",
+      "condition": "有效接收，且能明确确认该次新流转适用的模板缺绑。",
+      "steps": [
+        "保留本次有据接入和来件，实时返回已接收、待流转。",
+        "需培育首次接入仍按 SC-21017 核任务生成。新运行等待有效绑定，补绑后的实际启动衔接待核。"
+      ],
+      "rule_ids": [
+        "BR-21030"
+      ]
+    },
+    {
+      "id": "ALT-21010-DIRECT",
+      "path_id": "ALT-21010-DIRECT",
+      "condition": "已证为准确 AI 或预外呼专用任务入口且通过原任务资格校验。",
+      "steps": [
+        "按该任务的字段及适用执行上下文进入直接办理，沿 TASK/DIRECT。",
+        "新分类入口沿 CATEGORY/TEMPLATE，模板缺失时沿配置待处理。"
+      ],
+      "rule_ids": [
+        "BR-21030"
+      ]
+    },
+    {
+      "id": "ALT-21010-LOCAL-NURTURE",
+      "path_id": "ALT-21010-LOCAL-NURTURE",
+      "condition": "留资线索有效接入，且上游按模板确认需培育。",
+      "steps": [
+        "按原 clueid 定位并保留二级分类及来源，交 SC-21017 判首次或有据回流。"
+      ],
+      "rule_ids": [
+        "BR-21019",
+        "BR-21027"
+      ]
+    },
+    {
+      "id": "ALT-21010-ROUTE-UNKNOWN",
+      "path_id": "ALT-21010-ROUTE-UNKNOWN",
+      "condition": "绑定状态、资源或首路径冲突、失效或不可证。",
+      "steps": [
+        "按可证接入结果保留原来件，新运行待核。明确缺绑与其他配置异常分别判定。"
+      ],
+      "rule_ids": [
+        "BR-21030"
+      ]
+    }
+  ],
+  "postconditions": [
+    "接入明确成功时，准确线索可按实际二级分类、来源及原身份定位，保留本次有效字段定义、原来件和有据关联。",
+    "同一手机号的不同 clueiD 仍分别定位、办理和留结果。上游归并形成培育线索时保留有据的原留资关联。",
+    "来源身份、关联、状态及接入结果的未核项各自保留。重送核对同次原处理结果，接入成功和后续任务生成分别认定。",
+    "回执仅表达接入结果。确认已接收且适用流转模板缺绑时返回已接收、待流转，后续任务与分派单独核对。"
+  ],
+  "acceptance_points": [
+    "AC-21043: 导入留资以来源主键 clueiD 识别；直接办理留资时按各条 clueiD 分别办理。",
+    "AC-21044: 导入带 hclueiD 的培育线索时按 hclueiD 识别，可保留上游提供的多条同手机号 clueiD 关联。",
+    "AC-21045: 保留各线索的来源、主键及可证关联。手机号用于联系和同号控制，各条线索按各自业务身份办理和留结果。",
+    "AC-21060: 接入上游已归并形成的培育线索，保留其来源身份与已提供的原留资关联。",
+    "AC-21068: 上游通过接入接口传入二级分类编码。云呼叫按有效编码识别「线索」一级下对应的留资线索、培育线索分类，并沿该分类适用的留资或培育办理规则接入。",
+    "AC-21069: 云呼叫定义并提供实时接入接口。上游按实际二级分类适用的导入模板传入数据，云呼叫在同次接口请求返回本次接入结果和回执。接入结果与后续任务处理分别认定。"
+  ],
+  "key_variants": [
+    "留资按 clueiD，带 hclueiD 的培育按该键，其他派生培育的实际原键及映射待核。",
+    "关联全部可证、部分有证、缺失或冲突；来源状态原值与正式映射分别认定。",
+    "明确新来件、已确认同次重送、无法辨别同次来件；保存明确成功、失败或待核。",
+    "留资线索和培育线索两个分类，各读取适用的 2.0 自定义导入配置。",
+    "分类编码、来源权限和字段校验失败或未知，保留来件及原因。已证重送沿原配置核对。",
+    "需要培育按上游通过适用模板传入的已核值判断，首次有效的留资直接生成任务。",
+    "同步回执只返回接入结果。有效接收且明确适用流转模板缺绑时回已接收、待流转。配置失效、冲突和未知分别核对。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "按上游传入的二级分类编码、适用导入配置和可证原身份接入留资与培育线索"
+    },
+    {
+      "name": "保留可证的原留资关联及培育来源状态"
+    }
+  ],
+  "boundaries": [
+    "上游业务系统是统一参与方，联友归并只作为来源背景。",
+    "已确认接口传入「线索」下两个二级分类的编码。具体编码与接口字段、来源授权映射、分类自定义导入字段、模板绑定及实际入口待核。实际来件、身份及关联依据按 ISSUE-21008、ISSUE-21013 核验，来源状态正式映射按 ISSUE-21011 核验。",
+    "接入仅确认线索事实及本次接入结果。培育任务生成和完成后回流的在途处理归 SC-21017；分派、坐席承接及线索处置各沿对应场景。",
+    "2.0 的分类字段和模板是产品设计依据。DCC 字典和详情字段用于配置对照，实际启用项与接口必填留 D01-01 至 D01-05。",
+    "入站接入回执由云呼叫返回，跟进后的结果交回继续沿 SC-21015 核对实际归口及接口协议。",
+    "回执仅涉及接入事实。需培育字段编码、值域、鉴权和物理响应仍待 S4 或工程取证。"
+  ],
+  "ui_bearing": "上游业务数据接入由系统处理，维持 not_required；已有有权视图可承载可证线索事实，不增独立接入页面。",
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "upstream",
+        "name": "上游业务系统",
+        "kind": "external_system"
+      },
+      {
+        "id": "cloud",
+        "name": "云外呼系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "upstream",
+        "type": "start",
+        "order": 1,
+        "label": "业务系统待导入"
+      },
+      {
+        "id": "N_IMPORT",
+        "lane_id": "upstream",
+        "type": "action",
+        "order": 2,
+        "label": "按导入模板传入分类、线索及适用需培育值",
+        "step_ref": 1
+      },
+      {
+        "id": "D_ORIGINAL",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 3,
+        "label": "来源、租户及来件能否确认？",
+        "step_ref": 2
+      },
+      {
+        "id": "N_REPLAY",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 4,
+        "label": "核对同次原处理结果"
+      },
+      {
+        "id": "END_REPLAY",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 5,
+        "label": "原结果可回查或继续待核"
+      },
+      {
+        "id": "END_IDENTITY",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 6,
+        "label": "保留有据来件和身份原因"
+      },
+      {
+        "id": "D_CATEGORY",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 7,
+        "label": "二级分类和来源适用吗？",
+        "step_ref": 3
+      },
+      {
+        "id": "END_CATEGORY",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 8,
+        "label": "记录分类失败或待核"
+      },
+      {
+        "id": "D_FIELDS",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 9,
+        "label": "原键、导入字段和需培育值校验通过？",
+        "step_ref": 4
+      },
+      {
+        "id": "END_FIELDS",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 10,
+        "label": "记录字段校验原因"
+      },
+      {
+        "id": "D_EVIDENCE",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 11,
+        "label": "培育关联和状态的证据如何？"
+      },
+      {
+        "id": "N_LINK_PENDING",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 12,
+        "label": "保留有据关联，缺项留空或待核"
+      },
+      {
+        "id": "N_STATE_PENDING",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 13,
+        "label": "状态原值保留，映射缺证待核"
+      },
+      {
+        "id": "N_SAVE",
+        "lane_id": "cloud",
+        "type": "action",
+        "order": 14,
+        "label": "记录有效字段、来源及适用关联",
+        "step_ref": 5
+      },
+      {
+        "id": "D_SAVE",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 15,
+        "label": "同次接入结果是否明确？"
+      },
+      {
+        "id": "END_FAILURE",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 16,
+        "label": "返回可证的接入失败结果"
+      },
+      {
+        "id": "END_UNKNOWN",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 17,
+        "label": "沿原来件核接入结果"
+      },
+      {
+        "id": "D_HANDOFF",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 21,
+        "label": "实际分类和上游需培育值？",
+        "step_ref": 8
+      },
+      {
+        "id": "END_NURTURE",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 24,
+        "label": "转 SC-21017 培育任务处理"
+      },
+      {
+        "id": "D_ROUTE",
+        "lane_id": "cloud",
+        "type": "decision",
+        "order": 25,
+        "label": "留资的新办理入口是否有效？",
+        "step_ref": 9
+      },
+      {
+        "id": "END_ROUTE_PENDING",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 26,
+        "label": "保留接入结果，等待有效配置"
+      },
+      {
+        "id": "END_DIRECT",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 27,
+        "label": "按准确专业任务直接办理"
+      },
+      {
+        "id": "END_TEMPLATE",
+        "lane_id": "cloud",
+        "type": "end",
+        "order": 28,
+        "label": "按有效模板首路径继续"
+      },
+      {
+        "id": "D_RECEIPT_BIND",
+        "lane_id": "cloud",
+        "order": 18,
+        "type": "decision",
+        "label": "适用新流转模板明确缺绑？",
+        "step_ref": 6
+      },
+      {
+        "id": "N_ROUTE_WAIT",
+        "lane_id": "cloud",
+        "order": 19,
+        "type": "action",
+        "label": "记录已接收、待流转"
+      },
+      {
+        "id": "N_RECEIPT",
+        "lane_id": "cloud",
+        "order": 20,
+        "type": "action",
+        "label": "同步返回同次接入结果",
+        "step_ref": 7
+      },
+      {
+        "id": "END_OTHER",
+        "lane_id": "cloud",
+        "order": 29,
+        "type": "end",
+        "label": "保留接入，待核后续办理"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "N_IMPORT"
+      },
+      {
+        "from": "N_IMPORT",
+        "to": "D_ORIGINAL"
+      },
+      {
+        "from": "D_ORIGINAL",
+        "to": "N_REPLAY",
+        "label": "已证重送或同次性质待核",
+        "path_id": "ALT-21010-REPLAY"
+      },
+      {
+        "from": "D_ORIGINAL",
+        "to": "END_IDENTITY",
+        "label": "来源或授权未证",
+        "path_id": "ALT-21010-IDENTITY"
+      },
+      {
+        "from": "D_ORIGINAL",
+        "to": "D_CATEGORY",
+        "label": "可信授权下的明确新来件"
+      },
+      {
+        "from": "N_REPLAY",
+        "to": "END_REPLAY"
+      },
+      {
+        "from": "D_CATEGORY",
+        "to": "END_CATEGORY",
+        "label": "编码或分类配置不适用",
+        "path_id": "ALT-21010-CATEGORY"
+      },
+      {
+        "from": "D_CATEGORY",
+        "to": "D_FIELDS",
+        "label": "唯一适用的启用二级分类"
+      },
+      {
+        "from": "D_FIELDS",
+        "to": "END_IDENTITY",
+        "label": "来源原身份无法定位",
+        "path_id": "ALT-21010-IDENTITY"
+      },
+      {
+        "from": "D_FIELDS",
+        "to": "END_FIELDS",
+        "label": "适用字段不满足或依据未知",
+        "path_id": "ALT-21010-FIELDS"
+      },
+      {
+        "from": "D_FIELDS",
+        "to": "N_SAVE",
+        "label": "留资原 clueiD 和字段有据"
+      },
+      {
+        "from": "D_FIELDS",
+        "to": "D_EVIDENCE",
+        "label": "培育原 hclueiD 和字段有据"
+      },
+      {
+        "from": "D_EVIDENCE",
+        "to": "N_LINK_PENDING",
+        "label": "关联缺失或部分有据",
+        "path_id": "ALT-21010-LINK"
+      },
+      {
+        "from": "D_EVIDENCE",
+        "to": "N_STATE_PENDING",
+        "label": "关联已核，状态或映射待核",
+        "path_id": "ALT-21010-STATE"
+      },
+      {
+        "from": "D_EVIDENCE",
+        "to": "N_SAVE",
+        "label": "适用关联与状态均已核"
+      },
+      {
+        "from": "N_LINK_PENDING",
+        "to": "N_STATE_PENDING",
+        "label": "状态或映射也待核",
+        "path_id": "ALT-21010-STATE"
+      },
+      {
+        "from": "N_LINK_PENDING",
+        "to": "N_SAVE",
+        "label": "状态依据已核"
+      },
+      {
+        "from": "N_STATE_PENDING",
+        "to": "N_SAVE"
+      },
+      {
+        "from": "N_SAVE",
+        "to": "D_SAVE"
+      },
+      {
+        "from": "D_SAVE",
+        "to": "END_FAILURE",
+        "label": "明确失败",
+        "path_id": "ALT-21010-SAVE"
+      },
+      {
+        "from": "D_SAVE",
+        "to": "END_UNKNOWN",
+        "label": "结果未知",
+        "path_id": "ALT-21010-SAVE"
+      },
+      {
+        "from": "D_HANDOFF",
+        "to": "D_ROUTE",
+        "label": "普通留资",
+        "path_id": "ALT-21010-LOCAL"
+      },
+      {
+        "from": "D_HANDOFF",
+        "to": "END_NURTURE",
+        "label": "培育线索"
+      },
+      {
+        "from": "D_ROUTE",
+        "to": "END_DIRECT",
+        "label": "准确专用任务入口合规",
+        "path_id": "ALT-21010-DIRECT"
+      },
+      {
+        "from": "D_ROUTE",
+        "to": "END_TEMPLATE",
+        "label": "分类入口绑定和首路径有效"
+      },
+      {
+        "from": "D_SAVE",
+        "to": "D_RECEIPT_BIND",
+        "label": "接入成功"
+      },
+      {
+        "from": "D_RECEIPT_BIND",
+        "to": "N_ROUTE_WAIT",
+        "label": "有效接收且明确缺绑",
+        "path_id": "ALT-21010-TEMPLATE"
+      },
+      {
+        "from": "D_RECEIPT_BIND",
+        "to": "N_RECEIPT",
+        "label": "其他已核接入情况"
+      },
+      {
+        "from": "N_ROUTE_WAIT",
+        "to": "N_RECEIPT"
+      },
+      {
+        "from": "N_RECEIPT",
+        "to": "D_HANDOFF"
+      },
+      {
+        "from": "D_HANDOFF",
+        "to": "END_NURTURE",
+        "label": "需培育的留资线索",
+        "path_id": "ALT-21010-LOCAL-NURTURE"
+      },
+      {
+        "from": "D_ROUTE",
+        "to": "END_ROUTE_PENDING",
+        "label": "失效、冲突或其他配置待核",
+        "path_id": "ALT-21010-ROUTE-UNKNOWN"
+      },
+      {
+        "from": "D_ROUTE",
+        "to": "END_ROUTE_PENDING",
+        "label": "已记明确缺绑",
+        "path_id": "ALT-21010-TEMPLATE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-062",
+  "scenario_id": "SC-062",
+  "name": "在当前策略的后续组内判定待下发时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位已经完成的原任务及本轮，读取绑定模板版本、当前所执行策略的路径及其直属后续组。旧平铺任务沿其绑定规则判定",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "从已归档回访、话单或企微完成回包读取当轮适用的通话状态、回访结果、线索状态及意向等级。组合条件跳过「不限」行",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "仅在当前策略的直属组按普通策略优先级判定，只执行确定获选的策略。组内普通策略均明确未命中时选本组末位培育兜底",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "原任务登记待下发，记录原轮、绑定版本及获选策略路径，停止开启新轮",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本组实际获选下发动作"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按原任务把待下发记录交给 SEQ-074，由负责坐席手动选择一种方式并确认",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取本轮按双 ID 归档的有效企微完成结果。企微轮的通话状态和话单标签按不适用处理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录影响判定的缺失字段并保持原轮待处理。后续优先级命中和本组兜底先暂缓，原轮适用数据补齐后重判",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按本组实际获选路径办理续培、兜底培育、转冷或结束并记录结果，保持原轮和绑定版本可核对",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按叶子策略办结原任务，记录已完成的原轮、实际策略路径和结束原因",
+      "type": "internal",
+      "api_id": null,
+      "condition": "树形模板中本轮策略没有后续组"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "完成的是企微轮",
+      "after_main_step": 1,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "高优先级普通策略缺少影响结论的字段",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "适用数据补齐"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "本组实际去向为续培、兜底培育、转冷或结束",
+      "after_main_step": 3,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "树形模板中本轮策略没有后续组",
+      "after_main_step": 1,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-204",
+    "AC-205",
+    "AC-206",
+    "AC-207"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "本场景在智能培育系统内办理，消费已归档的回包、回访和话单事实。",
+    "当前轮普通策略全部可判且明确未命中才选本组兜底。兜底是培育动作，待下发由实际获选的下发策略触发。",
+    "SEQ-062 展开 SEQ-023 同一次树形判定的下发去向。原任务、策略路径、轮次和判定结果保持原次关联。"
+  ]
+}

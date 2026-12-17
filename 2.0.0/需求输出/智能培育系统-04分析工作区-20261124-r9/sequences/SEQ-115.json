@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-115",
+  "scenario_id": "SC-115",
+  "name": "确认替换当前租户的启用质检模型时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本租户管理员或有权超管",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "type": "request",
+      "message": "选择待启用的本租户质检模型。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "展示切换确认，说明确认后同时停用当前模型。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "type": "request",
+      "message": "确认启用目标模型。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "校验当前启用及目标版本，原子切换，保存启用快照。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "type": "response",
+      "message": "回显目标启用、旧模型待启用，历史质检结果继续沿当次版本核对。",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "终止启用，维持当前模型及启用状态。",
+      "api_id": null,
+      "condition": "用户取消确认"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "type": "internal",
+      "message": "不写入启用状态，提示重新核对版本与租户。",
+      "api_id": null,
+      "condition": "并发过期、跨租户或保存失败"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "用户取消确认",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "并发过期、跨租户或保存失败",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "notes": [
+    "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。"
+  ],
+  "acceptance_ids": [
+    "AC-351",
+    "AC-352",
+    "AC-353"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-119"
+  ]
+}

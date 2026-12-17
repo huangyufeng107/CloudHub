@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-009",
+  "name": "接收天网来件并复用同次处理状态",
+  "summary": "外部天网调用智能培育系统的线索接收接口。系统登记新来件，或返回原次处理状态及结果。",
+  "actors": [
+    "外部系统天网",
+    "智能培育系统"
+  ],
+  "trigger": "天网调用智能培育系统提供的接口提交新来件或重送原次请求",
+  "preconditions": [
+    "天网接入已配置适用业务分类及双方约定的导入字段。来件可定位租户、来源应用、请求标识和线索原键。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "外部系统天网",
+      "action": "调用智能培育系统提供的线索接收接口，提交天网来件或重送原请求。",
+      "rule_ids": [
+        "BR-009",
+        "BR-010"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按同租户、来源应用、请求标识识别是否已有同次来件。",
+      "rule_ids": [
+        "BR-010"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "登记新来件的租户、来源应用、请求标识、线索原键和实际值，按已配置的导入字段及适用分类逐条校验。",
+      "rule_ids": [
+        "BR-009",
+        "BR-010"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "把有序节点所需的新来件交给业务清洗判断。",
+      "rule_ids": [
+        "BR-010",
+        "BR-011"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "命中原次请求",
+      "steps": [
+        "返回原处理中状态或已完成结果，不重复创建来件或执行后续动作。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-010"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键",
+      "steps": [
+        "同原键的新请求仍进入业务清洗。",
+        "同手机号不同原键的来件仍有各自登记。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-010"
+      ],
+      "resume_step": 3,
+      "resume_label": "按新请求登记",
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "登记新来件或复用同次结果。请求级重送与用于业务清洗的线索历史分别处理。"
+  ],
+  "acceptance_points": [
+    "AC-020 天网上游通过本系统提供的线索接收接口提交新来件。本系统登记租户、来源应用、请求标识、线索原键和实际来件值，并按已配置的导入字段及适用分类逐条校验。",
+    "AC-021 相同租户、来源应用和请求标识同时匹配原请求时，按原次返回处理中状态或已完成结果。同次来件记录及后续处理不会因重送新增一份。",
+    "AC-022 新请求即使携带相同线索原键，也进入业务清洗判断。同手机号且线索原键不同的来件仍分别保留记录。"
+  ],
+  "acceptance_ids": [
+    "AC-020",
+    "AC-021",
+    "AC-022"
+  ],
+  "source_story_ids": [
+    "US-009"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-04-线索导入清洗与培育模板匹配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-INTAKE.json#TC-I04A",
+    "inputs/source-index.json#SRC-038",
+    "inputs/source-index.json#SRC-040"
+  ],
+  "open_issue_ids": [
+    "ISSUE-002"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "外部系统天网",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "天网调用智能培育系统提供的接口提交新来件或重送原次请求"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "调用智能培育系统提供的线索接收接口，提交天网来件或重送原请求。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按同租户、来源应用、请求标识识别是否已有同次来件。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "返回原处理中状态或已完成结果，不重复创建来件或执行后续动作。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "同原键的新请求仍进入业务清洗。"
+      },
+      {
+        "id": "N-ALT-02-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "同手机号不同原键的来件仍有各自登记。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 9,
+        "label": "登记新来件的租户、来源应用、请求标识、线索原键和实际值，按已配置的导入字段及适用分类逐条校验。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "把有序节点所需的新来件交给业务清洗判断。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "登记新来件或复用同次结果。请求级重送与用于业务清洗的线索历史分别处理。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "命中原次请求",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-02"
+      },
+      {
+        "from": "N-ALT-02-02",
+        "to": "N-03",
+        "label": "按新请求登记"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  }
+}

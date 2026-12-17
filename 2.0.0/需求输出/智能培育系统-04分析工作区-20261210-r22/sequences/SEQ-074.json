@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-074",
+  "scenario_id": "SC-074",
+  "name": "办理下发待确认及其他需人工核对事项时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本轮跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "打开本人负责的原任务和本轮下发事项，核对命中类型、渠道及待办原因。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "若未选门店，返回「下发待确认」、原事项及原因；已有门店待核时返回具体问题项。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在该事项补充确认缺失门店或修正待核事实，提交门店的稳定编码及业务来源。已确定并通过核验的集合直接续办。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "保留确认人、时间、原值和本次值，核验完整门店集合、内部目标或外部应用、资格、字段、原请求及版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "免审条件齐全时沿原事项进入相应通道提交；开启审核时沿 SEQ-100/101 冻结本次集合及目标、审批后才发送。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回原事项当前办理状态，实际发送及接收结果按原请求和可核目标展示。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "按原任务查询记录并提示原因，保持同一已确认的结果。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前任务已确认下发或请求重复"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝越权或重复代办。资料齐全且免审的普通下发由系统自动提交。",
+      "type": "response",
+      "api_id": null,
+      "condition": "非负责人、任务范围不符、或无需人工处理"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保持同一笔「下发待确认」，不生成发送请求或成功回执，待有权人员继续处理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "零门店事项仍未确认或用户取消确认"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "明确问题门店或字段，保留此前实际状态和既有确认记录，核对全部集合后续办。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本方保存未完成或已选集合存在未通过项"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "接入直发只核对原来件确定的对象与门店。已按旧版本绑定的在途事项以该历史配置解释，保留实际提交和历史回执。",
+      "type": "response",
+      "api_id": null,
+      "condition": "按原接入直发策略或旧模板版本办理"
+    },
+    {
+      "step": 12,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留实际选定门店和原生关系，列出需要核对的来件；不得默认加回原门店或取第一家代替。需要归属证据才能执行时暂缓提交。",
+      "type": "response",
+      "api_id": null,
+      "condition": "同号多条原生线索的逐店复用或派生归属不能核实"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "当前任务已确认下发或请求重复",
+      "after_main_step": 4,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "非负责人、任务范围不符、或无需人工处理",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "零门店事项仍未确认或用户取消确认",
+      "after_main_step": 3,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "本方保存未完成或已选集合存在未通过项",
+      "after_main_step": 4,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "按原接入直发策略或旧模板版本办理",
+      "after_main_step": 3,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ],
+      "resume_main_step": 4,
+      "resume_condition": "核对完成后续办"
+    },
+    {
+      "id": "PATH-06",
+      "condition": "同号多条原生线索的逐店复用或派生归属不能核实",
+      "after_main_step": 4,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-245",
+    "AC-246",
+    "AC-252",
+    "AC-254",
+    "AC-255",
+    "AC-259",
+    "AC-260",
+    "AC-543",
+    "AC-545",
+    "AC-546",
+    "AC-570",
+    "AC-571",
+    "AC-574"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005",
+    "ISSUE-012",
+    "ISSUE-014",
+    "ISSUE-030"
+  ],
+  "notes": [
+    "接入直发沿接入策略及清洗后的原来件意向门店办理；旧在途任务、旧交接凭据按实际绑定版本追溯。",
+    "同号多条原生线索共享任务时按原来件及可核凭据复用或派生。若交接必需的逐条归属无法确认，在原事项待核。",
+    "空门店办理中的原事项被多次打开、回访重复完成或用户取消补录，均不增加下发事项、提交或成功回执。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-074.json"
+  ]
+}

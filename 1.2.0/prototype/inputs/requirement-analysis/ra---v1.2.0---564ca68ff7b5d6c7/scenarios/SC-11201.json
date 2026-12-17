@@ -1,0 +1,373 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11201",
+  "name": "超管维护接入品牌资料",
+  "status": "draft",
+  "summary": "接入品牌资料为本平台的品牌档案，由平台超级管理员登记新增档案并持续维护；登记和维护是本场景的两个变体，具体品牌字段与字段规则继续由 ISSUE-11208 确认。",
+  "actors": [
+    "平台超级管理员",
+    "云外呼平台"
+  ],
+  "trigger": "需要在本平台登记品牌档案，或维护本平台已有品牌档案以供租户归属关联使用。",
+  "preconditions": [
+    "操作由平台超级管理员发起。",
+    "资料对象为本平台品牌档案；登记新增档案与维护已有档案均由超管处理。",
+    "具体品牌字段、校验规则及存量资料处理仍待 ISSUE-11208 明确，不推定存在特定品牌 CODE 字段。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "平台超级管理员",
+      "action": "进入本平台品牌档案的本次登记或维护。",
+      "system_response": "云外呼平台受理超管本次操作。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11216"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "按本次登记或维护展示对应的品牌档案填写内容。",
+      "system_response": "登记新增档案或维护已有档案使用同一业务责任边界；具体字段尚未冻结。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11216"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "平台超级管理员",
+      "action": "填写本次新增品牌档案资料，或调整已有档案资料，并确认提交。",
+      "system_response": "云外呼平台接收本次档案登记或维护内容。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11216"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "核对超管操作身份及本次品牌档案是否满足保存条件。",
+      "system_response": "形成通过或未通过结论；具体品牌字段及其规则继续由 ISSUE-11208 明确。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11216"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "在校验通过后保存本次登记或维护的本平台品牌档案。",
+      "system_response": "形成本次档案保存的明确结果。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11216"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "在保存成功后反馈本次品牌档案登记或维护结果。",
+      "system_response": "超管取得成功结果，本平台品牌档案可供租户品牌归属关联使用。",
+      "rule_ids": [
+        "BR-11201",
+        "BR-11216"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11201-CANCEL",
+      "condition": "超管在提交前取消本次品牌档案登记或维护。",
+      "steps": [
+        "超管选择取消，不提交本次品牌档案资料。",
+        "平台结束本次操作且不保存本次登记或维护内容。",
+        "本次操作结束，不增加自动重试。"
+      ],
+      "status": "draft_detail"
+    },
+    {
+      "id": "ALT-11201-INVALID",
+      "condition": "本次品牌档案操作主体或资料未通过保存前校验。",
+      "steps": [
+        "平台反馈未通过结论及可定位原因，不保存本次变更。",
+        "超管结束本次操作；需要修正时另次提交。"
+      ],
+      "status": "draft_detail",
+      "open_issue_ids": [
+        "ISSUE-11208"
+      ]
+    },
+    {
+      "id": "ALT-11201-SAVE-FAILED",
+      "condition": "平台未能成功保存本次登记或维护的品牌档案。",
+      "steps": [
+        "平台反馈本次保存未成功，不展示成功结果。",
+        "超管结束本次操作；后续重新核对实际资料后另次发起。"
+      ],
+      "status": "draft_detail"
+    }
+  ],
+  "postconditions": [
+    "保存成功时，本次新增登记或维护后的本平台品牌档案由超管统一维护，可供租户品牌归属关联使用。",
+    "取消或保存前校验失败时，本次档案登记或维护内容未保存。",
+    "保存未成功时不反馈登记或维护成功；具体失败恢复细则尚未冻结。"
+  ],
+  "acceptance_points": [
+    "AC-11214、BR-11216：接入品牌资料为本平台品牌档案，由平台超级管理员登记新增档案并统一维护。",
+    "登记和维护作为 SC-11201 的两个业务变体表达，不自动加入删除、停用、恢复或品牌 CODE 字段规则。",
+    "流程草稿评审点：成功、取消、保存前校验失败与保存失败的责任方和反馈清楚；这些异常细节尚未获业务冻结。",
+    "ISSUE-11208：具体品牌字段及校验、存量资料和关联处理继续待明确，不推定品牌名称/编码唯一性或历史迁移规则。"
+  ],
+  "source_story_ids": [
+    "US-11205"
+  ],
+  "source_acceptance_ids": [
+    "AC-11214"
+  ],
+  "source_refs": [
+    "memory/normalized-user-stories.json#US-11205",
+    "inputs/source-index.json#SRC-189",
+    "inputs/raw/user-brand-archive-lock-SRC-204.json"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11208"
+  ],
+  "assumptions": [
+    "draft：取消、通用保存前校验和保存失败是用于流程评审的操作反馈草稿，尚不替代字段与异常策略确认。",
+    "ISSUE-11208：本平台品牌档案及超管登记维护已明确；具体字段、校验规则及存量处置仍待确认。"
+  ],
+  "notes": [
+    "G1六场景范围不变；新增档案登记和既有档案维护是本场景内变体，不据此新增删除、停用或恢复能力。",
+    "SRC-204确认本方品牌档案及超管登记维护责任；本文件仍为S3流程细化产物，具体字段不因此冻结。",
+    "未设置自动重试、删除或迁移路径；若后续需要再次提交，属于另次业务操作。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "super_admin",
+        "name": "平台超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "super_admin",
+        "type": "start",
+        "order": 1,
+        "label": "需要登记或维护本平台品牌档案"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "super_admin",
+        "type": "action",
+        "order": 2,
+        "label": "进入本次档案登记或维护",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示本次登记或维护的档案内容\n具体字段待确认",
+        "step_ref": 2
+      },
+      {
+        "id": "N-EDIT",
+        "lane_id": "super_admin",
+        "type": "action",
+        "order": 4,
+        "label": "填写新增档案或调整已有资料\n确认前可取消",
+        "step_ref": 3
+      },
+      {
+        "id": "N-SUBMIT",
+        "lane_id": "super_admin",
+        "type": "decision",
+        "order": 5,
+        "label": "是否提交本次档案资料？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "结束本次操作\n不保存登记或维护内容"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 7,
+        "label": "已取消本次档案操作"
+      },
+      {
+        "id": "N-VALIDATE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "核对超管身份及品牌档案资料\n具体字段规则待确认",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "本次档案资料校验通过？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "反馈校验未通过及可定位原因\n不保存本次变更"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 11,
+        "label": "本次档案操作未生效\n可修正后另次提交"
+      },
+      {
+        "id": "N-SAVE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "保存本次登记或维护的品牌档案",
+        "step_ref": 5
+      },
+      {
+        "id": "N-SAVED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 13,
+        "label": "本次保存成功？"
+      },
+      {
+        "id": "N-SAVE-FAILED-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 14,
+        "label": "反馈本次保存未成功\n不展示成功结果"
+      },
+      {
+        "id": "N-SAVE-FAILED",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 15,
+        "label": "本次保存未成功\n需重新核对后另次发起"
+      },
+      {
+        "id": "N-SUCCESS-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "反馈品牌档案登记或维护成功\n可供租户关联使用",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "super_admin",
+        "type": "end",
+        "order": 17,
+        "label": "收到本次品牌档案操作成功结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-EDIT"
+      },
+      {
+        "from": "N-EDIT",
+        "to": "N-SUBMIT"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消，不提交",
+        "type": "cancel",
+        "path_id": "ALT-11201-CANCEL"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-VALIDATE",
+        "label": "确认提交"
+      },
+      {
+        "from": "N-VALIDATE",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "未通过",
+        "type": "failure",
+        "path_id": "ALT-11201-INVALID"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-SAVE",
+        "label": "通过"
+      },
+      {
+        "from": "N-SAVE",
+        "to": "N-SAVED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SAVE-FAILED-RESPONSE",
+        "label": "未成功",
+        "type": "failure",
+        "path_id": "ALT-11201-SAVE-FAILED"
+      },
+      {
+        "from": "N-SAVE-FAILED-RESPONSE",
+        "to": "N-SAVE-FAILED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SUCCESS-RESPONSE",
+        "label": "成功"
+      },
+      {
+        "from": "N-SUCCESS-RESPONSE",
+        "to": "N-SUCCESS"
+      }
+    ]
+  },
+  "variants": [
+    "超管在本平台登记新增品牌档案。",
+    "超管维护本平台已有品牌档案。"
+  ],
+  "business_rule_ids": [
+    "BR-11201",
+    "BR-11216"
+  ]
+}

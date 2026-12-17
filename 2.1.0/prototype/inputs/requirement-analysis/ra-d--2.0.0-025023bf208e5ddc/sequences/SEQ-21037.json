@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21037",
+  "scenario_id": "SC-21037",
+  "name": "一级业务分类查询和增删改",
+  "participants": [
+    {
+      "id": "admin",
+      "name": "有权管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "业务分类",
+      "kind": "system"
+    },
+    {
+      "id": "catalog",
+      "name": "业务分类目录",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "admin",
+      "to": "ui",
+      "message": "从业务分类按名称查找或选择一级分类。",
+      "type": "request",
+      "api_id": null,
+      "condition": "租户管理员对当前目录及本次动作有权。",
+      "path_id": "PATH-21037-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "catalog",
+      "message": "读取当前有权的一级分类及所选分类下的二级分类。",
+      "type": "request",
+      "api_id": "API-21054",
+      "condition": "租户管理员对当前目录及本次动作有权。",
+      "path_id": "PATH-21037-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "catalog",
+      "to": "ui",
+      "message": "展示有权目录、所选项及二级分类。",
+      "type": "response",
+      "api_id": "API-21054",
+      "condition": "租户管理员对当前目录及本次动作有权。",
+      "path_id": "PATH-21037-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "admin",
+      "to": "ui",
+      "message": "输入新一级分类名称，或修改现有项名称后保存。",
+      "type": "request",
+      "api_id": null,
+      "condition": "租户管理员对当前目录及本次动作有权。",
+      "path_id": "PATH-21037-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "ui",
+      "to": "catalog",
+      "message": "核当前目录、操作权限及名称，去除首尾空格并按忽略大小写校验重名。",
+      "type": "request",
+      "api_id": "API-21054",
+      "condition": "租户管理员对当前目录及本次动作有权。",
+      "path_id": "PATH-21037-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "catalog",
+      "to": "ui",
+      "message": "回读本次保存的名称、稳定分类标识及已有二级归属。",
+      "type": "response",
+      "api_id": "API-21054",
+      "condition": "租户管理员对当前目录及本次动作有权。",
+      "path_id": "PATH-21037-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "ui",
+      "to": "catalog",
+      "message": "核原分类、授权目录和本次查看或编辑权限。",
+      "type": "request",
+      "api_id": "API-21054",
+      "condition": "授权超管核有权目录中的已有项。",
+      "path_id": "PATH-21037-SUPER"
+    },
+    {
+      "step": 8,
+      "from": "catalog",
+      "to": "ui",
+      "message": "展示已有项及其实际编辑结果。",
+      "type": "response",
+      "api_id": "API-21054",
+      "condition": "授权超管核有权目录中的已有项。",
+      "path_id": "PATH-21037-SUPER"
+    },
+    {
+      "step": 9,
+      "from": "ui",
+      "to": "catalog",
+      "message": "核分类及当前子项。仍关联启用或停用的二级分类时阻止删除。",
+      "type": "request",
+      "api_id": "API-21054",
+      "condition": "有权租户管理员选择已有项并确认删除。",
+      "path_id": "PATH-21037-DELETE"
+    },
+    {
+      "step": 10,
+      "from": "catalog",
+      "to": "ui",
+      "message": "显示实际删除结果或受阻原因。",
+      "type": "response",
+      "api_id": "API-21054",
+      "condition": "有权租户管理员选择已有项并确认删除。",
+      "path_id": "PATH-21037-DELETE"
+    },
+    {
+      "step": 11,
+      "from": "catalog",
+      "to": "ui",
+      "message": "显示对应原因并保留原分类。",
+      "type": "response",
+      "api_id": "API-21054",
+      "condition": "目录或操作越权，或名称为空及同目录重名。",
+      "path_id": "PATH-21037-INVALID"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21037-MAIN",
+      "name": "查询、新增或编辑一级分类",
+      "kind": "main",
+      "condition": "租户管理员对当前目录及本次动作有权。",
+      "guard_label": "查询、新增或编辑一级分类",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21037-SUPER",
+      "name": "超管查看与编辑已有分类",
+      "kind": "alternate",
+      "condition": "授权超管核有权目录中的已有项。",
+      "guard_label": "超管查看与编辑已有分类",
+      "message_steps": [
+        7,
+        8
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21037-SUPER"
+      ]
+    },
+    {
+      "id": "PATH-21037-DELETE",
+      "name": "删除一级分类",
+      "kind": "alternate",
+      "condition": "有权租户管理员选择已有项并确认删除。",
+      "guard_label": "删除一级分类",
+      "message_steps": [
+        9,
+        10
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21037-DELETE"
+      ]
+    },
+    {
+      "id": "PATH-21037-INVALID",
+      "name": "权限或名称校验未通过",
+      "kind": "alternate",
+      "condition": "目录或操作越权，或名称为空及同目录重名。",
+      "guard_label": "权限或名称校验未通过",
+      "message_steps": [
+        11
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21037-SCOPE",
+        "ALT-21037-INVALID"
+      ]
+    }
+  ],
+  "notes": [
+    "一级分类在授权品牌目录或原租户目录内维护。改名沿用稳定标识和原二级分类归属。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21037.json",
+    "inputs/source-index.json#SRC-21086"
+  ],
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21038"
+  ],
+  "source_acceptance_ids": [
+    "AC-21147",
+    "AC-21148",
+    "AC-21149",
+    "AC-21150"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21010",
+    "SEQ-21038"
+  ],
+  "design_scope": "G2 已确认的业务逻辑与有据分支，真实工程协议和实际执行依据沿问题台账补证。"
+}

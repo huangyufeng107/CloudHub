@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-061",
+  "name": "配置并引用下发模板",
+  "summary": "下发模板配置三种手动方式可共用的字段映射，保留已建任务原绑定版本。",
+  "actors": [
+    "有模板配置权限的业务人员",
+    "智能培育系统"
+  ],
+  "trigger": "需要在第三步设置下发办理口径",
+  "preconditions": [
+    "配置人员有本租户模板权限。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有模板配置权限的业务人员",
+      "action": "从「下发配置」独立菜单或配置流程第三步「下发策略」新建或引用下发模板。",
+      "rule_ids": [
+        "BR-080"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "有模板配置权限的业务人员",
+      "action": "核对按意向门店、按最近城市和一发三可用的通用字段映射。",
+      "rule_ids": [
+        "BR-095"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保存下发配置引用及版本。",
+      "rule_ids": [
+        "BR-081"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 3,
+      "condition": "模板更新时已有绑定任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原绑定版本，更新后新任务采用当前版本。"
+      ],
+      "rule_ids": [
+        "BR-081"
+      ]
+    }
+  ],
+  "postconditions": [
+    "下发模板用于待下发任务的坐席手动办理，进入下发的条件位于培育策略。"
+  ],
+  "acceptance_points": [
+    "AC-201 从「下发配置」独立菜单或分步弹窗第三步「下发策略」维护同一类下发模板及通用字段映射。任务创建时绑定版本，坐席办理时可选按意向门店、按最近城市或一发三。",
+    "AC-202 第三步维护供下发使用的字段映射，每轮下发条件在培育策略配置。",
+    "AC-203 已建任务继续使用创建时绑定的版本。"
+  ],
+  "acceptance_ids": [
+    "AC-201",
+    "AC-202",
+    "AC-203"
+  ],
+  "source_story_ids": [
+    "US-061"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/source-index.json#SRC-001",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#外部系统对接和生成下载包的直发",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-103"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有模板配置权限的业务人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要在第三步设置下发办理口径"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从「下发配置」独立菜单或配置流程第三步「下发策略」新建或引用下发模板。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "核对按意向门店、按最近城市和一发三可用的通用字段映射。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "保存下发配置引用及版本。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 5,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "保留原绑定版本，更新后新任务采用当前版本。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-END",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-01-01",
+        "label": "模板更新时已有绑定任务",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      }
+    ]
+  }
+}

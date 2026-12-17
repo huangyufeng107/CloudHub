@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-003",
+  "scenario_id": "SC-003",
+  "name": "在本租户访问业务数据时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "选取需核对的业务记录及已授权操作",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对身份、当前租户、目标记录所属租户及操作权限",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回本租户范围内可读的业务数据",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝访问，保留原租户范围及业务数据",
+      "type": "response",
+      "api_id": null,
+      "condition": "目标记录属于其他租户"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "普通操作无跨租户任务转交；符合本系统移交时沿对应业务路径保留交接关联",
+      "type": "response",
+      "api_id": null,
+      "condition": "业务请求试图以普通操作跨租户转交任务"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "目标记录属于其他租户",
+      "after_main_step": 2,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "业务请求试图以普通操作跨租户转交任务",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-005",
+    "AC-006",
+    "AC-007"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

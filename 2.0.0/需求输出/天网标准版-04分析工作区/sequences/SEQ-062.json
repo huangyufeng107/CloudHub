@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-062",
+  "scenario_id": "SC-062",
+  "name": "按结束轮事实判定培育后下发时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "显式结束后读取任务已绑定的下发模板版本和触发结束的实际轮次",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "外呼结束轮读取该轮已有回访及对应话单",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "使用结束轮适用事实核对条件分组。同组全部满足且至少一组命中即触发",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "本次命中只形成一条下发记录，关联实际模板版本、触发结果、唯一方式与接收方，再交对应路径办理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "从企微结束轮已归档的完成回包读取回访结果与意向等级等适用字段",
+      "type": "internal",
+      "api_id": null,
+      "condition": "触发结束的是企微轮"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "企微轮通话状态与标签不适用；不得取前轮话单替代",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "本次判定保持下发待判定，等待影响结论的适用事实，而非按未命中办理",
+      "type": "internal",
+      "api_id": null,
+      "condition": "缺少会影响结论的适用字段"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "事实迟到时只补齐同一结束轮，沿用绑定版本和原次判定口径",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留任务已结束及此次判定未命中，不新增下发记录",
+      "type": "internal",
+      "api_id": null,
+      "condition": "各条件组均未命中"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "触发结束的是企微轮",
+      "after_main_step": 1,
+      "message_steps": [
+        5,
+        6
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "取得企微结束轮适用字段",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "缺少会影响结论的适用字段",
+      "after_main_step": 3,
+      "message_steps": [
+        7,
+        8
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "对应结束轮事实已经补齐",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "各条件组均未命中",
+      "after_main_step": 3,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-204",
+    "AC-205",
+    "AC-206",
+    "AC-207"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-062",
+  "scenario_id": "SC-062",
+  "name": "每轮先判下发并按审核开关办理时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "已配置的外部接收系统",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-03",
+      "name": "配置的内部接收租户",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位原任务、已完成轮次、策略路径及绑定下发模板版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取原轮适用事实；企微只使用已归档有效完成回包，通话状态和标签不适用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按两类规则及顺序取得命中、明确未命中或缺数结论。命中后读取绑定模板的审核开关、目标类型和具体目标。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核目标授权、可用性及原次请求，准备自动下发。无需负责坐席点击，不按缺省猜测目标或自动选店。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发明确命中且审核关闭，目标及必要数据可用"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按绑定模板的具体外部目标发送原任务和原次下发请求。实际字段与鉴权沿已登记逻辑合同核对。",
+      "type": "request",
+      "api_id": "API-015",
+      "condition": "审核关闭，模板所配外部系统目标可用",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "按本次逻辑请求返回可核受理、明确失败或结果待核。实际回执合同继续待核。",
+      "type": "response",
+      "api_id": "API-015",
+      "condition": "审核关闭，模板所配外部系统目标可用",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "按已配置的内部目标租户发起原次移交，保留上游任务 ID 和绑定版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "审核关闭，模板所配内部租户目标可用"
+    },
+    {
+      "step": 8,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "沿内部移交保存上游关联。按相应接收流水核对本次接收状态，新自动分支实际状态凭证和收口待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "审核关闭，模板所配内部租户目标可用"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保存原次自动下发状态、目标及凭据，停止新轮。请求发出与接收成功分别记录，任务实际收口及异常依既有结果与待核合同。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "取得本次发送或接收事实"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "使用本轮企微已归档有效完成回包，企微通话状态和标签不适用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本轮为企微且已有归档的有效完成回包"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原轮待处理，记录缺少的适用字段。补齐后沿原轮重判，暂停续培和下发。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发规则缺少影响判定的适用字段"
+    },
+    {
+      "step": 12,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "明确不下发后，交 SEQ-023 判当前父策略直属后续组。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发明确未命中且存在可继续判断的后续组"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "下发明确未命中且无后续去向时，按已完成轮次结案并保留原因。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发明确未命中且无后续组或无可获选后续规则"
+    },
+    {
+      "step": 14,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "登记原任务待下发并暂停续培。仅向符合下发条件的负责坐席显示「下发」按钮，点击后由 SEQ-074 办理。尚无负责坐席时仅走既有指派。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "下发条件明确命中且绑定模板开启下发审核"
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保存原轮、目标及待处理原因，不改走人工审核或猜测自动目标；条件补齐后沿原次核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "自动下发的目标未配置、不可用、越权或关键自动下发数据缺失"
+    },
+    {
+      "step": 16,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "已明确失败或结果待核时保持原次请求和真实状态，按原合同先核原次；不新建另一条下发。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "自动下发明确失败或原请求结果尚未确认"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    9
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "本轮为企微且已有归档的有效完成回包",
+      "after_main_step": 1,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "企微适用完成事实可用"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "下发规则缺少影响判定的适用字段",
+      "after_main_step": 3,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "适用事实补齐"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "下发明确未命中且存在可继续判断的后续组",
+      "after_main_step": 3,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "下发明确未命中且无后续组或无可获选后续规则",
+      "after_main_step": 3,
+      "message_steps": [
+        13
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "下发条件明确命中且绑定模板开启下发审核",
+      "after_main_step": 3,
+      "message_steps": [
+        14
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "condition": "自动下发的目标未配置、不可用、越权或关键自动下发数据缺失",
+      "after_main_step": 4,
+      "message_steps": [
+        15
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ]
+    },
+    {
+      "id": "PATH-07",
+      "condition": "自动下发明确失败或原请求结果尚未确认",
+      "after_main_step": 9,
+      "message_steps": [
+        16
+      ],
+      "source_alternate_ids": [
+        "ALT-07"
+      ]
+    },
+    {
+      "id": "PATH-08",
+      "condition": "审核关闭，模板所配外部系统目标可用",
+      "after_main_step": 4,
+      "message_steps": [
+        5,
+        6
+      ],
+      "source_alternate_ids": [],
+      "resume_main_step": 9,
+      "resume_condition": "取得所配目标的原次结果或明确需待核"
+    },
+    {
+      "id": "PATH-09",
+      "condition": "审核关闭，模板所配内部租户目标可用",
+      "after_main_step": 4,
+      "message_steps": [
+        7,
+        8
+      ],
+      "source_alternate_ids": [],
+      "resume_main_step": 9,
+      "resume_condition": "取得所配目标的原次结果或明确需待核"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-204",
+    "AC-205",
+    "AC-206",
+    "AC-207",
+    "AC-253"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005",
+    "ISSUE-012",
+    "ISSUE-014"
+  ],
+  "notes": [
+    "审核开启走负责坐席下发按钮，关闭时走自动目标。外部系统和内部租户是按配置互斥的目标类型，不能同时发到两者。",
+    "API-015 外部请求和反馈使用 G2 确认的逻辑模拟口径。内部租户移交与接收凭证是本系统职责。自动选店、实际受理、失败补偿及任务收口时点按 ISSUE-005、ISSUE-012、ISSUE-014 待核。"
+  ]
+}

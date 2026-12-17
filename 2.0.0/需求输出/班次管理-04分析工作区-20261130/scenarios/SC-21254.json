@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-21254",
+  "name": "按班次批量导入排班",
+  "file": "scenarios/SC-21254.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21254"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "actors": [
+    "租户排班管理员",
+    "云培育中心"
+  ],
+  "trigger": "需要批量安排坐席班次",
+  "business_goal": "保存通过校验的排班并保留未勾选和历史数据",
+  "expected_result": "一次保存可写日期的标记项，返回更新及跳过情况",
+  "preconditions": [
+    "已选择排班月份且处于当前有权租户"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21251"
+  ],
+  "source_acceptance_ids": [
+    "AC-21260",
+    "AC-21261",
+    "AC-21262"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "租户排班管理员",
+      "action": "打开导入排班，上传填写好的模板并确认"
+    },
+    {
+      "step": 2,
+      "actor": "云培育中心",
+      "action": "读取所选月份、当前范围及有效坐席班次"
+    },
+    {
+      "step": 3,
+      "actor": "云培育中心",
+      "action": "核对账号、月份、班次及每账号每天的 Y 是否冲突"
+    },
+    {
+      "step": 4,
+      "actor": "云培育中心",
+      "action": "一次保存可写日期的标记项，返回更新及跳过情况"
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-1",
+      "trigger": "整份文件校验通过且保存范围仍有效？",
+      "system_response": "指出账号、行或日期；本批不部分保存"
+    }
+  ],
+  "postconditions": [
+    "一次保存可写日期的标记项，返回更新及跳过情况"
+  ],
+  "boundaries": [
+    "Y 表示选用所在行班次，空白不动；历史日期不写入；兼容旧名称格。"
+  ],
+  "acceptance_points": [
+    "导入匹配所选月份和有权坐席名录；当月只更新当天及以后，未来月份只能更新所选月份内的日期，历史日期不改。",
+    "同一坐席同一日期只能有一项 Y。账号不存在、班次未知、同一天冲突或格式非法时显示对应位置并阻止整份导入，不部分落库。",
+    "上传并确认后，针对校验成功的 Y 更新准确坐席和日期；空白不清除排班，旧版名称单元格格式保留按旧规则识别。"
+  ],
+  "issue_ids": [],
+  "ui_bearing": true,
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "actor",
+        "name": "租户排班管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "云培育中心",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "actor",
+        "type": "start",
+        "order": 1,
+        "label": "开始"
+      },
+      {
+        "id": "STEP-1",
+        "lane_id": "actor",
+        "type": "action",
+        "order": 2,
+        "label": "打开导入排班，上传填写好的模板并确认",
+        "step_ref": 1
+      },
+      {
+        "id": "STEP-2",
+        "lane_id": "system",
+        "type": "action",
+        "order": 3,
+        "label": "读取所选月份、当前范围及有效坐席班次",
+        "step_ref": 2
+      },
+      {
+        "id": "STEP-3",
+        "lane_id": "system",
+        "type": "action",
+        "order": 4,
+        "label": "核对账号、月份、班次及每账号每天的 Y 是否冲突",
+        "step_ref": 3
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 5,
+        "label": "整份文件校验通过且保存范围仍有效？"
+      },
+      {
+        "id": "STEP-4",
+        "lane_id": "system",
+        "type": "action",
+        "order": 6,
+        "label": "一次保存可写日期的标记项，返回更新及跳过情况",
+        "step_ref": 4
+      },
+      {
+        "id": "REJECT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 7,
+        "label": "指出账号、行或日期；本批不部分保存"
+      },
+      {
+        "id": "END",
+        "lane_id": "system",
+        "type": "end",
+        "order": 8,
+        "label": "本次操作结束"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "STEP-1"
+      },
+      {
+        "from": "STEP-1",
+        "to": "STEP-2"
+      },
+      {
+        "from": "STEP-2",
+        "to": "STEP-3"
+      },
+      {
+        "from": "STEP-3",
+        "to": "CHECK"
+      },
+      {
+        "from": "CHECK",
+        "to": "STEP-4",
+        "label": "是"
+      },
+      {
+        "from": "CHECK",
+        "to": "REJECT",
+        "label": "否",
+        "type": "failure",
+        "path_id": "ALT-1"
+      },
+      {
+        "from": "STEP-4",
+        "to": "END"
+      },
+      {
+        "from": "REJECT",
+        "to": "END"
+      }
+    ]
+  }
+}

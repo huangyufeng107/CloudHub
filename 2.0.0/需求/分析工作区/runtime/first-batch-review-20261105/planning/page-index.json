@@ -1,0 +1,5039 @@
+{
+  "schema_version": "1.0",
+  "project_version": "2.1.0",
+  "planning_status": "S7_function_attributed",
+  "scope_note": "只列本轮增量与受影响承载，不是完整平台菜单；未受影响2.0页面仍作原型底座参考。",
+  "surface_counts": {
+    "reused_or_affected_pages": 5,
+    "new_menu_pages": 1,
+    "new_global_readonly_drawers": 1,
+    "total_indexed_surfaces": 7
+  },
+  "implementation_baseline": "2.0仅原型；本规划及接口都是待开发目标设计，不声明已有后端。",
+  "navigation_policy": [
+    "沿2.0五区域，不另建DCC一级模块。",
+    "排班页放呼叫中心/坐席资源；按有权子项显示父组，不扩大原资源管理叶权限。",
+    "顶栏我的工作信息为本人只读抽屉，menu_path为空，不新增侧栏项。",
+    "业务详情维持原内部入口，不捏造新路由或侧栏。"
+  ],
+  "base_dependencies": [
+    {
+      "key": "v200_member_directory",
+      "need": "账号管理的准确账号/成员行与目标选择",
+      "status": "2.0原型已有该产品需求，后端及实际读取合同待开发，不假定现成API",
+      "source_ref": "SRC-21022"
+    },
+    {
+      "key": "v200_seat_resource_directory",
+      "need": "坐席管理原资源列表及排班目标候选/带入上下文",
+      "status": "候选必须来自有权基础目录或准确资源选择上下文；不能手造ID或按首项猜选；真实目录读取由基础工程实现",
+      "source_ref": "SRC-21022"
+    },
+    {
+      "key": "v200_base_business_operations",
+      "need": "业务名单、详情和电话作业的原操作入口及执行",
+      "status": "仅引用原型既有产品意图，真实提交协议待基础工程设计；本轮不添加新转派权或伪造执行API",
+      "source_ref": "SRC-21020"
+    },
+    {
+      "key": "v200_global_shell_and_tenant_context",
+      "need": "原顶栏账号、租户及角色上下文",
+      "status": "沿用原型设计，认证与真实上下文由本方工程实现；本人抽屉不等于管理页入口",
+      "source_ref": "SRC-21022"
+    }
+  ],
+  "pages": [
+    {
+      "id": "PAGE-2003",
+      "name": "账号管理",
+      "menu_path": [
+        "系统管理",
+        "组织与权限"
+      ],
+      "roles": [
+        "超级管理员",
+        "租户总部管理员",
+        "租户门店管理员"
+      ],
+      "function_ids": [
+        "FUNC-21001",
+        "FUNC-21002",
+        "FUNC-21003",
+        "FUNC-21004",
+        "FUNC-21005",
+        "FUNC-21006",
+        "FUNC-21007",
+        "FUNC-21015"
+      ],
+      "scenario_ids": [
+        "SC-21001"
+      ],
+      "sequence_ids": [
+        "SEQ-21001"
+      ],
+      "change_type": "iteration",
+      "view_kind": "reused_management_page",
+      "entrypoints": [
+        {
+          "name": "原账号管理菜单",
+          "kind": "existing_menu",
+          "permission": "保留原管理页入口资格；本租户管理员限本租户，超级管理员限明确授权对象。运营本人新增读取权不授此页入口。",
+          "behavior": "保留2.0原型入口和范围，本轮只增加准确租户成员的外部身份关联承载，不重新登记旧账号CRUD。"
+        },
+        {
+          "name": "成员行的外部身份入口",
+          "kind": "row_action",
+          "action_id": "ACTION-21001",
+          "overlay_id": "member-external-identity",
+          "behavior": "全局账号视图必须先选择准确租户成员；不把外部ID当全局账号属性。"
+        }
+      ],
+      "fields": [
+        {
+          "business_key": "target.tenant",
+          "name": "当前租户",
+          "type": "只读租户标识与名称",
+          "editable_scope": "只读，不在本抽屉切换归属",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "外部身份归准确租户成员；全局账号跨租户时必须重新定位成员，不把同账号其他租户值带入。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210001"
+        },
+        {
+          "business_key": "target.membership",
+          "name": "当前租户成员",
+          "type": "只读成员引用、姓名及所属账号摘要",
+          "editable_scope": "只读，不编辑全局账号资料",
+          "source_api_ids": [
+            "API-21001",
+            "API-21002"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "区分调用者和目标成员；不按姓名、手机号或目标成员角色给操作者授新权。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            },
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210002"
+        },
+        {
+          "business_key": "membership.e3sPlusAccount",
+          "name": "e3sPlus账号",
+          "type": "选填外部标识；正式格式待工程合同落实",
+          "editable_scope": "对应成员维护权；仅本字段独立编辑/保存/清空",
+          "source_api_ids": [
+            "API-21002",
+            "API-21003"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "同租户本字段非空值唯一，跨租户可重复；设置/换绑需明确值，清空需明确意图，省略不是清空。",
+          "api_bindings": [
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            },
+            {
+              "api_id": "API-21003",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210003"
+        },
+        {
+          "business_key": "membership.wecomStaffId",
+          "name": "企微员工号",
+          "type": "选填外部标识；正式格式待工程合同落实",
+          "editable_scope": "对应成员维护权；仅本字段独立编辑/保存/清空",
+          "source_api_ids": [
+            "API-21002",
+            "API-21004"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "与e3sPlus分别维护和反馈，同租户本字段非空唯一，跨租户可重复；不照搬旧DCC只读来源关系。",
+          "api_bindings": [
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            },
+            {
+              "api_id": "API-21004",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210004"
+        },
+        {
+          "business_key": "membership.externalAssociationStates",
+          "name": "外部身份关联状态",
+          "type": "两字段分别只读状态",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21002"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "分别展示已关联、明确未关联、读取中、失败或未知；未知不能显示成空关联。",
+          "api_bindings": [
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210005"
+        },
+        {
+          "business_key": "association.originalOperationResult",
+          "name": "本次关联保存结果",
+          "type": "当前操作的只读结果",
+          "editable_scope": "只读；仅当前对象可见范围核对",
+          "source_api_ids": [
+            "API-21003",
+            "API-21004",
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "两字段各次保存独立显示成功/失败/待核；原请求保存值与当前关联分开展示，不覆盖后续换绑。请求引用为内部核对依据，不新增请求列表。",
+          "api_bindings": [
+            {
+              "api_id": "API-21003",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            },
+            {
+              "api_id": "API-21004",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210006"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-21001",
+          "name": "查看成员外部身份",
+          "source_function_ids": [
+            "FUNC-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21002"
+          ],
+          "backend_contract_ids": [],
+          "permission": "保留原管理页入口资格；本租户管理员限本租户，超级管理员限明确授权对象。运营本人新增读取权不授此页入口。",
+          "behavior": "从准确租户成员行打开外部身份抽屉，读取当前两类关联和可靠依据；不打开全局账号编辑，不要求管理员本人有电话席。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21002"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21002",
+          "name": "刷新当前关联",
+          "source_function_ids": [
+            "FUNC-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [
+            "API-21002"
+          ],
+          "backend_contract_ids": [],
+          "permission": "保留原管理页入口资格；本租户管理员限本租户，超级管理员限明确授权对象。运营本人新增读取权不授此页入口。",
+          "behavior": "按抽屉锁定的准确成员读取当前值；转向另一字段继续操作前取得其对应最新依据，不复用第一字段提交前旧依据。未知保留真实状态，不造空值。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21002"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21003",
+          "name": "保存e3sPlus关联",
+          "source_function_ids": [
+            "FUNC-21002",
+            "FUNC-21003"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [
+            "API-21003"
+          ],
+          "backend_contract_ids": [],
+          "permission": "仅有本次目标维护权的本租户管理员或明确授权对象范围超管；管理员无需本人电话坐席。",
+          "behavior": "只提交e3sPlus设置/换绑意图及最新原值依据。处理责任先辨同次请求，仅新写入核维护权、成员状态、原值和本字段唯一性。成功留操作者/前后值；企微及其他租户不变，不调用外部系统。",
+          "operation_class": "configuration_command",
+          "related_contract_ids": [
+            "API-21003",
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21003",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21002",
+              "operation_key": "v210.operation.02",
+              "condition": "当前字段明确未关联的设置意图",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21003",
+              "operation_key": "v210.operation.03",
+              "condition": "当前字段已有关联的换绑意图",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ACTION-21004",
+          "name": "清空e3sPlus关联",
+          "source_function_ids": [
+            "FUNC-21004"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [
+            "API-21003"
+          ],
+          "backend_contract_ids": [],
+          "permission": "仅有本次目标维护权的本租户管理员或明确授权对象范围超管；管理员无需本人电话坐席。",
+          "behavior": "明确清空本字段并沿同次请求提交，成功后显示该次清空及当前未关联；其他字段不随省略被清空。旧清空结果核对不回滚后续换绑。",
+          "operation_class": "configuration_command",
+          "related_contract_ids": [
+            "API-21003",
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21003",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21005",
+          "name": "保存企微员工号关联",
+          "source_function_ids": [
+            "FUNC-21005",
+            "FUNC-21006"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [
+            "API-21004"
+          ],
+          "backend_contract_ids": [],
+          "permission": "仅有本次目标维护权的本租户管理员或明确授权对象范围超管；管理员无需本人电话坐席。",
+          "behavior": "只提交企微设置/换绑意图，先以API-21002取得对应最新依据，形成独立请求结果；不借另一字段成功声称本字段成功，不回滚另一字段合法变更。",
+          "operation_class": "configuration_command",
+          "related_contract_ids": [
+            "API-21004",
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21004",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21005",
+              "operation_key": "v210.operation.05",
+              "condition": "当前字段明确未关联的设置意图",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21006",
+              "operation_key": "v210.operation.06",
+              "condition": "当前字段已有关联的换绑意图",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ACTION-21006",
+          "name": "清空企微员工号关联",
+          "source_function_ids": [
+            "FUNC-21007"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [
+            "API-21004"
+          ],
+          "backend_contract_ids": [],
+          "permission": "仅有本次目标维护权的本租户管理员或明确授权对象范围超管；管理员无需本人电话坐席。",
+          "behavior": "明确清空企微本字段并留痕，仍核当前维护和目标；不清e3sPlus、不修改全局账号或其他租户成员。",
+          "operation_class": "configuration_command",
+          "related_contract_ids": [
+            "API-21004",
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21004",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21007",
+          "name": "核对本次关联保存结果",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "保留当前页面及目标对象读取资格；核对已知原请求只要求当前可见范围，不重新要求新写入维护权。",
+          "behavior": "仅核对当前上下文已知原操作；用operationRef或完整原requestId+operationKind+targetRef。已成功/待核不重做新写资格或唯一性校验，原结果与当前关联分开；超时不换ID盲重发。",
+          "operation_class": "result_reconciliation",
+          "related_contract_ids": [
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        }
+      ],
+      "states": [
+        "normal",
+        "loading",
+        "empty",
+        "error",
+        "no_permission",
+        "submitting",
+        "conflict",
+        "unknown",
+        "维护权或父列表入口权变更"
+      ],
+      "acceptance_points": [
+        "外部身份挂准确租户成员，选填、本租户各字段非空唯一、跨租户可重复，允许清空/换绑并成功留痕。",
+        "e3sPlus和企微分别保存、分别核对结果；另一字段操作前可靠重读对应最新依据，不伪造两字段合并成功或回滚。",
+        "管理员无需本人电话席；运营本人读取由另行本人入口承载，不授PAGE-2003入口或旧账号管理权。",
+        "当前读取范围通过后可核对原成功/失败/待核，原成功值与当前值分开；原结果查询不发起新写入或外部同步。",
+        "本轮不改全局账号、角色和成员归属，不新建AliCti映射、请求列表或独立审计查询。"
+      ],
+      "overlays": [
+        {
+          "id": "member-external-identity",
+          "name": "成员外部身份",
+          "view_kind": "drawer",
+          "menu": false,
+          "roles": [
+            "超级管理员",
+            "租户总部管理员",
+            "租户门店管理员"
+          ],
+          "entry_action_ids": [
+            "ACTION-21001"
+          ],
+          "field_keys": [
+            "target.tenant",
+            "target.membership",
+            "membership.e3sPlusAccount",
+            "membership.wecomStaffId",
+            "membership.externalAssociationStates",
+            "association.originalOperationResult"
+          ],
+          "action_ids": [
+            "ACTION-21002",
+            "ACTION-21003",
+            "ACTION-21004",
+            "ACTION-21005",
+            "ACTION-21006",
+            "ACTION-21007"
+          ],
+          "scope": "锁定准确tenantId+membershipId；两字段独立意图及结果，不承载全局账号编辑。",
+          "state_behavior": "初读/刷新、明确未关联、保存中、成功、拒绝、失败、原值/唯一冲突、同次待核分别反馈；确认值和草稿不互相冒充。"
+        }
+      ],
+      "prototype_basis": {
+        "kind": "prototype_reference",
+        "version": "2.0.0",
+        "page_id": "PAGE-2003",
+        "navigation_ref": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/config/nav.json#PAGE-2003",
+        "ui_reference": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/开发交付包/当前交接包/ui-pages/UI-PAGE-2003.md",
+        "implementation_status": "prototype_only_not_backend",
+        "reuse_boundary": "复用账号/租户成员分离、成员行和表单/抽屉样式；仅本轮新增外部身份字段与动作，不复列旧CRUD。"
+      },
+      "scope": "S6_delta_and_affected_surfaces",
+      "planning_status": "S7_function_attributed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21022",
+        "scenarios/SC-21001.json",
+        "sequences/SEQ-21001.json"
+      ],
+      "state_details": [
+        {
+          "name": "normal",
+          "behavior": "仅展示当前可确认的值和对应角色动作。"
+        },
+        {
+          "name": "loading",
+          "behavior": "当前对象读取中，不用旧目标缓存冒充；依赖依据的写入等待可靠读取。"
+        },
+        {
+          "name": "empty",
+          "behavior": "无有权目标、无成员、无有效席和明确未配分别表达。"
+        },
+        {
+          "name": "error",
+          "behavior": "明确失败保留输入/原确认值，不假成功。"
+        },
+        {
+          "name": "no_permission",
+          "behavior": "按当前对象与动作权限拒绝，不授额外能力。"
+        },
+        {
+          "name": "submitting",
+          "behavior": "固定原目标及请求身份防重复；关闭局部视图不取消已受理事实。"
+        },
+        {
+          "name": "conflict",
+          "behavior": "原值或唯一冲突保留草稿，可靠回读后明确新意图。"
+        },
+        {
+          "name": "unknown",
+          "behavior": "读取未知不当未配；写入结果待核按原请求核对，不换ID重发。"
+        },
+        {
+          "name": "维护权或父列表入口权变更",
+          "behavior": "新写入按当前资格停止；已持有原请求若目标仍可读，局部容器仅保留本次结果核对和关闭，不开放列表/新维护。没有读取权不显示明细，也不把原成功当失败。"
+        }
+      ]
+    },
+    {
+      "id": "PAGE-2210",
+      "name": "坐席管理",
+      "menu_path": [
+        "呼叫中心",
+        "坐席资源"
+      ],
+      "roles": [
+        "超级管理员",
+        "租户总部管理员",
+        "租户门店管理员"
+      ],
+      "function_ids": [
+        "FUNC-21008",
+        "FUNC-21011",
+        "FUNC-21012",
+        "FUNC-21013",
+        "FUNC-21014",
+        "FUNC-21015"
+      ],
+      "scenario_ids": [
+        "SC-21002",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006"
+      ],
+      "sequence_ids": [
+        "SEQ-21002",
+        "SEQ-21004",
+        "SEQ-21005",
+        "SEQ-21006"
+      ],
+      "change_type": "iteration",
+      "view_kind": "reused_management_page",
+      "entrypoints": [
+        {
+          "name": "原坐席管理菜单",
+          "kind": "existing_menu",
+          "permission": "保留原管理页入口资格；本租户管理员限本租户，超级管理员限明确授权对象。运营本人新增读取权不授此页入口。",
+          "behavior": "保留原资源管理入口和范围，本轮只补两项配额、当日量和分能力配置状态，不复列旧坐席CRUD。"
+        },
+        {
+          "name": "坐席资料中的配置状态",
+          "kind": "row_or_detail_action",
+          "action_id": "ACTION-21020",
+          "behavior": "读取准确目标状态；不是另建迁移页面或新接入审批操作。"
+        },
+        {
+          "name": "当日状态入口",
+          "kind": "row_or_detail_action",
+          "action_id": "ACTION-21021",
+          "overlay_id": "seat-daily-status"
+        },
+        {
+          "name": "接收量设置入口",
+          "kind": "row_or_detail_action",
+          "action_id": "ACTION-21023",
+          "overlay_id": "seat-quota-settings"
+        }
+      ],
+      "fields": [
+        {
+          "business_key": "target.seat",
+          "name": "目标坐席",
+          "type": "只读准确资源引用及名称",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21004",
+            "SC-21005",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004",
+            "SEQ-21005",
+            "SEQ-21006"
+          ],
+          "behavior": "目标稳定坐席与调用者本人席分开；管理员无本人席、目标资源未关联成员均不自动拒绝有权管理。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21004",
+                "SC-21005",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004",
+                "SEQ-21005",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210007"
+        },
+        {
+          "business_key": "seat.cno",
+          "name": "坐席工号",
+          "type": "只读工号字符串",
+          "editable_scope": "只读引用，不提供AliCti映射编辑",
+          "source_api_ids": [],
+          "source_scenario_ids": [
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21006"
+          ],
+          "behavior": "引用2.0原型坐席工号语义；工号不是账号ID、登录名或手机号，也不代稳定seatId。正式读取字段绑定留本方待开发基础对象合同落实，不声称已有工号接口。",
+          "api_bindings": [],
+          "id": "FLD-210008",
+          "source_kind": "v200_prototype_base_reference",
+          "base_dependency_note": "仅原型底座字段/上下文引用；真实读取由本方基础工程实现，不据此虚构接口字段或端点。"
+        },
+        {
+          "business_key": "quota.taskQuota",
+          "name": "当日任务最大接收量",
+          "type": "正整数M或明确未配置",
+          "editable_scope": "列表/详情只读；有权维护人在接收量设置弹窗修改；已生效不可清空",
+          "source_api_ids": [
+            "API-21007",
+            "API-21008",
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004",
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004",
+            "SEQ-21005"
+          ],
+          "behavior": "当前配置读取/编辑沿007/008；当日量视图所用M取009同一查询依据，不能拼接另一时点当前值。初始缺配不填0、无限或样例值。",
+          "api_bindings": [
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21004",
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004",
+                "SEQ-21005"
+              ]
+            },
+            {
+              "api_id": "API-21008",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ]
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210009"
+        },
+        {
+          "business_key": "quota.newTaskMinQuota",
+          "name": "当日新任务最小接收量",
+          "type": "正整数m或明确未配置",
+          "editable_scope": "列表/详情只读；有权维护人在设置弹窗修改；已生效不可清空",
+          "source_api_ids": [
+            "API-21007",
+            "API-21008",
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004",
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004",
+            "SEQ-21005"
+          ],
+          "behavior": "m≤M，是新增保底目标；不保证无条件达标、不预留容量。它是第二项配置，日状态数值不是额外配额。",
+          "api_bindings": [
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21004",
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004",
+                "SEQ-21005"
+              ]
+            },
+            {
+              "api_id": "API-21008",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ]
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210010"
+        },
+        {
+          "business_key": "quota.configurationState",
+          "name": "接入量配置状态",
+          "type": "只读已配/明确未配/读取中/失败/未知状态",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21007",
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004",
+            "SEQ-21006"
+          ],
+          "behavior": "已生效M/m不因排班缺配而失效；配置未知不回退2.0，不伪造生效引用。",
+          "api_bindings": [
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004",
+                "SEQ-21006"
+              ]
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210011"
+        },
+        {
+          "business_key": "schedule.configurationState",
+          "name": "当日排班配置状态",
+          "type": "只读班次/休息/明确未配/未知状态",
+          "editable_scope": "只读；本页不维护班次",
+          "source_api_ids": [
+            "API-21005"
+          ],
+          "source_scenario_ids": [
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21006"
+          ],
+          "behavior": "仅提示该日期配置状态；配额未配不取消已配排班，排班不改变账号/电话状态。不引入在岗/休息/离岗三态字段。",
+          "api_bindings": [
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210012"
+        },
+        {
+          "business_key": "daily.businessDate",
+          "name": "查询业务日",
+          "type": "北京时间自然日",
+          "editable_scope": "只读，不增加任意历史日期查询",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "统计按009响应businessDate显示；日切后旧响应不冒充新日，不因打开或刷新登记C。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210013"
+        },
+        {
+          "business_key": "daily.quotaBasis",
+          "name": "本次统计采用的配额",
+          "type": "只读M/m与统计依据摘要",
+          "editable_scope": "只读，不是第三项配置",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "当日状态使用009同一配置/统计依据；与设置弹窗当前参数不一致时分开说明并重新查询，不在页面自行拼接计算。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210014"
+        },
+        {
+          "business_key": "daily.N",
+          "name": "当日新增承接量",
+          "type": "非负整数或未知/依据不足",
+          "editable_scope": "只读，页面不能手工调整",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "当日有效新增，扣除已确认可归还的未办理撤回/转派；与C按事项去重。 未知不显示为0；合法已知0正常显示。查询不登记承接、实际开始或退量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210015"
+        },
+        {
+          "business_key": "daily.C",
+          "name": "当日继续跟进量",
+          "type": "非负整数或未知/依据不足",
+          "editable_scope": "只读，页面不能手工调整",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "旧事项今天真实开始办理才计入；今日已计N的事项不再计C，重拨不重复。 未知不显示为0；合法已知0正常显示。查询不登记承接、实际开始或退量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210016"
+        },
+        {
+          "business_key": "daily.T",
+          "name": "当日任务总量",
+          "type": "非负整数或未知/依据不足",
+          "editable_scope": "只读，页面不能手工调整",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "T=N+C，只用本次可靠N/C。 未知不显示为0；合法已知0正常显示。查询不登记承接、实际开始或退量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210017"
+        },
+        {
+          "business_key": "daily.R",
+          "name": "可新增承接量",
+          "type": "非负整数或未知/依据不足",
+          "editable_scope": "只读，页面不能手工调整",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "R=max(0,M-T)；满额停止新增，数字不授实际业务权。 未知不显示为0；合法已知0正常显示。查询不登记承接、实际开始或退量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210018"
+        },
+        {
+          "business_key": "daily.G",
+          "name": "新增保底缺口",
+          "type": "非负整数或未知/依据不足",
+          "editable_scope": "只读，页面不能手工调整",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "G=max(0,m-N)；满额仍显示缺口，不为保底突破M。 未知不显示为0；合法已知0正常显示。查询不登记承接、实际开始或退量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210019"
+        },
+        {
+          "business_key": "daily.O",
+          "name": "当日超量",
+          "type": "非负整数或未知/依据不足",
+          "editable_scope": "只读，页面不能手工调整",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "O=max(0,T-M)；与第三配额无关，旧事项继续仍守原资格。 未知不显示为0；合法已知0正常显示。查询不登记承接、实际开始或退量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210020"
+        },
+        {
+          "business_key": "quota.originalOperationResult",
+          "name": "本次配额保存结果",
+          "type": "当前操作只读结果",
+          "editable_scope": "只读，按当前目标可见范围核对",
+          "source_api_ids": [
+            "API-21008",
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21005"
+          ],
+          "behavior": "原成功参数与当前配额分别显示；后续已改值不回滚，未知保原requestId，不新增请求列表。",
+          "api_bindings": [
+            {
+              "api_id": "API-21008",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ]
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ]
+            }
+          ],
+          "id": "FLD-210021"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-21020",
+          "name": "查看新增能力配置状态",
+          "source_function_ids": [
+            "FUNC-21008",
+            "FUNC-21011"
+          ],
+          "source_scenario_ids": [
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21006"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21005",
+            "API-21007"
+          ],
+          "backend_contract_ids": [],
+          "permission": "保留原管理页入口资格；本租户管理员限本租户，超级管理员限明确授权对象。运营本人新增读取权不授此页入口。",
+          "behavior": "在准确坐席资料中分别读取当日排班和配额状态；仅对应明确缺配维度沿2.0，另一已配控制保留。两项均配正常显示；未知不伪装缺配。此动作不执行原业务、计算额度许可或计量。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21005",
+            "API-21007"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21021",
+          "name": "查看坐席配额和当日量",
+          "source_function_ids": [
+            "FUNC-21011",
+            "FUNC-21014"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21007",
+            "API-21009"
+          ],
+          "backend_contract_ids": [],
+          "permission": "保留原管理页入口资格；本租户管理员限本租户，超级管理员限明确授权对象。运营本人新增读取权不授此页入口。",
+          "behavior": "打开当日状态抽屉。当前参数可单独核对，但当日派生展示以009同一basisRef/配额/统计依据为准；按北京时间当日显示，不新建计量台账或历史报表。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21007",
+            "API-21009"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21022",
+          "name": "刷新当日状态",
+          "source_function_ids": [
+            "FUNC-21014"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "direct_api_ids": [
+            "API-21009"
+          ],
+          "backend_contract_ids": [],
+          "permission": "保留原管理页入口资格；本租户管理员限本租户，超级管理员限明确授权对象。运营本人新增读取权不授此页入口。",
+          "behavior": "只读当前准确坐席和当前业务日；保存配额后重新按本查询取得完整依据，不借旧N/C加新M/m拼接结果，不因刷新计C或退量。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21009"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21023",
+          "name": "设置接收量",
+          "source_function_ids": [
+            "FUNC-21011"
+          ],
+          "source_scenario_ids": [
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21005"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21007"
+          ],
+          "backend_contract_ids": [],
+          "permission": "仅有本次目标维护权的本租户管理员或明确授权对象范围超管；管理员无需本人电话坐席。",
+          "behavior": "读取当前准确目标的M/m和可靠原值依据后打开设置弹窗；初始未配保持未配，填入完整合法参数才提交，不自动给新建坐席补样例。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21007"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21024",
+          "name": "保存接收量配置",
+          "source_function_ids": [
+            "FUNC-21012",
+            "FUNC-21013"
+          ],
+          "source_scenario_ids": [
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21005"
+          ],
+          "direct_api_ids": [
+            "API-21008"
+          ],
+          "backend_contract_ids": [],
+          "permission": "仅有本次目标维护权的本租户管理员或明确授权对象范围超管；管理员无需本人电话坐席。",
+          "behavior": "仅两个正整数参数且m≤M。先辨同次已处理/待核结果，再核真正新写入资格与原值；成功后后续新增立即采用，N/C不清零。不可清空已生效参数；不因班次未配失效，不在保存动作中调用009或可信事实接口。",
+          "operation_class": "configuration_command",
+          "related_contract_ids": [
+            "API-21008",
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21008",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21012",
+              "operation_key": "v210.operation.12",
+              "condition": "坐席M/m明确未配置的初配",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21013",
+              "operation_key": "v210.operation.13",
+              "condition": "坐席M/m已生效后的修改",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ACTION-21025",
+          "name": "核对本次配额保存结果",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21005"
+          ],
+          "direct_api_ids": [
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "保留当前页面及目标对象读取资格；核对已知原请求只要求当前可见范围，不重新要求新写入维护权。",
+          "behavior": "只核当前上下文已知原操作，按operationRef或完整原requestId组查询；成功和当前参数分别展示，旧成功不再生效或清N/C。未知不换ID重发，不能读取时不改报业务失败。",
+          "operation_class": "result_reconciliation",
+          "related_contract_ids": [
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21005"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21026",
+          "name": "查看目标坐席排班",
+          "source_function_ids": [
+            "FUNC-21008"
+          ],
+          "source_scenario_ids": [
+            "SC-21002"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [],
+          "related_contract_ids": [],
+          "permission": "原资源页有权且目标坐席在排班读取范围",
+          "behavior": "带入准确目标进入同一排班页；原页不因导航先改安排或电话状态。",
+          "operation_class": "navigation_detail",
+          "navigation_target": "PAGE-21001",
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "api_bindings": [],
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "ui_detail_attribution": {
+            "kind": "navigation_to_existing_function",
+            "counts_as_independent_operation": false,
+            "parent_function_ids": [
+              "FUNC-21008"
+            ],
+            "rule": "导航目标重新核自身读取/管理权，跳转不是独立新增业务功能。"
+          }
+        }
+      ],
+      "states": [
+        "normal",
+        "loading",
+        "empty",
+        "error",
+        "no_permission",
+        "submitting",
+        "conflict",
+        "unknown",
+        "维护权或父列表入口权变更"
+      ],
+      "acceptance_points": [
+        "配额和排班能力覆盖全部云呼叫坐席，目标未关联成员和管理员本人无席不阻有权资源管理。",
+        "运营不因本人读取新增能力取得PAGE-2210及他人坐席资源管理入口；本人视图由独立入口规划承载。",
+        "两项M/m与N/C/T/R/G/O严格区分；当前参数和当日查询采用参数可不同时，以009统一依据展示日派生。",
+        "新旧坐席初始未配不猜填；配额未知不当未配，两能力独立，缺一项不取消另一已配控制。",
+        "M/m完整合法保存后供后续新增立即采用，真实N/C保留，已生效配额不可清空；降低M不撤销在办事项。",
+        "查询不登记承接/开始/退量，无前台计量修正、历史报表、导入导出、计量台账、在岗三态、技能或业绩评分。",
+        "原结果核对不触保存，既有成功与当前参数分开；直接页面调用仅所列读取/配置/核对合同，不调用可信事实API-21013至API-21015。"
+      ],
+      "overlays": [
+        {
+          "id": "seat-quota-settings",
+          "name": "接收量设置",
+          "view_kind": "dialog",
+          "menu": false,
+          "roles": [
+            "超级管理员",
+            "租户总部管理员",
+            "租户门店管理员"
+          ],
+          "entry_action_ids": [
+            "ACTION-21023"
+          ],
+          "field_keys": [
+            "target.seat",
+            "quota.taskQuota",
+            "quota.newTaskMinQuota",
+            "quota.configurationState",
+            "quota.originalOperationResult"
+          ],
+          "action_ids": [
+            "ACTION-21024",
+            "ACTION-21025"
+          ],
+          "scope": "仅本次准确坐席两参数配置，不清零或手改日计量，不设独立启用开关。",
+          "state_behavior": "原值读取中/明确未配/正常、非法参数、提交中、成功、明确失败、原值冲突和同次待核分别表达；未知保存保原请求。"
+        },
+        {
+          "id": "seat-daily-status",
+          "name": "当日接收状态",
+          "view_kind": "drawer",
+          "menu": false,
+          "roles": [
+            "超级管理员",
+            "租户总部管理员",
+            "租户门店管理员"
+          ],
+          "entry_action_ids": [
+            "ACTION-21021"
+          ],
+          "field_keys": [
+            "target.seat",
+            "seat.cno",
+            "quota.configurationState",
+            "daily.businessDate",
+            "daily.quotaBasis",
+            "daily.N",
+            "daily.C",
+            "daily.T",
+            "daily.R",
+            "daily.G",
+            "daily.O"
+          ],
+          "action_ids": [
+            "ACTION-21022"
+          ],
+          "scope": "当前有权坐席的北京时间当日只读状态；不能改数、按任意历史日检索或导出。",
+          "state_behavior": "已知0保留0，配置缺配、统计未知、无权、明确读取失败分别表达；无依据R/G/O不显示为数字。满额显示暂停新增及实际缺口，超量单独展示。"
+        }
+      ],
+      "prototype_basis": {
+        "kind": "prototype_reference",
+        "version": "2.0.0",
+        "page_id": "PAGE-2210",
+        "navigation_ref": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/config/nav.json#PAGE-2210",
+        "ui_reference": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/开发交付包/当前交接包/ui-pages/UI-PAGE-2210.md",
+        "implementation_status": "prototype_only_not_backend",
+        "reuse_boundary": "复用有权资源列表、准确目标详情和原交互外壳；本轮仅加配额配置、当日只读状态、缺配提示，不重列旧坐席操作。"
+      },
+      "scope": "S6_delta_and_affected_surfaces",
+      "planning_status": "S7_function_attributed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21022",
+        "scenarios/SC-21002.json",
+        "scenarios/SC-21004.json",
+        "scenarios/SC-21005.json",
+        "scenarios/SC-21006.json",
+        "sequences/SEQ-21002.json",
+        "sequences/SEQ-21004.json",
+        "sequences/SEQ-21005.json",
+        "sequences/SEQ-21006.json"
+      ],
+      "state_details": [
+        {
+          "name": "normal",
+          "behavior": "仅展示当前可确认的值和对应角色动作。"
+        },
+        {
+          "name": "loading",
+          "behavior": "当前对象读取中，不用旧目标缓存冒充；依赖依据的写入等待可靠读取。"
+        },
+        {
+          "name": "empty",
+          "behavior": "无有权目标、无成员、无有效席和明确未配分别表达。"
+        },
+        {
+          "name": "error",
+          "behavior": "明确失败保留输入/原确认值，不假成功。"
+        },
+        {
+          "name": "no_permission",
+          "behavior": "按当前对象与动作权限拒绝，不授额外能力。"
+        },
+        {
+          "name": "submitting",
+          "behavior": "固定原目标及请求身份防重复；关闭局部视图不取消已受理事实。"
+        },
+        {
+          "name": "conflict",
+          "behavior": "原值或唯一冲突保留草稿，可靠回读后明确新意图。"
+        },
+        {
+          "name": "unknown",
+          "behavior": "读取未知不当未配；写入结果待核按原请求核对，不换ID重发。"
+        },
+        {
+          "name": "维护权或父列表入口权变更",
+          "behavior": "新写入按当前资格停止；已持有原请求若目标仍可读，局部容器仅保留本次结果核对和关闭，不开放列表/新维护。没有读取权不显示明细，也不把原成功当失败。"
+        }
+      ]
+    },
+    {
+      "id": "PAGE-21001",
+      "name": "排班管理",
+      "menu_path": [
+        "呼叫中心",
+        "坐席资源"
+      ],
+      "roles": [
+        "超级管理员",
+        "租户总部管理员",
+        "租户总部运营",
+        "租户门店管理员",
+        "租户门店运营"
+      ],
+      "function_ids": [
+        "FUNC-21008",
+        "FUNC-21009",
+        "FUNC-21010",
+        "FUNC-21015"
+      ],
+      "scenario_ids": [
+        "SC-21002",
+        "SC-21003",
+        "SC-21006"
+      ],
+      "sequence_ids": [
+        "SEQ-21002",
+        "SEQ-21003",
+        "SEQ-21006"
+      ],
+      "change_type": "new",
+      "view_kind": "page",
+      "entrypoints": [
+        {
+          "kind": "sidebar",
+          "label": "呼叫中心 / 坐席资源 / 排班管理",
+          "behavior": "仅按本叶读取权显示；运营可只见本人排班，不因本叶可见开放旧坐席资源管理。"
+        },
+        {
+          "kind": "contextual_navigation",
+          "from_page_id": "PAGE-2210",
+          "label": "查看排班",
+          "behavior": "带入准确已选坐席，重新核当前范围；不按姓名或首项猜目标。"
+        },
+        {
+          "kind": "contextual_navigation",
+          "from_page_id": "PAGE-21002",
+          "label": "查看本月排班",
+          "behavior": "固定本人当前租户有效坐席，运营无他人切换入口。"
+        }
+      ],
+      "fields": [
+        {
+          "business_key": "target.tenant",
+          "name": "当前租户",
+          "type": "只读上下文",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21003",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21003",
+            "SEQ-21006"
+          ],
+          "behavior": "管理员锁本租户，超管仅现有明确授权对象；切租户后重读，旧响应不能回写新目标。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21003",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21003",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210022"
+        },
+        {
+          "business_key": "target.seat",
+          "name": "目标坐席",
+          "type": "准确坐席引用",
+          "editable_scope": "管理员/授权超管可在有权候选中选择，运营锁本人",
+          "source_api_ids": [
+            "API-21001",
+            "API-21005"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21003",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21003",
+            "SEQ-21006"
+          ],
+          "behavior": "候选数据依赖本方待开发基础坐席目录/已有资源选择上下文，不把原型当已有列表接口。无成员关联资源可由有权管理员维护。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21003",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21003",
+                "SEQ-21006"
+              ]
+            },
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21003",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21003",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210023"
+        },
+        {
+          "business_key": "schedule.month",
+          "name": "值班月份",
+          "type": "YYYY-MM",
+          "editable_scope": "有读取权者可查询月份",
+          "source_api_ids": [
+            "API-21005"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21003",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21003",
+            "SEQ-21006"
+          ],
+          "behavior": "查看月份不产生修改权；运营历史也只读。",
+          "api_bindings": [
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21003",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21003",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210024"
+        },
+        {
+          "business_key": "schedule.date",
+          "name": "排班日期",
+          "type": "北京时间日期",
+          "editable_scope": "历史只读，今天和未来按维护权限编辑",
+          "source_api_ids": [
+            "API-21005",
+            "API-21006"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21003"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21003"
+          ],
+          "behavior": "编辑跨日变历史时新写入拒绝；旧成功请求核对不受此写入限制。",
+          "api_bindings": [
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21003"
+              ]
+            },
+            {
+              "api_id": "API-21006",
+              "scope_scenario_ids": [
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21003"
+              ]
+            }
+          ],
+          "id": "FLD-210025"
+        },
+        {
+          "business_key": "schedule.shift",
+          "name": "日期班次",
+          "type": "固定早/中/晚/休息",
+          "editable_scope": "仅本租户管理员或授权超管维护",
+          "source_api_ids": [
+            "API-21005",
+            "API-21006"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21003"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21003"
+          ],
+          "behavior": "早09:00—18:00、中12:00—21:00、晚14:00—23:00、休息。单元格选择后保存，不自动填整月。",
+          "api_bindings": [
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21003"
+              ]
+            },
+            {
+              "api_id": "API-21006",
+              "scope_scenario_ids": [
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21003"
+              ]
+            }
+          ],
+          "id": "FLD-210026"
+        },
+        {
+          "business_key": "schedule.configurationState",
+          "name": "日期配置状态",
+          "type": "已配/明确未配/未知",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21005"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21003",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21003",
+            "SEQ-21006"
+          ],
+          "behavior": "未配置不等休息；失败/未知不当未配置。",
+          "api_bindings": [
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21003",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21003",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210027"
+        },
+        {
+          "business_key": "schedule.originalOperationResult",
+          "name": "本次安排结果",
+          "type": "成功/失败/待核及当前安排",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21006",
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21003"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21003"
+          ],
+          "behavior": "原成功结果与后来当前安排分开；原请求身份内部保留，不让用户手填编号。",
+          "api_bindings": [
+            {
+              "api_id": "API-21006",
+              "scope_scenario_ids": [
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21003"
+              ]
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21003"
+              ]
+            }
+          ],
+          "id": "FLD-210028"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-21040",
+          "name": "查询月份排班",
+          "source_function_ids": [
+            "FUNC-21008"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21006"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21005"
+          ],
+          "backend_contract_ids": [],
+          "permission": "本人/本租户/明确授权对象读取范围",
+          "behavior": "按准确目标和月份读取；管理员无需本人电话席。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21005"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21041",
+          "name": "选择日期班次",
+          "source_function_ids": [
+            "FUNC-21009",
+            "FUNC-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21003"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21003"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [],
+          "permission": "有本日期维护权且日期为今天/未来",
+          "behavior": "打开页内浮层，只选择四类固定值；未提交不改安排。",
+          "operation_class": "navigation_detail",
+          "related_contract_ids": [],
+          "api_bindings": [],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "main_operation_details": [
+            {
+              "parent_ref": "FUNC-21009",
+              "necessary_same_transaction": true,
+              "rationale": "选择/关闭同一日期编辑是对应初排或改班的输入/取消分支，不单独计项；关闭不提交、不发生写入，也不宣称父操作已成功。",
+              "business_object": "准确坐席的单个日期班次",
+              "trigger": "该日期明确未配置，管理员对今天或未来日期提交固定班次",
+              "completion_result": "该坐席指定日期获得首次有效班次，供该日期后续新分派资格判断使用。；明确失败不伪报成功，未知保留同次上下文核对。"
+            },
+            {
+              "parent_ref": "FUNC-21010",
+              "necessary_same_transaction": true,
+              "rationale": "选择/关闭同一日期编辑是对应初排或改班的输入/取消分支，不单独计项；关闭不提交、不发生写入，也不宣称父操作已成功。",
+              "business_object": "准确坐席的单个日期班次",
+              "trigger": "该日期已有明确安排，管理员对今天或未来日期提交固定班次",
+              "completion_result": "该坐席指定日期由原班次更新为新的固定班次，供该日期后续新分派资格判断使用。；明确失败不伪报成功，未知保留同次上下文核对。"
+            }
+          ]
+        },
+        {
+          "id": "ACTION-21042",
+          "name": "保存日期班次",
+          "source_function_ids": [
+            "FUNC-21009",
+            "FUNC-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21003"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21003"
+          ],
+          "direct_api_ids": [
+            "API-21006"
+          ],
+          "backend_contract_ids": [],
+          "permission": "本租户管理员或授权超管；服务端最终重核",
+          "behavior": "提交准确坐席日期、固定班次、原值依据和本次请求身份。成功用于后续新分派，不变电话实时状态。",
+          "operation_class": "configuration_command",
+          "related_contract_ids": [
+            "API-21006"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21006",
+              "scope_scenario_ids": [
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21003"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21009",
+              "operation_key": "v210.operation.09",
+              "condition": "当前日期明确未配置的首次安排",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21010",
+              "operation_key": "v210.operation.10",
+              "condition": "当前日期已有安排的修改",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ACTION-21043",
+          "name": "核对本次改班结果",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21003"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21003"
+          ],
+          "direct_api_ids": [
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "当前有原请求目标读取范围",
+          "behavior": "超时不换ID重做；跨日旧成功可核对，只有真正新历史写入被拒。",
+          "operation_class": "result_reconciliation",
+          "related_contract_ids": [
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21003"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21003"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21044",
+          "name": "关闭日期编辑",
+          "source_function_ids": [
+            "FUNC-21009",
+            "FUNC-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21003"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21003"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [],
+          "permission": "当前局部编辑使用者",
+          "behavior": "未提交关闭不写；已受理待核仍保留原请求，不把关闭当取消业务。",
+          "operation_class": "navigation_detail",
+          "related_contract_ids": [],
+          "api_bindings": [],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "main_operation_details": [
+            {
+              "parent_ref": "FUNC-21009",
+              "necessary_same_transaction": true,
+              "rationale": "选择/关闭同一日期编辑是对应初排或改班的输入/取消分支，不单独计项；关闭不提交、不发生写入，也不宣称父操作已成功。",
+              "business_object": "准确坐席的单个日期班次",
+              "trigger": "该日期明确未配置，管理员对今天或未来日期提交固定班次",
+              "completion_result": "该坐席指定日期获得首次有效班次，供该日期后续新分派资格判断使用。；明确失败不伪报成功，未知保留同次上下文核对。"
+            },
+            {
+              "parent_ref": "FUNC-21010",
+              "necessary_same_transaction": true,
+              "rationale": "选择/关闭同一日期编辑是对应初排或改班的输入/取消分支，不单独计项；关闭不提交、不发生写入，也不宣称父操作已成功。",
+              "business_object": "准确坐席的单个日期班次",
+              "trigger": "该日期已有明确安排，管理员对今天或未来日期提交固定班次",
+              "completion_result": "该坐席指定日期由原班次更新为新的固定班次，供该日期后续新分派资格判断使用。；明确失败不伪报成功，未知保留同次上下文核对。"
+            }
+          ]
+        }
+      ],
+      "states": [
+        "月份读取中",
+        "本人没有有效坐席",
+        "当前范围没有可定位目标",
+        "日期明确未配置",
+        "历史日期或只读运营",
+        "保存中/待核",
+        "明确失败或原值冲突",
+        "成功与当前安排不同",
+        "维护权或父列表入口权变更"
+      ],
+      "acceptance_points": [
+        "运营仅本人，管理员可查未关联成员的有权坐席。",
+        "历史只读，今天未来可改；四类固定班次，未配与休息分开。",
+        "保存不改账号或电话状态；班次只供后续新分派资格。",
+        "只有新写入核日期限制，旧请求先核同次结果。",
+        "菜单父组按有权子项显示，不扩大旧资源页权限。"
+      ],
+      "overlays": [
+        {
+          "id": "date-shift-editor",
+          "name": "日期班次选择",
+          "view_kind": "popover",
+          "menu": false,
+          "entry_action_ids": [
+            "ACTION-21041"
+          ],
+          "field_keys": [
+            "target.seat",
+            "schedule.date",
+            "schedule.shift",
+            "schedule.originalOperationResult"
+          ],
+          "action_ids": [
+            "ACTION-21042",
+            "ACTION-21043",
+            "ACTION-21044"
+          ],
+          "scope": "准确坐席及单个日期，固定班次，不扩整月批量/自定义班次。"
+        }
+      ],
+      "prototype_basis": {
+        "kind": "new_page_from_approved_scope",
+        "navigation_reference": "SRC-21022",
+        "source_scenarios": [
+          "SC-21002",
+          "SC-21003"
+        ],
+        "implementation": "prototype_planning_not_backend"
+      },
+      "base_dependency_keys": [
+        "v200_seat_resource_directory"
+      ],
+      "phone_behavior": "查询/维护不要求本人电话上线，不主动改置闲/置忙、账号启停或已有通话。",
+      "scope": "S6_delta_and_affected_surfaces",
+      "planning_status": "S7_function_attributed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21022",
+        "scenarios/SC-21002.json",
+        "scenarios/SC-21003.json",
+        "scenarios/SC-21006.json",
+        "sequences/SEQ-21002.json",
+        "sequences/SEQ-21003.json",
+        "sequences/SEQ-21006.json"
+      ],
+      "state_details": [
+        {
+          "name": "月份读取中",
+          "behavior": "锁定当前目标与月份，避免新目标显示旧资料。"
+        },
+        {
+          "name": "本人没有有效坐席",
+          "behavior": "本人查看时显示未关联有效坐席；管理员本人无席但有权目标存在时不进入此空态。"
+        },
+        {
+          "name": "当前范围没有可定位目标",
+          "behavior": "不取首个或按同名猜座席，按原基础目录/目标上下文选择。"
+        },
+        {
+          "name": "日期明确未配置",
+          "behavior": "显示未配置，不自动当休息或早班。"
+        },
+        {
+          "name": "历史日期或只读运营",
+          "behavior": "可看有权数据，无班次保存控件。"
+        },
+        {
+          "name": "保存中/待核",
+          "behavior": "保存中防重复；未知显示核对本次结果，不误报失败让用户重发。"
+        },
+        {
+          "name": "明确失败或原值冲突",
+          "behavior": "保留输入和原确认值，重新核对后明确新意图。"
+        },
+        {
+          "name": "成功与当前安排不同",
+          "behavior": "原请求结果和当前安排分别展示，不覆盖后续变更。"
+        },
+        {
+          "name": "维护权或父列表入口权变更",
+          "behavior": "新写入按当前资格停止；已持有原请求若目标仍可读，局部容器仅保留本次结果核对和关闭，不开放列表/新维护。没有读取权不显示明细，也不把原成功当失败。"
+        }
+      ],
+      "layout_sections": [
+        "当前租户及月份/有权目标选择",
+        "坐席×日期月矩阵（按有权已选目标读取，不承诺未设计的批量API）",
+        "固定班次与未配置图例",
+        "单日期班次选择及本次结果核对"
+      ],
+      "data_dependencies": "管理员候选来自有权基础坐席目录或已选资源上下文；该底座读取需开发。API005按准确seatId读取对应月份，未设计批量/导入导出接口时不假定一次返回所有坐席。"
+    },
+    {
+      "id": "PAGE-21002",
+      "name": "我的工作信息（顶栏抽屉）",
+      "menu_path": [],
+      "roles": [
+        "超级管理员",
+        "租户总部管理员",
+        "租户总部运营",
+        "租户门店管理员",
+        "租户门店运营"
+      ],
+      "function_ids": [
+        "FUNC-21001",
+        "FUNC-21008",
+        "FUNC-21011",
+        "FUNC-21014",
+        "FUNC-21015"
+      ],
+      "scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21003",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006"
+      ],
+      "sequence_ids": [
+        "SEQ-21001",
+        "SEQ-21002",
+        "SEQ-21003",
+        "SEQ-21004",
+        "SEQ-21005",
+        "SEQ-21006"
+      ],
+      "change_type": "new",
+      "view_kind": "global_drawer",
+      "entrypoints": [
+        {
+          "kind": "topbar_action",
+          "label": "我的工作信息",
+          "behavior": "从原顶栏账号区域打开，仅本人当前租户资料；不进入账号/坐席管理页，不依赖电话上线或原资源管理权。"
+        }
+      ],
+      "fields": [
+        {
+          "business_key": "self.currentTenant",
+          "name": "当前租户身份",
+          "type": "可信账号/当前租户成员引用",
+          "editable_scope": "全部只读",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21001",
+            "SC-21002",
+            "SC-21004",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001",
+            "SEQ-21002",
+            "SEQ-21004",
+            "SEQ-21006"
+          ],
+          "behavior": "调用者与被管理目标分开；此抽屉固定本人，不接受他人成员参数。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21001",
+                "SC-21002",
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001",
+                "SEQ-21002",
+                "SEQ-21004",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210029"
+        },
+        {
+          "business_key": "membership.e3sPlusAccount",
+          "name": "我的e3sPlus账号",
+          "type": "选填标识的只读投影",
+          "editable_scope": "全部只读",
+          "source_api_ids": [
+            "API-21002"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "仅当前本人成员存在且有读权才查；明确未关联与未知分开。",
+          "api_bindings": [
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210030"
+        },
+        {
+          "business_key": "membership.wecomStaffId",
+          "name": "我的企微员工号",
+          "type": "选填标识的只读投影",
+          "editable_scope": "全部只读",
+          "source_api_ids": [
+            "API-21002"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "behavior": "本人无电话席仍可读取成员字段，不在此保存或清空。",
+          "api_bindings": [
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ]
+            }
+          ],
+          "id": "FLD-210031"
+        },
+        {
+          "business_key": "self.seatContext",
+          "name": "我的有效坐席",
+          "type": "可无或一个的准确坐席引用",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21004",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21004",
+            "SEQ-21006"
+          ],
+          "behavior": "同账号同租户最多一有效席。明确无席不查别人，不伪装成配额未配置。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21004",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210032"
+        },
+        {
+          "business_key": "self.todayShift",
+          "name": "今日班次",
+          "type": "固定班次/休息/未配置/未知",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21005"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21006"
+          ],
+          "behavior": "仅有准确本人席时按对应日期读取；查看不改班次或电话状态。",
+          "api_bindings": [
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210033"
+        },
+        {
+          "business_key": "self.quotaValues",
+          "name": "我的两项接收量",
+          "type": "M/m及各自配置状态",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21007",
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004",
+            "SEQ-21006"
+          ],
+          "behavior": "配置读取与统计依据分开，日量展示优先使用009同份依据的quotaValues，不拼另一时点参数。",
+          "api_bindings": [
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004",
+                "SEQ-21006"
+              ]
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210034"
+        },
+        {
+          "business_key": "self.dailyCounts",
+          "name": "我的当日任务量",
+          "type": "N/C/T及R/G/O",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "只查当前北京时间自然日、本人准确席；未知不假0，R不是电话并发容量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210035"
+        },
+        {
+          "business_key": "self.configStates",
+          "name": "新增能力配置状态",
+          "type": "班次与配额分别已配/未配/未知",
+          "editable_scope": "只读",
+          "source_api_ids": [
+            "API-21005",
+            "API-21007"
+          ],
+          "source_scenario_ids": [
+            "SC-21002",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002",
+            "SEQ-21006"
+          ],
+          "behavior": "一项未配不抹另一已配；无依据派生值待核。",
+          "api_bindings": [
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21006"
+              ]
+            },
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006"
+              ]
+            }
+          ],
+          "id": "FLD-210036"
+        },
+        {
+          "business_key": "self.knownOperationResult",
+          "id": "FLD-210054",
+          "name": "当前已持有的本次操作结果",
+          "type": "可确认原保存结果/待核/无权读取",
+          "editable_scope": "只读，不构成请求列表",
+          "source_api_ids": [
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21001",
+            "SC-21003",
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001",
+            "SEQ-21003",
+            "SEQ-21005"
+          ],
+          "behavior": "仅客户端已持有的某次请求，且目标严格为当前本人成员或本人当前有效坐席、当前仍有读取权时才显示；不因管理员可读其他目标而混入本人信息，不查全量历史。",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001",
+                "SC-21003",
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001",
+                "SEQ-21003",
+                "SEQ-21005"
+              ]
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-21060",
+          "name": "打开我的工作信息",
+          "source_function_ids": [
+            "FUNC-21001",
+            "FUNC-21008",
+            "FUNC-21011",
+            "FUNC-21014"
+          ],
+          "source_scenario_ids": [
+            "SC-21001",
+            "SC-21002",
+            "SC-21004",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001",
+            "SEQ-21002",
+            "SEQ-21004",
+            "SEQ-21006"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21002",
+            "API-21005",
+            "API-21007",
+            "API-21009"
+          ],
+          "backend_contract_ids": [],
+          "permission": "当前有权查看本人新增资料",
+          "behavior": "按块读取；只有有本人成员才002，有准确本人席才005/007/009。不假造成员或默认席。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21002",
+            "API-21005",
+            "API-21007",
+            "API-21009"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21001",
+                "SC-21002",
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001",
+                "SEQ-21002",
+                "SEQ-21004",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "member_identity_read_path": "PATH-21001-SELF-READONLY",
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21061",
+          "name": "刷新本人可读资料",
+          "source_function_ids": [
+            "FUNC-21001",
+            "FUNC-21008",
+            "FUNC-21011",
+            "FUNC-21014"
+          ],
+          "source_scenario_ids": [
+            "SC-21001",
+            "SC-21002",
+            "SC-21004",
+            "SC-21006"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001",
+            "SEQ-21002",
+            "SEQ-21004",
+            "SEQ-21006"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21002",
+            "API-21005",
+            "API-21007",
+            "API-21009"
+          ],
+          "backend_contract_ids": [],
+          "permission": "当前本人范围仍有效",
+          "behavior": "按当前目标重读，切租户后旧响应不写入新上下文，查询不计N/C。",
+          "operation_class": "read_query",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21002",
+            "API-21005",
+            "API-21007",
+            "API-21009"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21001",
+                "SC-21002",
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001",
+                "SEQ-21002",
+                "SEQ-21004",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21002",
+              "scope_scenario_ids": [
+                "SC-21001"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21005",
+              "scope_scenario_ids": [
+                "SC-21002",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21002",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21007",
+              "scope_scenario_ids": [
+                "SC-21004",
+                "SC-21006"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004",
+                "SEQ-21006"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "member_identity_read_path": "PATH-21001-SELF-READONLY",
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21062",
+          "name": "查看我的本月排班",
+          "source_function_ids": [
+            "FUNC-21008"
+          ],
+          "source_scenario_ids": [
+            "SC-21002"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21002"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [],
+          "permission": "本人有准确有效席且具读取范围",
+          "behavior": "跳到同一个排班页的本人只读视图，不新建我的排班页面。",
+          "operation_class": "navigation_detail",
+          "navigation_target": "PAGE-21001",
+          "related_contract_ids": [],
+          "api_bindings": [],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "ui_detail_attribution": {
+            "kind": "navigation_to_existing_function",
+            "counts_as_independent_operation": false,
+            "parent_function_ids": [
+              "FUNC-21008"
+            ],
+            "rule": "导航目标重新核自身读取/管理权，跳转不是独立新增业务功能。"
+          }
+        },
+        {
+          "id": "ACTION-21063",
+          "name": "前往有权成员管理",
+          "source_function_ids": [
+            "FUNC-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21001"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [],
+          "permission": "另具原账号管理入口及本租户成员外部身份维护权",
+          "behavior": "管理员需要修改时到原管理页准确成员抽屉；此本人抽屉始终只读，不授运营管理页访问权。",
+          "operation_class": "navigation_detail",
+          "navigation_target": "PAGE-2003",
+          "related_contract_ids": [],
+          "api_bindings": [],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "ui_detail_attribution": {
+            "kind": "navigation_to_existing_function",
+            "counts_as_independent_operation": false,
+            "parent_function_ids": [
+              "FUNC-21001"
+            ],
+            "rule": "导航目标重新核自身读取/管理权，跳转不是独立新增业务功能。"
+          }
+        },
+        {
+          "id": "ACTION-21064",
+          "name": "核对本人当前已持有的本次操作结果",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21001",
+            "SC-21003",
+            "SC-21005"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21001",
+            "SEQ-21003",
+            "SEQ-21005"
+          ],
+          "direct_api_ids": [
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "related_contract_ids": [
+            "API-21010"
+          ],
+          "permission": "已持有原请求且目标严格为本人当前成员/本人有效坐席，同时当前读取权通过",
+          "behavior": "沿原operationRef或完整原requestId组核对；原成功与当前值分开，不重新保存。当前无权不展示细节，不改报后台业务失败。 管理员为他人处理的原请求仍回原有权管理上下文核对，不混在本人抽屉。",
+          "operation_class": "result_reconciliation",
+          "basis": "复用原保存操作结果核对明细，不新增操作历史查询功能",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21001",
+                "SC-21003",
+                "SC-21005"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21001",
+                "SEQ-21003",
+                "SEQ-21005"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        }
+      ],
+      "states": [
+        "尚未选择有权租户",
+        "平台身份无当前租户成员",
+        "本人有成员但无有效坐席",
+        "有席但新增参数未配",
+        "当日满额或继续超量",
+        "读取失败/未知/当前无权",
+        "已失写权但原结果仍可读"
+      ],
+      "acceptance_points": [
+        "运营本人读取不依赖旧资源管理页权限或电话就绪。",
+        "本人外部身份读取严格使用SEQ21001的SELF-READONLY路径，不调用003/004。",
+        "无本人席与未配、未知分开；无席仍可有本人成员外部身份。",
+        "三类资料只读；管理员也由既有管理入口修改，不产生重复自助维护。",
+        "显示当日统计不造成接入或实际开始事件。"
+      ],
+      "overlays": [],
+      "prototype_basis": {
+        "kind": "new_global_readonly_view",
+        "reference": "原顶栏账号区域样式/上下文，数据来自已确认本人读取合同",
+        "implementation": "planning_only"
+      },
+      "base_dependency_keys": [
+        "v200_global_shell_and_tenant_context"
+      ],
+      "phone_behavior": "抽屉不切电话作业模式、不要求上线、不退出当前电话现场。",
+      "scope": "S6_delta_and_affected_surfaces",
+      "planning_status": "S7_function_attributed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21022",
+        "scenarios/SC-21001.json",
+        "scenarios/SC-21002.json",
+        "scenarios/SC-21003.json",
+        "scenarios/SC-21004.json",
+        "scenarios/SC-21005.json",
+        "scenarios/SC-21006.json",
+        "sequences/SEQ-21001.json",
+        "sequences/SEQ-21002.json",
+        "sequences/SEQ-21003.json",
+        "sequences/SEQ-21004.json",
+        "sequences/SEQ-21005.json",
+        "sequences/SEQ-21006.json"
+      ],
+      "state_details": [
+        {
+          "name": "尚未选择有权租户",
+          "behavior": "沿原顶栏租户选择，当前成员资料区不适用，不造默认tenant。"
+        },
+        {
+          "name": "平台身份无当前租户成员",
+          "behavior": "显示当前无本人租户成员资料，不调用002；不影响其另有授权的管理工作。"
+        },
+        {
+          "name": "本人有成员但无有效坐席",
+          "behavior": "仍读取本人外部身份；坐席/排班/配额区显示未关联，不将其当未配置或0。"
+        },
+        {
+          "name": "有席但新增参数未配",
+          "behavior": "显示各能力未配置，只对应维度沿原规则，已配另一能力不失效。"
+        },
+        {
+          "name": "当日满额或继续超量",
+          "behavior": "显示暂停新增/保底缺口/超量，原电话动作与旧事项继续资格不因本抽屉改变。"
+        },
+        {
+          "name": "读取失败/未知/当前无权",
+          "behavior": "逐区域说明真实状态，不展示他人或旧租户缓存，不假无数据。"
+        },
+        {
+          "name": "已失写权但原结果仍可读",
+          "behavior": "仅核对已持有且当前本人有权的原请求，不进入管理列表或新写；无读取权则裁剪，后台受理事实保持。"
+        }
+      ],
+      "source_sequence_path_ids": [
+        "PATH-21001-SELF-READONLY"
+      ],
+      "layout_sections": [
+        "当前租户与本人身份",
+        "本人成员外部身份（只读）",
+        "本人有效坐席与今日安排",
+        "两项配置与有据当前日任务量",
+        "已持有原请求的最小结果核对（条件出现）"
+      ]
+    },
+    {
+      "id": "PAGE-2226",
+      "name": "业务名单",
+      "menu_path": [
+        "业务&客户",
+        "客户维护"
+      ],
+      "roles": [
+        "超级管理员",
+        "租户总部管理员",
+        "租户总部运营",
+        "租户门店管理员",
+        "租户门店运营"
+      ],
+      "function_ids": [
+        "FUNC-21014",
+        "FUNC-21015",
+        "FUNC-21016",
+        "FUNC-21017",
+        "FUNC-21018"
+      ],
+      "scenario_ids": [
+        "SC-21004",
+        "SC-21006",
+        "SC-21007",
+        "SC-21009"
+      ],
+      "sequence_ids": [
+        "SEQ-21004",
+        "SEQ-21006",
+        "SEQ-21007",
+        "SEQ-21009"
+      ],
+      "change_type": "iteration",
+      "view_kind": "复用原业务名单页及原分配区域的增量表现",
+      "entrypoints": [
+        {
+          "kind": "existing_menu",
+          "name": "原业务名单入口",
+          "behavior": "沿2.0原列表/工作队列及原权限进入；本轮不另建计量页或改变列表数据范围。"
+        },
+        {
+          "kind": "base_business_flow_reference",
+          "name": "原有单条或同组批量分配/承接区域",
+          "behavior": "仅原入口确实存在且当前具原动作权时引用；每项独立办理事项仍分别判断，不凭批量名单创建记N。"
+        }
+      ],
+      "fields": [
+        {
+          "business_key": "current_scope_state",
+          "name": "当前结果可见范围",
+          "type": "本人/本租户授权对象/明确平台授权对象/无权/未知",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21006",
+            "SC-21007",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21006",
+            "SEQ-21007",
+            "SEQ-21009"
+          ],
+          "behavior": "调用者与目标关联分开；管理员无需本人电话席，目标可未关联成员。原业务分配权不自动授予目标M/m、N/C读取权。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21006",
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006",
+                "SEQ-21007",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210037"
+        },
+        {
+          "business_key": "new_admission_state",
+          "name": "本次新增承接条件",
+          "type": "可尝试/暂停新增/待核/未发起判断",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21011",
+            "API-21012"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21009"
+          ],
+          "behavior": "只在原区域已有准确目标和合法原业务意图时，由原业务责任提供有权最小结论；页面不直调11/12、不自行终判。可尝试不是容量锁定或最终许可。",
+          "api_bindings": [
+            {
+              "api_id": "API-21011",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ]
+            },
+            {
+              "api_id": "API-21012",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210038"
+        },
+        {
+          "business_key": "new_admission_reason",
+          "name": "本次承接提示",
+          "type": "有权可见的原因文字/未知",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21011",
+            "API-21012"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21009"
+          ],
+          "behavior": "可显示满额暂停新增、适用已配班次不允许或必要依据待核；不展示无权目标内部参数。不把一项缺配解释成另一控制失效。",
+          "api_bindings": [
+            {
+              "api_id": "API-21011",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ]
+            },
+            {
+              "api_id": "API-21012",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210039"
+        },
+        {
+          "business_key": "selected_seat_current_quota",
+          "name": "所选坐席当前日量（按权）",
+          "type": "可空只读摘要：M、m、N、C、T、R、G、O及各能力状态/同份依据",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "仅当前查看者对当前准确目标有读取权时取数；不预载或输出全体候选/双方统计。M/m是两项配置，N/C/T/R/G/O为只读事实/派生。当前日之外不查历史统计，未知不填0，缺配不填无限。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210040"
+        },
+        {
+          "business_key": "last_intake_result",
+          "name": "本次已知原承接结果",
+          "type": "原业务明确成功/失败/待核，与计量已应用/保持/已调整/待核分别表达",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21009"
+          ],
+          "behavior": "按已知原请求核对，不把业务成功、计量待核改成业务失败。原成功和当前目标后续值分开；列表行不能用旧成功回填当前已变更安排。",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210041"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-21080",
+          "name": "显示原分配区域的新增承接条件",
+          "source_function_ids": [
+            "FUNC-21016"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21009"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [
+            "API-21011"
+          ],
+          "permission": "原业务对应入口和对象动作权；终端只接收有权最小结论，不因配额读取权新增分配权。",
+          "behavior": "原业务责任评估各项已配控制及目标保留N/C。页面承接可尝试/暂停/待核反馈，预检不预留容量；不能直接调用API-21011。",
+          "operation_class": "backend_control_result_display",
+          "related_contract_ids": [
+            "API-21011"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21011",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21081",
+          "name": "引用原有新增承接提交",
+          "source_function_ids": [
+            "FUNC-21017",
+            "FUNC-21018"
+          ],
+          "source_scenario_ids": [
+            "SC-21007"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [
+            "API-21011",
+            "API-21012",
+            "API-21013"
+          ],
+          "permission": "仅原本可执行该业务分配/承接的人和准确对象；无原动作权不生成新按钮。",
+          "behavior": "interaction_scope=base_business_flow_reference：仅概念引用原提交，协议待设计。最终资格由原业务责任复核；只有明确成功事实由后台13幂等登记N。页面不发13、不构造任务副本，不因预检通过无条件成功。",
+          "operation_class": "base_business_flow_reference",
+          "related_contract_ids": [
+            "API-21011",
+            "API-21012",
+            "API-21013"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21011",
+              "scope_scenario_ids": [
+                "SC-21007"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007"
+              ],
+              "client_initiated": false
+            },
+            {
+              "api_id": "API-21012",
+              "scope_scenario_ids": [
+                "SC-21007"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007"
+              ],
+              "client_initiated": false
+            },
+            {
+              "api_id": "API-21013",
+              "scope_scenario_ids": [
+                "SC-21007"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21017",
+              "operation_key": "v210.operation.17",
+              "condition": "尚未受理且真正新增的原业务意图",
+              "excluded_cases": [
+                "旧已成功事实不得重新准入或重执原业务。",
+                "同次协调、N事实与双方净量不得各自重复计N；纯撤回不虚造目标承接。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21018",
+              "operation_key": "v210.operation.18",
+              "condition": "原承接已经明确成功且可信成功事实进入计量",
+              "excluded_cases": [
+                "旧已成功事实不得重新准入或重执原业务。",
+                "同次协调、N事实与双方净量不得各自重复计N；纯撤回不虚造目标承接。"
+              ]
+            }
+          ],
+          "conditional_mapping_semantics": "阶段条件可合法衔接：评估后对真正新增作最终控制，成功后处理可信事实；撤回/转派类型各按事实适用。旧成功事实不重走新准入，同次N只应用一次。"
+        },
+        {
+          "id": "ACTION-21082",
+          "name": "查看当前所选坐席的有权日量",
+          "source_function_ids": [
+            "FUNC-21014"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21009"
+          ],
+          "backend_contract_ids": [],
+          "permission": "运营仅本人；管理员限本租户，超管限明确授权对象。分配动作权本身不授目标配额明细读取权。",
+          "behavior": "先确定当前读取范围，只读单个准确目标当前日量及同份M/m依据。不加载或dump双方/候选全量统计，不扩大原业务名单查看范围。 独立读取来源为SEQ21004，不需要先产生承接或实际开始事实。",
+          "operation_class": "current_day_read",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21009"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21083",
+          "name": "核对该已知原承接结果",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21009"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "当前对该原操作和准确目标有读取对象权；知道请求引用不构成授权。",
+          "behavior": "可使用已获operationRef或完整原requestId+operationKind+targetRef；超时没拿到本方引用仍能核对。未知不等于未执行，不换ID重发；核对不登记N或再次承接。",
+          "operation_class": "known_operation_result_read",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21009"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        }
+      ],
+      "states": [
+        "未选择准确目标",
+        "已满额且保底未达",
+        "明确缺配/读取未知",
+        "承接成功、计量待核",
+        "原结果仍待核"
+      ],
+      "acceptance_points": [
+        "已有正确业务对象、原入口及原动作权才接入新增控制，不重建导入/分配CRUD。",
+        "满额只暂停真正新增；原仍保留N/C的回转引用详情/SC-21009责任，不误标成新N。",
+        "候选配额只在有权且明确选定目标时查询，不无条件输出所有人或双方统计。",
+        "预检后条件改变以最终复核为准；任何明确失败/未知均不假记成功N。",
+        "页面直接API仅001/009/010，11/12来自原业务责任，13仅后台事实处理。"
+      ],
+      "overlays": [
+        {
+          "name": "原分配区域中的承接条件片段",
+          "view_kind": "existing_dialog_or_inline_fragment",
+          "field_refs": [
+            "new_admission_state",
+            "new_admission_reason",
+            "selected_seat_current_quota"
+          ],
+          "action_refs": [
+            "ACTION-21080",
+            "ACTION-21081",
+            "ACTION-21082"
+          ],
+          "behavior": "复用原区域，不新增独立路由、批量计量台账或分派引擎；目标配额无读取权时只留合法最小结论。"
+        }
+      ],
+      "prototype_basis": {
+        "baseline_version": "2.0.0交互原型，只作页面承载参考，不代表真实API已实现",
+        "original_page_id": "PAGE-2226",
+        "references": [
+          {
+            "path": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/config/nav.json",
+            "locator": "PAGE-2226",
+            "purpose": "复用原PAGE、菜单和内部入口；不因route空白臆造URL"
+          },
+          {
+            "path": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/documentation/input/pages.json",
+            "locator": "PAGE-2226",
+            "purpose": "核对原页面及有权动作/当前与截止历史投影；仅增加本轮状态和结果核对表现"
+          }
+        ],
+        "implementation_boundary": "基础业务提交仍为base_business_flow_reference；其实际调用协议待工程设计。本轮只展开控制/计量接入点，不把2.0原型动作画成已存在网络接口。",
+        "data_boundary": "API-21011/21012由原业务处理责任使用；API-21013/21014/21015只由受信后台处理原事实，页面不得直接调用或伪造事实。API-21009只读当前北京时间自然日；历史原结果仅API-21010核对已知操作。",
+        "mapping_status": "S6规划片段；function_ids/source_function_ids留空，供S7按独立业务操作回填，不按控件数量生成FUNC。"
+      },
+      "scope": "S6_delta_and_affected_surfaces",
+      "planning_status": "S7_function_attributed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21022",
+        "scenarios/SC-21004.json",
+        "scenarios/SC-21006.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21009.json",
+        "sequences/SEQ-21004.json",
+        "sequences/SEQ-21006.json",
+        "sequences/SEQ-21007.json",
+        "sequences/SEQ-21009.json"
+      ],
+      "state_details": [
+        {
+          "name": "未选择准确目标",
+          "behavior": "不猜坐席、不显示某人满额；沿原选择意图，不把姓名或电话文本当稳定身份。"
+        },
+        {
+          "name": "已满额且保底未达",
+          "behavior": "只对真正新增显示“暂停新增；保底缺口X”（X有权且有据才显示）；不预留、不为补保底突破最大量。"
+        },
+        {
+          "name": "明确缺配/读取未知",
+          "source_scenario_ids": [
+            "SC-21006",
+            "SC-21007",
+            "SC-21009"
+          ],
+          "behavior": "各能力分别表达：班次未配不绕已生效M/m，M/m未配不绕已配班次；未知不当未配，不填0或无限。"
+        },
+        {
+          "name": "承接成功、计量待核",
+          "behavior": "两维结果分开，不提示用户重新承接，不冒称N已登记。"
+        },
+        {
+          "name": "原结果仍待核",
+          "behavior": "保留原请求和输入，仅核对原操作；不换ID、不把不确定值刷成当前已确认值。"
+        }
+      ]
+    },
+    {
+      "id": "PAGE-2227",
+      "name": "业务记录详情",
+      "menu_path": [],
+      "roles": [
+        "超级管理员",
+        "租户总部管理员",
+        "租户总部运营",
+        "租户门店管理员",
+        "租户门店运营"
+      ],
+      "function_ids": [
+        "FUNC-21015",
+        "FUNC-21016",
+        "FUNC-21017",
+        "FUNC-21018",
+        "FUNC-21019",
+        "FUNC-21020",
+        "FUNC-21021"
+      ],
+      "scenario_ids": [
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "sequence_ids": [
+        "SEQ-21006",
+        "SEQ-21007",
+        "SEQ-21008",
+        "SEQ-21009"
+      ],
+      "change_type": "iteration",
+      "view_kind": "复用原同窗口内部详情及当次操作结果片段",
+      "entrypoints": [
+        {
+          "kind": "existing_internal_entry",
+          "name": "原业务名单/原有权记录进入准确详情",
+          "behavior": "沿原准确record及当前/截止历史/管理只读投影进入，无独立菜单。"
+        },
+        {
+          "kind": "base_business_flow_reference",
+          "name": "原有分配、开始跟进和已存在的合法变更入口",
+          "behavior": "只引用原入口及原权限；原模式不支持撤回/转派时不补按钮、审批链或跨租户范围。"
+        }
+      ],
+      "fields": [
+        {
+          "business_key": "current_scope_state",
+          "name": "当前可见范围",
+          "type": "当前负责/原截止历史/管理只读及本轮结果可见范围",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21006",
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21006",
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "behavior": "调用者授权与目标对象关联分开。转出截止历史不展示接收方后续现状；监管只读不出现代办按钮。管理员管理读取无需本人电话席。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21006",
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006",
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210042"
+        },
+        {
+          "business_key": "original_operation_result",
+          "name": "本次原操作结果",
+          "type": "原业务成功/失败/待核、实际业务日与本次原处理结果",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "behavior": "只读已知操作；旧成功不因日期变历史、当前休息/满额或新写权撤销而改判失败。原真实业务日不挪到消息到达日，不开放任意历史统计。",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210043"
+        },
+        {
+          "business_key": "operation_measurement_state",
+          "name": "本次计量状态",
+          "type": "已应用/保持原分类/已按合法变更调整/待核；可确认部分与未知分开",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "behavior": "与原业务结果并列，允许“业务成功·计量待核”。只有返回依据明确才展示本次可见分类；不凭查看、拨打或UI按钮推测N/C。",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210044"
+        },
+        {
+          "business_key": "current_target_view",
+          "name": "当前状态（按权）",
+          "type": "当前已确认投影/待核/无当前可见权",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "behavior": "与该次原结果分别展示；原成功值不覆盖后续安排。无当前读取权不从原结果拼出接收方当前坐席、后续进度或计量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210045"
+        },
+        {
+          "business_key": "visible_net_effect",
+          "name": "本次可见计量调整结果",
+          "type": "仅本次已确认且当前可见的退量/保留/新增/待核摘要",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21009"
+          ],
+          "behavior": "只使用原结果中明确返回的可见摘要；不能保证或推导双方明细都可见，不强制展示双方统计。保留N/C的回转不重复加N；已退量旧成功重放不复活。原结果未明确返回此摘要则显示计量待核或不展开，不扩大API字段合同。",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210046"
+        },
+        {
+          "business_key": "known_operation_check_state",
+          "name": "原结果核对状态",
+          "type": "可核对/核对中/明确结果/仍待核/无读取权",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21001",
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "behavior": "保留已知原requestId/operationRef及准确目标作为隐藏查询上下文，不让用户新造事实ID或mode。没有本方operationRef也可使用完整原请求查询组。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210047"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-21100",
+          "name": "显示原结果与当前状态",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "沿原详情对象范围与当前读取权；管理只读和转出截止历史继续裁剪。",
+          "behavior": "并列原业务结果、计量状态及有权当前投影，不将旧成功回填当前，不重复保存、清空、退量或重新执行业务。",
+          "operation_class": "known_operation_result_read",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21101",
+          "name": "核对该已知请求结果",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "direct_api_ids": [
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "当前原操作/目标结果读取权；不是新增维护、撤回或转派资格。",
+          "behavior": "仅在该已知操作上下文核对。优先operationRef，未获时用完整原requestId+operationKind+targetRef；源事实查询组由受信责任方据可验证来源核对，终端不能自报mode授信。不增加请求列表或历史报表。",
+          "operation_class": "known_operation_result_read",
+          "related_contract_ids": [
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21102",
+          "name": "引用原有事项继续办理的计量接入",
+          "source_function_ids": [
+            "FUNC-21019"
+          ],
+          "source_scenario_ids": [
+            "SC-21008"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21008"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [
+            "API-21014"
+          ],
+          "permission": "仅原业务本人办理资格及原联系/资源条件；满额例外不解除这些条件。",
+          "behavior": "interaction_scope=base_business_flow_reference：不重列原拨接挂功能。由原业务真实实际开始事实在后台接14；页面读取、重拨、重复提交不触发新C，完成不退量，满额不单独禁用旧事项继续。",
+          "operation_class": "base_business_flow_reference",
+          "related_contract_ids": [
+            "API-21014"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21014",
+              "scope_scenario_ids": [
+                "SC-21008"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21008"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21019",
+              "operation_key": "v210.operation.19",
+              "condition": "原旧事项在相应业务日实际开始办理的可信事实",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ACTION-21103",
+          "name": "引用原有撤回转派回转的计量接入",
+          "source_function_ids": [
+            "FUNC-21016",
+            "FUNC-21017",
+            "FUNC-21018",
+            "FUNC-21020",
+            "FUNC-21021"
+          ],
+          "source_scenario_ids": [
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21009"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [
+            "API-21011",
+            "API-21012",
+            "API-21013",
+            "API-21015"
+          ],
+          "permission": "仅原入口已存在且原动作/归属资格允许时；配额维护或读取权不授变更资格，不扩大跨租户范围。",
+          "behavior": "interaction_scope=base_business_flow_reference：先看目标保留N/C再决定是否核新增R；已退量回转才重核新增。纯撤回不走新承接11/12。明确成功由后台15核双方净量，另到13目标承接事实共享同次净结果不再N++。页面不直调11/12/13/15，不补新按钮或任务副本。",
+          "operation_class": "base_business_flow_reference",
+          "related_contract_ids": [
+            "API-21011",
+            "API-21012",
+            "API-21013",
+            "API-21015"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21011",
+              "scope_scenario_ids": [
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21009"
+              ],
+              "client_initiated": false
+            },
+            {
+              "api_id": "API-21012",
+              "scope_scenario_ids": [
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21009"
+              ],
+              "client_initiated": false
+            },
+            {
+              "api_id": "API-21013",
+              "scope_scenario_ids": [
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21009"
+              ],
+              "client_initiated": false
+            },
+            {
+              "api_id": "API-21015",
+              "scope_scenario_ids": [
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21009"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21016",
+              "operation_key": "v210.operation.16",
+              "condition": "尚未受理的目标分派/回转候选需先辨有效分类及适用控制时；纯撤回及旧成功事实不适用",
+              "excluded_cases": [
+                "旧已成功事实不得重新准入或重执原业务。",
+                "同次协调、N事实与双方净量不得各自重复计N；纯撤回不虚造目标承接。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21017",
+              "operation_key": "v210.operation.17",
+              "condition": "目标无保留分类或已退量回转的新承接意图执行前",
+              "excluded_cases": [
+                "旧已成功事实不得重新准入或重执原业务。",
+                "同次协调、N事实与双方净量不得各自重复计N；纯撤回不虚造目标承接。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21018",
+              "operation_key": "v210.operation.18",
+              "condition": "已明确成功且N事实独立到达，和变更净量共享语义",
+              "excluded_cases": [
+                "旧已成功事实不得重新准入或重执原业务。",
+                "同次协调、N事实与双方净量不得各自重复计N；纯撤回不虚造目标承接。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21020",
+              "operation_key": "v210.operation.20",
+              "condition": "原撤回明确成功且没有目标接收方的事实",
+              "excluded_cases": [
+                "旧已成功事实不得重新准入或重执原业务。",
+                "同次协调、N事实与双方净量不得各自重复计N；纯撤回不虚造目标承接。"
+              ]
+            },
+            {
+              "function_id": "FUNC-21021",
+              "operation_key": "v210.operation.21",
+              "condition": "原转派/回转明确成功，存在准确目标的可信事实",
+              "excluded_cases": [
+                "旧已成功事实不得重新准入或重执原业务。",
+                "同次协调、N事实与双方净量不得各自重复计N；纯撤回不虚造目标承接。"
+              ]
+            }
+          ],
+          "conditional_mapping_semantics": "阶段条件可合法衔接：评估后对真正新增作最终控制，成功后处理可信事实；撤回/转派类型各按事实适用。旧成功事实不重走新准入，同次N只应用一次。"
+        },
+        {
+          "id": "ACTION-21104",
+          "name": "展示当次可见净计量摘要",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21009"
+          ],
+          "direct_api_ids": [
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "只展示当前可见且原结果中已确认的摘要；不因具原转派权读取双方日量明细。",
+          "behavior": "摘要可表达已归还/保留/已计入/保持原分类/待核，不手工调整计数。若当前只能看到原席截止历史，则不展开接收方后续明细；后台处理不因当前不可见被撤销。",
+          "operation_class": "readonly_result_detail",
+          "related_contract_ids": [
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21009"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        }
+      ],
+      "states": [
+        "业务成功·计量待核",
+        "明确失败",
+        "未知结果",
+        "同日回转保留N/C",
+        "原结果已知、当前值变化或不可见",
+        "迟到原事实"
+      ],
+      "acceptance_points": [
+        "详情仍由原内部入口承载，原record/轮次/负责或截止历史范围保持；没有独立计量页。",
+        "已知原请求核对只读，超时未获operationRef仍可按完整原requesttuple核对，不重复原写入或计量。",
+        "满额只暂停真正新增，旧事项继续不与电话状态绑定；原联系/资源资格仍保留。",
+        "真实原成功与计量待核可以并存；不能把待核当失败或通过页面回写计数。",
+        "15与另到13共享同次净量，14/15/13均不可页面直调；原基础业务协议仍待工程设计。"
+      ],
+      "overlays": [
+        {
+          "name": "原详情内本次操作结果与核对区",
+          "view_kind": "inline_original_operation_result",
+          "field_refs": [
+            "original_operation_result",
+            "operation_measurement_state",
+            "current_target_view",
+            "visible_net_effect",
+            "known_operation_check_state"
+          ],
+          "action_refs": [
+            "ACTION-21100",
+            "ACTION-21101",
+            "ACTION-21104"
+          ],
+          "behavior": "只针对当前已知操作，不新增全量请求列表/计量台账；可见摘要不足不伪造双方量或当前值。"
+        }
+      ],
+      "prototype_basis": {
+        "baseline_version": "2.0.0交互原型，只作页面承载参考，不代表真实API已实现",
+        "original_page_id": "PAGE-2227",
+        "references": [
+          {
+            "path": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/config/nav.json",
+            "locator": "PAGE-2227",
+            "purpose": "复用原PAGE、菜单和内部入口；不因route空白臆造URL"
+          },
+          {
+            "path": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/documentation/input/pages.json",
+            "locator": "PAGE-2227",
+            "purpose": "核对原页面及有权动作/当前与截止历史投影；仅增加本轮状态和结果核对表现"
+          }
+        ],
+        "implementation_boundary": "基础业务提交仍为base_business_flow_reference；其实际调用协议待工程设计。本轮只展开控制/计量接入点，不把2.0原型动作画成已存在网络接口。",
+        "data_boundary": "API-21011/21012由原业务处理责任使用；API-21013/21014/21015只由受信后台处理原事实，页面不得直接调用或伪造事实。API-21009只读当前北京时间自然日；历史原结果仅API-21010核对已知操作。",
+        "mapping_status": "S6规划片段；function_ids/source_function_ids留空，供S7按独立业务操作回填，不按控件数量生成FUNC。"
+      },
+      "scope": "S6_delta_and_affected_surfaces",
+      "planning_status": "S7_function_attributed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21022",
+        "scenarios/SC-21006.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21008.json",
+        "scenarios/SC-21009.json",
+        "sequences/SEQ-21006.json",
+        "sequences/SEQ-21007.json",
+        "sequences/SEQ-21008.json",
+        "sequences/SEQ-21009.json"
+      ],
+      "state_details": [
+        {
+          "name": "业务成功·计量待核",
+          "behavior": "保留业务成功，显示独立计量待核和原结果核对入口；不能提示再次提交原动作。"
+        },
+        {
+          "name": "明确失败",
+          "behavior": "保留原确认业务事实和可继续输入；不记成功量、不提前退量。"
+        },
+        {
+          "name": "未知结果",
+          "behavior": "不能解释为未执行；不换请求ID盲重发，不把旧已成功请求按当前新写资格再批。"
+        },
+        {
+          "name": "同日回转保留N/C",
+          "behavior": "据后台可证结果显示保留，不新算N；已退量后的真实新回转仍核额度，不用旧成功重放顶替。"
+        },
+        {
+          "name": "原结果已知、当前值变化或不可见",
+          "behavior": "原结果与当前投影分开；不泄露接收方后续状态，也不拿原值回填当前。"
+        },
+        {
+          "name": "迟到原事实",
+          "behavior": "后台按原准确ID和真实业务日核对，不受当前休息、满额或新写撤权重审；展示仍裁剪。"
+        }
+      ]
+    },
+    {
+      "id": "PAGE-2202",
+      "name": "坐席作业",
+      "menu_path": [
+        "坐席工作台"
+      ],
+      "roles": [
+        "超级管理员",
+        "租户总部管理员",
+        "租户总部运营",
+        "租户门店管理员",
+        "租户门店运营"
+      ],
+      "function_ids": [
+        "FUNC-21014",
+        "FUNC-21015",
+        "FUNC-21019"
+      ],
+      "scenario_ids": [
+        "SC-21004",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "sequence_ids": [
+        "SEQ-21004",
+        "SEQ-21006",
+        "SEQ-21007",
+        "SEQ-21008",
+        "SEQ-21009"
+      ],
+      "change_type": "iteration",
+      "view_kind": "复用原坐席工作台的本人日量摘要与当次计量反馈",
+      "entrypoints": [
+        {
+          "kind": "existing_menu",
+          "name": "原坐席作业入口",
+          "behavior": "保持原电话/业务入口及合法只读监管访问，不要求管理者为查看页面先开本人电话席。"
+        },
+        {
+          "kind": "existing_work_item",
+          "name": "原本人合法事项区域",
+          "behavior": "仅增量显示本人日量及该已知操作计量状态，不新建领取任务、电话控制或完整DCC待办系统。"
+        }
+      ],
+      "fields": [
+        {
+          "business_key": "self_seat_context",
+          "name": "本人坐席上下文",
+          "type": "准确本人租户成员/唯一有效坐席、明确无有效席或未知",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21001"
+          ],
+          "source_scenario_ids": [
+            "SC-21006",
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21006",
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "behavior": "按当前可信成员及稳定关系定位，不按姓名/工号文本猜配。无本人有效席不等于配额未配置；管理员无本人席仍可进入原合法监管/管理只读区，不自动切成他人日量。",
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21006",
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21006",
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210048"
+        },
+        {
+          "business_key": "self_quota_configuration",
+          "name": "本人两项接收量",
+          "type": "可空M/m及配置状态/同份依据，只读",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "M/m为两项配置；本页不编辑。现有/新建明确未配不填演示值、0或无限；未知不冒充未配，已保存配置与统计取同一明确依据。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210049"
+        },
+        {
+          "business_key": "self_day_counts",
+          "name": "本人当前日量",
+          "type": "当前北京时间业务日N/C/T、未知分别表达",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "N与C按独立事项互斥去重；仅只读当前日，查看/切页/重拨不触发计量。原历史事实不能拼到今天，日切不删事项或历史。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210050"
+        },
+        {
+          "business_key": "self_new_capacity",
+          "name": "可新增量与保底缺口",
+          "type": "有据R/G或相应待核/未配置状态",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "R=0只提示暂停真正新增；G>0仍不突破M，保底只是优先补齐不预留。R>0也不授原业务/电话权限，不能自动触发新增领取。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210051"
+        },
+        {
+          "business_key": "self_followup_overage",
+          "name": "继续办理超量",
+          "type": "有据O或待核/未配置状态",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21009"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "behavior": "旧事项继续形成T>M时显示超量，不自动置忙、下线或禁用原拨打/接听；原权限、联系和资源条件照旧。",
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ]
+            }
+          ],
+          "id": "FLD-210052"
+        },
+        {
+          "business_key": "current_operation_measurement",
+          "name": "该次原办理的计量结果",
+          "type": "原业务结果与已应用/保持原分类/已调整/待核分别表达",
+          "editable_scope": "只读；不提供计数、配额或业务事实的页面手工修正",
+          "source_api_ids": [
+            "API-21010"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "behavior": "只核对当前已知原操作。明确返回分类时可提示已计入；没有明确类别不凭当前UI动作推断N/C。原业务成功但计量待核不改成失败或重新办理。",
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ]
+            }
+          ],
+          "id": "FLD-210053"
+        }
+      ],
+      "actions": [
+        {
+          "id": "ACTION-21120",
+          "name": "查看本人当前日量摘要",
+          "source_function_ids": [
+            "FUNC-21014"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "direct_api_ids": [
+            "API-21001",
+            "API-21009"
+          ],
+          "backend_contract_ids": [],
+          "permission": "按本人准确成员/有效席读取；管理者不在本摘要自动获得全体统计。",
+          "behavior": "只取本人当前日量与同份M/m依据；无有效席显示相应上下文而不是配额0。正常读取不登记N/C、不清零、不调整电话状态。 独立读取来源为SEQ21004，不需要先产生承接或实际开始事实。",
+          "operation_class": "current_day_read",
+          "related_contract_ids": [
+            "API-21001",
+            "API-21009"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21001",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            },
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21121",
+          "name": "引用原继续办理的日计量接入",
+          "source_function_ids": [
+            "FUNC-21019"
+          ],
+          "source_scenario_ids": [
+            "SC-21008"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21008"
+          ],
+          "direct_api_ids": [],
+          "backend_contract_ids": [
+            "API-21014"
+          ],
+          "permission": "原本人办理权与原电话、联系及资源资格；满额不单独阻断既有事项。",
+          "behavior": "interaction_scope=base_business_flow_reference：只增加实际开始事实与C的衔接，未实施基础协议仅引用；页面不开新计数提交，不因页面读取/重拨直接调用14；原已发生事实后台按真实日处理，不受当前撤权重批。",
+          "operation_class": "base_business_flow_reference",
+          "related_contract_ids": [
+            "API-21014"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21014",
+              "scope_scenario_ids": [
+                "SC-21008"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21008"
+              ],
+              "client_initiated": false
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。",
+          "conditional_function_mappings": [
+            {
+              "function_id": "FUNC-21019",
+              "operation_key": "v210.operation.19",
+              "condition": "原旧事项在相应业务日实际开始办理的可信事实",
+              "excluded_cases": [
+                "不符合本条状态/事实条件时不套用，未知不猜配。",
+                "读取/导航不构造事实，旧已成功事实不重执业务。"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ACTION-21122",
+          "name": "核对本人该次原办理结果",
+          "source_function_ids": [
+            "FUNC-21015"
+          ],
+          "source_scenario_ids": [
+            "SC-21007",
+            "SC-21008",
+            "SC-21009"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21007",
+            "SEQ-21008",
+            "SEQ-21009"
+          ],
+          "direct_api_ids": [
+            "API-21010"
+          ],
+          "backend_contract_ids": [],
+          "permission": "当前对本人该操作和目标的读取权；请求引用不是额外授权。",
+          "behavior": "在当前已知操作内核对；超时未获operationRef可用完整原requesttuple，不生成新请求ID重发。原业务结果、计量状态和当前后续值分开；原历史结果不用009查历史日量。",
+          "operation_class": "known_operation_result_read",
+          "related_contract_ids": [
+            "API-21010"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21010",
+              "scope_scenario_ids": [
+                "SC-21007",
+                "SC-21008",
+                "SC-21009"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21007",
+                "SEQ-21008",
+                "SEQ-21009"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        },
+        {
+          "id": "ACTION-21123",
+          "name": "显示当日暂停新增与继续超量状态",
+          "source_function_ids": [
+            "FUNC-21014"
+          ],
+          "source_scenario_ids": [
+            "SC-21004"
+          ],
+          "source_sequence_ids": [
+            "SEQ-21004"
+          ],
+          "direct_api_ids": [
+            "API-21009"
+          ],
+          "backend_contract_ids": [],
+          "permission": "仅本人或当前明确有权可见结果，不扩大原监管及业务范围。",
+          "behavior": "基于同份当前日量显示暂停新增、保底缺口或超量；这些是只读状态，不另成业务按钮，不绑定上线/置闲/置忙/拨接挂，也不把完成当作返还额度。 独立读取来源为SEQ21004，不需要先产生承接或实际开始事实。",
+          "operation_class": "readonly_status_detail",
+          "related_contract_ids": [
+            "API-21009"
+          ],
+          "api_bindings": [
+            {
+              "api_id": "API-21009",
+              "scope_scenario_ids": [
+                "SC-21004"
+              ],
+              "source_sequence_ids": [
+                "SEQ-21004"
+              ],
+              "client_initiated": true
+            }
+          ],
+          "basis": "S6_ui_mapping_not_new_backend_contract",
+          "source_sequence_path_ids": [],
+          "attribution_boundary": "仅本轮新增能力片段/必要界面明细；不由此计入整页旧操作或授予权限。"
+        }
+      ],
+      "states": [
+        "无本人有效席/成员未关联/未知",
+        "当前日满额且保底有缺口",
+        "旧事项继续超量",
+        "当次已计入/保持原分类",
+        "业务成功·计量待核",
+        "明确缺配/派生未知"
+      ],
+      "acceptance_points": [
+        "摘要只读本人当前日量，不新增计量台账/报表，不自动展示其他坐席统计。",
+        "M/m配置与N/C/T/R/G/O派生分开；读取不计量，完成不归还，重拨不重复。",
+        "满额不绑定电话拨号、接听或旧事项继续，不自动改变账号/电话状态。",
+        "原实际开始、迟到、重放由后台14按原准确ID/真实日核对；前端不能伪造事实。",
+        "原结果与当前值分开，计量待核不等于业务失败，已知原请求可核对但不重执行。"
+      ],
+      "overlays": [],
+      "prototype_basis": {
+        "baseline_version": "2.0.0交互原型，只作页面承载参考，不代表真实API已实现",
+        "original_page_id": "PAGE-2202",
+        "references": [
+          {
+            "path": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/config/nav.json",
+            "locator": "PAGE-2202",
+            "purpose": "复用原PAGE、菜单和内部入口；不因route空白臆造URL"
+          },
+          {
+            "path": "/Users/huhaowen/Documents/038-云外呼平台/Demo_Protype_2/2.0.0/prototype/documentation/input/pages.json",
+            "locator": "PAGE-2202",
+            "purpose": "核对原页面及有权动作/当前与截止历史投影；仅增加本轮状态和结果核对表现"
+          }
+        ],
+        "implementation_boundary": "基础业务提交仍为base_business_flow_reference；其实际调用协议待工程设计。本轮只展开控制/计量接入点，不把2.0原型动作画成已存在网络接口。",
+        "data_boundary": "API-21011/21012由原业务处理责任使用；API-21013/21014/21015只由受信后台处理原事实，页面不得直接调用或伪造事实。API-21009只读当前北京时间自然日；历史原结果仅API-21010核对已知操作。",
+        "mapping_status": "S6规划片段；function_ids/source_function_ids留空，供S7按独立业务操作回填，不按控件数量生成FUNC。"
+      },
+      "scope": "S6_delta_and_affected_surfaces",
+      "planning_status": "S7_function_attributed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21022",
+        "scenarios/SC-21004.json",
+        "scenarios/SC-21006.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21008.json",
+        "scenarios/SC-21009.json",
+        "sequences/SEQ-21004.json",
+        "sequences/SEQ-21006.json",
+        "sequences/SEQ-21007.json",
+        "sequences/SEQ-21008.json",
+        "sequences/SEQ-21009.json"
+      ],
+      "state_details": [
+        {
+          "name": "无本人有效席/成员未关联/未知",
+          "source_scenario_ids": [
+            "SC-21006"
+          ],
+          "behavior": "分别显示，不能补首个坐席、清零或伪装配额未配；不影响管理员原合法管理只读。"
+        },
+        {
+          "name": "当前日满额且保底有缺口",
+          "behavior": "暂停真正新增，仍显示有据G；不保证无条件补齐，也不预留容量。"
+        },
+        {
+          "name": "旧事项继续超量",
+          "behavior": "有据O只作提示，旧事项仍沿原资格继续；电话状态与日量独立。"
+        },
+        {
+          "name": "当次已计入/保持原分类",
+          "behavior": "只有原结果明确才提示，重拨、再次打开或重复提交不多记一次。"
+        },
+        {
+          "name": "业务成功·计量待核",
+          "behavior": "保留成功，计量单列待核，通过该原操作核对，不重发业务。"
+        },
+        {
+          "name": "明确缺配/派生未知",
+          "behavior": "各能力分别表达，不填0/无限，不删除已证N/C，不误停原有合法业务。"
+        }
+      ]
+    }
+  ],
+  "interaction_contract_notes": [
+    "direct_api_ids表示页面发起的逻辑请求；backend_contract_ids只表示原业务/受信事实处理间接责任，不得由页面直接伪造调用。",
+    "related_contract_ids为本动作与后续必要结果核对的关系，不代表全部要串行执行。",
+    "本人新增资料读取独立于电话上线及原管理页权限；旧管理列表和电话作业条件分别沿原设计。",
+    "已持有原请求的最小结果核对可按当前读取范围继续，不因失去写权/父列表权而伪造原失败；不新增请求历史列表。",
+    "S7再建立正式FUNC及双向归属；当前function_ids/source_function_ids保持空。"
+  ]
+}

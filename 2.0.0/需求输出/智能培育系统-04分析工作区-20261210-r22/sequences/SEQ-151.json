@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-151",
+  "scenario_id": "SC-151",
+  "name": "保存培育策略草稿时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本租户有权配置人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "在当前分类打开培育策略编辑；分配规则可位于任一步。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "独立入口选择一级及其可用二级、填写名称并明确保存草稿。已有模板回显原绑定；分配规则中的入口沿原上下文。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "复核授权、预期修订、分类及有效不重名名称，不执行启用级条件、目标或引用完整性校验。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "准备本次被引用的新建或修改培育、下发草稿及准确父子引用；未修改共享配置仅保留引用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "原子保存所涉当前对象和版本为草稿，原任务仍读取原绑定版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "回显草稿及保存结果，重新打开可恢复内容，草稿不参与新业务，完整后显式启用。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示具体问题并保留输入，原已确认对象不变。",
+      "type": "response",
+      "api_id": null,
+      "condition": "基础信息、权限或预期修订无效"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留输入与原引用，不作部分保存。",
+      "type": "response",
+      "api_id": null,
+      "condition": "归属或安全持久化结构无法核对"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "整笔原确认对象和引用不变，沿原提交核对，不假报成功。",
+      "type": "response",
+      "api_id": null,
+      "condition": "父子保存失败或结果待核"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示暂无可用二级，不保存无效绑定；原已保存对象和草稿内容不丢失。",
+      "type": "response",
+      "api_id": null,
+      "condition": "新建草稿选中的一级下无可用二级"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "基础信息、权限或预期修订无效",
+      "after_main_step": 3,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "归属或安全持久化结构无法核对",
+      "after_main_step": 4,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "父子保存失败或结果待核",
+      "after_main_step": 5,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "新建草稿选中的一级下无可用二级",
+      "after_main_step": 2,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-481",
+    "AC-482",
+    "AC-483",
+    "AC-484",
+    "AC-487",
+    "AC-488",
+    "AC-489",
+    "AC-559"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201",
+    "inputs/raw/r10-user-confirmations.md",
+    "inputs/raw/r10-prototype-evidence.md",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216"
+  ],
+  "notes": [
+    "仅已确认原型业务及逻辑范围，本地示例和模拟不提升为生产接口已核验。",
+    "分类读取和联动只依赖本系统已有授权目录；不改变原模板与在途任务的绑定，不改变其他步骤中独立存在的外部能力。"
+  ]
+}

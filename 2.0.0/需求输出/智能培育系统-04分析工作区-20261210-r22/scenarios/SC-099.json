@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-099",
+  "name": "自动识别文件表头并预览",
+  "summary": "核对预览并转入本批规则确认。",
+  "actors": [
+    "本租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "从导入批次准备上传文件或粘贴名单",
+  "preconditions": [
+    "当前账号、租户及办理对象有效。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员",
+      "action": "选择业务二级分类和原文件或编辑名单。",
+      "rule_ids": [
+        "BR-120"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按分类定义匹配表头的字段名称、编码及支持别名。",
+      "rule_ids": [
+        "BR-120"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "分列显示有效行和失败行，保持原文件行号。",
+      "rule_ids": [
+        "BR-120"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "本租户管理员",
+      "action": "核对预览并转入本批规则确认。",
+      "rule_ids": [
+        "BR-120"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "存在未识别表头或文件格式不符合要求",
+      "actor": "智能培育系统",
+      "steps": [
+        "显示具体表头或格式原因，允许修改来源文件后重新预览。"
+      ],
+      "rule_ids": [
+        "BR-120"
+      ]
+    }
+  ],
+  "postconditions": [
+    "核对预览并转入本批规则确认。"
+  ],
+  "acceptance_points": [
+    "AC-306 按所选二级分类的字段名称、编码和已支持别名自动匹配报头，可调整文件列顺序，预览中区分有效行及未通过的行。",
+    "AC-307 遇到无法识别的表头提示修正文件；返回编辑保留已载入名单及分类，复核后才能确认。"
+  ],
+  "acceptance_ids": [
+    "AC-306",
+    "AC-307"
+  ],
+  "source_story_ids": [
+    "US-091"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "从导入批次准备上传文件或粘贴名单"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "选择业务二级分类和原文件或编辑名单。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "按分类定义匹配表头的字段名称、编码及支持别名。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对办理条件与结论"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "显示具体表头或格式原因，允许修改来源文件后重新预览。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "分列显示有效行和失败行，保持原文件行号。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "核对预览并转入本批规则确认。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "原业务结果可追溯"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "存在未识别表头或文件格式不符合要求"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合办理条件"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  },
+  "notes": []
+}

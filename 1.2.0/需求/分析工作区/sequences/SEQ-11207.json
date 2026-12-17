@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11207",
+  "scenario_id": "SC-11207",
+  "name": "维护品牌共用业务分类基础配置时序",
+  "status": "working_revision_pending_gate_review",
+  "participants": [
+    {
+      "id": "user",
+      "name": "平台超管或本品牌租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云外呼平台交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "本方品牌共用分类配置",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "本方配置、记录及操作状态存储",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "进入本次办理，选择本次对象及操作意图",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "请求本次有权操作上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对品牌分类基础配置管理资格，读取分类稳定标识、基础/字段版本及现有字段/取数接口定义；基础编辑不加载为可写路由配置。",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回有权上下文与当前版本，或无权/不存在/读取失败",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 4
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回可办理内容和当前版本；失败则给出明确原因",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 5
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次上下文或失败反馈；不以加载失败冒充空数据",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 6
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "提交前取消本次办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "人员取消分支",
+      "step": 7
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "结束本次办理，不提交变更",
+      "type": "response",
+      "api_id": null,
+      "condition": "取消分支，与确认提交互斥",
+      "step": 8
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "独立创建或编辑分类名称、业务编码名称、自定义字段/显示/必填及原取数接口配置；不再指定单一标签来源，不提交tagFieldId，不在该表单选择或保存关联模板。",
+      "type": "request",
+      "api_id": null,
+      "condition": "上下文已取得且人员确认提交",
+      "step": 9
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交本次完整办理意图及原版本/同次请求关联；正式字段由工程定义",
+      "type": "request",
+      "api_id": null,
+      "condition": "确认提交",
+      "step": 10
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对原BASE/字段版本及分类字段合法性，不以未关联模板阻止分类创建；不提交或清空ROUTE。基础变化若使已存模板的某rule.fieldId或选项不兼容，保留路由并标需复核、拦后续新输入。",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交时重新核对，不只信任前端上下文",
+      "step": 11
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回当前资格、版本/状态校验及同次请求既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 12
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "拒绝无权、校验不符或结果待核的新办理，说明具体原因",
+      "type": "response",
+      "api_id": null,
+      "condition": "校验失败/同次结果尚待核；不进入提交分支",
+      "step": 13
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "仅保存分类基础及新BASE/字段版本，保留原ROUTE模板引用；未配置路由可成功创建；不写tagFieldId、不重写已有实例字段/模板快照。",
+      "type": "request",
+      "api_id": null,
+      "condition": "资格、版本及所选动作条件满足；同次尚未办理",
+      "step": 14
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回本次明确保存结果，或明确失败、结果待核；同次重复只返回既有结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 15
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对同次实际办理结果，禁止通过新请求重复办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "响应丢失或结果待核；属于本次必要核对",
+      "step": 16
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回同次已成功/未成功/仍待核的实际状态",
+      "type": "response",
+      "api_id": null,
+      "condition": "核对分支",
+      "step": 17
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回基础配置保存结果及路由未配置/有效/需复核摘要；需独立路由时从分类列表“路由配置”进入SEQ-11216，不在新增/编辑中继续保存路由。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次结果明确成功，包括重复请求核对为既有成功",
+      "step": 18
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回明确失败或仍待核，不宣称新状态已生效",
+      "type": "response",
+      "api_id": null,
+      "condition": "明确失败或核对后仍未知，与成功分支互斥",
+      "step": 19
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示本次实际结果及允许的后续入口；后续业务仍由人员另次发起",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 20
+    }
+  ],
+  "source_story_ids": [
+    "US-11206"
+  ],
+  "source_acceptance_ids": [
+    "AC-11219",
+    "AC-11220",
+    "AC-11249",
+    "AC-11253",
+    "AC-11254",
+    "AC-11255",
+    "AC-11257"
+  ],
+  "source_refs": [
+    "scenarios/SC-11207.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-229",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231",
+    "inputs/source-index.json#SRC-233",
+    "inputs/source-index.json#SRC-234",
+    "inputs/source-index.json#SRC-238",
+    "inputs/source-index.json#SRC-237"
+  ],
+  "notes": [
+    "SRC-221为本轮G2实际确认；产品逻辑与内部责任拆分不等于真实服务、端点或生产接口已验证。",
+    "本方内部消息api_id为null；not_required能力不画成外部调用。真实执行映射与排他合同仍partial/missing，按已接受研发补证安排发布前验证。",
+    "各消息condition表达互斥或条件性路径，不将所有消息理解为一次必经的无条件顺序；不虚构自动重试、恢复端点或供应商字段。",
+    "SRC-225/226/227为实际用户条件与标签选择；SRC-228的路径字段、来源/版本、求值及页面设计待本轮门禁核验及实际G3整体评审，不等于冻结或生产验证。SRC-229已实际接受ISSUE-11225交研发定义联调、发布前验证，保留missing/partial及条件待核不放行；仅设计继续，不代表生产已验证或G3冻结。",
+    "SRC-230为用户实际要求独立路由配置操作；SRC-231为本方分权/版本/页面方案待本轮整体G3，不是已冻结或生产实现。SRC-229研发补证接受及既有partial/missing、production未验证边界不扩大。",
+    "当前源AC/US直接沿SC-11207；AC-11253/54/55仅贡献BASE无路由嵌合、互不覆盖和状态边界，完整ROUTE保存仍SEQ-11216。",
+    "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。",
+    "基础与路由独立保存：BASE只维护分类名称、编码名称、自定义字段/必填及原取数接口；ROUTE只保存一个关联模板的精确版本，逐条件fieldId核对本分类已显示多选字段及稳定选项。字段变化破坏兼容时保留引用、标需复核并拦未来新输入；已有记录固定原BASE/ROUTE/模板/条件及各字段定义快照，不追改。",
+    "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。",
+    "SRC-238承接：业务管理统一一级菜单；分类、自定义字段与取数接口字典在同一业务分类入口；保留导入与分配及批次详情→业务数据→记录详情链。原分类展示归东风日产，存量不初始化模板。",
+    "SRC-237继承v1.1.1已请求的既有运行差异：接口字段可用源行多个属性映射多参数、单/多选和手工属性参数名；人工结果待继续/已完成与通话终态分离，完成才沿原DCC回传；不把本版结果归档新增为回传触发。取数接口字典沿独立授权，不因品牌共享配置扩权。继承不计作本轮新业务功能，也不表示前序正式基底已批准。"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11225"
+  ]
+}

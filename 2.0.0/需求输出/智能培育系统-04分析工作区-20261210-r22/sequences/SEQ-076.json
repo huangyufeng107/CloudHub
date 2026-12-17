@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-076",
+  "scenario_id": "SC-095",
+  "name": "配置并查询外部预评级以判断培育策略时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有权配置培育模板的人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "外部预评分系统",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "选择外部预评级条件，配置大于、小于或等于和适用比较值。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "完整保存或启用前核对本租户预评分系统已配置且适用范围可用；保存草稿允许依赖未齐。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "运行适用规则时再次核对原任务租户接入配置和范围，仅在本规则需要预评级时查询。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "以本租户有效预评分配置查询原线索预评级并保留本次任务、轮次关联（逻辑合同）。",
+      "type": "request",
+      "api_id": "API-025",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回本次评级或无有效结果事实，真实字段、值域和等级顺序待核。",
+      "type": "response",
+      "api_id": "API-025",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对归属及有效性，以新比较或原版不等于判定；不以线索智能评级、来件字段或智能预测推送替代。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "沿同组顺位办理，缺少决定性评级事实时保留原任务原轮及原因，有效证据补齐后沿原轮核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "阻止完整保存或启用，保留输入；明确保存草稿时按最小业务要求办理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "未配置预评分系统或适用范围无法核对"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "暂不发请求，保留原轮及同组顺位，不借其他评级。",
+      "type": "response",
+      "api_id": null,
+      "condition": "运行期配置失效或范围不适用"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留原轮待处理，受影响低优先级和兜底暂缓。",
+      "type": "response",
+      "api_id": null,
+      "condition": "超时、缺值或归属不可核对"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "继续按原版判定，新建不提供，显式修改后按新方式校验。",
+      "type": "response",
+      "api_id": null,
+      "condition": "历史保存不等于条件"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "未配置预评分系统或适用范围无法核对",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "运行期配置失效或范围不适用",
+      "after_main_step": 3,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "超时、缺值或归属不可核对",
+      "after_main_step": 5,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "历史保存不等于条件",
+      "after_main_step": 6,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-268",
+    "AC-269",
+    "AC-270",
+    "AC-271",
+    "AC-493",
+    "AC-494",
+    "AC-495",
+    "AC-496"
+  ],
+  "open_issue_ids": [
+    "ISSUE-015"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201",
+    "inputs/raw/r10-user-confirmations.md",
+    "inputs/raw/r10-prototype-evidence.md"
+  ],
+  "notes": [
+    "仅已确认原型业务及逻辑范围，本地示例和模拟不提升为生产接口已核验。"
+  ]
+}

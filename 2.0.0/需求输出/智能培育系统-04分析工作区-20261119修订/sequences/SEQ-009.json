@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-009",
+  "scenario_id": "SC-009",
+  "name": "接收天网来件并复用同次处理状态时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "外部系统天网",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "提交来源应用、请求标识、线索原键和共用导入字段，新来件同时提交分配规则 ID（逻辑请求）",
+      "type": "request",
+      "api_id": "API-001",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按租户、来源应用和请求标识识别原次来件",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "校验新来件的规则 ID 在当前租户及品牌下可用，核对来件所附的二级分类。受理时固定规则 ID 及版本",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按受理时固定的规则版本将来件交给有序清洗",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回已能取得的对应处理状态或结果（逻辑回执）",
+      "type": "response",
+      "api_id": "API-001",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "在当前授权范围内返回原次状态或结果，沿用原次的规则 ID 和版本（逻辑回执）",
+      "type": "response",
+      "api_id": "API-001",
+      "condition": "命中原次请求",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按各自来源线索身份识别为独立新请求，再进入新来件的规则校验",
+      "type": "internal",
+      "api_id": null,
+      "condition": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "拒绝受理新来件并返回明确业务原因（逻辑回执）",
+      "type": "response",
+      "api_id": "API-001",
+      "condition": "分配规则 ID 缺失、不可用、越租户或与二级分类不一致",
+      "evidence_mode": "logical_mock"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "命中原次请求",
+      "after_main_step": 2,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "线索原键与历史相同但属于新请求，或同手机号来件具有不同原键",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按新请求登记",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "分配规则 ID 缺失、不可用、越租户或与二级分类不一致",
+      "after_main_step": 3,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-020",
+    "AC-021",
+    "AC-022"
+  ],
+  "open_issue_ids": [
+    "ISSUE-002"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-157",
+  "name": "查看当前分类的推荐话术",
+  "summary": "展示当前任务分类的优秀话术结果及来源。",
+  "actors": [
+    "当前培育任务坐席",
+    "智能培育系统",
+    "优秀话术提供方"
+  ],
+  "trigger": "打开工作台推荐话术页签",
+  "preconditions": [
+    "核对当前权限与归属。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "当前培育任务坐席",
+      "action": "坐席在当前任务打开推荐话术。",
+      "rule_ids": [
+        "BR-232"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "系统核对当前分类及有权关联，再发起查询。",
+      "rule_ids": [
+        "BR-232"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "优秀话术提供方",
+      "action": "对应外部应用返回话术或明确错误；实际合同仍待核。",
+      "rule_ids": [
+        "BR-232"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "系统显示结果、来源和查询状态，不回写原回访。",
+      "rule_ids": [
+        "BR-232"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "无配置、无结果、查询失败或结果归属不符",
+      "actor": "智能培育系统",
+      "steps": [
+        "按原因展示空态或失败，不读其他分类或复用上次错误结果。"
+      ],
+      "rule_ids": [
+        "BR-232"
+      ]
+    }
+  ],
+  "postconditions": [
+    "展示当前任务分类的优秀话术结果及来源。"
+  ],
+  "acceptance_points": [
+    "AC-514 按当前租户和任务分类查询已关联优秀话术应用，展示结果、来源、未配置、空结果和查询失败；不冒用其他分类返回。"
+  ],
+  "acceptance_ids": [
+    "AC-514"
+  ],
+  "source_story_ids": [
+    "US-129"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-203",
+    "inputs/raw/r11-20261125-change-inventory.md"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "当前培育任务坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-03",
+        "name": "优秀话术提供方",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "打开工作台推荐话术页签"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "坐席在当前任务打开推荐话术。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 3,
+        "label": "系统核对当前分类及有权关联，再发起查询。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 4,
+        "label": "对应外部应用返回话术或明确错误；实际合同仍待核。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "系统显示结果、来源和查询状态，不回写原回访。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "展示当前任务分类的优秀话术结果及来源。"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "按原因展示空态或失败，不读其他分类或复用上次错误结果。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "条件满足，继续"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "无配置、无结果、查询失败或结果归属不符"
+      }
+    ]
+  }
+}

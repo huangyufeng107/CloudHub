@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-027",
+  "name": "为人工外呼自动选择承接坐席",
+  "summary": "对合格的人工外呼坐席逐级筛选，保留并列直至终选。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "人工外呼轮次进入选人",
+  "preconditions": [
+    "当前租户坐席资格及培育模板中的筛选步骤可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "先核对本租户、班次、接待限制和承接资格，离线、非人工外呼模式坐席不进入候选集。",
+      "rule_ids": [
+        "BR-038",
+        "BR-039",
+        "BR-116"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按已配置顺序对上一步候选取当前负载最少、当日接待最少或评分最高，等值全部保留。",
+      "rule_ids": [
+        "BR-038",
+        "BR-094"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "提交前复核有效在线资格，唯一直接派发，最终并列时轮询。记录证据并送入原工作台。",
+      "rule_ids": [
+        "BR-038",
+        "BR-039"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "资格核对后没有候选",
+      "actor": "智能培育系统",
+      "steps": [
+        "本次自动分配已执行且明确失败，登记独立失败流水。任务保留待分配，保存资格或筛选依据。"
+      ],
+      "rule_ids": [
+        "BR-039",
+        "BR-116"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "配置步骤筛空候选",
+      "actor": "智能培育系统",
+      "steps": [
+        "本次自动分配已执行且明确失败，登记独立失败流水。任务保留待分配，保存资格或筛选依据。"
+      ],
+      "rule_ids": [
+        "BR-039",
+        "BR-116"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 3,
+      "condition": "选定坐席在提交前失去资格，或派发保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原任务及轮次待分配，已明确失败的本次尝试登记分配失败流水。无实际尝试的普通等待按原状态显示。"
+      ],
+      "rule_ids": [
+        "BR-039",
+        "BR-116"
+      ]
+    }
+  ],
+  "postconditions": [
+    "有合格人选时进入工作台，筛空后原轮待分配，实际失败可查。"
+  ],
+  "acceptance_points": [
+    "AC-117 人工外呼先限制候选在本租户且已上线、处于人工外呼模式，再按配置顺序逐级筛选。例如按当前已分配且未办结人工轮次最少筛选并保留所有并列。未办结包括待拨、拨打中和待回访。",
+    "AC-118 可在上一层候选中按当天成功分配的人工外呼轮次取最少。同轮当日只计一次，已办结轮次仍计当日接待。",
+    "AC-119 可在上一层候选中按当前评分取最高，指标并列保留同值，最后多人轮询。各筛选步骤可配置优先顺序，选人结果记录各层依据。",
+    "AC-120 自动分配无合格坐席时原轮留在待分配并说明原因。管理员重新核对在线及本轮承接资格后可直接指派。后续轮次进入人工外呼时按已配置的归属在工作台办理。",
+    "AC-274 在线且处于人工外呼模式为固定前置资格，从可配置筛选项移除。旧模板的在线步骤按固定资格执行，其它步骤保留相对顺序与绑定版本。未配额外筛选且候选并列时轮询。"
+  ],
+  "acceptance_ids": [
+    "AC-117",
+    "AC-118",
+    "AC-119",
+    "AC-120",
+    "AC-274"
+  ],
+  "source_story_ids": [
+    "US-036"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-06-外呼执行",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-026",
+    "inputs/user-stories.md#req-tw-14-租户管理员指派坐席",
+    "inputs/source-index.json#SRC-037",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-107",
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116",
+    "inputs/source-index.json#SRC-209"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "人工外呼轮次进入选人"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "先核对本租户、班次、接待限制和承接资格，离线、非人工外呼模式坐席不进入候选集。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "本次自动分配已执行且明确失败，登记独立失败流水。任务保留待分配，保存资格或筛选依据。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "保留本分支办理结果"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "按已配置顺序对上一步候选取当前负载最少、当日接待最少或评分最高，等值全部保留。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "本次自动分配已执行且明确失败，登记独立失败流水。任务保留待分配，保存资格或筛选依据。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "保留本分支办理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 10,
+        "label": "提交前复核有效在线资格，唯一直接派发，最终并列时轮询。记录证据并送入原工作台。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-ALT-03-S3",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "保留原任务及轮次待分配，已明确失败的本次尝试登记分配失败流水。无实际尝试的普通等待按原状态显示。"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "完成本次办理并保留可追溯结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "资格核对后没有候选",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "沿当前主流程办理"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "配置步骤筛空候选",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "沿当前主流程办理"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END",
+        "label": "在线与承接条件复核通过，派发保存成功"
+      },
+      {
+        "from": "N-03",
+        "to": "N-ALT-03-S3",
+        "label": "选定坐席在提交前失去资格，或派发保存失败",
+        "path_id": "ALT-03"
+      }
+    ]
+  },
+  "notes": "按租户配置人工外呼自动分配工作时间，每天默认北京时间 09:00–20:55，含截止分钟。时段外进入管理员待分配，不耗坐席配额，不到点自动补派。随机分配置最后一步，只从通过前置条件的合格在线人员等概率抽选，单人直接分派，无人待分配，未开启保留原轮询。"
+}

@@ -1,0 +1,809 @@
+{
+  "id": "SC-21001",
+  "name": "维护本租户成员的外部身份关联",
+  "file": "scenarios/SC-21001.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21003",
+    "US-21004",
+    "US-21001"
+  ],
+  "ui_surface": "required",
+  "change_type": "new",
+  "primary_story_ids": [
+    "US-21003",
+    "US-21004"
+  ],
+  "inherited_story_ids": [
+    "US-21001"
+  ],
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "actors": [
+    "租户总部管理员",
+    "租户门店管理员",
+    "明确授权对象范围内的超级管理员"
+  ],
+  "trigger": "为当前租户的准确成员设置或调整e3sPlus账号、企微员工号。",
+  "business_goal": "维护本租户成员的外部身份关联",
+  "expected_result": "两类外部身份分别保存在准确租户成员关系下；同一账号在其他租户的关联不受影响。",
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21007",
+    "AC-21008",
+    "AC-21009",
+    "AC-21010"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21001",
+    "inputs/source-index.json#SRC-21004",
+    "inputs/source-index.json#SRC-21010",
+    "inputs/source-index.json#SRC-21011",
+    "inputs/source-index.json#SRC-21009",
+    "inputs/source-index.json#SRC-21006",
+    "inputs/source-index.json#SRC-21008",
+    "inputs/source-index.json#SRC-21019"
+  ],
+  "preconditions": [
+    "沿用2.0准确账号、租户成员及当前读取对象范围；原请求结果核对须有该对象当前读取权，新写入另核维护权及成员当前状态。",
+    "外部身份挂在成员关系；管理员维护不要求本人电话坐席，已成功或待核的同次请求不因当前无维护权被当成新写入重做。"
+  ],
+  "key_variants": [
+    "e3sPlus账号和企微员工号均选填；同一租户内各自的非空关联值唯一，跨租户可重复。",
+    "同一全局账号在不同租户分别维护；允许清空或换绑，成功变更保留操作者、对象及前后值。",
+    "运营仅查看本人新增资料，不维护关联；管理员维护不要求本人具有电话坐席。",
+    "原请求已成功或待核时，先按当前读取对象权限核对原结果；不把它当作新写入再次核维护权、成员当前状态或唯一性。",
+    "新写入无权、成员失效、原值或唯一性冲突不保存；旧请求保存值与当前已被后续变更的关联分别展示，不覆盖当前值。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "云呼叫统一维护成员外部身份",
+      "change_type": "new"
+    }
+  ],
+  "business_operations": [
+    {
+      "business_object": "租户成员e3sPlus关联",
+      "action": "维护e3sPlus账号对应关系",
+      "result": "对应关系可核对"
+    },
+    {
+      "business_object": "租户成员企微关联",
+      "action": "维护企微员工号对应关系",
+      "result": "对应关系可核对"
+    }
+  ],
+  "boundaries": [
+    "不新建DCC登录账号或重复外部身份维护体系。",
+    "AliCti直接引用云呼叫坐席工号，不增加AliCti映射。",
+    "两类维护操作可共处一个场景，后续按实际独立业务操作核对功能边界。"
+  ],
+  "issue_ids": [
+    "ISSUE-21004",
+    "ISSUE-21005"
+  ],
+  "ui_bearing": "成员资料中的关联维护与结果展示；具体页面在S6确定。",
+  "flow_analysis_status": "structured_business_flow",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "D联络云业务系统",
+      "action": "接收成员外部身份维护或同次请求核对意图，解析当前认证身份、目标成员和原请求。",
+      "system_response": "按现有稳定身份定位当前租户成员，不凭姓名或手机号猜配。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "D联络云业务系统",
+      "action": "先校验本次目标成员及原请求的当前读取对象范围。",
+      "system_response": "本租户或明确授权对象范围内才可核对原请求；同次成功、待核与新写入先区分，新写入才另核维护权和成员当前状态。",
+      "rule_ids": [
+        "BR-21002",
+        "BR-21018",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "D联络云业务系统",
+      "action": "对尚未处理的新写入，核验维护权及成员当前状态后，读取当前两类关联与核对依据。",
+      "system_response": "明确未关联与读取未知分开；原已成功请求直接核对该次结果，与当前关联另行表达，不用原值覆盖当前值。",
+      "rule_ids": [
+        "BR-21003",
+        "BR-21008"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "租户总部管理员",
+      "action": "核对目标成员，填写、换绑或明确清空本次要维护的外部身份后提交。",
+      "system_response": "门店管理员或明确授权超级管理员可在各自对象范围完成同一意图；两类身份分别表达。",
+      "rule_ids": [
+        "BR-21002",
+        "BR-21003"
+      ],
+      "actor_variants": [
+        "租户门店管理员",
+        "明确授权对象范围内的超级管理员"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "D联络云业务系统",
+      "action": "正式保存前先重核当前读取对象范围并核对同次请求；只有尚未处理的新写入再核维护权、成员状态、原值和非空唯一性。",
+      "system_response": "已成功只核对原结果、待核继续核对，均不重复保存；新写入的非空值校验本租户同种身份唯一，明确清空仍核成员和维护资格。",
+      "rule_ids": [
+        "BR-21002",
+        "BR-21003",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "D联络云业务系统",
+      "action": "保存本次关联变更并记录操作人、目标成员及前后值。",
+      "system_response": "只改变准确成员的对应关联，不改全局账号、角色或其他租户成员；不发起未确认外部系统同步。",
+      "rule_ids": [
+        "BR-21003",
+        "BR-21004",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "D联络云业务系统",
+      "action": "核对该次明确成功结果，并与当前成员关联分别展示。",
+      "system_response": "原请求成功不等于当前关联仍是原值；当前关联被后续变更或当前读取未知时分别表达，不覆盖、不重复留业务变更记录；清空只表明该次清空已成功。",
+      "rule_ids": [
+        "BR-21004",
+        "BR-21017"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21001-ROLE",
+      "path_id": "ALT-21001-ROLE",
+      "condition": "已验证发起身份为门店管理员或授权范围内超级管理员。",
+      "steps": [
+        "按认证上下文路由到对应角色泳道。",
+        "沿相同成员关联意图办理，分别限制目标范围，不由前端自选角色。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002"
+      ]
+    },
+    {
+      "id": "ALT-21001-DENY",
+      "path_id": "ALT-21001-DENY",
+      "condition": "当前无目标成员或原请求读取权；或尚未处理的新写入没有维护权、成员当前状态不再满足维护条件。",
+      "steps": [
+        "没有当前读取对象权限不泄露原请求或当前成员关联。",
+        "只有新写入检查当前维护资格和成员状态；已有成功/待核请求不因此重做，拒绝新写入时不改当前关联或其他租户资料。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21001-READ-FAIL",
+      "path_id": "ALT-21001-READ-FAIL",
+      "condition": "读取现有关联明确失败。",
+      "steps": [
+        "保留准确目标和可继续输入，显示读取失败。",
+        "不把未取得的关联当作未关联，不进入正式保存。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21001-UNKNOWN",
+      "path_id": "ALT-21001-UNKNOWN",
+      "condition": "当前有读取对象权限但原请求仍待核，或读取/保存结果未知。",
+      "steps": [
+        "保留准确目标、原确认值和同次请求身份继续核对，不改判为未关联或明确失败。",
+        "同次待核分支不按新写入重查维护权或唯一性，不换请求身份盲目重发；当前关联如另有后续结果，分别表达不覆盖。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21001-CLEAR",
+      "path_id": "ALT-21001-CLEAR",
+      "condition": "尚未处理的新写入明确清空选填外部身份。",
+      "steps": [
+        "识别本次明确清空意图。",
+        "与普通变更同样重核成员和权限，成功后保存未关联并留前后值；不影响其他外部身份。"
+      ],
+      "rule_ids": [
+        "BR-21003",
+        "BR-21004"
+      ]
+    },
+    {
+      "id": "ALT-21001-UNIQUE",
+      "path_id": "ALT-21001-UNIQUE",
+      "condition": "尚未处理的新写入的非空值已被本租户另一成员用于同种外部身份。",
+      "steps": [
+        "拒绝本次冲突值并保留可修改草稿。",
+        "不抢占其他成员关联；不同种字段及跨租户值不据此互斥。"
+      ],
+      "rule_ids": [
+        "BR-21003",
+        "BR-21004"
+      ]
+    },
+    {
+      "id": "ALT-21001-CONFLICT",
+      "path_id": "ALT-21001-CONFLICT",
+      "condition": "尚未处理的新写入所依据原值与提交时当前值冲突；同次已成功结果核对不走本分支。",
+      "steps": [
+        "展示原值已变化并要求重新核对。",
+        "不把旧草稿覆盖为已保存，不静默改用未展示的新资料。"
+      ],
+      "rule_ids": [
+        "BR-21004",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21001-REPLAY",
+      "path_id": "ALT-21001-REPLAY",
+      "condition": "当前有目标对象读取权，且同次请求已有明确成功结果。",
+      "steps": [
+        "先核对该次成功记录，不再要求其满足新写入维护权、成员状态、当前原值或唯一性。",
+        "该次保存值与当前成员关联分开展示；当前关联已被后续变更时保留后续变更，当前读取未知也不回填旧请求值。",
+        "不再次保存或重复留变更事件，不新增请求列表或外部系统同步。"
+      ],
+      "rule_ids": [
+        "BR-21004",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21001-SAVE-FAIL",
+      "path_id": "ALT-21001-SAVE-FAIL",
+      "condition": "保存明确失败，或同次请求已有可核对的明确失败结果。",
+      "steps": [
+        "保持当前已确认关联不变；有当前读取权时核对该次明确失败，保留可继续输入。",
+        "原失败结果核对不重新保存；后续新写入另走当前维护、成员、原值和唯一性校验。"
+      ],
+      "rule_ids": [
+        "BR-21004",
+        "BR-21017"
+      ]
+    }
+  ],
+  "postconditions": [
+    "新写入成功时仅准确租户成员的本次关联改变，并有操作者、对象及前后值；其他成员、全局账号和角色不变。同次成功结果核对不产生新变更。",
+    "新写入明确清空成功时，对应关联显示未关联；核对旧清空请求仅表示该次清空成功，后续换绑的当前关联不回滚。同租户各外部身份非空值分别唯一，跨租户可重复。",
+    "无权、冲突或明确失败不改变原确认值；结果未知保留待核，不视为业务成功。",
+    "不因本流程新增AliCti映射、外部同步接口或独立DCC账号体系。",
+    "有当前读取权时分别表达该次原保存结果与当前关联；原请求结果不能覆盖后续关联、重复写入或因新写入资格变化被改判失败。"
+  ],
+  "acceptance_points": [
+    "AC-21001: 使用2.0已有稳定账号身份及有权租户成员关系，不另建DCC登录身份。",
+    "AC-21002: 现有五种生产角色及公共成员角色与模块授权分别表达；坐席不成为第六种生产角色。",
+    "AC-21003: 同品牌不能自动取得其他租户的数据或操作权限。",
+    "AC-21007: e3sPlus关联由云呼叫统一维护，DCC引用同一关联结果。 关联挂在准确租户成员关系下，同一账号在其他租户可独立配置。",
+    "AC-21008: 关联操作不改变平台账号、租户成员及角色授权；不影响其他租户成员关联；唯一范围及冲突校验待细化。",
+    "AC-21009: 企微员工号由云呼叫维护并与e3sPlus账号分别表达。 关联挂在准确租户成员关系下，同一账号在其他租户可独立配置。",
+    "AC-21010: 旧DCC只读字段不自动决定2.1维护入口的授权和来源，当前成员之外的关联不随之更改，唯一范围及失败处理需独立明确。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "actor1",
+        "name": "租户总部管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "actor2",
+        "name": "租户门店管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "actor3",
+        "name": "明确授权对象范围内的超级管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "D联络云业务系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "system",
+        "type": "start",
+        "order": 1,
+        "label": "维护成员关联或核对同次请求"
+      },
+      {
+        "id": "CONTEXT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 2,
+        "label": "解析当前身份、目标成员及原请求",
+        "step_ref": 1
+      },
+      {
+        "id": "AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 3,
+        "label": "当前目标及原请求有读取对象资格？",
+        "step_ref": 2
+      },
+      {
+        "id": "LOAD",
+        "lane_id": "system",
+        "type": "action",
+        "order": 6,
+        "label": "新写入读取当前关联及核对依据",
+        "step_ref": 3
+      },
+      {
+        "id": "READ",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 7,
+        "label": "原关联读取结果明确？"
+      },
+      {
+        "id": "ROLE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 8,
+        "label": "当前已验证维护角色"
+      },
+      {
+        "id": "EDIT-HQ",
+        "lane_id": "actor1",
+        "type": "action",
+        "order": 9,
+        "label": "核对本总部成员并填写/换绑/清空",
+        "step_ref": 4
+      },
+      {
+        "id": "EDIT-STORE",
+        "lane_id": "actor2",
+        "type": "action",
+        "order": 9,
+        "label": "核对本门店成员并填写/换绑/清空",
+        "step_ref": 4
+      },
+      {
+        "id": "EDIT-SUPER",
+        "lane_id": "actor3",
+        "type": "action",
+        "order": 9,
+        "label": "核对授权成员并填写/换绑/清空",
+        "step_ref": 4
+      },
+      {
+        "id": "RECHECK",
+        "lane_id": "system",
+        "type": "action",
+        "order": 10,
+        "label": "先核当前读取对象权及同次请求结果",
+        "step_ref": 5
+      },
+      {
+        "id": "SUBMIT-AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 11,
+        "label": "提交时仍有当前目标读取权？"
+      },
+      {
+        "id": "REQUEST",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 12,
+        "label": "同次请求已成功、待核还是尚未处理？"
+      },
+      {
+        "id": "REVISION",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 14,
+        "label": "本次核对原值仍一致？"
+      },
+      {
+        "id": "VALUE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 15,
+        "label": "本次关联是非空值还是明确清空？"
+      },
+      {
+        "id": "UNIQUE",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 16,
+        "label": "非空值在本租户同字段未被其他成员使用？"
+      },
+      {
+        "id": "CLEAR",
+        "lane_id": "system",
+        "type": "action",
+        "order": 17,
+        "label": "保留明确清空意图；其他关联保持"
+      },
+      {
+        "id": "SAVE",
+        "lane_id": "system",
+        "type": "action",
+        "order": 18,
+        "label": "保存本次关联并记录操作前后值",
+        "step_ref": 6
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 19,
+        "label": "本次保存结果"
+      },
+      {
+        "id": "CONFIRMED",
+        "lane_id": "system",
+        "type": "action",
+        "order": 20,
+        "label": "该次成功值与当前关联分别展示；不覆盖",
+        "step_ref": 7
+      },
+      {
+        "id": "SUCCESS",
+        "lane_id": "system",
+        "type": "end",
+        "order": 21,
+        "label": "本次关联结果可核对"
+      },
+      {
+        "id": "PENDING",
+        "lane_id": "system",
+        "type": "action",
+        "order": 24,
+        "label": "同次结果待核，保目标和当前关联，不重做"
+      },
+      {
+        "id": "SAVE-FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 25,
+        "label": "核对明确失败，保当前关联，不重做"
+      },
+      {
+        "id": "UNIQUE-FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 26,
+        "label": "本租户同种关联冲突：不抢占、不保存"
+      },
+      {
+        "id": "CONFLICT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 27,
+        "label": "原值已变化：保草稿并重新核对"
+      },
+      {
+        "id": "DENY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 28,
+        "label": "无读取权或新写入维护/成员资格不足"
+      },
+      {
+        "id": "READ-FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 29,
+        "label": "读取失败：不当成未关联，不提交保存"
+      },
+      {
+        "id": "STOPPED",
+        "lane_id": "system",
+        "type": "end",
+        "order": 30,
+        "label": "本次未变更已确认关联"
+      },
+      {
+        "id": "WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 31,
+        "label": "本次结果待核，未宣称成功"
+      },
+      {
+        "id": "READ-REQUEST",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 4,
+        "label": "本次原请求已有明确结果或待核？",
+        "step_ref": 2
+      },
+      {
+        "id": "EDIT-AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 5,
+        "label": "新写入具维护权且成员当前状态有效？"
+      },
+      {
+        "id": "WRITE-AUTH",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 13,
+        "label": "尚未处理的新写入维护及成员资格仍有效？"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "CONTEXT"
+      },
+      {
+        "from": "CONTEXT",
+        "to": "AUTH"
+      },
+      {
+        "from": "AUTH",
+        "to": "READ-REQUEST",
+        "label": "有当前读取对象权限"
+      },
+      {
+        "from": "AUTH",
+        "to": "DENY",
+        "label": "无当前读取对象权限",
+        "path_id": "ALT-21001-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "LOAD",
+        "to": "READ"
+      },
+      {
+        "from": "READ",
+        "to": "ROLE",
+        "label": "关联值或未关联已明确"
+      },
+      {
+        "from": "READ",
+        "to": "READ-FAIL",
+        "label": "明确读取失败",
+        "path_id": "ALT-21001-READ-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "READ",
+        "to": "PENDING",
+        "label": "读取结果未知",
+        "path_id": "ALT-21001-UNKNOWN"
+      },
+      {
+        "from": "ROLE",
+        "to": "EDIT-HQ",
+        "label": "已验证为总部管理员"
+      },
+      {
+        "from": "ROLE",
+        "to": "EDIT-STORE",
+        "label": "已验证为门店管理员",
+        "path_id": "ALT-21001-ROLE"
+      },
+      {
+        "from": "ROLE",
+        "to": "EDIT-SUPER",
+        "label": "已验证为授权超级管理员",
+        "path_id": "ALT-21001-ROLE"
+      },
+      {
+        "from": "EDIT-HQ",
+        "to": "RECHECK"
+      },
+      {
+        "from": "EDIT-STORE",
+        "to": "RECHECK"
+      },
+      {
+        "from": "EDIT-SUPER",
+        "to": "RECHECK"
+      },
+      {
+        "from": "RECHECK",
+        "to": "SUBMIT-AUTH"
+      },
+      {
+        "from": "SUBMIT-AUTH",
+        "to": "REQUEST",
+        "label": "当前目标读取资格仍有效"
+      },
+      {
+        "from": "SUBMIT-AUTH",
+        "to": "DENY",
+        "label": "当前目标读取资格已撤销",
+        "path_id": "ALT-21001-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "REQUEST",
+        "to": "WRITE-AUTH",
+        "label": "同次请求尚未处理"
+      },
+      {
+        "from": "REQUEST",
+        "to": "CONFIRMED",
+        "label": "同次请求已明确成功",
+        "path_id": "ALT-21001-REPLAY"
+      },
+      {
+        "from": "REQUEST",
+        "to": "PENDING",
+        "label": "同次请求仍待核",
+        "path_id": "ALT-21001-UNKNOWN"
+      },
+      {
+        "from": "REVISION",
+        "to": "VALUE",
+        "label": "原值核对一致"
+      },
+      {
+        "from": "REVISION",
+        "to": "CONFLICT",
+        "label": "原值已变化",
+        "path_id": "ALT-21001-CONFLICT",
+        "type": "failure"
+      },
+      {
+        "from": "VALUE",
+        "to": "UNIQUE",
+        "label": "本次为非空关联值"
+      },
+      {
+        "from": "VALUE",
+        "to": "CLEAR",
+        "label": "本次为明确清空",
+        "path_id": "ALT-21001-CLEAR"
+      },
+      {
+        "from": "UNIQUE",
+        "to": "SAVE",
+        "label": "未被本租户其他成员用于同字段"
+      },
+      {
+        "from": "UNIQUE",
+        "to": "UNIQUE-FAIL",
+        "label": "已被本租户其他成员用于同字段",
+        "path_id": "ALT-21001-UNIQUE",
+        "type": "failure"
+      },
+      {
+        "from": "CLEAR",
+        "to": "SAVE"
+      },
+      {
+        "from": "SAVE",
+        "to": "RESULT"
+      },
+      {
+        "from": "RESULT",
+        "to": "CONFIRMED",
+        "label": "明确成功"
+      },
+      {
+        "from": "RESULT",
+        "to": "SAVE-FAIL",
+        "label": "明确失败",
+        "path_id": "ALT-21001-SAVE-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "RESULT",
+        "to": "PENDING",
+        "label": "结果未知",
+        "path_id": "ALT-21001-UNKNOWN"
+      },
+      {
+        "from": "CONFIRMED",
+        "to": "SUCCESS"
+      },
+      {
+        "from": "PENDING",
+        "to": "WAIT"
+      },
+      {
+        "from": "SAVE-FAIL",
+        "to": "STOPPED"
+      },
+      {
+        "from": "UNIQUE-FAIL",
+        "to": "STOPPED"
+      },
+      {
+        "from": "CONFLICT",
+        "to": "STOPPED"
+      },
+      {
+        "from": "DENY",
+        "to": "STOPPED"
+      },
+      {
+        "from": "READ-FAIL",
+        "to": "STOPPED"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "EDIT-AUTH",
+        "label": "首次发起或同次请求明确尚未处理"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "CONFIRMED",
+        "label": "同次请求已明确成功",
+        "path_id": "ALT-21001-REPLAY"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "PENDING",
+        "label": "同次请求仍待核",
+        "path_id": "ALT-21001-UNKNOWN"
+      },
+      {
+        "from": "READ-REQUEST",
+        "to": "SAVE-FAIL",
+        "label": "同次请求已明确失败",
+        "path_id": "ALT-21001-SAVE-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "EDIT-AUTH",
+        "to": "LOAD",
+        "label": "具当前维护权且成员状态有效"
+      },
+      {
+        "from": "EDIT-AUTH",
+        "to": "DENY",
+        "label": "无维护权或成员状态已失效",
+        "path_id": "ALT-21001-DENY",
+        "type": "failure"
+      },
+      {
+        "from": "REQUEST",
+        "to": "SAVE-FAIL",
+        "label": "同次请求已明确失败",
+        "path_id": "ALT-21001-SAVE-FAIL",
+        "type": "failure"
+      },
+      {
+        "from": "WRITE-AUTH",
+        "to": "REVISION",
+        "label": "具当前维护权且成员状态有效"
+      },
+      {
+        "from": "WRITE-AUTH",
+        "to": "DENY",
+        "label": "无维护权或成员状态已失效",
+        "path_id": "ALT-21001-DENY",
+        "type": "failure"
+      }
+    ]
+  }
+}

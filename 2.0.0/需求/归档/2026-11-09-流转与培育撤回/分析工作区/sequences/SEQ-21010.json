@@ -1,0 +1,671 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21010",
+  "scenario_id": "SC-21010",
+  "name": "接收上游业务系统导入的留资与培育线索时序",
+  "participants": [
+    {
+      "id": "upstream",
+      "name": "上游业务系统",
+      "kind": "external_system"
+    },
+    {
+      "id": "intake",
+      "name": "云外呼线索接入责任",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "原处理结果核对责任",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "upstream",
+      "to": "intake",
+      "message": "留资按模板传 requestId、二级分类、原 clueid 及适用导入字段，包含上游需培育值。API-21016 实际协议待证。",
+      "type": "request",
+      "api_id": "API-21016",
+      "condition": "留资线索",
+      "interaction_scope": "external_protocol_pending",
+      "path_id": "PATH-21010-MAIN",
+      "contract_binding_kind": "planned_logical_requirement_not_verified_implementation"
+    },
+    {
+      "step": 2,
+      "from": "upstream",
+      "to": "intake",
+      "message": "培育类按模板传 requestId、二级分类、hclueid 或已核派生原键及适用导入字段，包含适用的上游需培育值。API-21017 实际协议待证。",
+      "type": "request",
+      "api_id": "API-21017",
+      "condition": "三个培育分类",
+      "interaction_scope": "external_protocol_pending",
+      "path_id": "PATH-21010-MAIN",
+      "contract_binding_kind": "planned_logical_requirement_not_verified_implementation"
+    },
+    {
+      "step": 3,
+      "from": "intake",
+      "to": "intake",
+      "message": "核受信来源应用、启用状态、实际品牌租户和分类授权。多授权租户时复核适用目标。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新来件校验与同步接入回执",
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "from": "intake",
+      "to": "intake",
+      "message": "按受信应用、实际租户、接入操作及原 requestId 判断同次来件，确认新来件才校验当前模板。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新来件校验与同步接入回执",
+      "step": 4,
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "intake",
+      "to": "intake",
+      "message": "按二级编码定位「线索」下唯一启用且本来源可用的分类。专用任务入口另核任务分类。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新来件校验与同步接入回执",
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "intake",
+      "to": "intake",
+      "message": "按实际 IMPORT 模板核原键、映射、条件必填、类型、字典和适用的上游需培育值。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新来件校验与同步接入回执",
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "intake",
+      "to": "intake",
+      "message": "保存已核接入、来源、原键、需培育值及适用关联，保留原来件和字段定义。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新来件校验与同步接入回执",
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "intake",
+      "to": "intake",
+      "message": "核同次接入结果。可确认适用新分类流转时，核模板是否明确缺绑。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "新来件校验与同步接入回执",
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "from": "intake",
+      "to": "upstream",
+      "message": "同步返回本次接入结果。生成任务、分派及坐席承接由本方单独处理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次接入可证，且未确认适用模板缺绑",
+      "interaction_scope": "external_protocol_pending",
+      "step": 9,
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "from": "intake",
+      "to": "intake",
+      "message": "按实际分类和已核上游值衔接普通留资办理、首次培育任务或有据回流。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已有效接入",
+      "step": 10,
+      "path_id": "PATH-21010-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "intake",
+      "to": "intake",
+      "message": "按每条原 clueiD 分别定位。核实际二级分类唯一有效模板、字段、资源及首路径。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "留资线索进入对应模板",
+      "path_id": "PATH-21010-LOCAL"
+    },
+    {
+      "step": 12,
+      "from": "intake",
+      "to": "intake",
+      "message": "按 CATEGORY/TEMPLATE 衔接有效的首路径。新运行启动和坐席实际承接分别核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "留资线索进入对应模板",
+      "path_id": "PATH-21010-LOCAL"
+    },
+    {
+      "from": "intake",
+      "to": "intake",
+      "message": "保留原 clueid、实际来源及留资分类，交 SEQ-21017 生成首次培育任务。",
+      "type": "internal",
+      "api_id": null,
+      "step": 13,
+      "path_id": "PATH-21010-LOCAL-NURTURE",
+      "condition": "需培育的留资进入任务处理"
+    },
+    {
+      "step": 14,
+      "from": "intake",
+      "to": "intake",
+      "message": "保留培育线索分类及可证原键、关联和来源状态，交 SEQ-21017 判断首次或回流。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "培育线索进入培育任务",
+      "path_id": "PATH-21010-NURTURE"
+    },
+    {
+      "step": 15,
+      "from": "intake",
+      "to": "intake",
+      "message": "来源应用、目标租户或原键不足时保留待核原因。明确应用停用、无权或范围冲突时拒绝本次接入。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "来源权限或准确原键待核",
+      "path_id": "PATH-21010-IDENTITY"
+    },
+    {
+      "step": 16,
+      "from": "intake",
+      "to": "intake",
+      "message": "记录分类校验原因，区分已证不适用和事实或配置待核，暂停新办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "分类编码校验未通过",
+      "path_id": "PATH-21010-CATEGORY"
+    },
+    {
+      "from": "intake",
+      "to": "intake",
+      "message": "记录涉及字段及校验原因。缺失、非法或冲突的需培育值按模板校验，保留失败或待核结果。",
+      "type": "internal",
+      "api_id": null,
+      "step": 17,
+      "path_id": "PATH-21010-FIELDS",
+      "condition": "自定义字段校验未通过"
+    },
+    {
+      "from": "intake",
+      "to": "intake",
+      "message": "按可证接入和缺绑事实记录已接收、待流转。",
+      "type": "internal",
+      "api_id": null,
+      "step": 18,
+      "path_id": "PATH-21010-TEMPLATE",
+      "condition": "缺绑回已接收、待流转"
+    },
+    {
+      "from": "intake",
+      "to": "upstream",
+      "message": "同次实时回执返回「已接收、待流转」。",
+      "type": "response",
+      "api_id": null,
+      "interaction_scope": "external_protocol_pending",
+      "step": 19,
+      "path_id": "PATH-21010-TEMPLATE",
+      "condition": "缺绑回已接收、待流转"
+    },
+    {
+      "from": "intake",
+      "to": "intake",
+      "message": "保留已证接入。需培育的首次来件仍进入 SEQ-21017，新运行等待有效绑定。",
+      "type": "internal",
+      "api_id": null,
+      "step": 20,
+      "path_id": "PATH-21010-TEMPLATE",
+      "condition": "缺绑回已接收、待流转"
+    },
+    {
+      "from": "intake",
+      "to": "intake",
+      "message": "保留可证接入结果及待核原因，暂停新运行。此处依据已核配置状态处理。",
+      "type": "internal",
+      "api_id": null,
+      "step": 21,
+      "path_id": "PATH-21010-ROUTE-UNKNOWN",
+      "condition": "其他流转配置待核"
+    },
+    {
+      "step": 22,
+      "from": "intake",
+      "to": "intake",
+      "message": "按准确任务及执行上下文走 TASK/DIRECT。缺绑的分类入口仍沿配置待处理。 需要培育但策略缺配时保留已建任务等待，实际准备/采用沿SEQ-21017；本次不改原接入回执。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "准确专业任务直接办理",
+      "path_id": "PATH-21010-DIRECT"
+    },
+    {
+      "step": 23,
+      "from": "intake",
+      "to": "intake",
+      "message": "核受信应用、实际租户、原 requestId 和同次内容一致，按有权范围查原接入结果。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "同次重送核原结果",
+      "path_id": "PATH-21010-REPLAY-LOOKUP"
+    },
+    {
+      "step": 24,
+      "from": "intake",
+      "to": "result",
+      "message": "用 operationRef、完整原请求查询组或可信源查询组，只读核本次原接入结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "同次重送核原结果",
+      "path_id": "PATH-21010-REPLAY-LOOKUP"
+    },
+    {
+      "step": 25,
+      "from": "result",
+      "to": "intake",
+      "message": "在当前读取权限内给出已证原结果或待核。查询不触发写入。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "同次重送核原结果",
+      "path_id": "PATH-21010-REPLAY-LOOKUP"
+    },
+    {
+      "from": "intake",
+      "to": "upstream",
+      "message": "返回已证原接入回执。随后模板配置变化沿原处理结果核对。",
+      "type": "response",
+      "api_id": null,
+      "condition": "原接入结果可证且具备回执条件",
+      "interaction_scope": "external_protocol_pending",
+      "step": 26,
+      "path_id": "PATH-21010-REPLAY-LOOKUP"
+    },
+    {
+      "step": 27,
+      "from": "intake",
+      "to": "intake",
+      "message": "同标识但内容、分类或原键冲突时保留原接入结果。无法证实同次或缺读权时按实际原因待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "同次证据不足或冲突",
+      "path_id": "PATH-21010-REPLAY-UNCONFIRMED"
+    },
+    {
+      "step": 28,
+      "from": "intake",
+      "to": "intake",
+      "message": "保留逐条有据关联。未提供留空，冲突待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原留资关联部分有证",
+      "path_id": "PATH-21010-LINK"
+    },
+    {
+      "step": 29,
+      "from": "intake",
+      "to": "intake",
+      "message": "保留有据原值及来源。缺失状态或映射分别待核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "来源状态或映射待核",
+      "path_id": "PATH-21010-STATE"
+    },
+    {
+      "step": 30,
+      "from": "intake",
+      "to": "intake",
+      "message": "记录同次失败及可证原因，保留已有事实，暂停后续。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入明确失败",
+      "path_id": "PATH-21010-SAVE-FAILED"
+    },
+    {
+      "from": "intake",
+      "to": "upstream",
+      "message": "返回本次可证的接入失败结果。实际状态码及回执字段待核。",
+      "type": "response",
+      "api_id": null,
+      "interaction_scope": "external_protocol_pending",
+      "step": 31,
+      "path_id": "PATH-21010-SAVE-FAILED",
+      "condition": "接入明确失败"
+    },
+    {
+      "step": 32,
+      "from": "intake",
+      "to": "intake",
+      "message": "无可信接入回执时保留原来件和待核结果，凭原请求核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入结果未知",
+      "path_id": "PATH-21010-SAVE-UNKNOWN"
+    },
+    {
+      "step": 33,
+      "from": "intake",
+      "to": "result",
+      "message": "用 operationRef、完整原请求查询组或可信源查询组，只读核本次原接入结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "接入结果未知",
+      "path_id": "PATH-21010-SAVE-UNKNOWN"
+    },
+    {
+      "step": 34,
+      "from": "result",
+      "to": "intake",
+      "message": "在当前读取权限内给出已证原结果或待核。查询不触发写入。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "接入结果未知",
+      "path_id": "PATH-21010-SAVE-UNKNOWN"
+    },
+    {
+      "step": 35,
+      "from": "intake",
+      "to": "intake",
+      "message": "保留准确来件和待核原因，等待按原上下文核对。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入待核且暂缺查询依据",
+      "path_id": "PATH-21010-SAVE-UNKNOWN-NO-LOOKUP"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21010-MAIN",
+      "name": "新来件校验与同步接入回执",
+      "kind": "main",
+      "condition": "来源及来件可核，二级分类和适用导入字段有效，本次接入成功。入站按两类合同二选一；确认缺绑时改用缺绑回执分支。",
+      "guard_label": "新来件校验与同步接入回执",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21010-LOCAL",
+      "name": "留资线索进入对应模板",
+      "kind": "alternative",
+      "condition": "已证普通留资且按适用模板进入原留资办理，clueid 可证，分类模板及首路径有效。",
+      "guard_label": "留资线索进入对应模板",
+      "message_steps": [
+        11,
+        12
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-LOCAL"
+      ]
+    },
+    {
+      "id": "PATH-21010-LOCAL-NURTURE",
+      "name": "需培育的留资进入任务处理",
+      "kind": "alternative",
+      "condition": "留资首次有效接入，适用导入模板已核上游需培育值。",
+      "guard_label": "需培育的留资进入任务处理",
+      "message_steps": [
+        13
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-LOCAL-NURTURE"
+      ]
+    },
+    {
+      "id": "PATH-21010-NURTURE",
+      "name": "培育线索进入培育任务",
+      "kind": "alternative",
+      "condition": "本次已接入的二级分类为培育线索，来源和来件有据。",
+      "guard_label": "培育线索进入培育任务",
+      "message_steps": [
+        14
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21010-IDENTITY",
+      "name": "来源权限或准确原键待核",
+      "kind": "alternative",
+      "condition": "可信来源、租户授权、原键或准确身份无法证实或冲突。",
+      "guard_label": "来源权限或准确原键待核",
+      "message_steps": [
+        15
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-IDENTITY"
+      ]
+    },
+    {
+      "id": "PATH-21010-CATEGORY",
+      "name": "分类编码校验未通过",
+      "kind": "alternative",
+      "condition": "编码缺失、未知、停用、非线索二级、来源未授权或与准确任务分类冲突。",
+      "guard_label": "分类编码校验未通过",
+      "message_steps": [
+        16
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-CATEGORY"
+      ]
+    },
+    {
+      "id": "PATH-21010-FIELDS",
+      "name": "自定义字段校验未通过",
+      "kind": "alternative",
+      "condition": "适用导入字段的必填、映射、类型、字典或需培育值校验未满足，或依据未知。",
+      "guard_label": "自定义字段校验未通过",
+      "message_steps": [
+        17
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-FIELDS"
+      ]
+    },
+    {
+      "id": "PATH-21010-TEMPLATE",
+      "name": "缺绑回已接收、待流转",
+      "kind": "alternative",
+      "condition": "来件已有效接收，且已明确适用新流转的模板缺绑。此分支替换通用回执。",
+      "guard_label": "缺绑回已接收、待流转",
+      "message_steps": [
+        18,
+        19,
+        20
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-TEMPLATE"
+      ]
+    },
+    {
+      "id": "PATH-21010-ROUTE-UNKNOWN",
+      "name": "其他流转配置待核",
+      "kind": "alternative",
+      "condition": "适用模板、资源或首路径冲突、失效或尚不可证。",
+      "guard_label": "其他流转配置待核",
+      "message_steps": [
+        21
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-ROUTE-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21010-DIRECT",
+      "name": "准确专业任务直接办理",
+      "kind": "alternative",
+      "condition": "明确为授权的 AI 或预外呼专用入口，目标任务、分类及字段均适用。",
+      "guard_label": "准确专业任务直接办理",
+      "message_steps": [
+        22
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-DIRECT"
+      ]
+    },
+    {
+      "id": "PATH-21010-REPLAY-LOOKUP",
+      "name": "同次重送核原结果",
+      "kind": "alternative",
+      "condition": "同次来件可证，原处理依据和当前读取权齐备。",
+      "guard_label": "同次重送核原结果",
+      "message_steps": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-REPLAY"
+      ]
+    },
+    {
+      "id": "PATH-21010-REPLAY-UNCONFIRMED",
+      "name": "同次证据不足或冲突",
+      "kind": "alternative",
+      "condition": "新旧来件无法区分，或同一凭据的分类、原键冲突，或核对缺授权或依据。",
+      "guard_label": "同次证据不足或冲突",
+      "message_steps": [
+        27
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-REPLAY"
+      ]
+    },
+    {
+      "id": "PATH-21010-LINK",
+      "name": "原留资关联部分有证",
+      "kind": "alternative",
+      "condition": "已证培育身份，关联未提供、部分有证或有冲突。",
+      "guard_label": "原留资关联部分有证",
+      "message_steps": [
+        28
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-LINK"
+      ]
+    },
+    {
+      "id": "PATH-21010-STATE",
+      "name": "来源状态或映射待核",
+      "kind": "alternative",
+      "condition": "来源状态无证或状态原值有据但映射缺证。",
+      "guard_label": "来源状态或映射待核",
+      "message_steps": [
+        29
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-STATE"
+      ]
+    },
+    {
+      "id": "PATH-21010-SAVE-FAILED",
+      "name": "接入明确失败",
+      "kind": "alternative",
+      "condition": "同次接入保存的明确失败已证。",
+      "guard_label": "接入明确失败",
+      "message_steps": [
+        30,
+        31
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-SAVE"
+      ]
+    },
+    {
+      "id": "PATH-21010-SAVE-UNKNOWN",
+      "name": "接入结果未知",
+      "kind": "alternative",
+      "condition": "同次接入结果未知，且核对权限及完整原依据齐备。",
+      "guard_label": "接入结果未知",
+      "message_steps": [
+        32,
+        33,
+        34
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-SAVE"
+      ]
+    },
+    {
+      "id": "PATH-21010-SAVE-UNKNOWN-NO-LOOKUP",
+      "name": "接入待核且暂缺查询依据",
+      "kind": "alternative",
+      "condition": "同次接入结果未知，当前无完整原依据或读取权。",
+      "guard_label": "接入待核且暂缺查询依据",
+      "message_steps": [
+        35
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21010-SAVE"
+      ]
+    }
+  ],
+  "notes": [
+    "API-21016／17 的实际协议待证。外部箭头表达已确认的逻辑接入和回执边界。",
+    "是否需要培育由上游按适用导入模板提供。普通留资、首次需培育和已证回流各沿其规则。",
+    "回执只表达接入结果。已有效接收且明确模板缺绑时返回已接收、待流转，具体物理字段及状态码待核。",
+    "同次重送只核原接入结果，保留原回执。失效、冲突或未知与明确缺绑分别处理。",
+    "实际培育字段编码、来源原键、模板补绑、启动及分派、出站协议和电话工程证据继续跟踪。",
+    "应用令牌、目标租户定位和原请求键为 G2 逻辑草案。实际凭据、请求字段、回执状态码和联调样例待证。",
+    "回执只表达同次接入结果。同次同内容复用原回执，内容冲突保留原结果。来源原键用于定位线索。",
+    "准确任务DIRECT仍沿原导入模板和回执；需培育但策略缺配由原任务准备保留等待，不回写接入失败或重导。",
+    "S8追溯修正：外部请求关联已由G2确认的逻辑合同；api_id只是设计关联，实际协议仍待工程落实，missing和not_developed状态保持，不表示现网接口可调用。共用回执按本次实际接入/交接上下文对应，不硬指另一类合同。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21010.json",
+    "memory/business-rules.json",
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21012",
+    "inputs/source-index.json#SRC-21027",
+    "inputs/source-index.json#SRC-21028",
+    "interfaces/interface-index.json#API-21010",
+    "interfaces/interface-index.json#API-21016",
+    "interfaces/interface-index.json#API-21017",
+    "scenarios/SC-21017.json",
+    "inputs/source-index.json#SRC-21038",
+    "inputs/source-index.json#SRC-21039",
+    "inputs/source-index.json#SRC-21040",
+    "inputs/source-index.json#SRC-21029"
+  ],
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "D02-TPL-S4-01至05保持原待确认状态；以下分支只在其条件有据成立时适用。"
+  },
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21014"
+  ],
+  "source_acceptance_ids": [
+    "AC-21043",
+    "AC-21044",
+    "AC-21045",
+    "AC-21060",
+    "AC-21068",
+    "AC-21069"
+  ],
+  "interface_basis_fingerprint": "9d763e6454d72b0624c68b0f927a6f5bac98da542574adc3fdb22f3820da8bf8",
+  "source_scenario_sha256": "2b8ac38848688e664c903f550c516b75dbdab4edb5b2aafe0df61f1ca1a944ac",
+  "related_sequence_ids": [
+    "SEQ-21017"
+  ]
+}

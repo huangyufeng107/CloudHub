@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-063",
+  "scenario_id": "SC-063",
+  "name": "向同品牌租户发起本系统移交时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "发送租户的智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "接收租户的智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对下发模板所选方式与同品牌接收租户配置",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "在经培育路径核对原发送任务已结束，并取其已有任务 ID",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "向已配置的同品牌租户提交本系统移交业务事实，携带原发送任务 ID",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "原发送任务未结束时保留原任务，本次不发起跨租户转交",
+      "type": "internal",
+      "api_id": null,
+      "condition": "经培育路径的发送任务尚未结束"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿本次直发的同一发送方任务建立步骤取得本租户任务 ID（SEQ-040 同一操作）；若已建立则使用该 ID。跳过培育，不生成回访或话单。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "命中不经培育直发且选择本系统移交"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对该发送方任务直接结束并保留该任务 ID。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "目标未配置、不同品牌或方式不同均不进入本系统接收；各方式按自身路径办理",
+      "type": "internal",
+      "api_id": null,
+      "condition": "目标不在配置内、不同品牌或选择了其他交接方式"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "经培育路径的发送任务尚未结束",
+      "after_main_step": 2,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "命中不经培育直发且选择本系统移交",
+      "after_main_step": 1,
+      "message_steps": [
+        5,
+        6
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "直发的发送方任务已结束",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "目标不在配置内、不同品牌或选择了其他交接方式",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-208",
+    "AC-209",
+    "AC-210"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

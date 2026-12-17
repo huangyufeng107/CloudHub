@@ -1,0 +1,2266 @@
+{
+  "basis": "r9 stable IDs retired from r10 active scope; original values preserved, never re-ID",
+  "created_at": "2026-11-25T13:55:48+08:00",
+  "items": {
+    "stories": [
+      {
+        "id": "US-106",
+        "title": "查询、新建及编辑本租户质检模型",
+        "role": "本租户管理员或有权超管",
+        "trigger": "需要维护本租户质检模型及其评分口径",
+        "goal": "配置可版本化的质检评分模型",
+        "business_value": "验证并保存三级模型、权重与档位",
+        "preconditions": [
+          "已进入当前租户，且具备对应质检或配置权限。"
+        ],
+        "status": "in_scope",
+        "source_requirement_ids": [
+          "REQ-R9-QA-07"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "acceptance_criteria": [
+          {
+            "id": "AC-348",
+            "type": "main",
+            "statement": "本租户管理员或有权超管可按模型状态、创建人、修改人和日期查询当前租户模型及相应元数据。坐席无配置入口和写权限。"
+          },
+          {
+            "id": "AC-349",
+            "type": "main",
+            "statement": "三级大类、小类、细项按父级关联增删和排序。保存权重、细项描述和评判逻辑；同级不得重复，每项权重为 0–100%，每组同级权重合计 100%，排序为正整数。"
+          },
+          {
+            "id": "AC-350",
+            "type": "exception",
+            "statement": "比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。"
+          }
+        ]
+      },
+      {
+        "id": "US-107",
+        "title": "确认启用新的质检模型版本",
+        "role": "本租户管理员或有权超管",
+        "trigger": "需将待启用的本租户模型切换为生效模型",
+        "goal": "让同一租户具有明确的现用评分依据",
+        "business_value": "一次停旧启新，保留历史评分版本关联",
+        "preconditions": [
+          "已进入当前租户，且具备对应质检或配置权限。"
+        ],
+        "status": "in_scope",
+        "source_requirement_ids": [
+          "REQ-R9-QA-08"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "acceptance_criteria": [
+          {
+            "id": "AC-351",
+            "type": "main",
+            "statement": "有权配置人员对本租户待启用模型发起启用，二次确认后同一次保存停用旧模型并启用目标模型。每租户同时只有一个启用模型。"
+          },
+          {
+            "id": "AC-352",
+            "type": "main",
+            "statement": "取消确认、目标已变化、并发过期或保存失败时维持原启用状态；后续保存的启用模型版本可追溯，不改写已生效的旧版本快照。"
+          },
+          {
+            "id": "AC-353",
+            "type": "exception",
+            "statement": "模型切换后后续发起的质检按执行时启用版本判定，先前已生成的质检结果沿原版本和原分核对。"
+          }
+        ]
+      },
+      {
+        "id": "US-109",
+        "title": "查看执行批次及重试明确失败的通话",
+        "role": "本租户管理员或有权超管",
+        "trigger": "有权人员需要追溯本租户执行结果或重试明确失败通话",
+        "goal": "按授权追溯输入、配置、执行结果和补偿",
+        "business_value": "通过任务记录核对批次并按原通话失败重试",
+        "preconditions": [
+          "已进入当前租户，且具备对应质检或配置权限。"
+        ],
+        "status": "in_scope",
+        "source_requirement_ids": [
+          "REQ-R9-QA-10"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "acceptance_criteria": [
+          {
+            "id": "AC-357",
+            "type": "main",
+            "statement": "本租户管理员或有权超管可查询本租户质检执行批次和逐通话结果，看到下次执行时点、当前 Agent 与启用模型状态，并定位原通话、任务、轮次、尝试次数及结果。"
+          },
+          {
+            "id": "AC-358",
+            "type": "main",
+            "statement": "可在质检任务记录手动模拟执行；失败重试只处理明确失败的通话。已生成质检明细的通话直接追溯原结果，重复调用与重复结果不增加明细。"
+          },
+          {
+            "id": "AC-359",
+            "type": "exception",
+            "statement": "切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          }
+        ]
+      }
+    ],
+    "business_rules": [],
+    "features": [
+      {
+        "id": "FUNC-058",
+        "version": "2.0.0",
+        "module_l1": "系统设置",
+        "module_l2": "应用接入",
+        "module_l3": "企微接入",
+        "name": "保存企微应用接入配置",
+        "description": "超管在应用接入的企微专用配置区保存应用凭据及品牌、租户适用范围。",
+        "notes": "ISSUE-004 跟踪企微实际授权、凭据映射和接通证据。",
+        "change_type": "new",
+        "source_story_ids": [
+          "US-074"
+        ],
+        "source_acceptance_ids": [
+          "AC-235",
+          "AC-236"
+        ],
+        "source_scenario_ids": [
+          "SC-041"
+        ],
+        "source_refs": [
+          "inputs/user-stories.md#req-tw-16-企微接入配置",
+          "inputs/source-index.json#SRC-037",
+          "inputs/source-index.json#SRC-042",
+          "scenarios/SC-041.json",
+          "sequences/SEQ-041.json",
+          "planning/page-index.json#PAGE-005"
+        ],
+        "boundary": {
+          "business_object": "企微应用接入配置",
+          "primary_action": "保存企微应用接入配置",
+          "system_boundary": "智能培育系统校验超管维护权限，保存应用配置及适用范围，并供超管复核。",
+          "initiator": "具有企微接入配置维护权限的超管",
+          "trigger": "超管在现有应用接入页面提交企微接入配置",
+          "primary_outcome": "超管在应用接入的企微专用配置区保存应用凭据及品牌、租户适用范围。",
+          "completion_result": "超管重新进入时可读回保存状态及适用范围，AppSecret 值保持隐藏。",
+          "included_scope": [
+            "通过 PAGE-056「本系统依赖」进入 PAGE-005 的企微专用配置区。",
+            "维护应用名称、AppID、AppSecret、应用描述、可用品牌和租户",
+            "校验提交者的超管维护权限并保存配置及适用范围",
+            "重新进入时展示保存状态和适用范围，AppSecret 值不回显"
+          ],
+          "excluded_scope": [
+            "外部企微应用实际授权、连接验证和外部接口调用",
+            "企微好友查询、任务推送及回包处理",
+            "本租户企微应用基础登记和启用状态由 FUNC-064 保存。"
+          ],
+          "business_rules": [
+            "BR-054 超管维护企微应用及适用范围"
+          ],
+          "exception_paths": [
+            "AC-236 无维护权限的人员尝试保存企微接入配置时，原配置保持不变。"
+          ],
+          "dependencies": [],
+          "assumptions": [
+            "ISSUE-004 核验企微实际应用类型、凭据映射、授权和接通证据。",
+            "原型可展示企微依赖登记，专用凭据表单沿 PAGE-005 的规划核对。"
+          ],
+          "split_rationale": "PAGE-005/ACTION-501 保存企微专用配置及可用范围。六项字段、授权复核和读回是同次保存的验收。基础依赖登记归 FUNC-064，好友核验、移交推送及回包各有独立触发。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "超管在应用接入的企微专用配置区保存应用凭据及品牌、租户适用范围。",
+          "impact": [
+            "新增企微配置区，维护应用名称、AppID、AppSecret、应用描述、可用品牌和租户",
+            "保存时校验超管维护权限，越权时保持原配置",
+            "重新进入后核对保存状态和适用范围，AppSecret 值不回显",
+            "在两类应用接入结构中明确企微专用配置区和超管权限。"
+          ]
+        },
+        "operation_key": "save-wecom-app-integration-config"
+      },
+      {
+        "id": "FUNC-109",
+        "version": "2.0.0",
+        "module_l1": "呼叫中心",
+        "module_l2": "质检管理",
+        "module_l3": "质检模型配置",
+        "name": "查询质检模型",
+        "description": "按状态、创建和修改人及时间查询本租户模型、已启用状态及操作元数据。",
+        "notes": null,
+        "change_type": "new",
+        "source_story_ids": [
+          "US-106"
+        ],
+        "source_acceptance_ids": [
+          "AC-348"
+        ],
+        "source_scenario_ids": [
+          "SC-114"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "boundary": {
+          "business_object": "当前租户的质检模型列表",
+          "primary_action": "查询质检模型",
+          "system_boundary": "智能培育系统按当前授权维护、处理或展示本租户质检事实。",
+          "initiator": "本租户管理员或有权超管",
+          "trigger": "需要维护本租户质检模型及其评分口径",
+          "primary_outcome": "按状态、创建和修改人及时间查询本租户模型、已启用状态及操作元数据。",
+          "completion_result": "按状态、创建和修改人及时间查询本租户模型、已启用状态及操作元数据。",
+          "included_scope": [
+            "本租户管理员或有权超管可按模型状态、创建人、修改人和日期查询当前租户模型及相应元数据。坐席无配置入口和写权限。"
+          ],
+          "excluded_scope": [],
+          "business_rules": [
+            "BR-138",
+            "BR-139",
+            "BR-140",
+            "BR-141"
+          ],
+          "exception_paths": [
+            "比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。"
+          ],
+          "dependencies": [],
+          "assumptions": [],
+          "split_rationale": "模型查询与模型版本保存具有不同触发和结果。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "按状态、创建和修改人及时间查询本租户模型、已启用状态及操作元数据。",
+          "impact": [
+            "按状态、创建和修改人及时间查询本租户模型、已启用状态及操作元数据。"
+          ]
+        }
+      },
+      {
+        "id": "FUNC-110",
+        "version": "2.0.0",
+        "module_l1": "呼叫中心",
+        "module_l2": "质检管理",
+        "module_l3": "质检模型配置",
+        "name": "新建质检模型",
+        "description": "校验父级归属、权重、顺序和评分档位，生成独立的新模型，保存为待启用。",
+        "notes": null,
+        "change_type": "new",
+        "source_story_ids": [
+          "US-106"
+        ],
+        "source_acceptance_ids": [
+          "AC-349",
+          "AC-350"
+        ],
+        "source_scenario_ids": [
+          "SC-114"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "boundary": {
+          "business_object": "待新建的质检模型及三级配置",
+          "primary_action": "新建质检模型",
+          "system_boundary": "智能培育系统按当前授权维护、处理或展示本租户质检事实。",
+          "initiator": "本租户管理员或有权超管",
+          "trigger": "需要维护本租户质检模型及其评分口径",
+          "primary_outcome": "校验父级归属、权重、顺序和评分档位，生成独立的新模型，保存为待启用。",
+          "completion_result": "校验父级归属、权重、顺序和评分档位，生成独立的新模型，保存为待启用。",
+          "included_scope": [
+            "三级大类、小类、细项按父级关联增删和排序。保存权重、细项描述和评判逻辑；同级不得重复，每项权重为 0–100%，每组同级权重合计 100%，排序为正整数。",
+            "比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。"
+          ],
+          "excluded_scope": [],
+          "business_rules": [
+            "BR-138",
+            "BR-139",
+            "BR-140",
+            "BR-141"
+          ],
+          "exception_paths": [
+            "比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。"
+          ],
+          "dependencies": [],
+          "assumptions": [],
+          "split_rationale": "新建一个可独立识别的模型；三级字段、权重及档位属于创建时共同校验的内容。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "校验父级归属、权重、顺序和评分档位，生成独立的新模型，保存为待启用。",
+          "impact": [
+            "校验父级归属、权重、顺序和评分档位，生成独立的新模型，保存为待启用。"
+          ]
+        }
+      },
+      {
+        "id": "FUNC-111",
+        "version": "2.0.0",
+        "module_l1": "呼叫中心",
+        "module_l2": "质检管理",
+        "module_l3": "质检模型配置",
+        "name": "编辑并保存质检模型版本",
+        "description": "提交合规三级规则和档位后生成同一模型的新版本，写入失败时保留原记录。",
+        "notes": null,
+        "change_type": "new",
+        "source_story_ids": [
+          "US-106"
+        ],
+        "source_acceptance_ids": [
+          "AC-349",
+          "AC-350"
+        ],
+        "source_scenario_ids": [
+          "SC-114"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "boundary": {
+          "business_object": "已有质检模型的可编辑版本",
+          "primary_action": "编辑并保存质检模型版本",
+          "system_boundary": "智能培育系统按当前授权维护、处理或展示本租户质检事实。",
+          "initiator": "本租户管理员或有权超管",
+          "trigger": "需要维护本租户质检模型及其评分口径",
+          "primary_outcome": "提交合规三级规则和档位后生成同一模型的新版本，写入失败时保留原记录。",
+          "completion_result": "提交合规三级规则和档位后生成同一模型的新版本，写入失败时保留原记录。",
+          "included_scope": [
+            "三级大类、小类、细项按父级关联增删和排序。保存权重、细项描述和评判逻辑；同级不得重复，每项权重为 0–100%，每组同级权重合计 100%，排序为正整数。",
+            "比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。"
+          ],
+          "excluded_scope": [],
+          "business_rules": [
+            "BR-138",
+            "BR-139",
+            "BR-140",
+            "BR-141"
+          ],
+          "exception_paths": [
+            "比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。"
+          ],
+          "dependencies": [],
+          "assumptions": [],
+          "split_rationale": "已有模型编辑产生新版本，和独立新建或启用切换分开。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "提交合规三级规则和档位后生成同一模型的新版本，写入失败时保留原记录。",
+          "impact": [
+            "提交合规三级规则和档位后生成同一模型的新版本，写入失败时保留原记录。"
+          ]
+        }
+      },
+      {
+        "id": "FUNC-112",
+        "version": "2.0.0",
+        "module_l1": "呼叫中心",
+        "module_l2": "质检管理",
+        "module_l3": "质检模型配置",
+        "name": "启用质检模型",
+        "description": "确认后同次停旧启新并持久化生效快照，后续质检读新版本，旧结果继续依据当次版本。",
+        "notes": null,
+        "change_type": "new",
+        "source_story_ids": [
+          "US-107"
+        ],
+        "source_acceptance_ids": [
+          "AC-351",
+          "AC-352",
+          "AC-353"
+        ],
+        "source_scenario_ids": [
+          "SC-115"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "boundary": {
+          "business_object": "本租户待启用质检模型",
+          "primary_action": "启用质检模型",
+          "system_boundary": "智能培育系统按当前授权维护、处理或展示本租户质检事实。",
+          "initiator": "本租户管理员或有权超管",
+          "trigger": "需将待启用的本租户模型切换为生效模型",
+          "primary_outcome": "确认后同次停旧启新并持久化生效快照，后续质检读新版本，旧结果继续依据当次版本。",
+          "completion_result": "确认后同次停旧启新并持久化生效快照，后续质检读新版本，旧结果继续依据当次版本。",
+          "included_scope": [
+            "有权配置人员对本租户待启用模型发起启用，二次确认后同一次保存停用旧模型并启用目标模型。每租户同时只有一个启用模型。",
+            "取消确认、目标已变化、并发过期或保存失败时维持原启用状态；后续保存的启用模型版本可追溯，不改写已生效的旧版本快照。",
+            "模型切换后后续发起的质检按执行时启用版本判定，先前已生成的质检结果沿原版本和原分核对。"
+          ],
+          "excluded_scope": [],
+          "business_rules": [
+            "BR-138",
+            "BR-142",
+            "BR-143"
+          ],
+          "exception_paths": [
+            "模型切换后后续发起的质检按执行时启用版本判定，先前已生成的质检结果沿原版本和原分核对。"
+          ],
+          "dependencies": [],
+          "assumptions": [],
+          "split_rationale": "启用是独立的生命周期操作；旧模型停用为同次切换明细。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "确认后同次停旧启新并持久化生效快照，后续质检读新版本，旧结果继续依据当次版本。",
+          "impact": [
+            "确认后同次停旧启新并持久化生效快照，后续质检读新版本，旧结果继续依据当次版本。"
+          ]
+        }
+      },
+      {
+        "id": "FUNC-115",
+        "version": "2.0.0",
+        "module_l1": "呼叫中心",
+        "module_l2": "质检管理",
+        "module_l3": "质检任务记录",
+        "name": "查询质检任务批次",
+        "description": "按当前租户显示截止时点、执行摘要及待处理、失败、已处理记录。",
+        "notes": null,
+        "change_type": "new",
+        "source_story_ids": [
+          "US-109"
+        ],
+        "source_acceptance_ids": [
+          "AC-357",
+          "AC-359"
+        ],
+        "source_scenario_ids": [
+          "SC-117"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "boundary": {
+          "business_object": "当前租户的质检执行批次及状态",
+          "primary_action": "查询质检任务批次",
+          "system_boundary": "智能培育系统按当前授权维护、处理或展示本租户质检事实。",
+          "initiator": "本租户管理员或有权超管",
+          "trigger": "有权人员需要追溯本租户执行结果或重试明确失败通话",
+          "primary_outcome": "按当前租户显示截止时点、执行摘要及待处理、失败、已处理记录。",
+          "completion_result": "按当前租户显示截止时点、执行摘要及待处理、失败、已处理记录。",
+          "included_scope": [
+            "本租户管理员或有权超管可查询本租户质检执行批次和逐通话结果，看到下次执行时点、当前 Agent 与启用模型状态，并定位原通话、任务、轮次、尝试次数及结果。",
+            "切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          ],
+          "excluded_scope": [],
+          "business_rules": [
+            "BR-144",
+            "BR-146",
+            "BR-148",
+            "BR-149"
+          ],
+          "exception_paths": [
+            "切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          ],
+          "dependencies": [],
+          "assumptions": [],
+          "split_rationale": "查询任务摘要和状态独立于实际处理；权限检查和筛选属于查询明细。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "按当前租户显示截止时点、执行摘要及待处理、失败、已处理记录。",
+          "impact": [
+            "按当前租户显示截止时点、执行摘要及待处理、失败、已处理记录。"
+          ]
+        }
+      },
+      {
+        "id": "FUNC-116",
+        "version": "2.0.0",
+        "module_l1": "呼叫中心",
+        "module_l2": "质检管理",
+        "module_l3": "质检任务记录",
+        "name": "查看批次通话及质检明细关联",
+        "description": "按原通话还原来源、任务、轮次、坐席、请求和处理结果并可进入已生成明细。",
+        "notes": null,
+        "change_type": "new",
+        "source_story_ids": [
+          "US-109"
+        ],
+        "source_acceptance_ids": [
+          "AC-357",
+          "AC-359"
+        ],
+        "source_scenario_ids": [
+          "SC-117"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "boundary": {
+          "business_object": "选定质检批次下的原通话",
+          "primary_action": "查看批次通话及质检明细关联",
+          "system_boundary": "智能培育系统按当前授权维护、处理或展示本租户质检事实。",
+          "initiator": "本租户管理员或有权超管",
+          "trigger": "有权人员需要追溯本租户执行结果或重试明确失败通话",
+          "primary_outcome": "按原通话还原来源、任务、轮次、坐席、请求和处理结果并可进入已生成明细。",
+          "completion_result": "按原通话还原来源、任务、轮次、坐席、请求和处理结果并可进入已生成明细。",
+          "included_scope": [
+            "本租户管理员或有权超管可查询本租户质检执行批次和逐通话结果，看到下次执行时点、当前 Agent 与启用模型状态，并定位原通话、任务、轮次、尝试次数及结果。",
+            "切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          ],
+          "excluded_scope": [],
+          "business_rules": [
+            "BR-144",
+            "BR-146",
+            "BR-148",
+            "BR-149"
+          ],
+          "exception_paths": [
+            "切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          ],
+          "dependencies": [],
+          "assumptions": [],
+          "split_rationale": "批次点击下钻是独立详情查阅；实际通话质检详情复用 FUNC-103。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "按原通话还原来源、任务、轮次、坐席、请求和处理结果并可进入已生成明细。",
+          "impact": [
+            "按原通话还原来源、任务、轮次、坐席、请求和处理结果并可进入已生成明细。"
+          ]
+        }
+      },
+      {
+        "id": "FUNC-117",
+        "version": "2.0.0",
+        "module_l1": "呼叫中心",
+        "module_l2": "质检管理",
+        "module_l3": "质检任务记录",
+        "name": "重试明确失败的质检通话",
+        "description": "按原通话重试明确失败且尚无有效质检结果的记录，旧结果优先用于恢复追溯。",
+        "notes": null,
+        "change_type": "new",
+        "source_story_ids": [
+          "US-109"
+        ],
+        "source_acceptance_ids": [
+          "AC-358",
+          "AC-359"
+        ],
+        "source_scenario_ids": [
+          "SC-117"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119"
+        ],
+        "boundary": {
+          "business_object": "已明确失败的原通话质检请求",
+          "primary_action": "重试明确失败的质检通话",
+          "system_boundary": "智能培育系统按当前授权维护、处理或展示本租户质检事实。",
+          "initiator": "本租户管理员或有权超管",
+          "trigger": "有权人员需要追溯本租户执行结果或重试明确失败通话",
+          "primary_outcome": "按原通话重试明确失败且尚无有效质检结果的记录，旧结果优先用于恢复追溯。",
+          "completion_result": "按原通话重试明确失败且尚无有效质检结果的记录，旧结果优先用于恢复追溯。",
+          "included_scope": [
+            "可在质检任务记录手动模拟执行；失败重试只处理明确失败的通话。已生成质检明细的通话直接追溯原结果，重复调用与重复结果不增加明细。",
+            "切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          ],
+          "excluded_scope": [],
+          "business_rules": [
+            "BR-144",
+            "BR-146",
+            "BR-148",
+            "BR-149"
+          ],
+          "exception_paths": [
+            "切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          ],
+          "dependencies": [],
+          "assumptions": [],
+          "split_rationale": "手动重试是可独立发起的恢复操作，复用定时提交和返回链路。"
+        },
+        "change_detail": {
+          "before": null,
+          "after": "按原通话重试明确失败且尚无有效质检结果的记录，旧结果优先用于恢复追溯。",
+          "impact": [
+            "按原通话重试明确失败且尚无有效质检结果的记录，旧结果优先用于恢复追溯。"
+          ]
+        }
+      }
+    ],
+    "pages": [
+      {
+        "id": "PAGE-005",
+        "name": "企微接入配置",
+        "surface": "PAGE-056「应用接入 → 本系统依赖」下企微应用的凭据和适用范围编辑区",
+        "menu_path": [],
+        "roles": [
+          "超管"
+        ],
+        "scenario_ids": [
+          "SC-041"
+        ],
+        "states": [
+          "可编辑企微应用和适用范围",
+          "重新进入可核对已保存的配置状态和适用范围",
+          "无维护权限时拒绝保存并保留原配置"
+        ],
+        "fields": [
+          {
+            "name": "应用名称",
+            "description": "录入并核对企微应用名称。"
+          },
+          {
+            "name": "AppID",
+            "description": "登记该企微应用的标识。"
+          },
+          {
+            "name": "AppSecret",
+            "description": "录入应用凭据。复核页面显示配置保存状态，AppSecret 值不回显。"
+          },
+          {
+            "name": "应用描述",
+            "description": "录入可供超管核对的应用说明。"
+          },
+          {
+            "name": "可用品牌",
+            "description": "指定并核对该应用可用的品牌范围。"
+          },
+          {
+            "name": "租户",
+            "description": "指定并核对该应用可用的租户范围。"
+          }
+        ],
+        "actions": [
+          {
+            "name": "保存并核对企微应用配置",
+            "permission": "具有企微接入配置维护权限的超管",
+            "source_scenario_ids": [
+              "SC-041"
+            ],
+            "description": "在企微应用专用编辑区提交六项配置，保存前核对超管身份及品牌、租户权限。重开后核对保存状态和适用范围，AppSecret 隐藏。越权提交保留原配置。",
+            "id": "ACTION-501",
+            "source_function_ids": [
+              "FUNC-058"
+            ],
+            "source_sequence_ids": [
+              "SEQ-041"
+            ],
+            "acceptance_ids": [
+              "AC-235",
+              "AC-236"
+            ]
+          }
+        ],
+        "notes": [
+          "超管从「系统管理 → 接入配置 → 应用接入」进入企微应用专用区，在获授权范围维护凭据、品牌与可用租户。",
+          "租户管理员在 PAGE-056 的本系统依赖列表维护本租户的企微应用登记及启停。专用 AppSecret 和跨租户适用范围限制为超管操作。",
+          "原型已展示企微依赖登记。专用凭据表单按本页面规划落地，真实企微授权与接入凭据由 ISSUE-004 核验。"
+        ],
+        "sequence_ids": [
+          "SEQ-041"
+        ],
+        "function_ids": [
+          "FUNC-058"
+        ],
+        "acceptance_ids": [
+          "AC-235",
+          "AC-236"
+        ],
+        "acceptance_points": [
+          "AC-235 超管可在「应用接入」的「企微接入」配置区维护应用名称、AppID、AppSecret、应用描述、可用品牌和租户。保存后重新进入可核对已保存的配置状态和适用范围。",
+          "AC-236 无维护权限的人员尝试保存企微接入配置时，原配置保持不变。"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-037",
+          "inputs/source-index.json#SRC-042",
+          "inputs/source-index.json#SRC-115",
+          "inputs/source-index.json#SRC-116"
+        ],
+        "surface_kind": "context_detail",
+        "entry_refs": [
+          "PAGE-056"
+        ]
+      },
+      {
+        "id": "PAGE-073",
+        "name": "质检模型配置",
+        "surface": "质检模型列表及三级新建编辑抽屉。启用切换有二次确认。",
+        "menu_path": [
+          "呼叫中心",
+          "质检管理",
+          "质检模型配置"
+        ],
+        "entry_refs": [],
+        "roles": [
+          "本租户管理员",
+          "有权超管"
+        ],
+        "scenario_ids": [
+          "SC-114",
+          "SC-115"
+        ],
+        "sequence_ids": [
+          "SEQ-114",
+          "SEQ-115"
+        ],
+        "function_ids": [
+          "FUNC-109",
+          "FUNC-110",
+          "FUNC-111",
+          "FUNC-112"
+        ],
+        "background_result_function_ids": [],
+        "states": [
+          "待启用",
+          "启用",
+          "编辑草稿",
+          "校验失败",
+          "待二次确认",
+          "启用成功或过期"
+        ],
+        "fields": [
+          {
+            "name": "模型基本信息",
+            "description": "模型 ID、版本、状态、创建及修改人和时间。"
+          },
+          {
+            "name": "大类、小类、细项",
+            "description": "父级关联、正整数排序、权重及同级合计校验，细项描述、评判逻辑。"
+          },
+          {
+            "name": "比率档位",
+            "description": "下限、上限和分值，可增删、上移下移及置顶置底。"
+          }
+        ],
+        "actions": [
+          {
+            "id": "ACTION-269",
+            "name": "查询质检模型",
+            "permission": "本租户管理员或有权超管",
+            "description": "按状态、创建和修改人及时间查询本租户模型、已启用状态及操作元数据。",
+            "source_scenario_ids": [
+              "SC-114"
+            ],
+            "source_sequence_ids": [
+              "SEQ-114"
+            ],
+            "source_function_ids": [
+              "FUNC-109"
+            ],
+            "acceptance_ids": [
+              "AC-348"
+            ]
+          },
+          {
+            "id": "ACTION-270",
+            "name": "新建质检模型",
+            "permission": "本租户管理员或有权超管",
+            "description": "校验父级归属、权重、顺序和评分档位，生成独立的新模型，保存为待启用。",
+            "source_scenario_ids": [
+              "SC-114"
+            ],
+            "source_sequence_ids": [
+              "SEQ-114"
+            ],
+            "source_function_ids": [
+              "FUNC-110"
+            ],
+            "acceptance_ids": [
+              "AC-349",
+              "AC-350"
+            ]
+          },
+          {
+            "id": "ACTION-271",
+            "name": "编辑并保存质检模型版本",
+            "permission": "本租户管理员或有权超管",
+            "description": "提交合规三级规则和档位后生成同一模型的新版本，写入失败时保留原记录。",
+            "source_scenario_ids": [
+              "SC-114"
+            ],
+            "source_sequence_ids": [
+              "SEQ-114"
+            ],
+            "source_function_ids": [
+              "FUNC-111"
+            ],
+            "acceptance_ids": [
+              "AC-349",
+              "AC-350"
+            ]
+          },
+          {
+            "id": "ACTION-272",
+            "name": "启用质检模型",
+            "permission": "本租户管理员或有权超管",
+            "description": "确认后同次停旧启新并持久化生效快照，后续质检读新版本，旧结果继续依据当次版本。",
+            "source_scenario_ids": [
+              "SC-115"
+            ],
+            "source_sequence_ids": [
+              "SEQ-115"
+            ],
+            "source_function_ids": [
+              "FUNC-112"
+            ],
+            "acceptance_ids": [
+              "AC-351",
+              "AC-352",
+              "AC-353"
+            ]
+          }
+        ],
+        "notes": [
+          "评审原型入口 PAGE-21020。"
+        ],
+        "acceptance_ids": [
+          "AC-348",
+          "AC-349",
+          "AC-350",
+          "AC-351",
+          "AC-352",
+          "AC-353"
+        ],
+        "acceptance_points": [
+          "AC-348 本租户管理员或有权超管可按模型状态、创建人、修改人和日期查询当前租户模型及相应元数据。坐席无配置入口和写权限。",
+          "AC-349 三级大类、小类、细项按父级关联增删和排序。保存权重、细项描述和评判逻辑；同级不得重复，每项权重为 0–100%，每组同级权重合计 100%，排序为正整数。",
+          "AC-350 比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。",
+          "AC-351 有权配置人员对本租户待启用模型发起启用，二次确认后同一次保存停用旧模型并启用目标模型。每租户同时只有一个启用模型。",
+          "AC-352 取消确认、目标已变化、并发过期或保存失败时维持原启用状态；后续保存的启用模型版本可追溯，不改写已生效的旧版本快照。",
+          "AC-353 模型切换后后续发起的质检按执行时启用版本判定，先前已生成的质检结果沿原版本和原分核对。"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119",
+          "scenarios/SC-114.json",
+          "scenarios/SC-115.json",
+          "sequences/SEQ-114.json",
+          "sequences/SEQ-115.json"
+        ]
+      },
+      {
+        "id": "PAGE-074",
+        "name": "质检任务记录",
+        "surface": "质检任务记录页，查看执行批次或逐通话结果，可模拟执行及重试。",
+        "menu_path": [
+          "呼叫中心",
+          "质检管理",
+          "质检任务记录"
+        ],
+        "entry_refs": [
+          "PAGE-072"
+        ],
+        "roles": [
+          "本租户管理员",
+          "有权超管"
+        ],
+        "scenario_ids": [
+          "SC-111",
+          "SC-116",
+          "SC-117"
+        ],
+        "sequence_ids": [
+          "SEQ-111",
+          "SEQ-116",
+          "SEQ-117"
+        ],
+        "function_ids": [
+          "FUNC-103",
+          "FUNC-113",
+          "FUNC-114",
+          "FUNC-115",
+          "FUNC-116",
+          "FUNC-117"
+        ],
+        "background_result_function_ids": [
+          "FUNC-114"
+        ],
+        "states": [
+          "待处理",
+          "失败",
+          "已质检",
+          "无需质检",
+          "执行中",
+          "暂无批次"
+        ],
+        "fields": [
+          {
+            "name": "本租户任务状态",
+            "description": "下次执行时点、当前 Agent 与启用模型、最近执行摘要。"
+          },
+          {
+            "name": "批次及逐通话信息",
+            "description": "执行批次编号、原话单、原任务、轮次、坐席、来源、尝试次数、执行结果和原因。"
+          },
+          {
+            "name": "关联质检明细",
+            "description": "已处理时链接本次质检结果，保留模型版本和原请求。"
+          }
+        ],
+        "actions": [
+          {
+            "id": "ACTION-273",
+            "name": "模拟执行待质检批次",
+            "permission": "本租户管理员或有权超管",
+            "description": "读取启用的智能质检 Agent 和当次模型快照，按原通话去重后分批走逻辑请求。",
+            "source_scenario_ids": [
+              "SC-116"
+            ],
+            "source_sequence_ids": [
+              "SEQ-116"
+            ],
+            "source_function_ids": [
+              "FUNC-113"
+            ],
+            "acceptance_ids": [
+              "AC-354",
+              "AC-355",
+              "AC-356"
+            ]
+          },
+          {
+            "id": "ACTION-275",
+            "name": "查询质检任务批次",
+            "permission": "本租户管理员或有权超管",
+            "description": "按当前租户显示截止时点、执行摘要及待处理、失败、已处理记录。",
+            "source_scenario_ids": [
+              "SC-117"
+            ],
+            "source_sequence_ids": [
+              "SEQ-117"
+            ],
+            "source_function_ids": [
+              "FUNC-115"
+            ],
+            "acceptance_ids": [
+              "AC-357",
+              "AC-359"
+            ]
+          },
+          {
+            "id": "ACTION-276",
+            "name": "查看批次通话及质检明细关联",
+            "permission": "本租户管理员或有权超管",
+            "description": "按原通话还原来源、任务、轮次、坐席、请求和处理结果并可进入已生成明细。",
+            "source_scenario_ids": [
+              "SC-117"
+            ],
+            "source_sequence_ids": [
+              "SEQ-117"
+            ],
+            "source_function_ids": [
+              "FUNC-116"
+            ],
+            "acceptance_ids": [
+              "AC-357",
+              "AC-359"
+            ]
+          },
+          {
+            "id": "ACTION-277",
+            "name": "重试明确失败的质检通话",
+            "permission": "本租户管理员或有权超管",
+            "description": "按原通话重试明确失败且尚无有效质检结果的记录，旧结果优先用于恢复追溯。",
+            "source_scenario_ids": [
+              "SC-117"
+            ],
+            "source_sequence_ids": [
+              "SEQ-117"
+            ],
+            "source_function_ids": [
+              "FUNC-117"
+            ],
+            "acceptance_ids": [
+              "AC-358",
+              "AC-359"
+            ]
+          },
+          {
+            "id": "ACTION-281",
+            "name": "打开已生成的原通话质检明细",
+            "permission": "有权查看的租户管理员、超管或坐席",
+            "description": "以原通话和任务原轮追溯得分、细项、合规红线、对话标签和可用的转写及执行版本。",
+            "source_scenario_ids": [
+              "SC-111"
+            ],
+            "source_sequence_ids": [
+              "SEQ-111"
+            ],
+            "source_function_ids": [
+              "FUNC-103"
+            ],
+            "acceptance_ids": [
+              "AC-334",
+              "AC-335"
+            ]
+          }
+        ],
+        "notes": [
+          "评审原型入口 PAGE-21021。仅为本地模拟调度与结果展示。"
+        ],
+        "acceptance_ids": [
+          "AC-333",
+          "AC-334",
+          "AC-335",
+          "AC-339",
+          "AC-340",
+          "AC-341",
+          "AC-354",
+          "AC-355",
+          "AC-356",
+          "AC-357",
+          "AC-358",
+          "AC-359"
+        ],
+        "acceptance_points": [
+          "AC-333 支持质检日期、通话时长和完整性、评分、质检状态等条件查询，按所选评分项目展示动态列，记录仅在获授权范围内。",
+          "AC-334 由质检明细或诊断列表打开已授权记录，可查看原通话、任务、轮次、得分、细项判定、合规红线、可用转写和对话标签。定时结果支持核对 Agent、模型版本和请求编号。",
+          "AC-335 无需质检时保留原通话关联和原因，并且不以缺失得分替代正式质检结论。越权、无关联证据或无可播放音频时按可核对事实展示。",
+          "AC-339 本租户管理员可在质检明细或看板定位原记录标签，然后选择通过或不通过并填写说明。",
+          "AC-340 保存后的标签检核可追溯原记录和业务线索，读回检核参考、说明、人员、时间；同一关联线索按当前记录口径回显。",
+          "AC-341 超管和坐席按授权查看已有关联标签与检核结论，当前坐席不能替其他坐席写入，说明缺失或无可检核标签时保留原结论。",
+          "AC-354 定时抓取截止时间前的本租户已结束坐席通话，含云呼叫话单和培育人工、预外呼。同轮已结束重拨按不同通话编号处理。草稿、未执行的取消及范围外话单未进入提交。演示使用北京时间每日 02:00 并在进入有权租户时补跑。",
+          "AC-355 读取应用接入中启用的智能质检 Agent 和执行时启用模型的版本。按原通话去重后批量提交逻辑请求，按原通话 ID、任务、轮次、坐席、请求和版本核对返回。有效细项写入质检明细，无需质检结果保留对应原因。",
+          "AC-356 无启用 Agent 或模型、原坐席账号归属不明时保留待处理并注明原因。调用超时、空回包或结果不合规时记录失败并允许重试。原型仅采用本地模拟；正式周期、合同和联调待核。",
+          "AC-357 本租户管理员或有权超管可查询本租户质检执行批次和逐通话结果，看到下次执行时点、当前 Agent 与启用模型状态，并定位原通话、任务、轮次、尝试次数及结果。",
+          "AC-358 可在质检任务记录手动模拟执行；失败重试只处理明确失败的通话。已生成质检明细的通话直接追溯原结果，重复调用与重复结果不增加明细。",
+          "AC-359 切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+        ],
+        "source_refs": [
+          "inputs/source-index.json#SRC-117",
+          "inputs/source-index.json#SRC-118",
+          "inputs/source-index.json#SRC-119",
+          "scenarios/SC-111.json",
+          "scenarios/SC-116.json",
+          "scenarios/SC-117.json",
+          "sequences/SEQ-111.json",
+          "sequences/SEQ-116.json",
+          "sequences/SEQ-117.json"
+        ]
+      }
+    ],
+    "interfaces": [],
+    "issues": [],
+    "scenarios": [
+      {
+        "index": {
+          "id": "SC-114",
+          "name": "查询并新建或编辑三级质检模型",
+          "file": "scenarios/SC-114.json",
+          "priority": "P1",
+          "scope": "in_scope",
+          "status": "review_ready",
+          "source_story_ids": [
+            "US-106"
+          ],
+          "ui_surface": "required",
+          "primary_actor": "本租户管理员或有权超管",
+          "trigger": "需要维护本租户质检模型及其评分口径",
+          "expected_result": "可查询模型、保存大类小类细项及权重档位，新建后待启用。",
+          "scope_reason": "r9 已更新的原型与本轮用户指令，见 SRC-117 至 SRC-119。",
+          "notes": "可查询模型、保存大类小类细项及权重档位，新建后待启用。",
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        },
+        "detail": {
+          "schema_version": "1.0",
+          "id": "SC-114",
+          "name": "查询并新建或编辑三级质检模型",
+          "summary": "可查询模型、保存大类小类细项及权重档位，新建后待启用。",
+          "actors": [
+            "本租户管理员或有权超管",
+            "智能培育系统"
+          ],
+          "trigger": "需要维护本租户质检模型及其评分口径",
+          "preconditions": [
+            "当前角色与品牌、租户或原坐席归属符合对应操作要求。"
+          ],
+          "main_flow": [
+            {
+              "step": 1,
+              "actor": "本租户管理员或有权超管",
+              "action": "按当前租户查询模型列表及其创建、修改或启用信息。",
+              "rule_ids": [
+                "BR-138",
+                "BR-139",
+                "BR-140",
+                "BR-141"
+              ]
+            },
+            {
+              "step": 2,
+              "actor": "本租户管理员或有权超管",
+              "action": "新建或打开指定版本，配置大类、小类、细项及权重顺序、描述和档位。",
+              "rule_ids": [
+                "BR-138",
+                "BR-139",
+                "BR-140",
+                "BR-141"
+              ]
+            },
+            {
+              "step": 3,
+              "actor": "智能培育系统",
+              "action": "校验同级权重合计 100%、父级归属、排序和比率档位。",
+              "rule_ids": [
+                "BR-138",
+                "BR-139",
+                "BR-140",
+                "BR-141"
+              ]
+            },
+            {
+              "step": 4,
+              "actor": "智能培育系统",
+              "action": "保存模型版本并刷新列表。新建模型显示待启用。",
+              "rule_ids": [
+                "BR-138",
+                "BR-139",
+                "BR-140",
+                "BR-141"
+              ]
+            }
+          ],
+          "alternate_flows": [
+            {
+              "id": "ALT-01",
+              "after_step": 3,
+              "condition": "存在无效权重、漏填内容、重叠档位或过期写入",
+              "actor": "智能培育系统",
+              "steps": [
+                "保留草稿及原保存版本，定位并提示需要调整的配置。"
+              ],
+              "rule_ids": [
+                "BR-138",
+                "BR-139",
+                "BR-140",
+                "BR-141"
+              ]
+            }
+          ],
+          "postconditions": [
+            "可查询模型、保存大类小类细项及权重档位，新建后待启用。"
+          ],
+          "acceptance_points": [
+            "AC-348 本租户管理员或有权超管可按模型状态、创建人、修改人和日期查询当前租户模型及相应元数据。坐席无配置入口和写权限。",
+            "AC-349 三级大类、小类、细项按父级关联增删和排序。保存权重、细项描述和评判逻辑；同级不得重复，每项权重为 0–100%，每组同级权重合计 100%，排序为正整数。",
+            "AC-350 比率档位按大于下限、小于等于上限匹配，允许缺省边界。分值与填写的边界在 0–100 区间，档位不得重叠。校验失败定位不合格节点并保留草稿；新建保存待启用。"
+          ],
+          "source_story_ids": [
+            "US-106"
+          ],
+          "flow_diagram": {
+            "lanes": [
+              {
+                "id": "L-01",
+                "name": "本租户管理员或有权超管",
+                "kind": "actor"
+              },
+              {
+                "id": "L-02",
+                "name": "智能培育系统",
+                "kind": "system"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "N-START",
+                "lane_id": "L-01",
+                "type": "start",
+                "order": 1,
+                "label": "需要维护本租户质检模型及其评分口径"
+              },
+              {
+                "id": "N-01",
+                "lane_id": "L-01",
+                "type": "action",
+                "order": 2,
+                "label": "按当前租户查询模型列表及其创建、修改或启用信息。",
+                "step_ref": 1
+              },
+              {
+                "id": "N-02",
+                "lane_id": "L-01",
+                "type": "action",
+                "order": 3,
+                "label": "新建或打开指定版本，配置大类、小类、细项及权重顺序、描述和档位。",
+                "step_ref": 2
+              },
+              {
+                "id": "N-03",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 4,
+                "label": "校验同级权重合计 100%、父级归属、排序和比率档位。",
+                "step_ref": 3
+              },
+              {
+                "id": "N-D03",
+                "lane_id": "L-02",
+                "type": "decision",
+                "order": 5,
+                "label": "核对本步骤的办理条件和结果"
+              },
+              {
+                "id": "N-ALT-01-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 6,
+                "label": "保留草稿及原保存版本，定位并提示需要调整的配置。"
+              },
+              {
+                "id": "N-04",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 7,
+                "label": "保存模型版本并刷新列表。新建模型显示待启用。",
+                "step_ref": 4
+              },
+              {
+                "id": "N-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 8,
+                "label": "可查询模型、保存大类小类细项及权重档位，新建后待启用。"
+              }
+            ],
+            "edges": [
+              {
+                "from": "N-START",
+                "to": "N-01"
+              },
+              {
+                "from": "N-01",
+                "to": "N-02"
+              },
+              {
+                "from": "N-02",
+                "to": "N-03"
+              },
+              {
+                "from": "N-03",
+                "to": "N-D03"
+              },
+              {
+                "from": "N-D03",
+                "to": "N-ALT-01-END",
+                "label": "存在无效权重、漏填内容、重叠档位或过期写入",
+                "path_id": "ALT-01"
+              },
+              {
+                "from": "N-D03",
+                "to": "N-04",
+                "label": "核对通过，继续办理"
+              },
+              {
+                "from": "N-04",
+                "to": "N-END"
+              }
+            ]
+          },
+          "acceptance_ids": [
+            "AC-348",
+            "AC-349",
+            "AC-350"
+          ],
+          "open_issue_ids": [],
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        }
+      },
+      {
+        "index": {
+          "id": "SC-115",
+          "name": "确认替换当前租户的启用质检模型",
+          "file": "scenarios/SC-115.json",
+          "priority": "P1",
+          "scope": "in_scope",
+          "status": "review_ready",
+          "source_story_ids": [
+            "US-107"
+          ],
+          "ui_surface": "required",
+          "primary_actor": "本租户管理员或有权超管",
+          "trigger": "需将待启用的本租户模型切换为生效模型",
+          "expected_result": "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。",
+          "scope_reason": "r9 已更新的原型与本轮用户指令，见 SRC-117 至 SRC-119。",
+          "notes": "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。",
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        },
+        "detail": {
+          "schema_version": "1.0",
+          "id": "SC-115",
+          "name": "确认替换当前租户的启用质检模型",
+          "summary": "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。",
+          "actors": [
+            "本租户管理员或有权超管",
+            "智能培育系统"
+          ],
+          "trigger": "需将待启用的本租户模型切换为生效模型",
+          "preconditions": [
+            "当前角色与品牌、租户或原坐席归属符合对应操作要求。"
+          ],
+          "main_flow": [
+            {
+              "step": 1,
+              "actor": "本租户管理员或有权超管",
+              "action": "选择待启用的本租户质检模型。",
+              "rule_ids": [
+                "BR-138",
+                "BR-142",
+                "BR-143"
+              ]
+            },
+            {
+              "step": 2,
+              "actor": "智能培育系统",
+              "action": "展示切换确认，说明确认后同时停用当前模型。",
+              "rule_ids": [
+                "BR-138",
+                "BR-142",
+                "BR-143"
+              ]
+            },
+            {
+              "step": 3,
+              "actor": "本租户管理员或有权超管",
+              "action": "确认启用目标模型。",
+              "rule_ids": [
+                "BR-138",
+                "BR-142",
+                "BR-143"
+              ]
+            },
+            {
+              "step": 4,
+              "actor": "智能培育系统",
+              "action": "校验当前启用及目标版本，原子切换，保存启用快照。",
+              "rule_ids": [
+                "BR-138",
+                "BR-142",
+                "BR-143"
+              ]
+            },
+            {
+              "step": 5,
+              "actor": "智能培育系统",
+              "action": "回显目标启用、旧模型待启用，历史质检结果继续沿当次版本核对。",
+              "rule_ids": [
+                "BR-138",
+                "BR-142",
+                "BR-143"
+              ]
+            }
+          ],
+          "alternate_flows": [
+            {
+              "id": "ALT-01",
+              "after_step": 2,
+              "condition": "用户取消确认",
+              "actor": "智能培育系统",
+              "steps": [
+                "终止启用，维持当前模型及启用状态。"
+              ],
+              "rule_ids": [
+                "BR-138",
+                "BR-142",
+                "BR-143"
+              ]
+            },
+            {
+              "id": "ALT-02",
+              "after_step": 4,
+              "condition": "并发过期、跨租户或保存失败",
+              "actor": "智能培育系统",
+              "steps": [
+                "不写入启用状态，提示重新核对版本与租户。"
+              ],
+              "rule_ids": [
+                "BR-138",
+                "BR-142",
+                "BR-143"
+              ]
+            }
+          ],
+          "postconditions": [
+            "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。"
+          ],
+          "acceptance_points": [
+            "AC-351 有权配置人员对本租户待启用模型发起启用，二次确认后同一次保存停用旧模型并启用目标模型。每租户同时只有一个启用模型。",
+            "AC-352 取消确认、目标已变化、并发过期或保存失败时维持原启用状态；后续保存的启用模型版本可追溯，不改写已生效的旧版本快照。",
+            "AC-353 模型切换后后续发起的质检按执行时启用版本判定，先前已生成的质检结果沿原版本和原分核对。"
+          ],
+          "source_story_ids": [
+            "US-107"
+          ],
+          "flow_diagram": {
+            "lanes": [
+              {
+                "id": "L-01",
+                "name": "本租户管理员或有权超管",
+                "kind": "actor"
+              },
+              {
+                "id": "L-02",
+                "name": "智能培育系统",
+                "kind": "system"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "N-START",
+                "lane_id": "L-01",
+                "type": "start",
+                "order": 1,
+                "label": "需将待启用的本租户模型切换为生效模型"
+              },
+              {
+                "id": "N-01",
+                "lane_id": "L-01",
+                "type": "action",
+                "order": 2,
+                "label": "选择待启用的本租户质检模型。",
+                "step_ref": 1
+              },
+              {
+                "id": "N-02",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 3,
+                "label": "展示切换确认，说明确认后同时停用当前模型。",
+                "step_ref": 2
+              },
+              {
+                "id": "N-D02",
+                "lane_id": "L-02",
+                "type": "decision",
+                "order": 4,
+                "label": "核对本步骤的办理条件和结果"
+              },
+              {
+                "id": "N-ALT-01-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 5,
+                "label": "终止启用，维持当前模型及启用状态。"
+              },
+              {
+                "id": "N-03",
+                "lane_id": "L-01",
+                "type": "action",
+                "order": 6,
+                "label": "确认启用目标模型。",
+                "step_ref": 3
+              },
+              {
+                "id": "N-04",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 7,
+                "label": "校验当前启用及目标版本，原子切换，保存启用快照。",
+                "step_ref": 4
+              },
+              {
+                "id": "N-D04",
+                "lane_id": "L-02",
+                "type": "decision",
+                "order": 8,
+                "label": "核对本步骤的办理条件和结果"
+              },
+              {
+                "id": "N-ALT-02-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 9,
+                "label": "不写入启用状态，提示重新核对版本与租户。"
+              },
+              {
+                "id": "N-05",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 10,
+                "label": "回显目标启用、旧模型待启用，历史质检结果继续沿当次版本核对。",
+                "step_ref": 5
+              },
+              {
+                "id": "N-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 11,
+                "label": "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。"
+              }
+            ],
+            "edges": [
+              {
+                "from": "N-START",
+                "to": "N-01"
+              },
+              {
+                "from": "N-01",
+                "to": "N-02"
+              },
+              {
+                "from": "N-02",
+                "to": "N-D02"
+              },
+              {
+                "from": "N-D02",
+                "to": "N-ALT-01-END",
+                "label": "用户取消确认",
+                "path_id": "ALT-01"
+              },
+              {
+                "from": "N-D02",
+                "to": "N-03",
+                "label": "核对通过，继续办理"
+              },
+              {
+                "from": "N-03",
+                "to": "N-04"
+              },
+              {
+                "from": "N-04",
+                "to": "N-D04"
+              },
+              {
+                "from": "N-D04",
+                "to": "N-ALT-02-END",
+                "label": "并发过期、跨租户或保存失败",
+                "path_id": "ALT-02"
+              },
+              {
+                "from": "N-D04",
+                "to": "N-05",
+                "label": "核对通过，继续办理"
+              },
+              {
+                "from": "N-05",
+                "to": "N-END"
+              }
+            ]
+          },
+          "acceptance_ids": [
+            "AC-351",
+            "AC-352",
+            "AC-353"
+          ],
+          "open_issue_ids": [],
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        }
+      },
+      {
+        "index": {
+          "id": "SC-117",
+          "name": "查询质检执行批次并重试失败通话",
+          "file": "scenarios/SC-117.json",
+          "priority": "P1",
+          "scope": "in_scope",
+          "status": "review_ready",
+          "source_story_ids": [
+            "US-109"
+          ],
+          "ui_surface": "required",
+          "primary_actor": "本租户管理员或有权超管",
+          "trigger": "有权人员需要追溯本租户执行结果或重试明确失败通话",
+          "expected_result": "按批次还原通话及结果，失败重试沿原通话，已处理通话不重复提交。",
+          "scope_reason": "r9 已更新的原型与本轮用户指令，见 SRC-117 至 SRC-119。",
+          "notes": "按批次还原通话及结果，失败重试沿原通话，已处理通话不重复提交。",
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        },
+        "detail": {
+          "schema_version": "1.0",
+          "id": "SC-117",
+          "name": "查询质检执行批次并重试失败通话",
+          "summary": "按批次还原通话及结果，失败重试沿原通话，已处理通话不重复提交。",
+          "actors": [
+            "本租户管理员或有权超管",
+            "智能培育系统"
+          ],
+          "trigger": "有权人员需要追溯本租户执行结果或重试明确失败通话",
+          "preconditions": [
+            "当前角色与品牌、租户或原坐席归属符合对应操作要求。"
+          ],
+          "main_flow": [
+            {
+              "step": 1,
+              "actor": "本租户管理员或有权超管",
+              "action": "查询本租户质检任务记录和执行批次。",
+              "rule_ids": [
+                "BR-144",
+                "BR-146",
+                "BR-148",
+                "BR-149"
+              ]
+            },
+            {
+              "step": 2,
+              "actor": "智能培育系统",
+              "action": "返回执行时点、当前 Agent、启用模型、处理状态、原通话及任务轮次追溯信息。",
+              "rule_ids": [
+                "BR-144",
+                "BR-146",
+                "BR-148",
+                "BR-149"
+              ]
+            },
+            {
+              "step": 3,
+              "actor": "本租户管理员或有权超管",
+              "action": "检查明确失败的通话并发起重试，或授权执行本地模拟。",
+              "rule_ids": [
+                "BR-144",
+                "BR-146",
+                "BR-148",
+                "BR-149"
+              ]
+            },
+            {
+              "step": 4,
+              "actor": "智能培育系统",
+              "action": "核对原通话及已落结果。仅对实际需重试的原通话沿定时处理链路重新执行。",
+              "rule_ids": [
+                "BR-144",
+                "BR-146",
+                "BR-148",
+                "BR-149"
+              ]
+            },
+            {
+              "step": 5,
+              "actor": "智能培育系统",
+              "action": "刷新本次批次、尝试状态、结果或原因，并可定位原质检明细。",
+              "rule_ids": [
+                "BR-144",
+                "BR-146",
+                "BR-148",
+                "BR-149"
+              ]
+            }
+          ],
+          "alternate_flows": [
+            {
+              "id": "ALT-01",
+              "after_step": 2,
+              "condition": "坐席直达或切换到无授权租户",
+              "actor": "智能培育系统",
+              "steps": [
+                "不返回其他租户批次、通话及结果详情。"
+              ],
+              "rule_ids": [
+                "BR-144",
+                "BR-146",
+                "BR-148",
+                "BR-149"
+              ]
+            },
+            {
+              "id": "ALT-02",
+              "after_step": 4,
+              "condition": "原通话已有可核对的有效质检结果",
+              "actor": "智能培育系统",
+              "steps": [
+                "直接链接原结果，不重复提交或生成新明细。"
+              ],
+              "rule_ids": [
+                "BR-144",
+                "BR-146",
+                "BR-148",
+                "BR-149"
+              ]
+            }
+          ],
+          "postconditions": [
+            "按批次还原通话及结果，失败重试沿原通话，已处理通话不重复提交。"
+          ],
+          "acceptance_points": [
+            "AC-357 本租户管理员或有权超管可查询本租户质检执行批次和逐通话结果，看到下次执行时点、当前 Agent 与启用模型状态，并定位原通话、任务、轮次、尝试次数及结果。",
+            "AC-358 可在质检任务记录手动模拟执行；失败重试只处理明确失败的通话。已生成质检明细的通话直接追溯原结果，重复调用与重复结果不增加明细。",
+            "AC-359 切换租户后仅呈现目标租户数据，坐席无全量任务记录及重试权限。批次写入失败且原通话已有有效结果时，按已存结果恢复任务记录，不重复提交。"
+          ],
+          "source_story_ids": [
+            "US-109"
+          ],
+          "flow_diagram": {
+            "lanes": [
+              {
+                "id": "L-01",
+                "name": "本租户管理员或有权超管",
+                "kind": "actor"
+              },
+              {
+                "id": "L-02",
+                "name": "智能培育系统",
+                "kind": "system"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "N-START",
+                "lane_id": "L-01",
+                "type": "start",
+                "order": 1,
+                "label": "有权人员需要追溯本租户执行结果或重试明确失败通话"
+              },
+              {
+                "id": "N-01",
+                "lane_id": "L-01",
+                "type": "action",
+                "order": 2,
+                "label": "查询本租户质检任务记录和执行批次。",
+                "step_ref": 1
+              },
+              {
+                "id": "N-02",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 3,
+                "label": "返回执行时点、当前 Agent、启用模型、处理状态、原通话及任务轮次追溯信息。",
+                "step_ref": 2
+              },
+              {
+                "id": "N-D02",
+                "lane_id": "L-02",
+                "type": "decision",
+                "order": 4,
+                "label": "核对本步骤的办理条件和结果"
+              },
+              {
+                "id": "N-ALT-01-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 5,
+                "label": "不返回其他租户批次、通话及结果详情。"
+              },
+              {
+                "id": "N-03",
+                "lane_id": "L-01",
+                "type": "action",
+                "order": 6,
+                "label": "检查明确失败的通话并发起重试，或授权执行本地模拟。",
+                "step_ref": 3
+              },
+              {
+                "id": "N-04",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 7,
+                "label": "核对原通话及已落结果。仅对实际需重试的原通话沿定时处理链路重新执行。",
+                "step_ref": 4
+              },
+              {
+                "id": "N-D04",
+                "lane_id": "L-02",
+                "type": "decision",
+                "order": 8,
+                "label": "核对本步骤的办理条件和结果"
+              },
+              {
+                "id": "N-ALT-02-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 9,
+                "label": "直接链接原结果，不重复提交或生成新明细。"
+              },
+              {
+                "id": "N-05",
+                "lane_id": "L-02",
+                "type": "action",
+                "order": 10,
+                "label": "刷新本次批次、尝试状态、结果或原因，并可定位原质检明细。",
+                "step_ref": 5
+              },
+              {
+                "id": "N-END",
+                "lane_id": "L-02",
+                "type": "end",
+                "order": 11,
+                "label": "按批次还原通话及结果，失败重试沿原通话，已处理通话不重复提交。"
+              }
+            ],
+            "edges": [
+              {
+                "from": "N-START",
+                "to": "N-01"
+              },
+              {
+                "from": "N-01",
+                "to": "N-02"
+              },
+              {
+                "from": "N-02",
+                "to": "N-D02"
+              },
+              {
+                "from": "N-D02",
+                "to": "N-ALT-01-END",
+                "label": "坐席直达或切换到无授权租户",
+                "path_id": "ALT-01"
+              },
+              {
+                "from": "N-D02",
+                "to": "N-03",
+                "label": "核对通过，继续办理"
+              },
+              {
+                "from": "N-03",
+                "to": "N-04"
+              },
+              {
+                "from": "N-04",
+                "to": "N-D04"
+              },
+              {
+                "from": "N-D04",
+                "to": "N-ALT-02-END",
+                "label": "原通话已有可核对的有效质检结果",
+                "path_id": "ALT-02"
+              },
+              {
+                "from": "N-D04",
+                "to": "N-05",
+                "label": "核对通过，继续办理"
+              },
+              {
+                "from": "N-05",
+                "to": "N-END"
+              }
+            ]
+          },
+          "acceptance_ids": [
+            "AC-357",
+            "AC-358",
+            "AC-359"
+          ],
+          "open_issue_ids": [
+            "ISSUE-017"
+          ],
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        }
+      }
+    ],
+    "sequences": [
+      {
+        "index": {
+          "id": "SEQ-114",
+          "scenario_id": "SC-114",
+          "name": "查询并新建或编辑三级质检模型时序",
+          "file": "sequences/SEQ-114.json",
+          "status": "review_ready"
+        },
+        "detail": {
+          "schema_version": "1.0",
+          "id": "SEQ-114",
+          "scenario_id": "SC-114",
+          "name": "查询并新建或编辑三级质检模型时序",
+          "participants": [
+            {
+              "id": "P-01",
+              "name": "本租户管理员或有权超管",
+              "kind": "actor"
+            },
+            {
+              "id": "P-02",
+              "name": "智能培育系统",
+              "kind": "system"
+            }
+          ],
+          "messages": [
+            {
+              "step": 1,
+              "from": "P-01",
+              "to": "P-02",
+              "type": "request",
+              "message": "按当前租户查询模型列表及其创建、修改或启用信息。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 2,
+              "from": "P-01",
+              "to": "P-02",
+              "type": "request",
+              "message": "新建或打开指定版本，配置大类、小类、细项及权重顺序、描述和档位。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 3,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "校验同级权重合计 100%、父级归属、排序和比率档位。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 4,
+              "from": "P-02",
+              "to": "P-01",
+              "type": "response",
+              "message": "保存模型版本并刷新列表。新建模型显示待启用。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 5,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "保留草稿及原保存版本，定位并提示需要调整的配置。",
+              "api_id": null,
+              "condition": "存在无效权重、漏填内容、重叠档位或过期写入"
+            }
+          ],
+          "main_message_steps": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "alternate_paths": [
+            {
+              "id": "PATH-01",
+              "condition": "存在无效权重、漏填内容、重叠档位或过期写入",
+              "after_main_step": 3,
+              "message_steps": [
+                5
+              ],
+              "source_alternate_ids": [
+                "ALT-01"
+              ]
+            }
+          ],
+          "notes": [
+            "可查询模型、保存大类小类细项及权重档位，新建后待启用。"
+          ],
+          "acceptance_ids": [
+            "AC-348",
+            "AC-349",
+            "AC-350"
+          ],
+          "open_issue_ids": [],
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        }
+      },
+      {
+        "index": {
+          "id": "SEQ-115",
+          "scenario_id": "SC-115",
+          "name": "确认替换当前租户的启用质检模型时序",
+          "file": "sequences/SEQ-115.json",
+          "status": "review_ready"
+        },
+        "detail": {
+          "schema_version": "1.0",
+          "id": "SEQ-115",
+          "scenario_id": "SC-115",
+          "name": "确认替换当前租户的启用质检模型时序",
+          "participants": [
+            {
+              "id": "P-01",
+              "name": "本租户管理员或有权超管",
+              "kind": "actor"
+            },
+            {
+              "id": "P-02",
+              "name": "智能培育系统",
+              "kind": "system"
+            }
+          ],
+          "messages": [
+            {
+              "step": 1,
+              "from": "P-01",
+              "to": "P-02",
+              "type": "request",
+              "message": "选择待启用的本租户质检模型。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 2,
+              "from": "P-02",
+              "to": "P-01",
+              "type": "response",
+              "message": "展示切换确认，说明确认后同时停用当前模型。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 3,
+              "from": "P-01",
+              "to": "P-02",
+              "type": "request",
+              "message": "确认启用目标模型。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 4,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "校验当前启用及目标版本，原子切换，保存启用快照。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 5,
+              "from": "P-02",
+              "to": "P-01",
+              "type": "response",
+              "message": "回显目标启用、旧模型待启用，历史质检结果继续沿当次版本核对。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 6,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "终止启用，维持当前模型及启用状态。",
+              "api_id": null,
+              "condition": "用户取消确认"
+            },
+            {
+              "step": 7,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "不写入启用状态，提示重新核对版本与租户。",
+              "api_id": null,
+              "condition": "并发过期、跨租户或保存失败"
+            }
+          ],
+          "main_message_steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "alternate_paths": [
+            {
+              "id": "PATH-01",
+              "condition": "用户取消确认",
+              "after_main_step": 2,
+              "message_steps": [
+                6
+              ],
+              "source_alternate_ids": [
+                "ALT-01"
+              ]
+            },
+            {
+              "id": "PATH-02",
+              "condition": "并发过期、跨租户或保存失败",
+              "after_main_step": 4,
+              "message_steps": [
+                7
+              ],
+              "source_alternate_ids": [
+                "ALT-02"
+              ]
+            }
+          ],
+          "notes": [
+            "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。"
+          ],
+          "acceptance_ids": [
+            "AC-351",
+            "AC-352",
+            "AC-353"
+          ],
+          "open_issue_ids": [],
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        }
+      },
+      {
+        "index": {
+          "id": "SEQ-117",
+          "scenario_id": "SC-117",
+          "name": "查询质检执行批次并重试失败通话时序",
+          "file": "sequences/SEQ-117.json",
+          "status": "review_ready"
+        },
+        "detail": {
+          "schema_version": "1.0",
+          "id": "SEQ-117",
+          "scenario_id": "SC-117",
+          "name": "查询质检执行批次并重试失败通话时序",
+          "participants": [
+            {
+              "id": "P-01",
+              "name": "本租户管理员或有权超管",
+              "kind": "actor"
+            },
+            {
+              "id": "P-02",
+              "name": "智能培育系统",
+              "kind": "system"
+            }
+          ],
+          "messages": [
+            {
+              "step": 1,
+              "from": "P-01",
+              "to": "P-02",
+              "type": "request",
+              "message": "查询本租户质检任务记录和执行批次。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 2,
+              "from": "P-02",
+              "to": "P-01",
+              "type": "response",
+              "message": "返回执行时点、当前 Agent、启用模型、处理状态、原通话及任务轮次追溯信息。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 3,
+              "from": "P-01",
+              "to": "P-02",
+              "type": "request",
+              "message": "检查明确失败的通话并发起重试，或授权执行本地模拟。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 4,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "核对原通话及已落结果。仅对实际需重试的原通话沿定时处理链路重新执行。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 5,
+              "from": "P-02",
+              "to": "P-01",
+              "type": "response",
+              "message": "刷新本次批次、尝试状态、结果或原因，并可定位原质检明细。",
+              "api_id": null,
+              "condition": null
+            },
+            {
+              "step": 6,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "不返回其他租户批次、通话及结果详情。",
+              "api_id": null,
+              "condition": "坐席直达或切换到无授权租户"
+            },
+            {
+              "step": 7,
+              "from": "P-02",
+              "to": "P-02",
+              "type": "internal",
+              "message": "直接链接原结果，不重复提交或生成新明细。",
+              "api_id": null,
+              "condition": "原通话已有可核对的有效质检结果"
+            }
+          ],
+          "main_message_steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "alternate_paths": [
+            {
+              "id": "PATH-01",
+              "condition": "坐席直达或切换到无授权租户",
+              "after_main_step": 2,
+              "message_steps": [
+                6
+              ],
+              "source_alternate_ids": [
+                "ALT-01"
+              ]
+            },
+            {
+              "id": "PATH-02",
+              "condition": "原通话已有可核对的有效质检结果",
+              "after_main_step": 4,
+              "message_steps": [
+                7
+              ],
+              "source_alternate_ids": [
+                "ALT-02"
+              ]
+            }
+          ],
+          "notes": [
+            "按批次还原通话及结果，失败重试沿原通话，已处理通话不重复提交。",
+            "演示批量请求采用逻辑／模拟。正式后台调度和 Agent 合同归 ISSUE-017。"
+          ],
+          "acceptance_ids": [
+            "AC-357",
+            "AC-358",
+            "AC-359"
+          ],
+          "open_issue_ids": [
+            "ISSUE-017"
+          ],
+          "source_refs": [
+            "inputs/source-index.json#SRC-117",
+            "inputs/source-index.json#SRC-118",
+            "inputs/source-index.json#SRC-119"
+          ]
+        }
+      }
+    ]
+  }
+}

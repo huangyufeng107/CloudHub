@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-064",
+  "name": "接收本系统移交并建立本租户任务",
+  "summary": "生成接收流水单号并保留上游任务 ID；按本租户规则和策略生成接收任务，接收记录可关联两端任务。",
+  "actors": [
+    "接收租户的智能培育系统",
+    "接收租户有相应权限的业务人员"
+  ],
+  "trigger": "本系统收到配置的同品牌发送租户的已结束任务及其 ID。",
+  "preconditions": [
+    "本系统收到配置内同品牌租户的移交，包含发送方已结束任务 ID。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "接收租户的智能培育系统",
+      "action": "在接收记录保存上游培育任务 ID。",
+      "rule_ids": [
+        "BR-085",
+        "BR-086"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "接收租户的智能培育系统",
+      "action": "生成本租户接收流水单号，以该流水单号确认本系统已接收。",
+      "rule_ids": [
+        "BR-086"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "接收租户有相应权限的业务人员",
+      "action": "选择本租户的分配规则和培育策略。",
+      "rule_ids": [
+        "BR-086"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "接收租户的智能培育系统",
+      "action": "根据所选本租户规则和策略生成接收方任务 ID，接收记录关联两端任务。",
+      "rule_ids": [
+        "BR-086"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "未生成接收流水单号",
+      "actor": "接收租户的智能培育系统",
+      "after_step": 2,
+      "steps": [
+        "保留接收尚未确认的事实；不以发送方任务结束状态认定接收成功。"
+      ],
+      "rule_ids": [
+        "BR-086"
+      ],
+      "id": "ALT-01"
+    }
+  ],
+  "postconditions": [
+    "成功接收可核对接收流水以及两端任务关联，各任务分别属于其租户。"
+  ],
+  "acceptance_points": [
+    "AC-211 接收租户保存上游培育任务 ID，并生成接收流水单号，以该单号判定接收成功。",
+    "AC-212 接收成功后，接收租户选择本租户的分配规则和培育策略，生成接收方自己的培育任务 ID，接收记录关联上游与接收方两个任务 ID。",
+    "AC-213 没有生成接收流水单号时不能认定接收成功，不能用发送方任务结束状态替代接收凭证。"
+  ],
+  "acceptance_ids": [
+    "AC-211",
+    "AC-212",
+    "AC-213"
+  ],
+  "source_story_ids": [
+    "US-064"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/source-index.json#SRC-001",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#本系统移交的跨租户流转",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03B"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "接收租户的智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "接收租户有相应权限的业务人员",
+        "kind": "actor"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "本系统收到配置的同品牌发送租户的已结束任务及其 ID。"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "在接收记录保存上游培育任务 ID。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "生成本租户接收流水单号，以该流水单号确认本系统已接收。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "保留接收尚未确认的事实；不以发送方任务结束状态认定接收成功。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "选择本租户的分配规则和培育策略。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "根据所选本租户规则和策略生成接收方任务 ID，接收记录关联两端任务。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "成功接收可核对接收流水以及两端任务关联，各任务分别属于其租户。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "未生成接收流水单号",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-21251",
+  "name": "按日期选用班次并保留历史",
+  "file": "scenarios/SC-21251.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21251"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "actors": [
+    "租户排班管理员",
+    "云培育中心"
+  ],
+  "trigger": "安排坐席今天或未来的排班",
+  "business_goal": "从同租户班次目录选择班次，已有日期记录不被改写",
+  "expected_result": "保存当前坐席日期安排，其他日期不变",
+  "preconditions": [
+    "沿用当前租户授权与排班入口"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21250"
+  ],
+  "source_acceptance_ids": [
+    "AC-21254",
+    "AC-21255"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "租户排班管理员",
+      "action": "打开排班格，选择有权坐席与日期"
+    },
+    {
+      "step": 2,
+      "actor": "云培育中心",
+      "action": "读取该日期可选班次或历史记录"
+    },
+    {
+      "step": 3,
+      "actor": "租户排班管理员",
+      "action": "为今天或未来的该坐席选择一个班次并提交"
+    },
+    {
+      "step": 4,
+      "actor": "云培育中心",
+      "action": "保存当前坐席日期安排，其他日期不变"
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-1",
+      "trigger": "仍有权限、日期可写且所选班次有效？",
+      "system_response": "保持原排班；历史只读，失效选择提示重新获取"
+    }
+  ],
+  "postconditions": [
+    "保存当前坐席日期安排，其他日期不变"
+  ],
+  "boundaries": [
+    "同租户同日一人一班，不自动排班。"
+  ],
+  "acceptance_points": [
+    "同一班次可在不同日期反复选用；同一坐席同一天仍只选一个班次。新增定义不自动产生排班。",
+    "历史日期保留当日有效班次信息；月表与导入导出按同日期读班次，旧格式和休息、未配置保持区分。"
+  ],
+  "issue_ids": [],
+  "ui_bearing": true,
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "actor",
+        "name": "租户排班管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "云培育中心",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "actor",
+        "type": "start",
+        "order": 1,
+        "label": "开始"
+      },
+      {
+        "id": "STEP-1",
+        "lane_id": "actor",
+        "type": "action",
+        "order": 2,
+        "label": "打开排班格，选择有权坐席与日期",
+        "step_ref": 1
+      },
+      {
+        "id": "STEP-2",
+        "lane_id": "system",
+        "type": "action",
+        "order": 3,
+        "label": "读取该日期可选班次或历史记录",
+        "step_ref": 2
+      },
+      {
+        "id": "STEP-3",
+        "lane_id": "actor",
+        "type": "action",
+        "order": 4,
+        "label": "为今天或未来的该坐席选择一个班次并提交",
+        "step_ref": 3
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 5,
+        "label": "仍有权限、日期可写且所选班次有效？"
+      },
+      {
+        "id": "STEP-4",
+        "lane_id": "system",
+        "type": "action",
+        "order": 6,
+        "label": "保存当前坐席日期安排，其他日期不变",
+        "step_ref": 4
+      },
+      {
+        "id": "REJECT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 7,
+        "label": "保持原排班；历史只读，失效选择提示重新获取"
+      },
+      {
+        "id": "END",
+        "lane_id": "system",
+        "type": "end",
+        "order": 8,
+        "label": "本次操作结束"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "STEP-1"
+      },
+      {
+        "from": "STEP-1",
+        "to": "STEP-2"
+      },
+      {
+        "from": "STEP-2",
+        "to": "STEP-3"
+      },
+      {
+        "from": "STEP-3",
+        "to": "CHECK"
+      },
+      {
+        "from": "CHECK",
+        "to": "STEP-4",
+        "label": "是"
+      },
+      {
+        "from": "CHECK",
+        "to": "REJECT",
+        "label": "否",
+        "type": "failure",
+        "path_id": "ALT-1"
+      },
+      {
+        "from": "STEP-4",
+        "to": "END"
+      },
+      {
+        "from": "REJECT",
+        "to": "END"
+      }
+    ]
+  }
+}

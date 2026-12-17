@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-101",
+  "scenario_id": "SC-101",
+  "name": "本租户管理员审核下发申请时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "本租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "从本租户下发审核中打开原申请，核对任务、轮次、业务类型、原申请冻结的门店编码和接收目标。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "按当前租户授权打开原申请及其版本和拟下发对象。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "确认审核通过。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "在原事项上重核当前资格、原申请快照和发送内容。复核一致才登记批准人，沿 SEQ-063 或 SEQ-065 提交，返回真实办理状态；批准不替代回执。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保存驳回原因及审核人，将原申请退回负责坐席且无下发流水。",
+      "type": "response",
+      "api_id": null,
+      "condition": "管理员选择驳回并填写理由"
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "已处理的同次审批重放返回原结论；集合、接收资格或发送内容变化则退回原事项重核、重提。已发结果未知时先查原请求，已有成功凭据的目标免于重发。",
+      "type": "response",
+      "api_id": null,
+      "condition": "集合、发送内容、授权或应用在申请后变化，或本次申请已处理"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "管理员选择驳回并填写理由",
+      "after_main_step": 3,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "集合、发送内容、授权或应用在申请后变化，或本次申请已处理",
+      "after_main_step": 4,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-313",
+    "AC-314",
+    "AC-315",
+    "AC-316",
+    "AC-548",
+    "AC-573"
+  ],
+  "open_issue_ids": [
+    "ISSUE-005",
+    "ISSUE-012",
+    "ISSUE-014",
+    "ISSUE-016"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-211",
+    "inputs/source-index.json#SRC-212",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-101.json"
+  ],
+  "notes": [
+    "接入直发沿接入策略及清洗后的原来件意向门店办理；旧在途任务、旧交接凭据按实际绑定版本追溯。",
+    "普通下发按本轮选定或经原待确认事项补充的门店集合办理，审核申请与实际发送分别留痕。"
+  ]
+}

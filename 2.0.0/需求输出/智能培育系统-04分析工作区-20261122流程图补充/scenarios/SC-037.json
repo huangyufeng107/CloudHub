@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-037",
+  "name": "培育任务生成通话记录后自动分析",
+  "summary": "培育任务生成通话记录后自动提交分析，由系统保存并在前端展示可用结果",
+  "actors": [
+    "智能培育系统",
+    "外部智能体服务（主要为阿里百炼）"
+  ],
+  "trigger": "培育任务生成通话记录",
+  "preconditions": [
+    "可定位当前培育任务、任务所属租户、客户手机号和已生成的通话记录。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "通话记录生成后自动进入通话分析，读取该任务所属租户的通话分析智能体关联。",
+      "rule_ids": [
+        "BR-049",
+        "BR-051"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "汇总当前培育任务的通话记录，并在任务所属租户内按客户手机号匹配历史通话的标签、小结和填单信息。",
+      "rule_ids": [
+        "BR-003",
+        "BR-051"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "将本次汇总的数据提交给通话分析配置的智能体。",
+      "rule_ids": [
+        "BR-049",
+        "BR-051"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "外部智能体服务（主要为阿里百炼）",
+      "action": "处理输入并返回分析结果；标签生成及是否与小结同次处理由外部系统负责。",
+      "rule_ids": [
+        "BR-051"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "智能培育系统",
+      "action": "核对返回结果是否可用。",
+      "rule_ids": [
+        "BR-051"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "智能培育系统",
+      "action": "保存本次可用的分析结果并在前端展示。",
+      "rule_ids": [
+        "BR-051"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "未配置通话分析关联",
+      "actor": "智能培育系统",
+      "steps": [
+        "页面显示缺省值，人工办理可继续。"
+      ],
+      "rule_ids": [
+        "BR-049",
+        "BR-051"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 3,
+      "condition": "调用超时",
+      "actor": "智能培育系统",
+      "steps": [
+        "页面显示缺省值，人工办理可继续。"
+      ],
+      "rule_ids": [
+        "BR-051"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 5,
+      "condition": "分析结果不可用",
+      "actor": "智能培育系统",
+      "steps": [
+        "页面显示缺省值，人工办理可继续。"
+      ],
+      "rule_ids": [
+        "BR-051"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "可用结果由智能培育系统保存，前端展示已保存结果。异常时显示缺省值，人工办理可继续。"
+  ],
+  "acceptance_points": [
+    "AC-228 培育任务生成通话记录后，智能培育系统自动调用通话分析配置的智能体。提交当前培育任务的通话记录，以及该任务所属租户内按客户手机号匹配到的历史通话标签、小结和填单信息。标签生成及是否与小结同次处理由外部系统负责。智能培育系统保存可用结果并在前端展示。未配置关联、调用超时或结果不可用时，页面显示缺省值，人工办理可继续。"
+  ],
+  "acceptance_ids": [
+    "AC-228"
+  ],
+  "source_story_ids": [
+    "US-071"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-13-智能填单智能分析与智能体关联",
+    "inputs/source-index.json#SRC-026",
+    "inputs/source-index.json#SRC-021",
+    "inputs/source-index.json#SRC-036",
+    "inputs/source-index.json#SRC-039",
+    "inputs/source-index.json#SRC-041"
+  ],
+  "open_issue_ids": [
+    "ISSUE-010"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "外部智能体服务（主要为阿里百炼）",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "培育任务生成通话记录"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "event",
+        "order": 2,
+        "label": "自动进入通话分析并读取该租户关联",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "已配置通话分析 ID？"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "汇总本任务通话与同租户同手机号历史标签、小结、填单信息",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "提交本次汇总的数据",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 6,
+        "label": "是否在时限内取得结果？"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "event",
+        "order": 7,
+        "label": "外部智能体返回分析结果",
+        "step_ref": 4
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 8,
+        "label": "分析结果可用？",
+        "step_ref": 5
+      },
+      {
+        "id": "N-06",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "保存本次结果并在前端展示",
+        "step_ref": 6
+      },
+      {
+        "id": "N-DEFAULT",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "页面显示缺省值，人工办理可继续"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "本次自动分析处理结束"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "已配置"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-DEFAULT",
+        "label": "未配置",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "在时限内返回"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-DEFAULT",
+        "label": "调用超时",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06",
+        "label": "结果可用"
+      },
+      {
+        "from": "N-05",
+        "to": "N-DEFAULT",
+        "label": "结果不可用",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-06",
+        "to": "N-END"
+      },
+      {
+        "from": "N-DEFAULT",
+        "to": "N-END"
+      }
+    ]
+  }
+}

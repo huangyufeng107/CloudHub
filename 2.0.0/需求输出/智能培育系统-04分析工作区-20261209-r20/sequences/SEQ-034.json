@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-034",
+  "scenario_id": "SC-034",
+  "name": "接收超七天企微跟进异常提醒时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "先核本轮仍在企微办理、首次推送成功已取得及当前承接坐席，按首次成功或最近有效进展收到时间计算连续时长，并读取本段已有提醒记录。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "仅在本轮仍进行、连续时长严格超过 7 天且本段尚无提醒时，登记一次企微跟进异常及本段提醒。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本轮正在办理、推送已成功、严格超过 7 天且本段尚未提醒"
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "仅向本轮承接坐席呈现「企微跟进异常」。",
+      "type": "event",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "承接坐席在培育工作台查看本轮跟进状态。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "呈现本轮已有的提醒及异常状态。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "在 7 天及以内、首次推送未成功或轮次已完成时保持原办理记录及计时状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "时长在 7 天及以内，或本轮尚未推送成功、已完成"
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "有效进展按收到时间清除原异常并重起计时。本轮仍在企微办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "进行中收到可关联本轮的有效企微进展"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "检测到本段已有提醒时直接读取原提醒及异常标记；不经过新的提醒登记。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "重复检查同一连续超时段"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "时长在 7 天及以内，或本轮尚未推送成功、已完成",
+      "after_main_step": 1,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "进行中收到可关联本轮的有效企微进展",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "重复检查同一连续超时段",
+      "after_main_step": 1,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-137",
+    "AC-138",
+    "AC-139",
+    "AC-140"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "计时、同段去重和向当前承接坐席展示均由本系统处理，无独立外部提醒调用。登记提醒前先读取本段状态，仅满足全部条件时首次登记。",
+    "实际进展和完成事实由 SEQ-033 归档后消费。空、错轮及重复回包不重算；有效进展清除本段异常并按系统收到时间重算；有效完成关闭本轮提醒及计时。",
+    "评审原型打开工作台按本地时钟检查，并提供满 7 天和超过 7 天模拟控件。真实外部凭证及去重事件合同按 ISSUE-004 待核。"
+  ]
+}

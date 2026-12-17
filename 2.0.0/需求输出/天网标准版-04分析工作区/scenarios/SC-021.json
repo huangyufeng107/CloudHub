@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-021",
+  "name": "配置培育模板及承接动作",
+  "summary": "按适用条件、判断事件和执行顺序保存动作，并保留对下发模板的引用",
+  "actors": [
+    "有权配置培育模板的人员",
+    "智能培育系统"
+  ],
+  "trigger": "需要为匹配后进入培育的线索制定策略",
+  "preconditions": [
+    "已有适用业务分类和可被引用的下发配置模板。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权配置培育模板的人员",
+      "action": "选择要配置的培育模板及其适用事实。",
+      "rule_ids": []
+    },
+    {
+      "step": 2,
+      "actor": "有权配置培育模板的人员",
+      "action": "配置与／或／非条件、判定事件、动作和执行顺序，并指定引用的下发模板。",
+      "rule_ids": [
+        "BR-030"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "保存模板配置，使后续任务能按该模板的有效版本办理。",
+      "rule_ids": [
+        "BR-030"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 2,
+      "condition": "某个动作需依赖上一轮结果",
+      "actor": "有权配置培育模板的人员",
+      "steps": [
+        "将对应回访或话单字段加入条件。该条件的首轮取值由培育执行规则处理。"
+      ],
+      "rule_ids": [
+        "BR-030",
+        "BR-033"
+      ],
+      "id": "ALT-01"
+    }
+  ],
+  "postconditions": [
+    "模板含条件和顺序、动作以及下发模板引用。",
+    "同一个配置评估中，可以用不同输入核对与、或、非的结果。"
+  ],
+  "acceptance_points": [
+    "AC-101 能以线索渠道、意向车系、意向门店、SmartCode、大项目名，以及同一任务上一轮的回访结果、意向等级、通话状态、通话标签配置规则。",
+    "AC-102 能配置判断事件、与／或／非条件关系、动作顺序和所引用的下发模板。通过不同取值核对与、或、非所产生的判定差异。",
+    "AC-103 可配置 AI 外呼任务、预外呼任务、人工外呼、企微培育及不经培育直接下发；规则还可约定继续、结束培育或转待处理。"
+  ],
+  "acceptance_ids": [
+    "AC-101",
+    "AC-102",
+    "AC-103"
+  ],
+  "source_story_ids": [
+    "US-031"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-019"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权配置培育模板的人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要为匹配后进入培育的线索制定策略"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "选择要配置的培育模板及其适用事实。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "配置与／或／非条件、判定事件、动作和执行顺序，并指定引用的下发模板。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "将对应回访或话单字段加入条件。该条件的首轮取值由培育执行规则处理。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "保存模板配置，使后续任务能按该模板的有效版本办理。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "模板含条件和顺序、动作以及下发模板引用。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "某个动作需依赖上一轮结果",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

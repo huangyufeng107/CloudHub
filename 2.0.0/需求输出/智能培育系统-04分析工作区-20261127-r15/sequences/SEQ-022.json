@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-022",
+  "scenario_id": "SC-022",
+  "name": "创建培育任务或接续在途任务时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按当前租户、品牌、来源应用及线索编号核对同源在途。无同源且流入放行时，依所选规则的开关检查异源同号",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "检查清洗结果及规则内固定窗口。确定可建立时新建培育任务，固定所选分配规则、培育及下发模板版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "关联原生来件及其编码，将新任务交绑定模板判定接入层。有培育动作时开启首轮并记实际策略。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "将本次来件关联到唯一同源原任务，沿用原任务、当前轮、规则与模板版本，以及当前已执行策略路径",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "本次来件通过清洗，可新建任务",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "仅记录并过滤异源同号来件，保留在途匹配依据",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "转待处理并保留多笔在途匹配依据，供核对原任务",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "在仅首条建任务的固定窗口内，把通过前序处理的当前原生来件关联首条任务，沿其绑定版本和路径保存。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "固定窗口内只需首条建任务且首条任务尚未完成下发"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "同一来源应用及线索编号唯一命中在途任务",
+      "after_main_step": 1,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "相同来源的旧任务已结束且本次重新通过清洗和模板匹配",
+      "after_main_step": 1,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "所选规则开启过滤且命中异源同号在途任务",
+      "after_main_step": 1,
+      "message_steps": [
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "同一来源线索命中多笔在途任务",
+      "after_main_step": 1,
+      "message_steps": [
+        7
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "固定窗口内只需首条建任务且首条任务尚未完成下发",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-104",
+    "AC-105",
+    "AC-106"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "本场景在智能培育系统内办理。同号固定窗口后续原生来件可按 SEQ-011 关联首条所建任务和原绑定版本。"
+  ]
+}

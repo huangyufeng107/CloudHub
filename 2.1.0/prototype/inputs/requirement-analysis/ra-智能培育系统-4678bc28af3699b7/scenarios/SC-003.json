@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-003",
+  "name": "在本租户访问业务数据",
+  "summary": "按权限读取本租户数据，跨租户访问被拒绝并维持原租户范围",
+  "actors": [
+    "租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "需要核对某条业务记录",
+  "preconditions": [
+    "当前人员为品牌内某一租户的租户管理员，具有所需业务读取权限。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "租户管理员",
+      "action": "选择需要核对的业务记录。",
+      "rule_ids": [
+        "BR-003"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对身份、所属租户、目标记录归属和当前操作权限。",
+      "rule_ids": [
+        "BR-003"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "返回本租户范围内受授权可读的业务数据。",
+      "rule_ids": [
+        "BR-003"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "目标记录属于其他租户",
+      "steps": [
+        "拒绝访问，保持原租户范围与业务数据。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-003"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "业务请求试图以普通操作跨租户转交任务",
+      "steps": [
+        "普通操作不建立跨租户转交。符合本系统移交场景时沿其业务责任链办理，保留来源与接收关系。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-003"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "租户管理员访问范围仍限本租户；外部交接与租户间任务关联沿专项办理。"
+  ],
+  "acceptance_points": [
+    "AC-005 租户管理员访问本租户时，可按本人权限读取本租户业务数据。",
+    "AC-006 使用总部租户管理员身份尝试访问同品牌门店数据时，系统明确拒绝且维持原租户范围。门店管理员同样只可访问本人所属租户。",
+    "AC-007 普通业务操作不会产生跨租户任务转交。跨租户业务任务转交沿本系统移交办理并保留来源与接收关系。"
+  ],
+  "acceptance_ids": [
+    "AC-005",
+    "AC-006",
+    "AC-007"
+  ],
+  "source_story_ids": [
+    "US-003"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-02-租户隔离",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-018",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-SETTINGS.json#TC-I02"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需要核对某条业务记录"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "选择需要核对的业务记录。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "核对身份、所属租户、目标记录归属和当前操作权限。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "拒绝访问，保持原租户范围与业务数据。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "普通操作不建立跨租户转交。符合本系统移交场景时沿其业务责任链办理，保留来源与接收关系。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 9,
+        "label": "返回本租户范围内受授权可读的业务数据。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 10,
+        "label": "租户管理员访问范围仍限本租户；外部交接与租户间任务关联沿专项办理。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "目标记录属于其他租户",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "业务请求试图以普通操作跨租户转交任务",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

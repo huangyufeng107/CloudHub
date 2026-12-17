@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-029",
+  "name": "提交或核对本次回访与对应话单",
+  "summary": "每次实际外呼生成一条回访，回访和本次话单按原轮对应；先到、迟到或重复回传均走原次",
+  "actors": [
+    "智能培育系统",
+    "本轮承接坐席",
+    "外呼话单提供方",
+    "AI外呼平台"
+  ],
+  "trigger": "发生一次真实外呼，回访或话单到达",
+  "preconditions": [
+    "已发生可对应到原培育任务、轮次和当次呼叫的外呼。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "定位该任务本轮的实际呼叫及对应回访记录。",
+      "rule_ids": [
+        "BR-040"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本轮承接坐席",
+      "action": "办理预外呼或人工外呼时填写本次业务回访。",
+      "rule_ids": [
+        "BR-040"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "外呼话单提供方",
+      "action": "提供该次实际呼叫对应的话单事实。",
+      "rule_ids": [
+        "BR-040"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "将该次话单关联到原轮对应回访，提供逐次查看关系。",
+      "rule_ids": [
+        "BR-040",
+        "BR-041"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "AI 外呼回传已约定的业务结果",
+      "actor": "AI外呼平台",
+      "steps": [
+        "回传已约定的本次业务结果，供智能培育系统沿该次 AI 呼叫写入本轮回访。"
+      ],
+      "rule_ids": [
+        "BR-040"
+      ],
+      "resume_step": 3,
+      "resume_label": "AI 回访已归入原轮",
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "话单或回访只有一侧已到",
+      "actor": "智能培育系统",
+      "steps": [
+        "先归属已经取得的一侧事实；待其他事实到达后继续原轮关联。"
+      ],
+      "rule_ids": [
+        "BR-041"
+      ],
+      "resume_step": 4,
+      "resume_label": "回访和对应话单均可核对",
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 3,
+      "condition": "重复回传同一话单或回访事实",
+      "actor": "智能培育系统",
+      "steps": [
+        "沿原轮原次核对或更新，不新增重复回访，也不重做已执行动作。"
+      ],
+      "rule_ids": [
+        "BR-041"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "每次实际呼叫与本次回访逐次对应，可核对当次话单及尚待补齐的关联。",
+    "培育任务生成通话记录时发起 SC-037 的自动通话分析。"
+  ],
+  "acceptance_points": [
+    "AC-121 AI、人工和预外呼每次实际执行各形成一条回访。AI 可写入约定字段，人工或预外呼由坐席填写。",
+    "AC-122 在同一任务下执行两次人工外呼，分别看到两条回访及各自的当次话单，并可从每条回访进入对应话单；AI 和预外呼各核验一条同样的关系。",
+    "AC-123 话单与回访任一先到均归到原轮，迟到后补齐同轮内容。重复回传按同次执行更新或核对，已执行动作沿原次核对。"
+  ],
+  "acceptance_ids": [
+    "AC-121",
+    "AC-122",
+    "AC-123"
+  ],
+  "source_story_ids": [
+    "US-037"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-07-回访记录与话单关联",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-020",
+    "inputs/source-index.json#SRC-041"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "AI外呼平台",
+        "kind": "external_system"
+      },
+      {
+        "id": "L-03",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-04",
+        "name": "外呼话单提供方",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "发生一次真实外呼，回访或话单到达"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "定位该任务本轮的实际呼叫及对应回访记录。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "回传已约定的本次业务结果，供智能培育系统沿该次 AI 呼叫写入本轮回访。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 5,
+        "label": "办理预外呼或人工外呼时填写本次业务回访。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-03",
+        "type": "decision",
+        "order": 6,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "先归属已经取得的一侧事实；待其他事实到达后继续原轮关联。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-04",
+        "type": "action",
+        "order": 8,
+        "label": "提供该次实际呼叫对应的话单事实。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-04",
+        "type": "decision",
+        "order": 9,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "沿原轮原次核对或更新，不新增重复回访，也不重做已执行动作。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "将该次话单关联到原轮对应回访，提供逐次查看关系。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 13,
+        "label": "每次实际呼叫与本次回访逐次对应；从回访可核对当次话单及尚待补齐的关联。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "AI 外呼回传已约定的业务结果",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "AI 回访已归入原轮"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "话单或回访只有一侧已到",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-04",
+        "label": "回访和对应话单均可核对"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-03-01",
+        "label": "重复回传同一话单或回访事实",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-21250",
+  "name": "维护租户可复用班次",
+  "file": "scenarios/SC-21250.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "confirmed",
+  "source_story_ids": [
+    "US-21250"
+  ],
+  "ui_surface": "required",
+  "change_type": "new",
+  "actors": [
+    "租户排班管理员",
+    "云培育中心"
+  ],
+  "trigger": "需要添加或调整班次定义",
+  "business_goal": "在原班次弹窗里维护可供后续排班选择的班次",
+  "expected_result": "保存通过校验的变动；保留历史日期的旧班次版本",
+  "preconditions": [
+    "沿用当前租户授权与排班入口"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21250"
+  ],
+  "source_acceptance_ids": [
+    "AC-21250",
+    "AC-21251",
+    "AC-21252",
+    "AC-21253"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "租户排班管理员",
+      "action": "打开班次管理，新增、编辑或标记删除班次行"
+    },
+    {
+      "step": 2,
+      "actor": "云培育中心",
+      "action": "读取同租户班次列表及被引用状态"
+    },
+    {
+      "step": 3,
+      "actor": "租户排班管理员",
+      "action": "统一保存名称、工作与可选休息时段"
+    },
+    {
+      "step": 4,
+      "actor": "云培育中心",
+      "action": "保存通过校验的变动；保留历史日期的旧班次版本"
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-1",
+      "trigger": "权限、同名、时段和删除引用校验是否通过？",
+      "system_response": "拒绝本次保存，保留编辑内容并标注原因"
+    }
+  ],
+  "postconditions": [
+    "保存通过校验的变动；保留历史日期的旧班次版本"
+  ],
+  "boundaries": [
+    "已引用定义不得删除；写入需再次检查引用及权限。"
+  ],
+  "acceptance_points": [
+    "可以连续增加行，填写班次名称、上下班时间、可选休息时间并一起保存，保存后刷新仍可见。",
+    "同租户不重名，只允许同日起止且开始早于结束；休息时间须成对且落在班次内。",
+    "可删除未被引用的班次；已被引用的班次不可删除，提示原因。取消及保存失败不改已保存数据。",
+    "保留早、中、晚作为初始班次及全天休息选项。仅有权管理员修改；运营继续只读。"
+  ],
+  "issue_ids": [],
+  "ui_bearing": true,
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "actor",
+        "name": "租户排班管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "云培育中心",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "actor",
+        "type": "start",
+        "order": 1,
+        "label": "开始"
+      },
+      {
+        "id": "STEP-1",
+        "lane_id": "actor",
+        "type": "action",
+        "order": 2,
+        "label": "打开班次管理，新增、编辑或标记删除班次行",
+        "step_ref": 1
+      },
+      {
+        "id": "STEP-2",
+        "lane_id": "system",
+        "type": "action",
+        "order": 3,
+        "label": "读取同租户班次列表及被引用状态",
+        "step_ref": 2
+      },
+      {
+        "id": "STEP-3",
+        "lane_id": "actor",
+        "type": "action",
+        "order": 4,
+        "label": "统一保存名称、工作与可选休息时段",
+        "step_ref": 3
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 5,
+        "label": "权限、同名、时段和删除引用校验是否通过？"
+      },
+      {
+        "id": "STEP-4",
+        "lane_id": "system",
+        "type": "action",
+        "order": 6,
+        "label": "保存通过校验的变动；保留历史日期的旧班次版本",
+        "step_ref": 4
+      },
+      {
+        "id": "REJECT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 7,
+        "label": "拒绝本次保存，保留编辑内容并标注原因"
+      },
+      {
+        "id": "END",
+        "lane_id": "system",
+        "type": "end",
+        "order": 8,
+        "label": "本次操作结束"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "STEP-1"
+      },
+      {
+        "from": "STEP-1",
+        "to": "STEP-2"
+      },
+      {
+        "from": "STEP-2",
+        "to": "STEP-3"
+      },
+      {
+        "from": "STEP-3",
+        "to": "CHECK"
+      },
+      {
+        "from": "CHECK",
+        "to": "STEP-4",
+        "label": "是"
+      },
+      {
+        "from": "CHECK",
+        "to": "REJECT",
+        "label": "否",
+        "type": "failure",
+        "path_id": "ALT-1"
+      },
+      {
+        "from": "STEP-4",
+        "to": "END"
+      },
+      {
+        "from": "REJECT",
+        "to": "END"
+      }
+    ]
+  }
+}

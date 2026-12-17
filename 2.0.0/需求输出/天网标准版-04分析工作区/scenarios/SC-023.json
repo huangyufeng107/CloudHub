@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-023",
+  "name": "按事件判定并推进本次培育",
+  "summary": "判断本任务适用条件并执行相应动作，缺影响判定的数据时保留当前轮次，补齐后重判",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "首轮开始或到达模板配置的续轮判断事件",
+  "preconditions": [
+    "培育任务已绑定模板；当前是首轮开始或已到配置的判断事件。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "定位本任务的绑定模板和当前触发事件，区分首轮与续轮。",
+      "rule_ids": [
+        "BR-032",
+        "BR-033",
+        "BR-034"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "读取适用条件及可用字段，按表达式判断命中情况。",
+      "rule_ids": [
+        "BR-033",
+        "BR-034"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "达到判定条件时按配置顺序执行本轮动作，或进入配置的下一步。",
+      "rule_ids": [
+        "BR-034"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "首轮出现依赖上一轮的条件",
+      "actor": "智能培育系统",
+      "steps": [
+        "跳过仅依赖上一轮的条件，继续判断其余条件。",
+        "若无剩余条件，本条不命中，继续判断下一条规则。"
+      ],
+      "rule_ids": [
+        "BR-033"
+      ],
+      "resume_step": 2,
+      "resume_label": "继续判断适用条件或下一条规则",
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 2,
+      "condition": "缺少会改变判定结果的字段",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留当前轮，等原轮的适用数据补齐后重新判断。"
+      ],
+      "rule_ids": [
+        "BR-034"
+      ],
+      "resume_step": 2,
+      "resume_label": "对应轮次所需数据已补齐",
+      "id": "ALT-02"
+    },
+    {
+      "after_step": 2,
+      "condition": "规则未命中",
+      "actor": "智能培育系统",
+      "steps": [
+        "按模板配置执行未命中去向，配置无下一步时转待处理。"
+      ],
+      "rule_ids": [
+        "BR-034"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "能追溯本轮采用的触发、条件与动作，缺结论依据时可继续等待。"
+  ],
+  "acceptance_points": [
+    "AC-107 首轮只跳过依赖上一轮数据的条件，仍判断其余条件；跳过后无剩余条件则当前规则未命中，并继续判断下一条。",
+    "AC-108 续轮读取本任务紧邻上一轮的结果。可用字段已足以判定表达式时，按配置顺序执行动作，例如“或”关系的一项已成立时允许执行。",
+    "AC-109 后续轮缺少影响判定的数据时留在当前轮，待对应轮次的数据补齐后继续判断。规则未命中时读取模板配置的去向。"
+  ],
+  "acceptance_ids": [
+    "AC-107",
+    "AC-108",
+    "AC-109"
+  ],
+  "source_story_ids": [
+    "US-033"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "首轮开始或到达模板配置的续轮判断事件"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "定位本任务的绑定模板和当前触发事件，区分首轮与续轮。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "跳过仅依赖上一轮的条件，继续判断其余条件。"
+      },
+      {
+        "id": "N-ALT-01-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "若无剩余条件，本条不命中，继续判断下一条规则。"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "读取适用条件及可用字段，按表达式判断命中情况。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "保留当前轮，等原轮的适用数据补齐后重新判断。"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "按模板配置执行未命中去向，配置无下一步时转待处理。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 10,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "达到判定条件时按配置顺序执行本轮动作，或进入配置的下一步。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "能追溯本轮采用的触发、条件与动作，缺结论依据时可继续等待。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "首轮出现依赖上一轮的条件",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-02"
+      },
+      {
+        "from": "N-ALT-01-02",
+        "to": "N-02",
+        "label": "继续判断适用条件或下一条规则"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "缺少会改变判定结果的字段",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-02",
+        "label": "对应轮次所需数据已补齐"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-03-01",
+        "label": "规则未命中",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

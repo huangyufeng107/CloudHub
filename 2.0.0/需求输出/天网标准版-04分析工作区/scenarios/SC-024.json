@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-024",
+  "name": "显式结束当前培育任务",
+  "summary": "保存结束原因和触发轮次，交由绑定的下发模板判定",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "命中并执行已配置的结束培育动作",
+  "preconditions": [
+    "当前走经过培育的路径，任务已绑定下发模板。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "识别已配置并实际命中的结束培育动作。",
+      "rule_ids": [
+        "BR-035"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "保存结束原因和触发结束的轮次。",
+      "rule_ids": [
+        "BR-035"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "把结束轮的事实交由已绑定的下发模板判断。",
+      "rule_ids": [
+        "BR-035"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 1,
+      "condition": "当前尚未执行显式结束动作",
+      "actor": "智能培育系统",
+      "steps": [
+        "保持可确认的培育状态，继续按当前模板等待、判定或办理本轮。"
+      ],
+      "rule_ids": [
+        "BR-035"
+      ],
+      "id": "ALT-01"
+    }
+  ],
+  "postconditions": [
+    "任务结束记录对应实际触发轮次，下发按独立判断办理。"
+  ],
+  "acceptance_points": [
+    "AC-110 经培育路径在显式结束动作执行时记录结束原因和触发结束的轮次，进入下发判定。"
+  ],
+  "acceptance_ids": [
+    "AC-110"
+  ],
+  "source_story_ids": [
+    "US-034"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "命中并执行已配置的结束培育动作"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "识别已配置并实际命中的结束培育动作。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "保持可确认的培育状态，继续按当前模板等待、判定或办理本轮。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "保存结束原因和触发结束的轮次。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "把结束轮的事实交由已绑定的下发模板判断。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "任务结束记录对应实际触发轮次，下发按独立判断办理。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "当前尚未执行显式结束动作",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

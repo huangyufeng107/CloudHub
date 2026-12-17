@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-017",
+  "name": "查询待联系客户",
+  "summary": "坐席工作台待联系客户增加名称模糊、上次跟进时间起止、跟进次数最小最大范围，条件组合先筛后分页；每条业务名单按已保存沟通记录callId去重计数/取最近保存时间，纯拨号/分配/导入不计。0有效，范围包含端点；空边界不限制，非法范围保留输入和原结果。",
+  "status": "analysis_draft",
+  "scope_confirmation": "inputs/user-stories.md#SRC-184",
+  "actors": [
+    "坐席",
+    "云外呼平台"
+  ],
+  "trigger": "坐席需从本人待联系名单定位客户",
+  "preconditions": [
+    "已登录当前租户并有当前坐席名单权限"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "坐席",
+      "action": "输入名称、上次跟进时间、跟进次数范围并查询",
+      "system_response": null,
+      "rule_ids": [
+        "BR-044"
+      ],
+      "source_refs": [
+        "inputs/user-stories.md#SRC-184"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "校验当前租户本人范围与查询条件",
+      "system_response": null,
+      "rule_ids": [
+        "BR-044"
+      ],
+      "source_refs": [
+        "inputs/user-stories.md#SRC-184"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "云外呼平台",
+      "action": "按已保存沟通记录去重聚合时间/次数，组合筛选后分页",
+      "system_response": null,
+      "rule_ids": [
+        "BR-044"
+      ],
+      "source_refs": [
+        "inputs/user-stories.md#SRC-184"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "坐席",
+      "action": "浏览结果或重置条件，选择客户继续原联系流程",
+      "system_response": null,
+      "rule_ids": [
+        "BR-044"
+      ],
+      "source_refs": [
+        "inputs/user-stories.md#SRC-184"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01701",
+      "condition": "次数或时间范围无效",
+      "steps": [
+        "保留当前输入和原查询结果，提示并定位具体控件，修正后重试"
+      ]
+    },
+    {
+      "id": "ALT-01702",
+      "condition": "无匹配",
+      "steps": [
+        "显示空态，允许修改或重置条件"
+      ]
+    }
+  ],
+  "postconditions": [
+    "只展示当前租户本人合法待联系名单；不改变客户跟进和通话状态"
+  ],
+  "business_rule_ids": [
+    "BR-044"
+  ],
+  "acceptance_points": [
+    "待联系客户支持客户名称模糊、上次跟进时间起止、跟进次数最小最大组合查询；先过滤当前租户本人合法可联系名单再分页，查询/重置正确。",
+    "跟进次数按业务名单已保存沟通记录callId去重，纯拨号/导入/分配不计；上次跟进取最近保存时刻。0有效，最小/最大含端点，时间含所选分钟；非法范围保留草稿与原结果，未跟进客户无时间且次数为0。"
+  ],
+  "source_story_ids": [
+    "US-023"
+  ],
+  "source_acceptance_ids": [
+    "AC-157",
+    "AC-158"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#SRC-184"
+  ],
+  "notes": [
+    "新增查询条件是FUNC034同一查询的明细，不另拆分页/重置。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "agent",
+        "name": "坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "agent",
+        "type": "start",
+        "order": 10,
+        "label": "定位待联系客户"
+      },
+      {
+        "id": "INPUT",
+        "lane_id": "agent",
+        "type": "action",
+        "order": 20,
+        "label": "输入名称、上次跟进时间、跟进次数范围并查询",
+        "step_ref": 1
+      },
+      {
+        "id": "CHECK",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 30,
+        "label": "权限与条件有效？",
+        "step_ref": 2
+      },
+      {
+        "id": "QUERY",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 40,
+        "label": "已保存记录聚合；组合筛选后分页",
+        "step_ref": 3
+      },
+      {
+        "id": "RESULT",
+        "lane_id": "agent",
+        "type": "action",
+        "order": 50,
+        "label": "浏览匹配名单；可重置查询",
+        "step_ref": 4
+      },
+      {
+        "id": "END",
+        "lane_id": "agent",
+        "type": "end",
+        "order": 60,
+        "label": "按原流程联系客户"
+      },
+      {
+        "id": "ERROR",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 70,
+        "label": "保留原结果/输入，定位问题"
+      },
+      {
+        "id": "STOP",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 80,
+        "label": "修正后重试"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "INPUT"
+      },
+      {
+        "from": "INPUT",
+        "to": "CHECK"
+      },
+      {
+        "from": "CHECK",
+        "to": "QUERY",
+        "label": "有效"
+      },
+      {
+        "from": "QUERY",
+        "to": "RESULT",
+        "path_id": "ALT-01702",
+        "label": "匹配或空集"
+      },
+      {
+        "from": "RESULT",
+        "to": "END"
+      },
+      {
+        "from": "CHECK",
+        "to": "ERROR",
+        "label": "无效",
+        "path_id": "ALT-01701"
+      },
+      {
+        "from": "ERROR",
+        "to": "STOP"
+      }
+    ]
+  },
+  "updated_at": "2026-10-23T15:40:21.436960+08:00"
+}

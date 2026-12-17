@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-063",
+  "name": "向同品牌租户发起本系统移交",
+  "summary": "历史绑定配置采用本系统移交时，使用具备结束依据的发送方任务 ID，向模板配置的同品牌租户移交。",
+  "actors": [
+    "发送租户的智能培育系统"
+  ],
+  "trigger": "历史绑定的兼容配置明确要求本系统移交且具有已核的发送依据",
+  "preconditions": [
+    "下发模板选择本系统移交，并配置本系统内的同品牌接收租户。",
+    "历史绑定版本的交接传输兼容场景。当前模板和坐席一次手动下发使用 SC-061/SC-074，相关传输合同仍以原核验结论为准。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "发送租户的智能培育系统",
+      "action": "核对所选交接方式和接收租户的配置、品牌范围。",
+      "rule_ids": [
+        "BR-080",
+        "BR-085"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "发送租户的智能培育系统",
+      "action": "核对经培育的原发送任务已经结束并使用其既有任务 ID。",
+      "rule_ids": [
+        "BR-085"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "发送租户的智能培育系统",
+      "action": "向已配置的同品牌接收租户转交，携带原发送任务 ID。",
+      "rule_ids": [
+        "BR-085"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "condition": "经培育路径的发送任务尚未结束",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 2,
+      "steps": [
+        "本次不发起跨租户转交，保留原任务。"
+      ],
+      "rule_ids": [
+        "BR-085"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "condition": "历史绑定配置的直发路径采用本系统移交",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 1,
+      "steps": [
+        "沿历史绑定的直发办理取得同一发送方任务 ID。该路径跳过培育，无本次回访或话单。",
+        "核对原发送方任务已有结束依据，携带同一任务 ID 移交。"
+      ],
+      "rule_ids": [
+        "BR-084",
+        "BR-085"
+      ],
+      "id": "ALT-02"
+    },
+    {
+      "condition": "目标不在配置内、不同品牌或选择了其他交接方式",
+      "actor": "发送租户的智能培育系统",
+      "after_step": 1,
+      "steps": [
+        "不进入本系统接收流程。其他下发方式按其独立证据办理。"
+      ],
+      "rule_ids": [
+        "BR-080",
+        "BR-085"
+      ],
+      "id": "ALT-03"
+    }
+  ],
+  "postconditions": [
+    "发送方保留已结束任务和移交关系；接收是否成功由接收流水判定。"
+  ],
+  "acceptance_points": [
+    "AC-208 经培育的路径使用现有发送租户任务 ID；发送任务已结束时才向配置的同品牌租户发送。",
+    "AC-209 原同品牌直发通道使用可追溯的发送任务 ID。2026-11-19 演示原型先建任务并进入待下发，负责坐席确认成功后任务结束。实际跨租户承接保持原通道边界。",
+    "AC-210 发送任务尚未结束时不移交；不同品牌或不属于模板配置的租户不进入本系统接收路径。外部对接和生成下载包不产生本系统接收任务。"
+  ],
+  "acceptance_ids": [
+    "AC-208",
+    "AC-209",
+    "AC-210"
+  ],
+  "source_story_ids": [
+    "US-063"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/source-index.json#SRC-001",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#本系统移交的跨租户流转",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D03B",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "发送租户的智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "历史绑定的兼容配置明确要求本系统移交且具有已核的发送依据"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "核对所选交接方式和接收租户的配置、品牌范围。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "沿历史绑定的直发办理取得同一发送方任务 ID。该路径跳过培育，无本次回访或话单。"
+      },
+      {
+        "id": "N-ALT-02-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 5,
+        "label": "核对原发送方任务已有结束依据，携带同一任务 ID 移交。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 6,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "不进入本系统接收流程。其他下发方式按其独立证据办理。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 8,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "核对经培育的原发送任务已经结束并使用其既有任务 ID。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 10,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 11,
+        "label": "本次不发起跨租户转交，保留原任务。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 12,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 13,
+        "label": "向已配置的同品牌接收租户转交，携带原发送任务 ID。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 14,
+        "label": "发送方保留已结束任务和移交关系；接收是否成功由接收流水判定。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-02-01",
+        "label": "历史绑定配置的直发路径采用本系统移交",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-02"
+      },
+      {
+        "from": "N-ALT-02-02",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-03-01",
+        "label": "目标不在配置内、不同品牌或选择了其他交接方式",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "经培育路径的发送任务尚未结束",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

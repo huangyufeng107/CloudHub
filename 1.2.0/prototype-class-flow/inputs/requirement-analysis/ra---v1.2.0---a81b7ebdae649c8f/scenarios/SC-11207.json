@@ -1,0 +1,407 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11207",
+  "name": "维护品牌共用业务分类基础资料及字段",
+  "status": "draft_for_business_review",
+  "summary": "独立新增或编辑品牌共用业务分类基础资料、编码及字段，指定已有multiselect标签fieldId；主备/接续映射改由列表独立配置路由操作保存。",
+  "actors": [
+    "平台超管或本品牌租户管理员",
+    "云外呼平台"
+  ],
+  "trigger": "需要创建或修改本品牌业务分类基础资料、字段或指定标签字段。",
+  "preconditions": [
+    "操作人员是有权平台超管或本品牌ADMIN，品牌范围可核。",
+    "本操作只维护分类名称、编码、字段及必填、指定multiselect标签tagFieldId，不要求本次选择模板。",
+    "存量分类和记录按已确认范围保留，不按同名合并；路由配置是SC-11216的独立操作。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "平台超管或本品牌租户管理员",
+      "action": "进入品牌共用业务分类基础新增或编辑。",
+      "system_response": "只建立基础资料表单，不嵌入主备用或接续点编辑。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11220",
+        "BR-11223",
+        "BR-11224",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示当前分类基础资料、字段定义及其基础版本。",
+      "system_response": "已有路由仅作为只读状态提示，不把其旧值放进基础保存payload回盖。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11220",
+        "BR-11223",
+        "BR-11224",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "平台超管或本品牌租户管理员",
+      "action": "填写分类名称、编码名称及字段必填；需要标签时从已有multiselect指定tagFieldId，确认基础保存。",
+      "system_response": "tagFieldId在本基础字段配置单一写入，不在独立路由drawer另选或回填。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11220",
+        "BR-11223",
+        "BR-11224",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "复核本品牌维护资格、基础版本、字段/选项身份及指定标签为有效分类multiselect。",
+      "system_response": "只办理本次基础变更；从权威源保留已有路由，不将旧表单路由或接口配置写回覆盖。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11220",
+        "BR-11223",
+        "BR-11224",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "同次保存分类基础资料及字段版本。",
+      "system_response": "分类可成功保留而路由未配置；字段变化导致旧路由兼容性需复核时保留原路由并阻新入站，不追改旧实例。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11220",
+        "BR-11223",
+        "BR-11224",
+        "BR-11232"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "反馈基础保存结果和分类列表的独立路由配置入口/只读状态。",
+      "system_response": "人员可另次点击配置路由模板；本次不代办路由、不自动创建实例或启动执行。",
+      "rule_ids": [
+        "BR-11218",
+        "BR-11219",
+        "BR-11220",
+        "BR-11223",
+        "BR-11224",
+        "BR-11232"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11207-CANCEL",
+      "condition": "提交前取消本次操作",
+      "steps": [
+        "不提交本次请求，不改变记录或配置。"
+      ]
+    },
+    {
+      "id": "ALT-11207-INVALID",
+      "condition": "资格、配置、当前版本或本次业务条件不满足",
+      "steps": [
+        "身份/基础版本、分类字段或指定标签不合法时拒绝本次基础保存，保留当前基础及路由。",
+        "不以过期基础表单回盖主备/mappings或其他字段接口。"
+      ]
+    },
+    {
+      "id": "ALT-11207-UNKNOWN",
+      "condition": "读写失败或本次结果不能确定",
+      "steps": [
+        "不展示成功；区分明确失败和结果待核。",
+        "结果待核先核对同次请求的实际结果，不能用新请求重复创建或推进。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "分类基础资料及字段版本可靠保存；指定tagFieldId只有这一写入口。",
+    "主备/mappings未由本次基础操作改写；未配路由的分类可保留，但新模板数据需另有有效主路由。",
+    "取消、失败/过期或待核不伪装成功，不改原字段、接口、路由或既有记录快照。"
+  ],
+  "acceptance_points": [
+    "AC-11219/11220：超管或本品牌ADMIN可独立维护分类基础资料、字段和必填，稳定标识不变。",
+    "AC-11249：分类字段配置指定有效multiselect tagFieldId；字段/选项采用稳定身份，不把等级或同名字段自动当标签。",
+    "AC-11253：列表提供独立配置路由模板入口；新增/编辑基础资料表单不嵌主备或接续配置。",
+    "基础保存不能以旧表单覆盖已有路由，路由未配仍可建分类；已有实例与存量保持原规则。"
+  ],
+  "source_story_ids": [
+    "US-11206"
+  ],
+  "source_acceptance_ids": [
+    "AC-11219",
+    "AC-11220",
+    "AC-11249",
+    "AC-11253",
+    "AC-11254",
+    "AC-11255"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-223",
+    "inputs/source-index.json#SRC-224",
+    "inputs/source-index.json#SRC-225",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-227",
+    "inputs/source-index.json#SRC-228",
+    "inputs/source-index.json#SRC-230",
+    "inputs/source-index.json#SRC-231"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11220",
+    "ISSUE-11223"
+  ],
+  "business_rule_ids": [
+    "BR-11218",
+    "BR-11219",
+    "BR-11220",
+    "BR-11223",
+    "BR-11224",
+    "BR-11232"
+  ],
+  "assumptions": [
+    "SRC-220细化方案供业务评审，不是已核验供应商能力或G2/G3确认。"
+  ],
+  "notes": [
+    "SRC-230明确将分类基础维护与路由配置分开；本次移出的是主备/mappings及路由兼容保存，不移走基础字段内的tagFieldId选择。",
+    "SRC-231版本及字段互不覆盖为产品设计待本轮G3，不视为用户逐字段或生产契约已批准。",
+    "分类基础字段/接口自身的合法性仍在本操作核验；独立路由操作只读当前基础/标签定义并核模板条件兼容。",
+    "不新增外部接口、执行能力或独立标签模块；原G2接受缺口与存量不接管边界保留。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "平台超管或本品牌租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "需要维护分类基础资料或字段"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "打开基础新增/编辑",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示分类基础/字段及基础版本\n路由仅提示，不嵌编辑",
+        "step_ref": 2
+      },
+      {
+        "id": "N-CHOOSE",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "填写基础/字段与指定多选标签\n不选择主备或接续点",
+        "step_ref": 3
+      },
+      {
+        "id": "N-CONFIRM",
+        "lane_id": "human",
+        "type": "decision",
+        "order": 5,
+        "label": "是否确认本次办理？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "取消本次办理，不保存本次变更"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 7,
+        "label": "已取消"
+      },
+      {
+        "id": "N-CHECK",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "核基础版本/字段/标签合法性\n保留权威路由不被旧表单覆盖",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "本次校验通过？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "基础无权/字段非法或版本过期\n不覆盖已有配置"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "human",
+        "type": "end",
+        "order": 11,
+        "label": "本次未办理，说明原因"
+      },
+      {
+        "id": "N-COMMIT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "仅保存分类基础与字段版本\n原路由及实例快照不追改",
+        "step_ref": 5
+      },
+      {
+        "id": "N-COMMITTED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 13,
+        "label": "取得明确成功结果？"
+      },
+      {
+        "id": "N-UNKNOWN-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 14,
+        "label": "反馈失败或待核\n待核先核对同次结果，不能盲目重试"
+      },
+      {
+        "id": "N-UNKNOWN",
+        "lane_id": "human",
+        "type": "end",
+        "order": 15,
+        "label": "本次未确认成功"
+      },
+      {
+        "id": "N-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "反馈基础结果及独立路由入口\n未配路由可保留，不能新入站",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "human",
+        "type": "end",
+        "order": 17,
+        "label": "分类基础保存完成"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-CHOOSE"
+      },
+      {
+        "from": "N-CHOOSE",
+        "to": "N-CONFIRM"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消",
+        "path_id": "ALT-11207-CANCEL",
+        "type": "cancel"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CHECK",
+        "label": "确认"
+      },
+      {
+        "from": "N-CHECK",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "不通过",
+        "path_id": "ALT-11207-INVALID",
+        "type": "failure"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-COMMIT",
+        "label": "通过"
+      },
+      {
+        "from": "N-COMMIT",
+        "to": "N-COMMITTED"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-UNKNOWN-RESPONSE",
+        "label": "失败或待核",
+        "path_id": "ALT-11207-UNKNOWN",
+        "type": "failure"
+      },
+      {
+        "from": "N-UNKNOWN-RESPONSE",
+        "to": "N-UNKNOWN"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-RESPONSE",
+        "label": "明确成功"
+      },
+      {
+        "from": "N-RESPONSE",
+        "to": "N-SUCCESS"
+      }
+    ]
+  }
+}

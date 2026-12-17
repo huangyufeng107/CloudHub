@@ -1,0 +1,281 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21038",
+  "scenario_id": "SC-21038",
+  "name": "导入批次分别核对接入结果和任务去向",
+  "participants": [
+    {
+      "id": "admin",
+      "name": "有权租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "原导入批次",
+      "kind": "system"
+    },
+    {
+      "id": "batch",
+      "name": "批次和来件查询",
+      "kind": "system"
+    },
+    {
+      "id": "facts",
+      "name": "已保存的接入和任务结果",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "admin",
+      "to": "ui",
+      "message": "选择来源、二级分类和时间范围。",
+      "type": "request",
+      "api_id": null,
+      "condition": "当前管理员可查询对应租户和对象范围。",
+      "path_id": "PATH-21038-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "batch",
+      "message": "按批次或实时原来件核当前租户及查看权限。",
+      "type": "request",
+      "api_id": "API-21046",
+      "condition": "当前管理员可查询对应租户和对象范围。",
+      "path_id": "PATH-21038-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "batch",
+      "to": "facts",
+      "message": "读取同一范围内已保存的原来件、接入结果及任务处理记录。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "当前管理员可查询对应租户和对象范围。",
+      "path_id": "PATH-21038-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "batch",
+      "to": "ui",
+      "message": "分别展示接收成功、失败、待核和任务去向统计。",
+      "type": "response",
+      "api_id": "API-21046",
+      "condition": "当前管理员可查询对应租户和对象范围。",
+      "path_id": "PATH-21038-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "admin",
+      "to": "ui",
+      "message": "打开批次或单条来件明细。",
+      "type": "request",
+      "api_id": null,
+      "condition": "选择一个有权批次或实时原来件。",
+      "path_id": "PATH-21038-DETAIL"
+    },
+    {
+      "step": 6,
+      "from": "ui",
+      "to": "batch",
+      "message": "按批次或原来件定位可读记录及实际任务关联。已保存的分类及导入字段配置解析到的原键用于追溯。",
+      "type": "request",
+      "api_id": "API-21046",
+      "condition": "选择一个有权批次或实时原来件。",
+      "path_id": "PATH-21038-DETAIL"
+    },
+    {
+      "step": 7,
+      "from": "batch",
+      "to": "ui",
+      "message": "展示原来件、是否需培育、任务是新建或合并、实际任务及有据的策略和去向。",
+      "type": "response",
+      "api_id": "API-21046",
+      "condition": "选择一个有权批次或实时原来件。",
+      "path_id": "PATH-21038-DETAIL"
+    },
+    {
+      "step": 8,
+      "from": "batch",
+      "to": "facts",
+      "message": "在需查证时按原请求和当前权限核对同一次接入结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "同一原来件取得明确成功或失败依据。",
+      "path_id": "PATH-21038-INTAKE"
+    },
+    {
+      "step": 9,
+      "from": "facts",
+      "to": "batch",
+      "message": "按原来件返回接收结果及原依据。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "同一原来件取得明确成功或失败依据。",
+      "path_id": "PATH-21038-INTAKE"
+    },
+    {
+      "step": 10,
+      "from": "batch",
+      "to": "ui",
+      "message": "下一次查询时从待核迁入实际接入结果项。来件总数及归属时间保持原记录。",
+      "type": "response",
+      "api_id": "API-21046",
+      "condition": "同一原来件取得明确成功或失败依据。",
+      "path_id": "PATH-21038-INTAKE"
+    },
+    {
+      "step": 11,
+      "from": "batch",
+      "to": "facts",
+      "message": "回读原来件已保存的处理去向、实际任务及分派证据。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原来件关联的任务或分配有新的可信结果。",
+      "path_id": "PATH-21038-DISPOSITION"
+    },
+    {
+      "step": 12,
+      "from": "batch",
+      "to": "ui",
+      "message": "按同一原来件刷新去向统计及明细。已承接才显示已分配，未承接沿对应等待状态。",
+      "type": "response",
+      "api_id": "API-21046",
+      "condition": "原来件关联的任务或分配有新的可信结果。",
+      "path_id": "PATH-21038-DISPOSITION"
+    },
+    {
+      "step": 13,
+      "from": "batch",
+      "to": "ui",
+      "message": "按当前授权返回可见内容或拒绝越权读取。",
+      "type": "response",
+      "api_id": "API-21046",
+      "condition": "当前账号缺对应批次、来件或任务查看权。",
+      "path_id": "PATH-21038-SCOPE"
+    },
+    {
+      "step": 14,
+      "from": "batch",
+      "to": "ui",
+      "message": "显示无匹配记录。",
+      "type": "response",
+      "api_id": "API-21046",
+      "condition": "范围有效且查询无对应批次或来件。",
+      "path_id": "PATH-21038-EMPTY"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21038-MAIN",
+      "name": "按来源、分类与时间查询批次",
+      "kind": "main",
+      "condition": "当前管理员可查询对应租户和对象范围。",
+      "guard_label": "按来源、分类与时间查询批次",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21038-DETAIL",
+      "name": "逐条追溯原任务和处理结果",
+      "kind": "alternate",
+      "condition": "选择一个有权批次或实时原来件。",
+      "guard_label": "逐条追溯原任务和处理结果",
+      "message_steps": [
+        5,
+        6,
+        7
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21038-INTAKE",
+      "name": "同次接入待核转明确",
+      "kind": "alternate",
+      "condition": "同一原来件取得明确成功或失败依据。",
+      "guard_label": "同次接入待核转明确",
+      "message_steps": [
+        8,
+        9,
+        10
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21038-INTAKE"
+      ]
+    },
+    {
+      "id": "PATH-21038-DISPOSITION",
+      "name": "已取得新的任务去向",
+      "kind": "alternate",
+      "condition": "原来件关联的任务或分配有新的可信结果。",
+      "guard_label": "已取得新的任务去向",
+      "message_steps": [
+        11,
+        12
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21038-ASSIGNED"
+      ]
+    },
+    {
+      "id": "PATH-21038-SCOPE",
+      "name": "范围无权或不可核",
+      "kind": "alternate",
+      "condition": "当前账号缺对应批次、来件或任务查看权。",
+      "guard_label": "范围无权或不可核",
+      "message_steps": [
+        13
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21038-SCOPE"
+      ]
+    },
+    {
+      "id": "PATH-21038-EMPTY",
+      "name": "查询无匹配记录",
+      "kind": "alternate",
+      "condition": "范围有效且查询无对应批次或来件。",
+      "guard_label": "查询无匹配记录",
+      "message_steps": [
+        14
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21038-EMPTY"
+      ]
+    }
+  ],
+  "notes": [
+    "一次实际批量导入形成一个内部批次。实时逐条以原来件编号留档，按来源、二级分类和原接入时间查询。",
+    "上游同步回执仍表达本次接入结果。批次页面只读已保存的结果，接入和任务的后续变化由对应业务流程记录。",
+    "同次重送沿原结果核对。合并到在途任务仍沿原任务和原跟进人，来件计数与新建任务计数分别核对。",
+    "原来件接入结果、任务去向及实际承接按各自有据结果记录。批次读取已保存接入及任务去向，实际承接后才更新已分配统计。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21038.json",
+    "inputs/source-index.json#SRC-21087",
+    "inputs/source-index.json#SRC-21096"
+  ],
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21039"
+  ],
+  "source_acceptance_ids": [
+    "AC-21151",
+    "AC-21152",
+    "AC-21153",
+    "AC-21154"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21010",
+    "SEQ-21017",
+    "SEQ-21023"
+  ],
+  "design_scope": "G2 已确认的业务逻辑与有据分支，真实工程协议和实际执行依据沿问题台账补证。"
+}

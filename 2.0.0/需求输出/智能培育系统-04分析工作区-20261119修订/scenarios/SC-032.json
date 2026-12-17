@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-032",
+  "name": "整理并推送企微移交包",
+  "summary": "整理原任务回访数据并推送含培育任务和本轮回访两个 ID 的数据包",
+  "actors": [
+    "智能培育系统",
+    "企业微信"
+  ],
+  "trigger": "已确定本轮承接坐席且具备推送前提",
+  "preconditions": [
+    "已确定本轮承接坐席。应查好友的分支已取得明确好友事实。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "整理原培育任务关联的回访数据。",
+      "rule_ids": [
+        "BR-045"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "用原培育任务 ID 与当前企微回访记录 ID 组成数据包，并按当前轮承接关系推送。",
+      "rule_ids": [
+        "BR-045"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "企业微信",
+      "action": "提供足以核对是否推送成功的事实。",
+      "rule_ids": [
+        "BR-047"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "从核对到本轮首次推送成功时开始跟进计时。",
+      "rule_ids": [
+        "BR-047"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 3,
+      "condition": "尚无本轮推送成功事实",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留当前轮及可核对的推送事实，暂不开始超七天计时。"
+      ],
+      "rule_ids": [
+        "BR-047"
+      ],
+      "id": "ALT-01"
+    }
+  ],
+  "postconditions": [
+    "推送结果可按两个 ID 追溯，本轮计时只基于已确认成功的推送。"
+  ],
+  "acceptance_points": [
+    "AC-131 推送移交包整理原培育任务关联的回访数据，并同时携带培育任务 ID 与本次企微培育的回访记录 ID。",
+    "AC-132 连续两轮企微时，新一轮复用合格坐席，而移交包以该新轮实际的回访记录 ID 识别。",
+    "AC-133 尚无推送成功事实时，本轮 7 天跟进计时尚未开始。"
+  ],
+  "acceptance_ids": [
+    "AC-131",
+    "AC-132",
+    "AC-133"
+  ],
+  "source_story_ids": [
+    "US-040"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-02",
+        "name": "企业微信",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "已确定本轮承接坐席且具备推送前提"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "整理原培育任务关联的回访数据。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "用原培育任务 ID 与当前企微回访记录 ID 组成数据包，并按当前轮承接关系推送。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "提供足以核对是否推送成功的事实。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 5,
+        "label": "核对当前处理条件与结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "保留当前轮及可核对的推送事实，暂不开始超七天计时。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "从核对到本轮首次推送成功时开始跟进计时。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "推送结果可按两个 ID 追溯，本轮计时只基于已确认成功的推送。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "符合主路径条件"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-01-01",
+        "label": "尚无本轮推送成功事实",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  }
+}

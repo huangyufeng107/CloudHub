@@ -1,0 +1,1020 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21008",
+  "scenario_id": "SC-21008",
+  "name": "坐席继续办理既有事项及跨日续办—交互时序",
+  "participants": [
+    {
+      "id": "user",
+      "name": "原有权坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "viewer",
+      "name": "当前结果查看者（仅本人或明确授权对象）",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "既有业务入口与本人结果视图（本方待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "business",
+      "name": "原业务处理责任（本方待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "identity",
+      "name": "身份与对象范围责任（本方待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "measurement",
+      "name": "受理事实计量责任（本方待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "query",
+      "name": "原结果及当前日量查询责任（本方待开发）",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "user",
+      "to": "ui",
+      "message": "提出继续本人既有事项的当前请求。",
+      "type": "request",
+      "api_id": null,
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "identity",
+      "message": "核对新请求上下文的可信当前调用身份及准确目标范围；不由请求体自报role。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "identity",
+      "to": "ui",
+      "message": "返回当前可靠身份/对象范围；原业务操作资格与目标配额明细可见权仍分开。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "ui",
+      "to": "business",
+      "message": "基础业务场景入口引用与概念职责委派：交给原业务责任核对该尚未受理意图与准确事项/坐席；不是旧成功事实。 此处不表示新的或已确认网络接口；基础提交协议待工程设计，当前只展开本轮控制/计量接入点。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 5,
+      "from": "business",
+      "to": "business",
+      "message": "按原业务核本次当前权限、归属、联系及资源条件；管理或读取配额权不授予原业务权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "business",
+      "to": "business",
+      "message": "按原业务责任执行本次继续，取得真实实际开始事实；不新增调用API-21011/12，不因日量满额单独拦旧事项。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "business",
+      "to": "measurement",
+      "message": "核本次原承接上下文与实际开始事实；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "measurement",
+      "to": "business",
+      "message": "真实业务日无有效分类才C+1，N与C互斥，按真实事项/坐席/日语义去重；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "business",
+      "to": "ui",
+      "message": "原办理结果与计量状态分开反馈，完成不归还日量。 此为基础业务结果的逻辑衔接，不表示新增或已确认的网络接口。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "path_id": "PATH-21008-MAIN",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 10,
+      "from": "viewer",
+      "to": "ui",
+      "message": "请求本人或当前明确授权对象的结果与当前日量。",
+      "type": "request",
+      "api_id": null,
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "ui",
+      "to": "query",
+      "message": "只查当前北京时间自然日、当前租户准确坐席日量；服务端另核当前可见范围。",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 12,
+      "from": "query",
+      "to": "ui",
+      "message": "当前读取权通过时，仅返回当前有权、可靠的N/C/T及同份依据的M/m、R/G/O和能力状态；未知不填0，明确缺配不填无限。 当前无读取权/可见性未知则只反馈对应拒绝/待核，不返回受限字段。",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 13,
+      "from": "ui",
+      "to": "viewer",
+      "message": "原办理及日计量的明确结果与有权当前日量分别展示；原业务历史结果不拼入今天，原业务操作权不自动授予他人M/m或N/C读取权。",
+      "type": "response",
+      "api_id": null,
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MAIN"
+    },
+    {
+      "step": 14,
+      "from": "user",
+      "to": "ui",
+      "message": "核对尚未执行的继续意图。",
+      "type": "request",
+      "api_id": null,
+      "condition": "入口为尚未执行的新继续请求，当前原业务权限、联系限制或资源资格明确不通过；不是原已发生事实。",
+      "path_id": "PATH-21008-DENIED"
+    },
+    {
+      "step": 15,
+      "from": "ui",
+      "to": "identity",
+      "message": "核对新请求上下文的可信当前调用身份及准确目标范围；不由请求体自报role。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "入口为尚未执行的新继续请求，当前原业务权限、联系限制或资源资格明确不通过；不是原已发生事实。",
+      "path_id": "PATH-21008-DENIED"
+    },
+    {
+      "step": 16,
+      "from": "identity",
+      "to": "ui",
+      "message": "返回当前可靠身份/对象范围；原业务操作资格与目标配额明细可见权仍分开。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "入口为尚未执行的新继续请求，当前原业务权限、联系限制或资源资格明确不通过；不是原已发生事实。",
+      "path_id": "PATH-21008-DENIED"
+    },
+    {
+      "step": 17,
+      "from": "ui",
+      "to": "business",
+      "message": "基础业务场景入口引用与概念职责委派：交给原业务责任核对该尚未受理意图与准确事项/坐席；不是旧成功事实。 此处不表示新的或已确认网络接口；基础提交协议待工程设计，当前只展开本轮控制/计量接入点。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入口为尚未执行的新继续请求，当前原业务权限、联系限制或资源资格明确不通过；不是原已发生事实。",
+      "path_id": "PATH-21008-DENIED",
+      "interaction_scope": "base_business_flow_reference"
+    },
+    {
+      "step": 18,
+      "from": "business",
+      "to": "business",
+      "message": "按原业务核本次当前权限、归属、联系及资源条件；管理或读取配额权不授予原业务权。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入口为尚未执行的新继续请求，当前原业务权限、联系限制或资源资格明确不通过；不是原已发生事实。",
+      "path_id": "PATH-21008-DENIED"
+    },
+    {
+      "step": 19,
+      "from": "business",
+      "to": "business",
+      "message": "沿原业务限制停止本次继续，不制造实际开始事实，不调用API-21014假记C。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "入口为尚未执行的新继续请求，当前原业务权限、联系限制或资源资格明确不通过；不是原已发生事实。",
+      "path_id": "PATH-21008-DENIED"
+    },
+    {
+      "step": 20,
+      "from": "business",
+      "to": "business",
+      "message": "保留在办事项与历史；午夜及页面读取不是实际开始，不提交API-21014当作新开始。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "仅午夜切日、页面读取，或可信原结果明确没有实际开始事实。",
+      "path_id": "PATH-21008-NO-START"
+    },
+    {
+      "step": 21,
+      "from": "viewer",
+      "to": "ui",
+      "message": "请求本人或当前明确授权对象的结果与当前日量。",
+      "type": "request",
+      "api_id": null,
+      "condition": "仅午夜切日、页面读取，或可信原结果明确没有实际开始事实。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-NO-START"
+    },
+    {
+      "step": 22,
+      "from": "ui",
+      "to": "query",
+      "message": "只查当前北京时间自然日、当前租户准确坐席日量；服务端另核当前可见范围。",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "仅午夜切日、页面读取，或可信原结果明确没有实际开始事实。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-NO-START"
+    },
+    {
+      "step": 23,
+      "from": "query",
+      "to": "ui",
+      "message": "当前读取权通过时，仅返回当前有权、可靠的N/C/T及同份依据的M/m、R/G/O和能力状态；未知不填0，明确缺配不填无限。 当前无读取权/可见性未知则只反馈对应拒绝/待核，不返回受限字段。",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "仅午夜切日、页面读取，或可信原结果明确没有实际开始事实。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-NO-START"
+    },
+    {
+      "step": 24,
+      "from": "ui",
+      "to": "viewer",
+      "message": "本次只读取当前可靠日量，不登记C与有权当前日量分别展示；原业务历史结果不拼入今天，原业务操作权不自动授予他人M/m或N/C读取权。",
+      "type": "response",
+      "api_id": null,
+      "condition": "仅午夜切日、页面读取，或可信原结果明确没有实际开始事实。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-NO-START"
+    },
+    {
+      "step": 25,
+      "from": "business",
+      "to": "measurement",
+      "message": "按原真实业务日核实际开始及有效N/C；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "可信实际开始事实可核，但该真实业务日同事项同席已有有效新增N。",
+      "path_id": "PATH-21008-KEEP-N"
+    },
+    {
+      "step": 26,
+      "from": "measurement",
+      "to": "business",
+      "message": "保留有效N，不重复计C，不因重拨或重复提交新建计量事项；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "可信实际开始事实可核，但该真实业务日同事项同席已有有效新增N。",
+      "path_id": "PATH-21008-KEEP-N"
+    },
+    {
+      "step": 27,
+      "from": "business",
+      "to": "measurement",
+      "message": "携原可信操作/事件/办理轮次和实际开始时点核同语义事实；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "可信原实际开始事实在该业务日已有有效C，或同语义事实以相同/不同源事件ID重复到达。",
+      "path_id": "PATH-21008-REPLAY-C"
+    },
+    {
+      "step": 28,
+      "from": "measurement",
+      "to": "business",
+      "message": "保留C，不因eventId变化重计；依据原上下文而非到达顺序判断；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "可信原实际开始事实在该业务日已有有效C，或同语义事实以相同/不同源事件ID重复到达。",
+      "path_id": "PATH-21008-REPLAY-C"
+    },
+    {
+      "step": 29,
+      "from": "business",
+      "to": "measurement",
+      "message": "核旧事项真实实际开始，日量已满也不重新批准或拒记该事实；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "旧事项原继续资格与真实开始均明确；登记C后在有据配额下T>M。",
+      "path_id": "PATH-21008-OVER"
+    },
+    {
+      "step": 30,
+      "from": "measurement",
+      "to": "business",
+      "message": "有据C照实登记；T>M的超量单独表达，原业务其他限制仍有效；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "旧事项原继续资格与真实开始均明确；登记C后在有据配额下T>M。",
+      "path_id": "PATH-21008-OVER"
+    },
+    {
+      "step": 31,
+      "from": "viewer",
+      "to": "ui",
+      "message": "请求本人或当前明确授权对象的结果与当前日量。",
+      "type": "request",
+      "api_id": null,
+      "condition": "旧事项原继续资格与真实开始均明确；登记C后在有据配额下T>M。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-OVER"
+    },
+    {
+      "step": 32,
+      "from": "ui",
+      "to": "query",
+      "message": "只查当前北京时间自然日、当前租户准确坐席日量；服务端另核当前可见范围。",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "旧事项原继续资格与真实开始均明确；登记C后在有据配额下T>M。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-OVER"
+    },
+    {
+      "step": 33,
+      "from": "query",
+      "to": "ui",
+      "message": "当前读取权通过时，仅返回当前有权、可靠的N/C/T及同份依据的M/m、R/G/O和能力状态；未知不填0，明确缺配不填无限。 当前无读取权/可见性未知则只反馈对应拒绝/待核，不返回受限字段。",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "旧事项原继续资格与真实开始均明确；登记C后在有据配额下T>M。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-OVER"
+    },
+    {
+      "step": 34,
+      "from": "ui",
+      "to": "viewer",
+      "message": "当前日事实有据时显示O，新增R仍为0与有权当前日量分别展示；原业务历史结果不拼入今天，原业务操作权不自动授予他人M/m或N/C读取权。",
+      "type": "response",
+      "api_id": null,
+      "condition": "旧事项原继续资格与真实开始均明确；登记C后在有据配额下T>M。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-OVER"
+    },
+    {
+      "step": 35,
+      "from": "business",
+      "to": "business",
+      "message": "保留已知原事实引用，不伪造occurredAt/坐席或猜成今天，不凭当前资格否认有据部分。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原实际开始/计量事实已进入待核，可信身份、时点或原处理状态不足，或超时尚未得到本方operationRef；不重新发起继续。",
+      "path_id": "PATH-21008-PENDING"
+    },
+    {
+      "step": 36,
+      "from": "business",
+      "to": "query",
+      "message": "仅核对同一原操作；已有operationRef可用该引用，否则使用完整可信源(sourceOperationRef+sourceEventRef+operationKind+targetRef)查询组；多组若同时给出必须一致，不伪造新请求。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "原实际开始/计量事实已进入待核，可信身份、时点或原处理状态不足，或超时尚未得到本方operationRef；不重新发起继续。 受信调用上下文和准确租户已确认，且持有可解析准确目标的operationRef或完整可信源查询组（sourceOperationRef、sourceEventRef、operationKind、targetRef）。",
+      "path_id": "PATH-21008-PENDING"
+    },
+    {
+      "step": 37,
+      "from": "query",
+      "to": "business",
+      "message": "原结果与计量待核分别返回；已知实际开始不因计量待核被改报为业务失败。 原结果与当前目标后续值分开；内部受信事实范围与终端当前可见权分别核验，查询不重执行或再计量。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "原实际开始/计量事实已进入待核，可信身份、时点或原处理状态不足，或超时尚未得到本方operationRef；不重新发起继续。 受信调用上下文和准确租户已确认，且持有可解析准确目标的operationRef或完整可信源查询组（sourceOperationRef、sourceEventRef、operationKind、targetRef）。",
+      "path_id": "PATH-21008-PENDING"
+    },
+    {
+      "step": 38,
+      "from": "business",
+      "to": "business",
+      "message": "查询依据不齐或计量未证时保留待核。沿原来源补齐依据，不换事件ID重发，不在分类未知时写入C。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原实际开始/计量事实已进入待核，可信身份、时点或原处理状态不足，或超时尚未得到本方operationRef；不重新发起继续。",
+      "path_id": "PATH-21008-PENDING"
+    },
+    {
+      "step": 39,
+      "from": "business",
+      "to": "measurement",
+      "message": "核原真实业务日实际开始，M/m缺配只属对应派生状态；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "真实实际开始和有效N/C可证，M/m明确未配置。",
+      "path_id": "PATH-21008-MISSING-QUOTA"
+    },
+    {
+      "step": 40,
+      "from": "measurement",
+      "to": "business",
+      "message": "按有效分类保留或登记C，不因M/m未配跳过真实计量；不填零或无限；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "真实实际开始和有效N/C可证，M/m明确未配置。",
+      "path_id": "PATH-21008-MISSING-QUOTA"
+    },
+    {
+      "step": 41,
+      "from": "viewer",
+      "to": "ui",
+      "message": "请求本人或当前明确授权对象的结果与当前日量。",
+      "type": "request",
+      "api_id": null,
+      "condition": "真实实际开始和有效N/C可证，M/m明确未配置。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MISSING-QUOTA"
+    },
+    {
+      "step": 42,
+      "from": "ui",
+      "to": "query",
+      "message": "只查当前北京时间自然日、当前租户准确坐席日量；服务端另核当前可见范围。",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "真实实际开始和有效N/C可证，M/m明确未配置。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MISSING-QUOTA"
+    },
+    {
+      "step": 43,
+      "from": "query",
+      "to": "ui",
+      "message": "当前读取权通过时，仅返回当前有权、可靠的N/C/T及同份依据的M/m、R/G/O和能力状态；未知不填0，明确缺配不填无限。 当前无读取权/可见性未知则只反馈对应拒绝/待核，不返回受限字段。",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "真实实际开始和有效N/C可证，M/m明确未配置。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MISSING-QUOTA"
+    },
+    {
+      "step": 44,
+      "from": "ui",
+      "to": "viewer",
+      "message": "C/T有据部分可见，M/m及相应派生明确未配与有权当前日量分别展示；原业务历史结果不拼入今天，原业务操作权不自动授予他人M/m或N/C读取权。",
+      "type": "response",
+      "api_id": null,
+      "condition": "真实实际开始和有效N/C可证，M/m明确未配置。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-MISSING-QUOTA"
+    },
+    {
+      "step": 45,
+      "from": "business",
+      "to": "measurement",
+      "message": "核可信开始与日计量，配置派生未知不能否认事实；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "实际开始及有效计量可证，但其对应配额派生上下文读取未知。",
+      "path_id": "PATH-21008-QUOTA-UNKNOWN"
+    },
+    {
+      "step": 46,
+      "from": "measurement",
+      "to": "business",
+      "message": "保留有据N/C；依赖未证配额的派生量待核，不清零、不假报业务失败；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "实际开始及有效计量可证，但其对应配额派生上下文读取未知。",
+      "path_id": "PATH-21008-QUOTA-UNKNOWN"
+    },
+    {
+      "step": 47,
+      "from": "viewer",
+      "to": "ui",
+      "message": "请求本人或当前明确授权对象的结果与当前日量。",
+      "type": "request",
+      "api_id": null,
+      "condition": "实际开始及有效计量可证，但其对应配额派生上下文读取未知。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-QUOTA-UNKNOWN"
+    },
+    {
+      "step": 48,
+      "from": "ui",
+      "to": "query",
+      "message": "只查当前北京时间自然日、当前租户准确坐席日量；服务端另核当前可见范围。",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "实际开始及有效计量可证，但其对应配额派生上下文读取未知。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-QUOTA-UNKNOWN"
+    },
+    {
+      "step": 49,
+      "from": "query",
+      "to": "ui",
+      "message": "当前读取权通过时，仅返回当前有权、可靠的N/C/T及同份依据的M/m、R/G/O和能力状态；未知不填0，明确缺配不填无限。 当前无读取权/可见性未知则只反馈对应拒绝/待核，不返回受限字段。",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "实际开始及有效计量可证，但其对应配额派生上下文读取未知。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-QUOTA-UNKNOWN"
+    },
+    {
+      "step": 50,
+      "from": "ui",
+      "to": "viewer",
+      "message": "当前有据N/C与派生待核分别展示与有权当前日量分别展示；原业务历史结果不拼入今天，原业务操作权不自动授予他人M/m或N/C读取权。",
+      "type": "response",
+      "api_id": null,
+      "condition": "实际开始及有效计量可证，但其对应配额派生上下文读取未知。；此消息仅在存在当前查看者并发起本次终端读取时适用。",
+      "path_id": "PATH-21008-QUOTA-UNKNOWN"
+    },
+    {
+      "step": 51,
+      "from": "business",
+      "to": "measurement",
+      "message": "直接核可信原实际开始，按原准确事项/坐席及真实北京时间业务日；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "入口为原已受理真实实际开始事实，可能迟到或原结果核对，原上下文及有效分类可核；不是新继续请求。",
+      "path_id": "PATH-21008-FACT"
+    },
+    {
+      "step": 52,
+      "from": "measurement",
+      "to": "business",
+      "message": "已N保留N、已C不重计、无有效分类且开始有据才计C；不核当前新写资格，不套到达日或重新继续办理；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "入口为原已受理真实实际开始事实，可能迟到或原结果核对，原上下文及有效分类可核；不是新继续请求。",
+      "path_id": "PATH-21008-FACT"
+    },
+    {
+      "step": 53,
+      "from": "business",
+      "to": "query",
+      "message": "仅核对同一原操作；已有operationRef可用该引用，否则使用完整可信源(sourceOperationRef+sourceEventRef+operationKind+targetRef)查询组；多组若同时给出必须一致，不伪造新请求。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "入口为原已受理真实实际开始事实，可能迟到或原结果核对，原上下文及有效分类可核；不是新继续请求。",
+      "path_id": "PATH-21008-FACT"
+    },
+    {
+      "step": 54,
+      "from": "query",
+      "to": "business",
+      "message": "可核原业务实际开始结果、真实业务日与计量状态；历史原结果不变成任意历史报表。 原结果与当前目标后续值分开；内部受信事实范围与终端当前可见权分别核验，查询不重执行或再计量。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "入口为原已受理真实实际开始事实，可能迟到或原结果核对，原上下文及有效分类可核；不是新继续请求。",
+      "path_id": "PATH-21008-FACT"
+    },
+    {
+      "step": 55,
+      "from": "business",
+      "to": "measurement",
+      "message": "后台核原可信实际开始事实；带可信原操作、准确租户/坐席/办理轮次、实际时点及源证据，不靠mode/role自报授信。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "后台真实实际开始事实可核，当前无查看者或查看者对结果无可见权/可见性未知。",
+      "path_id": "PATH-21008-FACT-VISIBILITY"
+    },
+    {
+      "step": 56,
+      "from": "measurement",
+      "to": "business",
+      "message": "按原业务日保留准确N/C，当前是否撤权不作为后台事实拒记条件；返回本方可确认operationRef及effectRef/计量状态；响应未获引用时仍可按原可信源查询组核对。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "后台真实实际开始事实可核，当前无查看者或查看者对结果无可见权/可见性未知。",
+      "path_id": "PATH-21008-FACT-VISIBILITY"
+    },
+    {
+      "step": 57,
+      "from": "ui",
+      "to": "identity",
+      "message": "核对当前原结果可见范围（仅有查看者时）的可信当前调用身份及准确目标范围；不由请求体自报role。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "后台真实实际开始事实可核，当前无查看者或查看者对结果无可见权/可见性未知。；仅存在当前终端查看者并请求展示时执行，不是后台归账前置。",
+      "path_id": "PATH-21008-FACT-VISIBILITY"
+    },
+    {
+      "step": 58,
+      "from": "identity",
+      "to": "ui",
+      "message": "返回当前可靠身份/对象范围；原业务操作资格与目标配额明细可见权仍分开。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "后台真实实际开始事实可核，当前无查看者或查看者对结果无可见权/可见性未知。；仅存在当前终端查看者并请求展示时执行，不是后台归账前置。",
+      "path_id": "PATH-21008-FACT-VISIBILITY"
+    },
+    {
+      "step": 59,
+      "from": "ui",
+      "to": "ui",
+      "message": "无可见权/可见性未知时不展示受限结果；不重新执行原继续，也不撤销后台真实量。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "后台真实实际开始事实可核，当前无查看者或查看者对结果无可见权/可见性未知。",
+      "path_id": "PATH-21008-FACT-VISIBILITY"
+    },
+    {
+      "step": 60,
+      "from": "viewer",
+      "to": "ui",
+      "message": "核对当前已持有的原操作结果，沿原租户、目标和请求上下文；不输入任意历史操作筛选条件。",
+      "type": "request",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 61,
+      "from": "ui",
+      "to": "identity",
+      "message": "读取调用者当前身份及原目标的可见范围（API-21001）；可信身份由认证取得，目标参数仅定位，不能用目标角色或请求引用授予读取权。",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 62,
+      "from": "identity",
+      "to": "ui",
+      "message": "返回当前结果读取范围明确通过、明确不通过或无法确认；不在此判断新写入资格、班次或额度，也不改变后台既有结果。",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。",
+      "path_id": "PATH-21008-TERMINAL-RESULT",
+      "reply_to_step": 61
+    },
+    {
+      "step": 63,
+      "from": "ui",
+      "to": "viewer",
+      "message": "当前明确无读权则拒绝展示；读权无法确认则待核，不泄露原结果/当前值，也不把原后台成功改报失败。",
+      "type": "response",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；当前读取对象权明确不通过，或其是否成立无法确认；本分支不调用API-21010。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 64,
+      "from": "ui",
+      "to": "ui",
+      "message": "仅在当前读权通过后检查已持有查询依据：可解析准确目标的operationRef，或完整原requestId+operationKind+targetRef。终端不能拼造sourceOperationRef/sourceEventRef或自报可信mode进入受信事实查询组。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；当前读取对象权明确通过。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 65,
+      "from": "ui",
+      "to": "viewer",
+      "message": "查询依据缺失/不完整时拒绝或保持待核；多组引用不一致时拒绝，不取首项、不改请求ID重发，不读取无权明细。",
+      "type": "response",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；当前读权通过，但终端持有的原查询依据不完整、不可靠或多组相互冲突；本分支不发起结果查询。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 66,
+      "from": "ui",
+      "to": "query",
+      "message": "仅核对该原操作（API-21010）：携tenantId和已获operationRef，或完整原requestId+operationKind+targetRef；超时未获本方操作引用时使用原请求组，不形成新意图。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；当前读取对象权明确通过，且上述终端原操作查询组至少一组完整可信，多组同时提供时一致。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 67,
+      "from": "query",
+      "to": "query",
+      "message": "基于终端可信身份再次核当前读取对象范围及查询组一致性，按已知原操作读取可见原结果；不把终端当受信事实方，不重新审批新写/当前班次/额度，不执行业务或计量。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；已收到本路径API-21010只读查询；页面预查不是永久读权。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 68,
+      "from": "query",
+      "to": "ui",
+      "message": "返回本次可见的原业务结果、其实际业务日和计量状态；与可见当前目标后续值/待核状态分开。若读取权已变、引用不一致或结果不可确认，则仅拒绝/待核且裁剪明细，不假报业务未执行。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；API-21010已被调用；具体返回按最终读权、原引用及记录状态判断。",
+      "path_id": "PATH-21008-TERMINAL-RESULT",
+      "reply_to_step": 66
+    },
+    {
+      "step": 69,
+      "from": "ui",
+      "to": "viewer",
+      "message": "分开展示该次可见原成功/明确失败、计量状态及当前目标状态；原成功不覆盖后续值，不因计量待核改成业务失败，不重新保存、承接、继续、转派或退量。",
+      "type": "response",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；查询最终读取权通过、查询组有效，且原业务结果明确成功或明确失败；计量状态可以同时待核。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 70,
+      "from": "ui",
+      "to": "viewer",
+      "message": "原结果仍待核或本次查询超时则保留原请求与准确目标，显示待核，不把暂不可确认当未执行，不换ID盲重发。",
+      "type": "response",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；没有收到读取范围/查询组拒绝或明确权限待核结果，但原操作本身仍不可确认、待核，或本次传输超时未获可确认响应；不展示原结果详情。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    },
+    {
+      "step": 71,
+      "from": "ui",
+      "to": "viewer",
+      "message": "查询最终读权不通过或无法确认、原查询组无效/不一致时，不展示细节；已知后台事实保持，不因终端看不到而撤销或改判。",
+      "type": "response",
+      "api_id": null,
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。；查询明确拒绝读取、明确报告读取权无法确认，或原查询组无效/不一致；与原操作待核分支互斥，不展示详情。",
+      "path_id": "PATH-21008-TERMINAL-RESULT"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21008-MAIN",
+      "name": "当前继续办理实际开始后登记一次C",
+      "kind": "main",
+      "condition": "入口为尚未执行的继续请求；当前原资格通过，明确实际开始，真实业务日无有效N/C且计量依据充分。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21008-DENIED",
+      "name": "新继续请求当前原资格不通过",
+      "kind": "alternative",
+      "condition": "入口为尚未执行的新继续请求，当前原业务权限、联系限制或资源资格明确不通过；不是原已发生事实。",
+      "message_steps": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-01"
+      ]
+    },
+    {
+      "id": "PATH-21008-NO-START",
+      "name": "午夜或页面读取不计C",
+      "kind": "alternative",
+      "condition": "仅午夜切日、页面读取，或可信原结果明确没有实际开始事实。",
+      "message_steps": [
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-02"
+      ]
+    },
+    {
+      "id": "PATH-21008-KEEP-N",
+      "name": "同事项原业务日已有有效N",
+      "kind": "alternative",
+      "condition": "可信实际开始事实可核，但该真实业务日同事项同席已有有效新增N。",
+      "message_steps": [
+        25,
+        26
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-03"
+      ]
+    },
+    {
+      "id": "PATH-21008-REPLAY-C",
+      "name": "已有C或同次实际开始重放",
+      "kind": "alternative",
+      "condition": "可信原实际开始事实在该业务日已有有效C，或同语义事实以相同/不同源事件ID重复到达。",
+      "message_steps": [
+        27,
+        28
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-04"
+      ]
+    },
+    {
+      "id": "PATH-21008-OVER",
+      "name": "旧事项继续形成超量",
+      "kind": "alternative",
+      "condition": "旧事项原继续资格与真实开始均明确；登记C后在有据配额下T>M。",
+      "message_steps": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-05"
+      ]
+    },
+    {
+      "id": "PATH-21008-PENDING",
+      "name": "身份时点或原处理状态未知",
+      "kind": "alternative",
+      "condition": "原实际开始/计量事实已进入待核，可信身份、时点或原处理状态不足，或超时尚未得到本方operationRef；不重新发起继续。",
+      "message_steps": [
+        35,
+        36,
+        37,
+        38
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-06"
+      ]
+    },
+    {
+      "id": "PATH-21008-MISSING-QUOTA",
+      "name": "M/m未配不丢已证C",
+      "kind": "alternative",
+      "condition": "真实实际开始和有效N/C可证，M/m明确未配置。",
+      "message_steps": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-07"
+      ]
+    },
+    {
+      "id": "PATH-21008-QUOTA-UNKNOWN",
+      "name": "配额派生未知不删除已证N/C",
+      "kind": "alternative",
+      "condition": "实际开始及有效计量可证，但其对应配额派生上下文读取未知。",
+      "message_steps": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-QUOTA-UNKNOWN"
+      ]
+    },
+    {
+      "id": "PATH-21008-FACT",
+      "name": "迟到实际开始直接按原日归账",
+      "kind": "alternative",
+      "condition": "入口为原已受理真实实际开始事实，可能迟到或原结果核对，原上下文及有效分类可核；不是新继续请求。",
+      "message_steps": [
+        51,
+        52,
+        53,
+        54
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-FACT"
+      ]
+    },
+    {
+      "id": "PATH-21008-FACT-VISIBILITY",
+      "name": "当前不可见仅限制展示",
+      "kind": "alternative",
+      "condition": "后台真实实际开始事实可核，当前无查看者或查看者对结果无可见权/可见性未知。",
+      "message_steps": [
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-READ-SCOPE"
+      ]
+    },
+    {
+      "id": "PATH-21008-TERMINAL-RESULT",
+      "name": "终端核对已持有原操作结果",
+      "kind": "alternative",
+      "condition": "终端当前查看者已持有该次已发出的原操作及准确目标上下文，仅请求读取原结果；不是新的承接/继续/撤回/转派命令，也不是可信源事实进入。",
+      "message_steps": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21008-FACT",
+        "ALT-21008-06",
+        "ALT-21008-READ-SCOPE"
+      ]
+    }
+  ],
+  "notes": [
+    "本序列仅依据G2确认的本方待开发逻辑合同；partial/draft_for_review/not_developed不变，不表示真实API、服务拆分或工程实现已完成。",
+    "messages的step是全文阅读编号；每次仅按入口和条件选择相应路径阅读。互斥路径不是同一请求依次执行，paths仅作消息阅读索引，不改变消息本身的条件。",
+    "所有request/response中的API编号仅指逻辑合同；具体URL、HTTP方法、认证、超时数值及物理协同均未设定。无API的人员交互或原业务内部责任不是新增接口。",
+    "新命令核当前原业务资格及分别适用的已配控制；可信原已受理事实核原准确身份、实际业务日和原上下文，不经当前R/班次/新写资格重新审批过去业务。",
+    "预检不是永久许可，不预留容量；最终协调与事实计量是同一次语义结果，不因多个合同/事件ID重复登记。",
+    "同租户准确坐席、独立办理事项、北京时间业务日仅保留一份有效N/C；语义重复与后续合法退量一起决定净量，迟到不挪到到达日，不复活已退量旧成功。",
+    "API-21009仅当前日查询；API-21010只核已知原操作，原结果和当前后续值分开，不新增历史报表、全量请求列表或计量台账页。",
+    "后台核事实与终端当前可见性分开；无当前查看者/无可见权不妨碍可信后台归账，亦不授予新业务权限。没有当前有权查看者时，不执行可选终端读取。",
+    "业务成功与计量待核可同时存在；超时未获本方operationRef仍可按完整原请求或可信源查询组核对，不换ID重发，不将计量待核当业务失败。",
+    "条件可能覆盖不同判断维度（如同日类别与配额派生状态）；它们是同一次原操作的阅读视角，不是命中几项就重发几次调用。始终沿同一requestId/原操作与源事实引用，由共享语义去重形成一份净结果。",
+    "ui→business的无API消息仅为基础业务场景入口引用与概念职责委派（interaction_scope=base_business_flow_reference），不是新的或已确认网络接口。2.0基础业务提交的实际调用协议仍待工程设计；本序列只展开本轮控制及计量接入点，不据该引用新增API或改变G2合同事实。",
+    "终端已持有原操作只读核对见PATH-21008-TERMINAL-RESULT：ui先经API-21001确定当前读取范围，再按原operationRef/完整原请求组调用API-21010。与business受信事实核对路径分开；终端不得借源事实字符串或mode冒充可信内部方。"
+  ],
+  "source_refs": [
+    "scenarios/SC-21008.json",
+    "memory/business-rules.json",
+    "inputs/source-index.json#SRC-21020",
+    "interfaces/interface-index.json#API-21001",
+    "interfaces/interface-index.json#API-21009",
+    "interfaces/interface-index.json#API-21010",
+    "interfaces/interface-index.json#API-21014"
+  ],
+  "design_scope": {
+    "stage": "S5",
+    "status": "draft_logic_sequence",
+    "baseline": "G2已确认的15项本方待开发逻辑合同，非真实API事实",
+    "renders_html": false,
+    "physical_service_split_defined": false,
+    "original_business_commands": "只表达原业务处理责任，不新增撤回/转派资格、任务副本、完整派单引擎或事件队列。"
+  },
+  "status": "designed_for_analysis",
+  "source_story_ids": [
+    "US-21011",
+    "US-21013",
+    "US-21001",
+    "US-21002"
+  ],
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21004",
+    "AC-21005",
+    "AC-21006",
+    "AC-21031",
+    "AC-21032",
+    "AC-21033",
+    "AC-21034",
+    "AC-21039",
+    "AC-21042"
+  ],
+  "interface_basis_fingerprint": "d4f4171587abb1e213773294581e1a86ee8e1e4158a337123970c12977001d90",
+  "source_scenario_sha256": "8fde570db8e99028f17143cb60123b4559c0dc24c259b2230ddf4c52332e15bd",
+  "related_sequence_ids": []
+}

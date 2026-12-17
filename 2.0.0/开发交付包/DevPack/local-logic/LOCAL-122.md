@@ -1,0 +1,70 @@
+# LOCAL-122 删除外部接入应用
+
+**DRAFT — 供讨论与补充，尚未完成本阶段交接**
+
+[返回阅读入口](../README.md) · [功能目录](../features/README.md) · [全局逻辑](../global-logic.md)
+
+- [删除外部接入应用 · FUNC\-122](../features/FUNC-122.md)
+
+## 职责与触发
+
+所属工程模块：开发接手后确定
+
+功能：FUNC-122
+
+触发：确认删除所选应用
+
+## 前置条件
+
+- 有权租户管理员或超管
+- 智能培育系统完成当前有权操作并提供可核对结果；外部供应商真实合同按既有ISSUE核验。
+
+## 必须遵守的全局规则
+
+- [GR-INTEGRATIONS](../global-logic.md#GR-INTEGRATIONS)
+
+## 输入与输出
+
+输入：
+
+输出：
+
+## 处理步骤
+
+### LOCAL-122-STEP-01
+
+对有权维护的外部接入应用可独立确认删除；提交时再次核对原应用ID、版本和维护权限，删除成功不再作为新调用身份，保留已有业务历史；失败或越权保持原应用。
+
+读取：无；写入：无
+
+规则：GR-INTEGRATIONS
+
+## 分支与异常
+
+### LOCAL-122-BRANCH-01
+
+条件：出现本项所述的异常、权限或判定问题
+
+结果：越权、原对象版本变化或当前依赖不可用时，说明原因并保留原有效业务状态。
+
+涉及字段：无
+
+验证：CHECK-AC-382-INTEGRATIONS, CHECK-AC-267-INTEGRATIONS
+
+## 完成后的状态
+
+- 对有权维护的外部接入应用可独立确认删除；提交时再次核对原应用ID、版本和维护权限，删除成功不再作为新调用身份，保留已有业务历史；失败或越权保持原应用。
+
+## 字段定义
+
+未声明；请结合范围说明核对。
+
+## 来源与验证
+
+来源条目：acceptance:AC-267, acceptance:AC-382, features:FUNC-122, features:FUNC-122/boundary/business_rules/0, features:FUNC-122/boundary/business_rules/1, features:FUNC-122/boundary/exception_paths/0, pages:PAGE-2220/source_specs/0/actions/5, scenarios:SC-124/alternate_flows/0, scenarios:SC-124/alternate_flows/0/steps/0, scenarios:SC-124/main_flow/0, scenarios:SC-124/main_flow/1, scenarios:SC-124/main_flow/2, scenarios:SC-124/postconditions/0, scenarios:SC-124/preconditions/0, sequences:SEQ-124/messages/0, sequences:SEQ-124/messages/1, sequences:SEQ-124/messages/2, sequences:SEQ-124/messages/3, sequences:SEQ-124/messages/4
+
+验证：CHECK-AC-382-INTEGRATIONS, CHECK-AC-267-INTEGRATIONS
+
+## 实施任务
+
+未声明；请结合范围说明核对。

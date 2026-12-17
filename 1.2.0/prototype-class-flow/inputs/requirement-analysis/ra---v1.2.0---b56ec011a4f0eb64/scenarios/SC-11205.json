@@ -1,0 +1,369 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11205",
+  "name": "门店向同品牌总部上交线索",
+  "summary": "门店有权业务人员对满足终止执行条件的线索发起上交；成功即切换归属，不等待接收确认。",
+  "actors": [
+    "门店有权业务人员",
+    "云外呼平台"
+  ],
+  "trigger": "当前责任租户需要将线索上交给本品牌总部租户接续",
+  "preconditions": [
+    "本租户租户管理员、运营人员或该线索当前负责坐席发起；按线索编码识别本租户当前负责线索。",
+    "目标符合本品牌总部/门店方向，不允许门店直接转另一门店",
+    "该条线索执行安排已结束，已确认不再呼叫；真实证明能力待S4核验"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "门店有权业务人员",
+      "action": "选择本租户线索并发起上交",
+      "system_response": "平台受理本次操作",
+      "rule_ids": [
+        "BR-11204",
+        "BR-11210",
+        "BR-11212"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示本线索和本品牌总部租户的转交上下文",
+      "system_response": "供源业务人员核对对象及目标",
+      "rule_ids": [
+        "BR-11202",
+        "BR-11203",
+        "BR-11204"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "门店有权业务人员",
+      "action": "核对本次目标并确认提交，可在提交前取消",
+      "system_response": "受理一次转交请求",
+      "rule_ids": [
+        "BR-11204",
+        "BR-11205"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "复核当前归属、发起权限、品牌方向及该条不再呼叫条件",
+      "system_response": "仅满足转交条件的请求进入办理，无法确认时不进入成功路径",
+      "rule_ids": [
+        "BR-11204",
+        "BR-11210",
+        "BR-11214"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "办理该条线索归属转交并形成明确结果",
+      "system_response": "成功即切换到目标租户，不新增独立复制线索",
+      "rule_ids": [
+        "BR-11205",
+        "BR-11209"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "反馈成功归属及目标可接续资料范围",
+      "system_response": "目标可接续并查看基本及历轮结果，源方仅限转出前历史，无需目标确认",
+      "rule_ids": [
+        "BR-11205",
+        "BR-11207",
+        "BR-11211"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11205-CANCEL",
+      "condition": "源方在提交前取消本次转交",
+      "steps": [
+        "不提交本次操作，结束本次尝试，归属不因取消而切换"
+      ]
+    },
+    {
+      "id": "ALT-11205-INVALID",
+      "condition": "归属/权限/品牌方向不符，或仍有执行安排及无法确认不再呼叫",
+      "steps": [
+        "说明不满足的转交条件，不办理归属切换",
+        "结束本次尝试；处理该条条件后可另次发起，不自动停止整个其他客户任务"
+      ]
+    },
+    {
+      "id": "ALT-11205-SAVE-FAILED",
+      "condition": "本次办理未形成成功结果",
+      "steps": [
+        "不提示转交成功，保留失败或状态待核结论",
+        "核对实际归属后再决定重试；真实幂等/异常持久化合同待S4核验"
+      ]
+    }
+  ],
+  "postconditions": [
+    "转交成功：目标为当前负责租户，无需额外接收确认",
+    "同条线索再次进入目标时新增培育轮次且历轮结果保留",
+    "当前转出方只能查看转出前已经发生的历史结果"
+  ],
+  "acceptance_points": [
+    "总部只下发同品牌门店；门店只上交本品牌总部",
+    "该条执行安排未结束或不再呼叫状态无法确认时不得办理成功",
+    "转交成功即切换，不要求接收确认",
+    "保留同条线索与历轮结果，源方看不到转出后的新增结果",
+    "按线索编码识别，不能因同手机号而拼接不同线索",
+    "转交主体为租户管理员、运营人员或该线索当前负责坐席",
+    "同一品牌线索编码跨媒体与门店来源统一唯一，按编码归属与接续，不按手机号拼接"
+  ],
+  "source_story_ids": [
+    "US-11202"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-187",
+    "inputs/source-index.json#SRC-188",
+    "inputs/source-index.json#SRC-191",
+    "inputs/source-index.json#SRC-193",
+    "inputs/source-index.json#SRC-194",
+    "inputs/source-index.json#SRC-195",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220"
+  ],
+  "status": "inherited_with_current_business_review",
+  "open_issue_ids": [
+    "ISSUE-11206",
+    "ISSUE-11207",
+    "ISSUE-11212"
+  ],
+  "notes": [
+    "发起岗位已确认；真实按品牌线索编码定位单条执行、停止/结束、幂等与结果回传待S4核验。",
+    "本轮保持既有业务规则；新进入数据由分类固定模板承载，存量保留原查询和原处理（SRC-219）。",
+    "本图描绘一次业务办理，模板节点接续按SC-11211；不得据此绕过节点或自动开启呼叫。"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "operator",
+        "name": "门店有权业务人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "operator",
+        "type": "start",
+        "order": 1,
+        "label": "需要上交本租户线索"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 2,
+        "label": "选择线索并发起上交",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示本线索与本品牌总部租户\n不跨品牌、不门店互转",
+        "step_ref": 2
+      },
+      {
+        "id": "N-EDIT",
+        "lane_id": "operator",
+        "type": "action",
+        "order": 4,
+        "label": "核对目标及本次转交",
+        "step_ref": 3
+      },
+      {
+        "id": "N-SUBMIT",
+        "lane_id": "operator",
+        "type": "decision",
+        "order": 5,
+        "label": "是否提交本次转交？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "取消本次尝试，不切换归属"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 7,
+        "label": "本次转交已取消"
+      },
+      {
+        "id": "N-VALIDATE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "按线索编码核对归属及三类岗位权限\n同品牌正确方向，已确认不再呼叫",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "本次转交条件满足？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "说明未满足条件\n不办理归属切换"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 11,
+        "label": "本次不允许转交\n处理条件后另次发起"
+      },
+      {
+        "id": "N-SAVE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "办理该条线索归属转交\n保留线索编码及历轮结果",
+        "step_ref": 5
+      },
+      {
+        "id": "N-SAVED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 13,
+        "label": "转交办理成功？"
+      },
+      {
+        "id": "N-SAVE-FAILED-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 14,
+        "label": "本次未确认成功\n不提示归属已切换"
+      },
+      {
+        "id": "N-SAVE-FAILED",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 15,
+        "label": "核对实际归属再处置\n真实异常合同待核"
+      },
+      {
+        "id": "N-SUCCESS-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "成功即切换给目标，无需接收确认\n目标看历轮，源方限转出前历史",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "operator",
+        "type": "end",
+        "order": 17,
+        "label": "本次转交成功\n目标可接续跟进"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-EDIT"
+      },
+      {
+        "from": "N-EDIT",
+        "to": "N-SUBMIT"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消，不提交",
+        "type": "cancel",
+        "path_id": "ALT-11205-CANCEL"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-SUBMIT",
+        "to": "N-VALIDATE",
+        "label": "确认提交"
+      },
+      {
+        "from": "N-VALIDATE",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "未通过",
+        "type": "failure",
+        "path_id": "ALT-11205-INVALID"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-SAVE",
+        "label": "通过"
+      },
+      {
+        "from": "N-SAVE",
+        "to": "N-SAVED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SAVE-FAILED-RESPONSE",
+        "label": "未成功",
+        "type": "failure",
+        "path_id": "ALT-11205-SAVE-FAILED"
+      },
+      {
+        "from": "N-SAVE-FAILED-RESPONSE",
+        "to": "N-SAVE-FAILED"
+      },
+      {
+        "from": "N-SAVED",
+        "to": "N-SUCCESS-RESPONSE",
+        "label": "成功"
+      },
+      {
+        "from": "N-SUCCESS-RESPONSE",
+        "to": "N-SUCCESS"
+      }
+    ]
+  },
+  "resolved_issue_ids": [
+    "ISSUE-11204"
+  ],
+  "scope_review_source_ref": "inputs/source-index.json#SRC-218"
+}

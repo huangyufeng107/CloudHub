@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-143",
+  "name": "查看线索详情的导入字段",
+  "summary": "直接查看该线索导入时的原始数据",
+  "actors": [
+    "本轮承接坐席",
+    "智能培育系统"
+  ],
+  "trigger": "在工作台打开线索详情",
+  "preconditions": [
+    "处于当前账号获授权的租户、业务分类及对象范围。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本轮承接坐席",
+      "action": "打开当前线索详情。",
+      "rule_ids": [
+        "BR-205"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对原任务原线索身份和授权，按导入快照及字段语义返回名称和值。",
+      "rule_ids": [
+        "BR-205"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "展示只读导入字段，空值显示未提供。",
+      "rule_ids": [
+        "BR-205"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "导入快照或强身份缺失",
+      "actor": "智能培育系统",
+      "steps": [
+        "显示缺省状态，不借同号线索补值。"
+      ],
+      "rule_ids": [
+        "BR-205"
+      ]
+    }
+  ],
+  "postconditions": [
+    "展示只读导入字段，空值显示未提供。"
+  ],
+  "acceptance_points": [
+    "AC-439 线索详情展示当前分类关联的导入字段名称和值，按原始导入快照及当时字段含义读取；空值明确显示“未提供”，不被回访字段、AI输出或其他同号线索数据替代。",
+    "AC-440 展示前复核任务和线索归属及访问权限，身份或关联不足时显示缺省信息，不按手机号跨业务拼接。"
+  ],
+  "acceptance_ids": [
+    "AC-439",
+    "AC-440"
+  ],
+  "source_story_ids": [
+    "US-122"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本轮承接坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-02",
+        "type": "start",
+        "order": 1,
+        "label": "在工作台打开线索详情"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "打开当前线索详情。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "核对原任务原线索身份和授权，按导入快照及字段语义返回名称和值。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "展示只读导入字段，空值显示未提供。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "展示只读导入字段，空值显示未提供。"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "显示缺省状态，不借同号线索补值。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "未命中本节点异常条件，继续主流程"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "label": "导入快照或强身份缺失",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-ALT-01-END"
+      }
+    ]
+  }
+}

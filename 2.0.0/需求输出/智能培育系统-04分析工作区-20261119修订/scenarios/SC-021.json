@@ -1,0 +1,291 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-021",
+  "name": "配置培育模板及每轮判定规则",
+  "summary": "首条固定接入后，后续按本轮培育完成配置条件、事件内优先级及后续动作。",
+  "actors": [
+    "有权配置培育模板的人员",
+    "智能培育系统"
+  ],
+  "trigger": "分配规则需要创建或引用培育模板",
+  "preconditions": [
+    "分类下有权配置培育模板，待下发路径可引用下发模板。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权配置培育模板的人员",
+      "action": "从「培育策略」独立菜单或配置流程第二步新建或引用同类培育模板，首条触发事件固定接入后。",
+      "rule_ids": [
+        "BR-030"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "有权配置培育模板的人员",
+      "action": "为本轮培育完成设置本轮通话状态、回访结果、线索状态、意向等级及已完成轮次，可组合条件。",
+      "rule_ids": [
+        "BR-030",
+        "BR-034"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "有权配置培育模板的人员",
+      "action": "分别安排同一事件内的优先级和命中动作。人工外呼可配置坐席逐级筛选，下发作为本轮去向。",
+      "rule_ids": [
+        "BR-038",
+        "BR-092",
+        "BR-095"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "核对目标与当前租户及动作类型是否一致，校验通过后保存条件、优先级、目标 ID 和所引用模板版本。",
+      "rule_ids": [
+        "BR-032"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 3,
+      "condition": "选中转冷线索去向",
+      "actor": "有权配置培育模板的人员",
+      "steps": [
+        "在规则中选择本租户适用冷线索二级分类下的一套可用分配规则。"
+      ],
+      "rule_ids": [
+        "BR-093"
+      ],
+      "resume_step": 4,
+      "resume_label": "已选目标规则"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 3,
+      "condition": "配置 AI 外呼或预外呼动作",
+      "actor": "有权配置培育模板的人员",
+      "steps": [
+        "从当前租户选择该动作类型的可用外呼任务，记录其任务 ID。"
+      ],
+      "rule_ids": [
+        "BR-030",
+        "BR-036"
+      ],
+      "resume_step": 4,
+      "resume_label": "按当前配置继续办理"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 4,
+      "condition": "应选目标缺失、类型或租户不符、已失效或状态待核",
+      "actor": "智能培育系统",
+      "steps": [
+        "提示具体原因并保留配置草稿，供配置人员重新选择目标。"
+      ],
+      "rule_ids": [
+        "BR-030",
+        "BR-036",
+        "BR-093"
+      ]
+    }
+  ],
+  "postconditions": [
+    "每一轮具备按结果继续培育、待下发、转冷或结束的配置入口。"
+  ],
+  "acceptance_points": [
+    "AC-101 可在「培育策略」独立菜单或配置流程第二步新建或引用本二级分类的培育模板。首条判断事件固定「接入后」，首次用来件事实决定第一轮。两个配置入口采用同一模板规则。",
+    "AC-102 首条固定接入后，事件内顺序决定优先级，条件组和动作可配置。",
+    "AC-103 选择 AI 外呼时必选当前租户可用的 AI 外呼任务，选择预外呼时必选当前租户可用的预外呼任务。转冷须选择同租户适用冷线索二级业务分类下的一套可用分配规则。保留人工外呼、企微、待下发和结束等剩余动作，继续引用本二级分类的下发模板。所选目标使用 ID 持久化。"
+  ],
+  "acceptance_ids": [
+    "AC-101",
+    "AC-102",
+    "AC-103"
+  ],
+  "source_story_ids": [
+    "US-031"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-05-任务生成与天网培育策略",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-019",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-103",
+    "inputs/source-index.json#SRC-104"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权配置培育模板的人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "分配规则需要创建或引用培育模板"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "从「培育策略」独立菜单或配置流程第二步新建或引用同类培育模板，首条触发事件固定接入后。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "为本轮培育完成设置本轮通话状态、回访结果、线索状态、意向等级及已完成轮次，可组合条件。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "分别安排同一事件内的优先级和命中动作。人工外呼可配置坐席逐级筛选，下发作为本轮去向。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 5,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "从当前租户选择该动作类型的可用外呼任务，记录其任务 ID。",
+        "order": 6
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "在规则中选择本租户适用冷线索二级分类下的一套可用分配规则。"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "核对目标与当前租户及动作类型是否一致，校验通过后保存条件、优先级、目标 ID 和所引用模板版本。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D04",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 9,
+        "label": "目标校验结果"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "提示具体原因并保留配置草稿，供配置人员重新选择目标。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "保留配置草稿"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 12,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "配置其他动作"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-01-01",
+        "label": "选中转冷线索去向",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-04",
+        "label": "已选目标规则"
+      },
+      {
+        "from": "N-04",
+        "to": "N-D04"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-02-01",
+        "label": "配置 AI 外呼或预外呼动作",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-04",
+        "label": "按当前配置继续办理"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-END",
+        "label": "校验通过并保存"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-03-01",
+        "label": "应选目标缺失、类型或租户不符、已失效或状态待核",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      }
+    ]
+  }
+}

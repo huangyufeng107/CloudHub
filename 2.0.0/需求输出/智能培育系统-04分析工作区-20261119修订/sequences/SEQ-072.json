@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-072",
+  "scenario_id": "SC-072",
+  "name": "按指定分配规则办理转冷线索时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对原任务与本轮，查询已登记的原次转冷结果，并校验所选规则 ID、同租户归属、冷线索二级分类及可用性",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿指定的冷线索规则处理并记录结果，保留目标规则版本；已有原次结果时复用",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录原任务以转冷结束，关联目标结果和原轮",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原次转冷办理已成功保存"
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "登记目标规则缺失或不可用，保留原轮待处理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原任务和原次办理依据，清理未提交的转冷变更，避免部分记录或重复目标任务",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "目标冷线索分配规则不可用",
+      "after_main_step": 1,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 1,
+      "resume_condition": "目标规则已恢复可用，按原轮重新核对"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "目标规则办理失败或转冷结果保存失败",
+      "after_main_step": 2,
+      "message_steps": [
+        5
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 1,
+      "resume_condition": "沿原次核对后重新办理"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-241",
+    "AC-242"
+  ],
+  "open_issue_ids": [],
+  "notes": [
+    "本场景在智能培育系统内办理。"
+  ]
+}

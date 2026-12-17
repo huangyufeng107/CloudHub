@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-10-21T11:28:35+08:00",
+  "meaning": "当前原型行为及v2.0.0参考；不证明本期AI接入已完成或生产任务可停止。",
+  "files": [
+    {
+      "project_relative_path": "1.1.1/prototype/js/components/dcc-runtime.js",
+      "source_sha256": "3fc26ebfaf7e93a5e2b19ddc9063a52d47ed28d562b530d0ac266676e4482993",
+      "fact_level": "prototype_observation",
+      "excerpts": [
+        {
+          "start_line": 438,
+          "end_line": 450,
+          "text": "    const resolved=resolveTenantIdentity(input?.identity);if(!resolved.ok)return resolved;\n    const currentLedger=refreshBusinessLedger();if(!currentLedger.ok)return currentLedger;\n    const sourceApplication=state.applications.find(row=>row.applicationId===resolved.data.sourceApplicationId);\n    const callMode=input?.callMode;\n    if(!['predictive','manual'].includes(callMode))return failure('INVALID_CALL_MODE','请明确指定 predictive（预外呼）或 manual（人工外呼）。');\n    const businessBatchNo=input?.businessBatchNo;\n    if(typeof businessBatchNo!=='string'||!businessBatchNo.trim())return failure('MISSING_BUSINESS_BATCH','请提供业务系统的业务批次号。');\n    if(callMode==='manual')return receiveManualApi(input,resolved.data,sourceApplication);\n    if(!text(input?.taskId))return failure('MISSING_TASK_ID','预外呼导入必须指定任务 taskId。');\n    const matches=Object.values(ledger.tasks).filter(entry=>entry.task.supplierTaskId===text(input?.taskId)&&entry.task.tenantId===resolved.data.tenantId);\n    if(matches.length!==1)return failure('UNKNOWN_TASK','租户身份无法准确匹配指定任务。');\n    const found=lockedTask(matches[0].task.taskId);if(!found.ok)return found;\n    if(found.data.entry.task.source!=='api')return failure('LOCKED_SOURCE','该任务仅允许手工导入。');"
+        },
+        {
+          "start_line": 480,
+          "end_line": 499,
+          "text": "      ledger=saved||{schemaVersion:'1.1.0',sequence:0,tasks:{}};ledgerBytes=raw;ledgerValidated=true;return success(null);\n    }catch(_){return failure('LEDGER_UNAVAILABLE','客户记录暂时无法读取，请保留原始资料后重试。');}\n  }\n  function receiveManualApi(input,identity,application) {\n    const refreshed=refreshBusinessLedger();if(!refreshed.ok)return refreshed;\n    const tenant=(window.CloudCallData?.tenants||[]).find(row=>row.tenantId===identity.tenantId),requestId=text(input.requestId);\n    if(!requestId)return failure('MISSING_REQUEST_ID','接口导入必须提供 requestId。');\n    if(Object.hasOwn(input,'tenantId')&&input.tenantId!==identity.tenantId)return failure('TENANT_SCOPE_CONFLICT','请求租户与业务身份不一致。');\n    if(Object.hasOwn(input,'taskId')&&text(input.taskId))return failure('MANUAL_TASK_CONFLICT','人工外呼按指定坐席分配，请不要附带预外呼任务编号。');\n    if(!Array.isArray(input.rows)||!input.rows.length||input.rows.length>2000)return failure('INVALID_ROWS','请提供1至2000行客户。');\n    const rowIds=input.rows.map((row,index)=>Object.hasOwn(row||{},'rowId')?text(row.rowId):String(index+1));\n    if(rowIds.some(id=>!id)||new Set(rowIds).size!==rowIds.length)return failure('INVALID_ROW_ID','请求内行标识必须有效且唯一。');\n    const content=stable({tenantId:identity.tenantId,callMode:'manual',businessBatchNo:input.businessBatchNo,businessType:input.businessType,rows:input.rows});\n    const same=row=>row.sourceApplicationId===identity.sourceApplicationId&&row.tenantId===identity.tenantId&&row.requestId===requestId;\n    const previous=ledger.requestReceipts?.find(same);\n    if(previous)return previous.content===content?success({...previous.result,replayed:true}):failure('REQUEST_CONTENT_CONFLICT','同一 requestId 的内容已改变，请使用新的业务请求编号。');\n    const pending=ledger.manualImportTransactions?.find(same);\n    if(pending&&pending.content!==content)return failure('REQUEST_CONTENT_CONFLICT','同一 requestId 的暂存内容已改变，请核对原请求。');\n    if(!validCallbackUrl(application?.callbackUrl))return failure('CALLBACK_NOT_CONFIGURED','请先为该接入应用配置有效回调地址，再导入客户。');\n    let prepared=pending?.prepared;"
+        },
+        {
+          "start_line": 572,
+          "end_line": 589,
+          "text": "    const view=workbenchProjection(found.current,found.entry,found.record);return {b:view.batch,r:view.item};\n  }\n  function workbenchMine() {\n    const seat=workbenchAgent();if(!seat||!refreshBusinessLedger().ok)return [];\n    const ids=Object.values(ledger.tasks).flatMap(entry=>(entry.records||[]).filter(row=>row.workbenchAssignment?.followupAssignment?.ownerId===seat.accountId&&row.workbenchAssignment.followup!=='已完成'&&!row.workbenchAssignment.activeCallId).map(row=>row.recordId));\n    return ids.map(id=>workbenchRow(id)).filter(Boolean).map(({b,r})=>({...r,batchId:b.id,batchName:b.name,batchCreatedAt:b.createdAt}));\n  }\n  function workbenchCallBlockedReason(row) {\n    const seat=workbenchAgent(),found=workbenchRow(row?.id);if(!seat||!found)return '当前客户不属于本人可联系名单';\n    const record=findWorkbenchRecord(row.id),assignment=record?.record.workbenchAssignment;if(!record||!assignment?.followupAssignment||assignment.followup==='已完成'||assignment.activeCallId)return '当前客户尚不能人工联系';\n    const task=record.current;if(task.alictiTaskControlPending||task.alictiTaskUpdatePending||!['0','1','2','3'].includes(String(task.providerStatusCode)))return '原预外呼任务状态待确认，请先核对';\n    const paused=task.status==='已暂停'&&String(task.providerStatusCode)==='2',ended=['已终止','已完成','已结束'].includes(task.status)&&String(task.providerStatusCode)==='3';\n    if(!paused&&!ended)return '请先确认原预外呼任务已暂停或结束，再人工跟进';\n    return '';\n  }\n  const workbenchCanCall=row=>!!row&&row.ledgerRecord===true&&!workbenchCallBlockedReason(row);\n  function currentWorkbenchCall(call) {\n    const seat=workbenchAgent();if(!seat||!call||!text(call.callId)||call.callSource!=='NATIVE_WORKBENCH'||call.simulation!==true||call.accountId!==seat.accountId||call.contactCenterIdentityId!==seat.contactCenterIdentityId||call.tenantId!==seat.tenantId||call.enterpriseId!==seat.enterpriseId)return null;"
+        },
+        {
+          "start_line": 638,
+          "end_line": 654,
+          "text": "  function recordCommunicationCompletion(input) {\n    if(isReadOnlyProjection())return readOnlyFailure();\n    const checked=exactApiCall(input);if(!checked.ok)return checked;if(checked.data.manualUi)return success({externalCallback:false,reason:'手工界面客户仅平台保存'});\n    const {call,origin,record}=checked.data,disposition=call.agentDisposition||call.disposition;\n    if(disposition!=='已完成沟通'||!call.endedAt||call.processingStatus==='待填写')return failure('COMMUNICATION_NOT_COMPLETED','本次沟通尚未完成保存，不创建完成回调。');\n    const refreshed=refreshBusinessLedger();if(!refreshed.ok)return refreshed;\n    const intent=call.communicationCompletion;\n    if(!intent||intent.eventId!==text(input.eventId)||!intent.frozenCallSnapshot||!intent.frozenBusinessSnapshot||stable(intent.frozenBusinessSnapshot)!==stable(input.savedBusinessSnapshot))return failure('COMPLETION_SNAPSHOT_PENDING','本次已保存事件快照尚未完整核对，保留待回传状态。');\n    const savedBusinessSnapshot=intent.frozenBusinessSnapshot;\n    if(!savedBusinessSnapshot||typeof savedBusinessSnapshot!=='object')return failure('MISSING_BUSINESS_SNAPSHOT','缺少本次已保存的业务信息快照。');\n    const eventId=text(input.eventId);if(!eventId)return failure('MISSING_EVENT_ID','缺少本次保存事件版本。');\n    const payload={stage:'communication_completed',...clone(origin),callId:call.callId,callRecord:clone(intent.frozenCallSnapshot),customerBusiness:clone(savedBusinessSnapshot),importedCustomerInfo:window.CustomerBusiness?.importSnapshot?.(intent.frozenCallSnapshot)||{},simulated:true};\n    const content=stable(payload),prior=ledger.communicationEvents?.find(row=>row.eventId===eventId&&row.tenantId===origin.tenantId&&row.sourceApplicationId===origin.sourceApplicationId);\n    if(prior)return prior.content===content?success({...prior,replayed:true}):failure('COMMUNICATION_EVENT_CONFLICT','本次保存事件的内容已变化，保留原回调快照待核。');\n    const next=clone(ledger),delivery={deliveryId:'DEMO-COMMUNICATION-'+(++next.sequence),eventId,sourceApplicationId:origin.sourceApplicationId,tenantId:origin.tenantId,enterpriseId:origin.enterpriseId,recordId:origin.recordId,...callbackRoute(origin),stage:'communication_completed',payload,content,state:'pending',attempts:[],error:'',simulated:true};\n    const filled=value=>value!==undefined&&value!==null&&value!==''&&(!Array.isArray(value)||value.length>0);\n    const missing=[];for(const field of savedBusinessSnapshot.fields||[]){if(!filled(field.value))continue;if(!text(field.businessFieldCode))missing.push((field.fieldName||field.fieldId||'已填写字段')+'缺少业务字段编码');for(const option of field.selectedOptions||[])if(!text(option.businessOptionCode))missing.push((field.fieldName||field.fieldId||'已选项')+'的选项缺少业务编码');}"
+        },
+        {
+          "start_line": 724,
+          "end_line": 739,
+          "text": "  function callbackRoute(record,entry) {\n    const applicationsRead=refreshApplications();\n    const sourceApplicationId=text(record?.sourceApplicationId),tenantId=record?.tenantId||entry?.task?.tenantId;\n    const application=state.applications.find(row=>row.applicationId===sourceApplicationId);\n    const current=application?.callbackUrl,original=record?.callbackUrlSnapshot;\n    const reason=!applicationsRead.ok?'应用配置暂不可核对':!sourceApplicationId?'原应用身份待确认':!application?'原应用已移除，接收地址待确认':!application.authorizedTenantIds.includes(tenantId)?'原应用租户授权已变化':!validCallbackUrl(current)?'原应用未配置有效回调地址':original&&original!==current?'回调地址已变化，积压结果接收地址待确认':'';\n    return {target:'APPLICATION_CALLBACK',sourceApplicationId,callbackUrl:reason?'':current,callbackUrlSnapshot:original||current||'',routeState:reason?'pending_review':'configured',routeReason:reason};\n  }\n  function callbackRouteStillValid(delivery) {\n    if(!refreshApplications().ok)return false;\n    const application=state.applications.find(row=>row.applicationId===delivery.sourceApplicationId);\n    return delivery.target==='APPLICATION_CALLBACK'&&delivery.routeState==='configured'&&validCallbackUrl(delivery.callbackUrl)&&application?.authorizedTenantIds.includes(delivery.tenantId)&&application.callbackUrl===delivery.callbackUrl;\n  }\n  function deliveryAttempt(delivery,outcome) {\n    if(!callbackRouteStillValid(delivery)){delivery.state='pending';delivery.error=delivery.routeReason||'原应用及接收地址待确认；未发送结果。';return;}\n    if(outcome==='pending')return;"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "1.1.1/prototype/js/pages/cloud-task-workspace.js",
+      "source_sha256": "4e1361c4a82b098039c71a5e3ee4c93fbf852d95d1446b1a5e40c877d55a5488",
+      "fact_level": "prototype_observation",
+      "excerpts": [
+        {
+          "start_line": 2107,
+          "end_line": 2123,
+          "text": "    return rows;\n  }\n\n  function centerExecution(row) {\n    return `<article class=\"panel-card\"><div class=\"panel-header\"><div><h2>执行明细</h2><p>按时间查看名单检查、开始、暂停和完成</p></div>${ui.help(row.callType === '预外呼' ? '暂停后可继续同一任务；确认结束后不再发起新呼叫或重呼。已发起的通话正常继续。' : '自动语音任务按客户逐条更新执行状态。')}</div><div class=\"panel-body\">${ui.timeline(executionEvents(row))}</div></article>`;\n  }\n\n  function centerCalls(row) {\n    const facts=syncedTaskFacts(row),source=facts.calls;\n    const detail=call=>window.CloudCallRecords?.display(call);\n    const calls=ui.sortByUpdated?.(source,call=>{const data=detail(call);return data?[data.endAt,data.startAt]:[call.endedAt,call.ringingAt,call.recordedAt];})||source;\n    const columns = [\n      {key:'callId',label:'通话编号',render:value=>`<button class=\"table-link\" data-task-call-id=\"${esc(value)}\" onclick=\"window.Pages['cloud-call-records'].openCall('${value}')\"><strong>${esc(value)}</strong></button>`},\n      {key:'callee',label:'客户号码',render:(_,item)=>esc(detail(item)?.customerNumber||item.callee||'未记录')},\n      {key:'agentName',label:'坐席 / 工号',render:(_,item)=>esc(detail(item)?.agentText||item.agentName||'未记录')},\n      {key:'answeredAt',label:'客户接通时间',render:(_,item)=>{const data=detail(item),at=data?data.customerAt:CallState.view(item).customerEstablishedAt;return esc(at?new Date(at).toLocaleString('sv-SE'):'未记录');}},\n      {key:'durationSeconds',label:row.callType==='IVR 外呼'?'客户接听时长':'双方通话时长',render:(_,item)=>window.CloudCallRecords?CloudCallRecords.formatDuration(detail(item).durationSeconds):item.durationSeconds==null?'未记录':esc(item.durationSeconds)},"
+        }
+      ]
+    },
+    {
+      "project_relative_path": "2.0.0/需求/分析工作区/inputs/user-confirmations.md",
+      "source_sha256": "29b9ffdcc254c21b1748f4f5bda5438ed18ff684b0028a490e89fa494fb3f69d",
+      "fact_level": "prior_version_requirement_reference",
+      "excerpts": [
+        {
+          "start_line": 65,
+          "end_line": 77,
+          "text": "## C16 身份基准\n\n> 以AI生产身份为基准（推荐）：承接现有账号、租户及历史归属，云呼叫映射接入。\n\n## C17 开通\n\n> 按模块独立开通（推荐）：租户按需使用一个或两个模块，分别配置相应资源。\n\n## C18 工作区授权\n\n> 两个工作区分别授权（推荐）：例如AI拥有管理权限，云呼叫只有运营权限。\n\n## C19 超管"
+        }
+      ]
+    }
+  ]
+}

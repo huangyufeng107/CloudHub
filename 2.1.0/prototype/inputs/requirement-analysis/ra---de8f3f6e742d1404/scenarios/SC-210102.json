@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210102",
+  "name": "当前轮次失败后执行重呼或补导入",
+  "summary": "核清供应商与本方调度责任，补频控、到期安排及未知结果核对。",
+  "actors": [
+    "培育平台",
+    "外呼供应商"
+  ],
+  "trigger": "收到本轮可定位的呼叫结果或到达已确认重呼时间",
+  "preconditions": [
+    "可定位原任务和原轮次，策略与执行路由须先确认。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "外呼供应商",
+      "action": "提供同次失败结果或实际拨打事实",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "关联原轮、查重并核对日限、总限、间隔和在途占用",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "培育平台",
+      "action": "形成唯一重呼安排并保留原轮关联",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210102-1",
+      "condition": "频控命中或已有安排",
+      "steps": [
+        "保留限制原因或读取既有安排"
+      ]
+    },
+    {
+      "id": "ALT-210102-2",
+      "condition": "状态未知或原生适用性未证",
+      "steps": [
+        "保留待核，不新增补拨"
+      ]
+    }
+  ],
+  "postconditions": [
+    "取得唯一安排、受限或待核结果。"
+  ],
+  "acceptance_points": [
+    "在可执行策略和接口路径均已确认的验收场景下，命中失败条件仅形成一次对应重呼安排，并能追溯原业务任务、原培育轮次、策略依据及实际通话尝试；原生重呼与平台补导入不对同次失败重复安排。",
+    "1 天和 3 天作为排期目标。目标内已排的重呼可因排队顺延，实际拨打仍须满足跨业务日限、含首呼总限和最短间隔。受限时记录原因，更换任务、批次或线路沿用原计量。",
+    "重复接收同次结果或核对同一已成功导入请求时，读回既有安排，不新增重复尝试；同轮技术重呼不额外形成已完成业务轮次或重复增加坐席当日事项量。",
+    "呼叫结果、原请求结果或号码占用未知，以及高级重呼适用任务类型未获证时，保留待核状态和关联证据，不当作明确失败而盲目补发，也不显示已拨出。"
+  ],
+  "source_story_ids": [
+    "US-210102"
+  ],
+  "source_acceptance_ids": [
+    "AC-210105",
+    "AC-210106",
+    "AC-210107",
+    "AC-210108"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210105",
+    "inputs/source-index.json#SRC-210106",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108"
+  ],
+  "issue_ids": [
+    "ISSUE-210101",
+    "ISSUE-210102",
+    "ISSUE-210107",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      },
+      {
+        "id": "cti",
+        "name": "外呼供应商",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "app",
+        "type": "start",
+        "order": 1,
+        "label": "收到本轮可定位的呼叫结果或到达已确认重呼时间"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "cti",
+        "type": "action",
+        "order": 2,
+        "label": "提供同次失败结果或实际拨打事实",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "关联原轮、查重并核对日限、总限、间隔和在途占用",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "符合条件且有唯一可执行路径？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "app",
+        "type": "action",
+        "order": 5,
+        "label": "形成唯一重呼安排并保留原轮关联",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "app",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "保留限制原因或读取既有安排"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "保留待核，不新增补拨"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "频控命中或已有安排",
+        "type": "alternate",
+        "path_id": "ALT-210102-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "状态未知或原生适用性未证",
+        "type": "alternate",
+        "path_id": "ALT-210102-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      }
+    ]
+  }
+}

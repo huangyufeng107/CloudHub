@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-040",
+  "scenario_id": "SC-040",
+  "name": "接入直发按策略对象和意向门店办理时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "本租户管理员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-03",
+      "name": "该任务的负责坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "清洗通过且接入层直发策略获选时，关联原来件、新任务、原轮次、直发策略及绑定下发模板版本。使用清洗后原来件事实。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "读取接入策略已经确定的对象及清洗后原来件意向门店，以接入原绑定的审核要求办理。此固定门店路径无普通回访门店输入。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "先登记原任务待下发并保存固定对象、意向门店、原轮次和绑定版本。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "直发策略命中，固定对象及意向门店有效，适用模板审核开启"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "查询本租户尚未指派负责坐席的原待下发任务",
+      "type": "request",
+      "api_id": null,
+      "condition": "下发条件命中、开启审核并已进入待下发，尚无负责坐席"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "返回原待下发任务及本租户可用坐席",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "给原待下发任务指定一名本租户可用坐席",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "核对本租户坐席承接资格并保存指派，维持原任务、原轮次、固定目标、绑定版本和待下发状态。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "返回指派结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "负责坐席核对固定对象和门店并从 SEQ-074 提交申请，通过后才下发。",
+      "type": "event",
+      "api_id": null,
+      "condition": "任务已登记待下发且已有负责坐席"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原来件和原任务待处理，展示缺失、映射不唯一、停用或越权的原因，暂停本次直发。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "缺少意向门店、门店映射不可用或目标越权"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "type": "internal",
+      "api_id": null,
+      "condition": "关闭审核且固定门店与对象均有效",
+      "message": "以绑定审核关闭时固化的一店和策略对象发起模拟直发。系统内转 SEQ-063，外部转 SEQ-065，沿用原来件、任务、轮次和绑定版本。"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    9
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "原待下发已登记，尚无负责坐席",
+      "after_main_step": 3,
+      "message_steps": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 9,
+      "resume_condition": "本租户管理员完成指派后，由负责坐席办理原待下发"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "缺少意向门店、门店映射不可用或目标越权",
+      "after_main_step": 2,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "after_main_step": 2,
+      "condition": "关闭审核且固定门店与对象均有效",
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-111",
+    "AC-112",
+    "AC-258",
+    "AC-259",
+    "AC-260"
+  ],
+  "open_issue_ids": [
+    "ISSUE-014"
+  ],
+  "notes": "接入直发根据接入条件执行，固定一店，使用清洗后的来件事实。已绑定旧版沿原版本追溯。外部受理、实际接收证据分别沿 ISSUE-005 和 ISSUE-012 待核。",
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-040.json"
+  ]
+}

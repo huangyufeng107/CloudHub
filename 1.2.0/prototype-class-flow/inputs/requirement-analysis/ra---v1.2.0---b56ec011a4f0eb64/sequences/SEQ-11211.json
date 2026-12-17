@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-11211",
+  "scenario_id": "SC-11211",
+  "name": "人员按模板节点启动处理并确认推进时序",
+  "status": "product_design_after_actual_G2",
+  "participants": [
+    {
+      "id": "user",
+      "name": "当前负责租户有权业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "云外呼平台交互界面",
+      "kind": "system"
+    },
+    {
+      "id": "service",
+      "name": "本方模板节点办理",
+      "kind": "system"
+    },
+    {
+      "id": "store",
+      "name": "本方配置、记录及操作状态存储",
+      "kind": "system"
+    },
+    {
+      "id": "execution",
+      "name": "本方既有执行适配（详SEQ-11203）",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "打开当前业务记录节点",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 1
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "请求当前模板节点及允许动作",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 2
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对有权稳定记录，读取固定分类/主备版本、当前节点、执行和结果保存状态",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "step": 3
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回合法路径、资源与各自真实状态；存量仍沿原处理",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 4
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回当前可办理动作及不能办理原因",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 5
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "取消本次办理",
+      "type": "request",
+      "api_id": null,
+      "condition": "提交前取消",
+      "step": 6
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "不启动、不推进，结束本次办理",
+      "type": "response",
+      "api_id": null,
+      "condition": "取消分支",
+      "step": 7
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "选择本次处理方式并主动启动",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动分支，当前节点允许已有方式",
+      "step": 8
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交本次启动意图及当前记录/节点/版本上下文",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动分支",
+      "step": 9
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "重核当前负责资格、原节点指针/版本、方式与资源；须前段结束且结果保存，首段无前段",
+      "type": "request",
+      "api_id": null,
+      "condition": "本次启动办理",
+      "step": 10
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回实际准入及同次执行段状态，待核或条件不符则不能启动",
+      "type": "response",
+      "api_id": null,
+      "condition": "启动分支",
+      "step": 11
+    },
+    {
+      "from": "service",
+      "to": "execution",
+      "message": "登记本次执行段和节点执行关联，复用SEQ-11203所选方式启动；不按手机号猜测远端记录",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动准入明确通过、同次未重复",
+      "step": 12
+    },
+    {
+      "from": "execution",
+      "to": "service",
+      "message": "返回实际受理与原执行段状态；完成及保存另行核定",
+      "type": "response",
+      "api_id": null,
+      "condition": "本次所选方式执行责任，真实合同仍待补证",
+      "step": 13
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "先反馈实际受理/失败/待核，不等待异步完成或结果归档；处理完成也不自动推进节点",
+      "type": "response",
+      "api_id": null,
+      "condition": "启动分支实际结果",
+      "step": 14
+    },
+    {
+      "from": "execution",
+      "to": "store",
+      "message": "将实际结束/结果按原执行段与原节点版本归档；重复/迟到回到原段，不改当前指针",
+      "type": "event",
+      "api_id": null,
+      "condition": "沿SEQ-11203取得真实结果后，不能因切备用改归档位置",
+      "step": 15
+    },
+    {
+      "from": "user",
+      "to": "ui",
+      "message": "选择已配置后续节点及合法目标并确认推进",
+      "type": "request",
+      "api_id": null,
+      "condition": "推进为另一次人员操作，非处理回调自动触发",
+      "step": 16
+    },
+    {
+      "from": "ui",
+      "to": "service",
+      "message": "提交推进意图及原指针/版本/目标",
+      "type": "request",
+      "api_id": null,
+      "condition": "推进分支",
+      "step": 17
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "重核当前资格、指针与允许边；涉及租户转交时复用SEQ-11204/05取证及方向约束，不额外要求结果先保存",
+      "type": "request",
+      "api_id": null,
+      "condition": "推进分支；各动作分别准入",
+      "step": 18
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回当前状态、已配路径和所需准入证明；未知不当成功",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 19
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "同次保存新节点执行及轨迹；涉及实际转交则同次切归属并新增接续轮次，节点变更本身不必新建轮次",
+      "type": "request",
+      "api_id": null,
+      "condition": "全部动作准入明确满足且同次未办理",
+      "step": 20
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回同次实际结果；重试返回既有结果，不重复推进/转交/新建轮次",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 21
+    },
+    {
+      "from": "service",
+      "to": "store",
+      "message": "核对同次办理实际结果，不用新请求重复启动或推进",
+      "type": "request",
+      "api_id": null,
+      "condition": "启动或推进响应丢失/结果待核",
+      "step": 22
+    },
+    {
+      "from": "store",
+      "to": "service",
+      "message": "返回成功、未成功或仍待核的实际结论",
+      "type": "response",
+      "api_id": null,
+      "condition": "核对分支",
+      "step": 23
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "message": "返回本次实际启动/推进结论及当前节点；不自动开始下一处理",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 24
+    },
+    {
+      "from": "ui",
+      "to": "user",
+      "message": "展示成功、条件不符、失败或待核；后续仍需人员主动办理",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "step": 25
+    }
+  ],
+  "source_story_ids": [
+    "US-11210"
+  ],
+  "source_acceptance_ids": [
+    "AC-11230",
+    "AC-11231",
+    "AC-11232"
+  ],
+  "source_refs": [
+    "scenarios/SC-11211.json",
+    "interfaces/interface-index.json",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220",
+    "inputs/source-index.json#SRC-221"
+  ],
+  "notes": [
+    "SRC-221为本轮G2实际确认；产品逻辑与内部责任拆分不等于真实服务、端点或生产接口已验证。",
+    "本方内部消息api_id为null；not_required能力不画成外部调用。真实执行映射与排他合同仍partial/missing，按已接受研发补证安排发布前验证。",
+    "各消息condition表达互斥或条件性路径，不将所有消息理解为一次必经的无条件顺序；不虚构自动重试、恢复端点或供应商字段。",
+    "执行适配内部消息引用SEQ-11203完整外部责任；这里不复制新的供方协议或声明供应商已支持模板ID。",
+    "实际转交复用SEQ-11204/05的结束且不再呼叫证明，推进不能绕过取证；下一处理启动仍须前段结果保存。",
+    "受理反馈不依赖完整执行或异步结果归档。异步结果即使乱序/迟到也按原执行段归档，不能按当前指针猜测；图中未虚构回调时限或同步等待。"
+  ],
+  "open_issue_ids": []
+}

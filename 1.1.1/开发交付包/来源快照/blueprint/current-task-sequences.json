@@ -1,0 +1,2154 @@
+{
+  "sequences": [
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-010",
+      "scenario_id": "SC-008",
+      "name": "管理员新增业务数据接口条目时序草稿",
+      "status": "product_design_draft",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "超管／租户专用条目管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置服务",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "发起新增业务数据接口条目",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "读取已预置的取数能力与可配置租户选项",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回预置能力与租户选项",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示接口名称、取数能力、可用租户、启用状态四项配置；内部标识由系统生成",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 5,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次新增",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交前选择取消；与后续提交分支互斥"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "operator",
+          "message": "结束本次新增，不提交本次变更",
+          "type": "response",
+          "api_id": null,
+          "condition": "提交前取消分支"
+        },
+        {
+          "step": 7,
+          "from": "operator",
+          "to": "frontend",
+          "message": "填写名称、选择能力、超管勾选租户，租户管理员自动固定本租户、设置状态并提交",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支；未选择提交前取消"
+        },
+        {
+          "step": 8,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "提交本次四项字典配置",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支"
+        },
+        {
+          "step": 9,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "校验名称必填/60字/全局不重名；允许同能力不同条目，生成稳定标识并保存四项配置",
+          "type": "internal",
+          "api_id": null,
+          "condition": "提交分支"
+        },
+        {
+          "step": 10,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回新增条目保存成功与系统生成的条目标识",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次新增保存成功"
+        },
+        {
+          "step": 11,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示新增成功；实际使用仍受启停状态与租户授权约束",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次新增保存成功"
+        },
+        {
+          "step": 12,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回本次新增未保存成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次新增保存未成功；与新增成功互斥"
+        },
+        {
+          "step": 13,
+          "from": "frontend",
+          "to": "operator",
+          "message": "明确提示本次新增未完成，不显示新增成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次新增保存未成功"
+        }
+      ],
+      "source_story_ids": [
+        "US-013"
+      ],
+      "source_acceptance_ids": [
+        "AC-105",
+        "AC-106",
+        "AC-127",
+        "AC-131"
+      ],
+      "notes": [
+        "产品设计草稿；用户仅例外批准继续时序与页面设计。关键接口及生产草稿契约仍开放，当前不构成需求冻结或开发交付。",
+        "参与者按逻辑职责划分；平台内部配置服务不表示已确定部署架构、内部端点或实际请求字段。所有内部请求api_id为null，不引用标记not_required的API-017。",
+        "消息序号是图示排序；带互斥条件的消息仅在对应分支发生，不能解释为全部消息顺序必然执行。取消为提交前分支，与提交后的成功、失败互斥。",
+        "本管理配置场景不查询NEV／ICE业务数据，不通过保存配置自动测试或证明外部接入成功。",
+        "接口名称必填，去掉首尾空格后最多60字，全局不重名且英文不区分大小写；同一预置取数能力允许多个不同名称的条目，各自维护租户授权及启停。当前无字段、归档、业务记录或未完成通话来源引用时允许更换取数能力；已有引用或无法完整核对时固定。保存时重查引用，失败保留输入和原配置。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-010"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-011",
+      "scenario_id": "SC-009",
+      "name": "管理员编辑接口条目时序草稿",
+      "status": "product_design_draft",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "超管／租户专用条目管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置服务",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "打开已明确条目的编辑操作",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "读取指定条目当前名称、能力绑定和引用状态",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回当前配置与实际及保留引用状态；无引用可换能力，已引用或无法核对则固定",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示名称编辑与能力可选/锁定状态及原因",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 5,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次编辑",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交前选择取消；与后续提交分支互斥"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "operator",
+          "message": "结束本次编辑，不提交本次变更",
+          "type": "response",
+          "api_id": null,
+          "condition": "提交前取消分支"
+        },
+        {
+          "step": 7,
+          "from": "operator",
+          "to": "frontend",
+          "message": "修改名称，或在无引用时选择另一能力并提交",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支；未选择提交前取消"
+        },
+        {
+          "step": 8,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "沿稳定内部标识提交名称及本次能力选择",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支"
+        },
+        {
+          "step": 9,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "重查名称规则和全部引用；无引用才换能力，有新增引用则拒绝换源并保留配置",
+          "type": "internal",
+          "api_id": null,
+          "condition": "提交分支"
+        },
+        {
+          "step": 10,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回编辑成功，条目标识及已有引用保持",
+          "type": "response",
+          "api_id": null,
+          "condition": "校验通过且本次编辑保存成功"
+        },
+        {
+          "step": 11,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示本次编辑成功，条目及引用关系保留",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次编辑保存成功"
+        },
+        {
+          "step": 12,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回编辑未完成：名称校验、引用变化/无法核对或保存失败",
+          "type": "response",
+          "api_id": null,
+          "condition": "试图更换已引用能力或本次编辑保存未成功；与保存成功互斥"
+        },
+        {
+          "step": 13,
+          "from": "frontend",
+          "to": "operator",
+          "message": "保留输入并提示失败原因；已引用能力更换需新增条目后调整字段引用",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次编辑未完成"
+        }
+      ],
+      "source_story_ids": [
+        "US-017"
+      ],
+      "source_acceptance_ids": [
+        "AC-128",
+        "AC-131"
+      ],
+      "notes": [
+        "产品设计草稿；用户仅例外批准继续时序与页面设计。关键接口及生产草稿契约仍开放，当前不构成需求冻结或开发交付。",
+        "参与者按逻辑职责划分；平台内部配置服务不表示已确定部署架构、内部端点或实际请求字段。所有内部请求api_id为null，不引用标记not_required的API-017。",
+        "消息序号是图示排序；带互斥条件的消息仅在对应分支发生，不能解释为全部消息顺序必然执行。取消为提交前分支，与提交后的成功、失败互斥。",
+        "本管理配置场景不查询NEV／ICE业务数据，不通过保存配置自动测试或证明外部接入成功。",
+        "启停与租户授权分别由SC-010、SC-011承接，本次改名不自动改变其配置。",
+        "接口名称必填，去掉首尾空格后最多60字，全局不重名且英文不区分大小写；同一预置取数能力允许多个不同名称的条目，各自维护租户授权及启停。当前无字段、归档、业务记录或未完成通话来源引用时允许更换取数能力；已有引用或无法完整核对时固定。保存时重查引用，失败保留输入和原配置。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-011"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-012",
+      "scenario_id": "SC-010",
+      "name": "超管独立启用或停用接口条目时序草稿",
+      "status": "product_design_draft",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "超管／租户专用条目管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置服务",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "打开指定条目的启停状态调整",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "读取指定条目的当前启停状态",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回条目与当前启停状态",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示当前状态，要求明确选择本次目标为启用或停用",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 5,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次启停调整",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交前选择取消；与后续提交分支互斥"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "operator",
+          "message": "结束本次启停调整，不提交本次变更",
+          "type": "response",
+          "api_id": null,
+          "condition": "提交前取消分支"
+        },
+        {
+          "step": 7,
+          "from": "operator",
+          "to": "frontend",
+          "message": "选择启用并提交明确启用目标",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支且本次目标为启用；与停用目标互斥"
+        },
+        {
+          "step": 8,
+          "from": "operator",
+          "to": "frontend",
+          "message": "选择停用并提交明确停用目标",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支且本次目标为停用；与启用目标互斥"
+        },
+        {
+          "step": 9,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "提交指定条目与明确的本次目标状态",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支；仅提交所选目标，不盲目反转"
+        },
+        {
+          "step": 10,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "尝试保存指定启用或停用状态，保留条目、引用配置与历史数据",
+          "type": "internal",
+          "api_id": null,
+          "condition": "提交分支"
+        },
+        {
+          "step": 11,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回启用成功；可用租户范围继续约束使用",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次目标为启用且保存成功"
+        },
+        {
+          "step": 12,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示启用成功；未提交旧值仍须在填写场景按当前条件重查并经客服确认",
+          "type": "response",
+          "api_id": null,
+          "condition": "启用成功分支"
+        },
+        {
+          "step": 13,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回停用成功；对应来源资格变为不可用，引用和历史保留",
+          "type": "response",
+          "api_id": null,
+          "condition": "本次目标为停用且保存成功"
+        },
+        {
+          "step": 14,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示停用成功；对应未提交值不作有效值，在途结果不得用于新选择",
+          "type": "response",
+          "api_id": null,
+          "condition": "停用成功分支"
+        },
+        {
+          "step": 15,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回本次指定状态未保存成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "状态保存未成功；与启用成功、停用成功互斥"
+        },
+        {
+          "step": 16,
+          "from": "frontend",
+          "to": "operator",
+          "message": "提示本次状态调整未完成，不显示启用或停用成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "状态保存未成功"
+        }
+      ],
+      "source_story_ids": [
+        "US-018",
+        "US-019"
+      ],
+      "source_acceptance_ids": [
+        "AC-129",
+        "AC-130",
+        "AC-131"
+      ],
+      "notes": [
+        "产品设计草稿；用户仅例外批准继续时序与页面设计。关键接口及生产草稿契约仍开放，当前不构成需求冻结或开发交付。",
+        "参与者按逻辑职责划分；平台内部配置服务不表示已确定部署架构、内部端点或实际请求字段。所有内部请求api_id为null，不引用标记not_required的API-017。",
+        "消息序号是图示排序；带互斥条件的消息仅在对应分支发生，不能解释为全部消息顺序必然执行。取消为提交前分支，与提交后的成功、失败互斥。",
+        "本管理配置场景不查询NEV／ICE业务数据，不通过保存配置自动测试或证明外部接入成功。",
+        "启用仅恢复来源资格，不自动外查、不自动恢复未提交旧值；实际旧值恢复发生在SC-013。",
+        "停用影响针对该来源，不删除引用或历史、不禁用整个填写表单；选填项可清除后保存，必填项沿原有规则。此图未规定向已打开页面推送状态的技术机制。",
+        "同目标重复提交、未知超时结果、自动补偿及自动重试的实现契约没有由本草稿补定。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-012"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-013",
+      "scenario_id": "SC-011",
+      "name": "超管授权租户及撤销接口授权时序草稿",
+      "status": "product_design_draft",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "超级管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置服务",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "打开指定接口条目的可用租户配置",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "读取该接口条目的已保存可用租户范围",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回该接口与当前可用租户配置",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示该接口的租户勾选配置与本次维护对象",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 5,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次可用租户配置",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交前选择取消；与后续提交分支互斥"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "operator",
+          "message": "结束本次可用租户配置，不提交本次变更",
+          "type": "response",
+          "api_id": null,
+          "condition": "提交前取消分支"
+        },
+        {
+          "step": 7,
+          "from": "operator",
+          "to": "frontend",
+          "message": "调整租户勾选并提交本次接口的可用租户配置",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支；一次提交可包含开放与撤销"
+        },
+        {
+          "step": 8,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "提交指定接口条目的本次租户授权范围",
+          "type": "request",
+          "api_id": null,
+          "condition": "提交分支"
+        },
+        {
+          "step": 9,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "尝试保存本次可用租户范围",
+          "type": "internal",
+          "api_id": null,
+          "condition": "提交分支"
+        },
+        {
+          "step": 10,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "撤销生效后停止对应接口与租户的新查询和新选择；保留其历史与字段配置",
+          "type": "internal",
+          "api_id": null,
+          "condition": "授权配置保存成功且包含撤销授权；不含撤销时跳过此步"
+        },
+        {
+          "step": 11,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回本次已保存的租户授权范围及其中的开放／撤销结果",
+          "type": "response",
+          "api_id": null,
+          "condition": "授权配置保存成功"
+        },
+        {
+          "step": 12,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示授权范围保存成功；重新授权仍受启停状态约束，未提交旧值须在填写场景重查确认",
+          "type": "response",
+          "api_id": null,
+          "condition": "授权配置保存成功"
+        },
+        {
+          "step": 13,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回本次租户授权配置未保存成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "授权配置保存未成功；与成功分支互斥"
+        },
+        {
+          "step": 14,
+          "from": "frontend",
+          "to": "operator",
+          "message": "提示本次授权配置未完成，不显示授权成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "授权配置保存未成功"
+        }
+      ],
+      "source_story_ids": [
+        "US-014"
+      ],
+      "source_acceptance_ids": [
+        "AC-107",
+        "AC-108",
+        "AC-122",
+        "AC-123"
+      ],
+      "notes": [
+        "产品设计草稿；用户仅例外批准继续时序与页面设计。关键接口及生产草稿契约仍开放，当前不构成需求冻结或开发交付。",
+        "参与者按逻辑职责划分；平台内部配置服务不表示已确定部署架构、内部端点或实际请求字段。所有内部请求api_id为null，不引用标记not_required的API-017。",
+        "消息序号是图示排序；带互斥条件的消息仅在对应分支发生，不能解释为全部消息顺序必然执行。取消为提交前分支，与提交后的成功、失败互斥。",
+        "本管理配置场景不查询NEV／ICE业务数据，不通过保存配置自动测试或证明外部接入成功。",
+        "本次含撤销与不含撤销是成功分支中的条件区别；撤销只影响对应接口与租户，不全局停用接口、不取消其它有效授权、不扩大成员权限。",
+        "撤销生效后，相应未提交选择保留显示但来源不可用、不能有效提交；旧在途结果不能新选。选填项可清除后保存，必填沿原规则，具体页面处理见SC-013。",
+        "重新授权仅恢复来源资格，不由本配置操作查询NEV／ICE或恢复旧值；实际查询与人工确认见SC-013。生产状态传播与草稿恢复契约仍待核验。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-013"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-014",
+      "scenario_id": "SC-012",
+      "name": "Mapping车系及通用接口字段配置时序草稿",
+      "status": "product_design_draft",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "具备既有分类／字段配置权限的管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置服务",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "选择接口取数（单选）或接口取数（多选）",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "读取字段定义和当前租户授权条目，包含Mapping车系预置能力",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回自定义字段列表与可用接口，不提供入出参字典",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示连续配置步骤；本次车系选Mapping且无上游，门店原文本保留",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 5,
+          "from": "operator",
+          "to": "frontend",
+          "message": "为本次车系绑定Mapping接口；不手工维护其候选选项",
+          "type": "request",
+          "api_id": null,
+          "condition": "本次Mapping车系接口配置"
+        },
+        {
+          "step": 6,
+          "from": "operator",
+          "to": "frontend",
+          "message": "选择排除自身的来源字段，手动填写多行上游属性到下游参数名",
+          "type": "request",
+          "api_id": null,
+          "condition": "仅通用接口取数分支"
+        },
+        {
+          "step": 7,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "读取当前租户其他自定义字段，排除当前字段",
+          "type": "request",
+          "api_id": null,
+          "condition": "通用接口分支且条件开启"
+        },
+        {
+          "step": 8,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回当前可选字段和状态，参数名由管理员按文档填写",
+          "type": "response",
+          "api_id": null,
+          "condition": "条件开启"
+        },
+        {
+          "step": 9,
+          "from": "frontend",
+          "to": "operator",
+          "message": "条件关闭不配映射；开启展示可增删列表，所有行取同一已选记录，Mapping车系仍独立",
+          "type": "response",
+          "api_id": null,
+          "condition": "接口条件关闭（本次Mapping车系默认）"
+        },
+        {
+          "step": 10,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次字段编辑",
+          "type": "request",
+          "api_id": null,
+          "condition": "入库前取消，与提交分支互斥"
+        },
+        {
+          "step": 11,
+          "from": "frontend",
+          "to": "operator",
+          "message": "不提交本次字段变更，已保存字段保持",
+          "type": "response",
+          "api_id": null,
+          "condition": "入库前取消"
+        },
+        {
+          "step": 12,
+          "from": "operator",
+          "to": "frontend",
+          "message": "明确提交字段定义与稳定接口引用到字段库",
+          "type": "request",
+          "api_id": null,
+          "condition": "未选择取消"
+        },
+        {
+          "step": 13,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "沿现有字段机制保存接口定义、当前租户和稳定标识",
+          "type": "request",
+          "api_id": null,
+          "condition": "字段入库分支；API-018为平台内部保存逻辑职责，具体工程映射沿既有模块落实"
+        },
+        {
+          "step": 14,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "校验模式/安全名称/入参不重复/非自身无环；不要求元数据声明",
+          "type": "internal",
+          "api_id": null,
+          "condition": "字段入库分支"
+        },
+        {
+          "step": 15,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回字段已入库；不等同分类已生效",
+          "type": "response",
+          "api_id": null,
+          "condition": "原配置机制校验及保存成功；不新增外部车系保存协议"
+        },
+        {
+          "step": 16,
+          "from": "frontend",
+          "to": "operator",
+          "message": "反馈已入库与下一步；嵌套新建可加入分类草稿，取消分类不删除字段",
+          "type": "response",
+          "api_id": null,
+          "condition": "入库成功"
+        },
+        {
+          "step": 17,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "反馈字段定义校验或保存问题，不虚构成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "入库失败，与成功互斥"
+        },
+        {
+          "step": 18,
+          "from": "frontend",
+          "to": "operator",
+          "message": "定位具体控件并保留编辑、焦点和滚动，修正后重试",
+          "type": "response",
+          "api_id": null,
+          "condition": "入库未成功"
+        },
+        {
+          "step": 19,
+          "from": "operator",
+          "to": "frontend",
+          "message": "将字段加入分类草稿，分别设置车系和原门店文本显示及必填",
+          "type": "request",
+          "api_id": null,
+          "condition": "继续分类配置"
+        },
+        {
+          "step": 20,
+          "from": "frontend",
+          "to": "operator",
+          "message": "持续展示规则摘要、未完成项及下一步；仅接口必需依赖缺项时提示补齐",
+          "type": "response",
+          "api_id": null,
+          "condition": "分类尚未保存"
+        },
+        {
+          "step": 21,
+          "from": "operator",
+          "to": "frontend",
+          "message": "明确点击补齐必需来源",
+          "type": "request",
+          "api_id": null,
+          "condition": "仅通用接口必需上游缺失且选择补齐，不自动触发"
+        },
+        {
+          "step": 22,
+          "from": "frontend",
+          "to": "operator",
+          "message": "只改分类草稿，保留原必填及父子编辑，不自动提交",
+          "type": "response",
+          "api_id": null,
+          "condition": "已明确点击补齐"
+        },
+        {
+          "step": 23,
+          "from": "operator",
+          "to": "frontend",
+          "message": "另行保存分类；或取消分类仅放弃草稿",
+          "type": "request",
+          "api_id": null,
+          "condition": "分类提交与取消互斥"
+        },
+        {
+          "step": 24,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "沿既有分类保存接口绑定/显示/必填；原门店文本不依赖车系",
+          "type": "request",
+          "api_id": null,
+          "condition": "明确保存分类"
+        },
+        {
+          "step": 25,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "按逐行必需性检查分类显示上游，全部可选不强制；核对权限",
+          "type": "internal",
+          "api_id": null,
+          "condition": "分类保存"
+        },
+        {
+          "step": 26,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回既有分类保存结果；使用原成功判据反馈生效",
+          "type": "response",
+          "api_id": null,
+          "condition": "分类校验及保存成功"
+        },
+        {
+          "step": 27,
+          "from": "frontend",
+          "to": "operator",
+          "message": "反馈分类已保存；新配置从下一通生效，当前通话及话后处理整版不变",
+          "type": "response",
+          "api_id": null,
+          "condition": "分类保存成功"
+        },
+        {
+          "step": 28,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回分类校验或保存问题，保留已入库字段",
+          "type": "response",
+          "api_id": null,
+          "condition": "分类保存失败，与成功互斥"
+        },
+        {
+          "step": 29,
+          "from": "frontend",
+          "to": "operator",
+          "message": "保留分类草稿并定位修正，未保存不显示生效",
+          "type": "response",
+          "api_id": null,
+          "condition": "分类未保存"
+        }
+      ],
+      "source_story_ids": [
+        "US-015"
+      ],
+      "source_acceptance_ids": [
+        "AC-109",
+        "AC-110",
+        "AC-111",
+        "AC-120",
+        "AC-121",
+        "AC-124",
+        "AC-151",
+        "AC-153",
+        "AC-154"
+      ],
+      "notes": [
+        "SRC167本次意向车系改为Mapping接口取数且按字段单选/多选，门店仍原plannedStoreName文本；code暂按官方relation_id字符串、name展示，媒体ID与状态独立快照；默认media_id10/car_state1，不传品牌/能源附加过滤。编码/范围为本轮实施假定待正式核对。无主机及真实调用，只做SRC155授权结构模拟；G2/G3待确认，无初始存量迁移。通话与话后处理固定开始时整版配置，新配置下一通生效；权限/接口授权实时校验。",
+        "本图为SRC155授权产品草稿；G2待确认，不冻结。",
+        "本期直接初始化当前Mapping接口车系按字段模式选择与原计划到店门店文本，不读取、转换或合并旧原型预置配置，不做历史配置或业务数据迁移，不保留旧预置关联的兼容告警与自动修补路径。当版新建字段标识在后续维护中保持稳定，各分类对当前字段的正常引用沿各自顺序、显示、必填及权限规则保存；普通自定义字段、有效通用上下游依赖和当前通话整版配置保护继续保留。旧资料仅作历史追溯，不作为本版运行输入。",
+        "SRC183：配置消息中的参数映射为列表，仍选择一个共同上游；逐行校验重复名/支持范围/属性类型/必需覆盖，分类按任一必需映射核对上游显示。",
+        "接口字典不维护入参/出参元数据；映射两端均手填上游取值字段名、下游入参字段名，可多行；保留安全名称、唯一入参、逐行必需/可选和无环检查，不强制已声明属性/类型/值域。实际参数由联调核对。 条件来源列出当前租户自定义字段并排除当前字段。普通字段用value读取当前值，接口字段从已选记录读取手填属性；多选来源逐项取同一属性形成数组，不能擅取第一项。任一必需则分类显示上游，全部可选不强制。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-014"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-015",
+      "scenario_id": "SC-013",
+      "name": "Mapping接口车系、原门店文本与通话同版保存时序草稿",
+      "status": "product_design_draft",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "有业务填写权限的客服／运营",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "既有业务信息填写界面",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "platform",
+          "name": "平台业务校验与保存（逻辑职责）",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#platform"
+          ]
+        },
+        {
+          "id": "mapping",
+          "name": "Mapping车系接口（partial，未真实调用）",
+          "kind": "external_system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#mapping"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "进入既有通话/话后业务信息填写",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "platform",
+          "message": "按通话开始固定整版配置载入分类/字段/必填/依赖/接口绑定及只读导入",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "platform",
+          "to": "frontend",
+          "message": "返回本通配置版及填写值；默认填写页签，切换保值",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "展示Mapping接口车系选择弹窗和原plannedStoreName文本；门店不查接口",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 5,
+          "from": "operator",
+          "to": "frontend",
+          "message": "打开车系弹窗，按名称或编码模糊查找并按字段模式勾选；不自由创建",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "platform",
+          "message": "请求本通Mapping车系候选，核对实时接口状态及当前租户授权",
+          "type": "request",
+          "api_id": null,
+          "condition": "打开车系弹窗或显式带入确认"
+        },
+        {
+          "step": 7,
+          "from": "platform",
+          "to": "mapping",
+          "message": "GET /mapping/api/open/mapping-car-series/code；默认media_id10/car_state1，不传品牌/能源过滤",
+          "type": "request",
+          "api_id": "API-015",
+          "condition": "来源与租户授权可用；仅文档结构模拟"
+        },
+        {
+          "step": 8,
+          "from": "mapping",
+          "to": "platform",
+          "message": "返回裸数组name/relation_id/car_state/media_car_series_id，或空集/异常；真实协议待核",
+          "type": "response",
+          "api_id": "API-015",
+          "condition": "模拟完整成功/空集/异常分支"
+        },
+        {
+          "step": 9,
+          "from": "platform",
+          "to": "frontend",
+          "message": "官方ID转字符串code/name展示，媒体和状态保留；相同记录去重，官方ID冲突提示；核对请求版本和实时来源",
+          "type": "response",
+          "api_id": null,
+          "condition": "未过期且来源/权限仍可用"
+        },
+        {
+          "step": 10,
+          "from": "frontend",
+          "to": "operator",
+          "message": "成功才提供当前候选；加载/空集/异常分别提示，保输入重试，不按同名猜测",
+          "type": "response",
+          "api_id": null,
+          "condition": "当前请求有效"
+        },
+        {
+          "step": 11,
+          "from": "frontend",
+          "to": "frontend",
+          "message": "记录选择及编辑版本，保留relation_id/name/媒体ID/状态；车系变化不改门店文本",
+          "type": "internal",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 12,
+          "from": "operator",
+          "to": "frontend",
+          "message": "明确确认按导入官方车系编码匹配接口项",
+          "type": "request",
+          "api_id": null,
+          "condition": "选择导入带入；未确认不自动执行"
+        },
+        {
+          "step": 13,
+          "from": "frontend",
+          "to": "platform",
+          "message": "核对导入code、完整候选与账号/租户/记录/通话/编辑版本；不按媒体ID或同名猜测",
+          "type": "request",
+          "api_id": null,
+          "condition": "已明确确认"
+        },
+        {
+          "step": 14,
+          "from": "platform",
+          "to": "frontend",
+          "message": "返回按官方ID字符串code精确匹配结果，未匹配保值，不改原导入",
+          "type": "response",
+          "api_id": null,
+          "condition": "已执行本地匹配"
+        },
+        {
+          "step": 15,
+          "from": "frontend",
+          "to": "frontend",
+          "message": "仅上下文仍有效时带入code/name及来源快照，回到填写供核对",
+          "type": "internal",
+          "api_id": null,
+          "condition": "匹配成功且所有owner/editor guards仍满足"
+        },
+        {
+          "step": 16,
+          "from": "frontend",
+          "to": "operator",
+          "message": "提示未匹配、取消或上下文过期，保留当前填写与导入原值",
+          "type": "response",
+          "api_id": null,
+          "condition": "未匹配/取消/过期，与有效带入互斥"
+        },
+        {
+          "step": 17,
+          "from": "operator",
+          "to": "frontend",
+          "message": "自行填写原plannedStoreName文本；导入门店不自动带入",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 18,
+          "from": "frontend",
+          "to": "platform",
+          "message": "处理其他实际启用通用接口字段；Mapping车系默认无上游，门店文本跳过",
+          "type": "request",
+          "api_id": null,
+          "condition": "另有实际启用通用接口字段；不含API-015/016"
+        },
+        {
+          "step": 19,
+          "from": "platform",
+          "to": "platform",
+          "message": "开启条件时，从当前租户其他自定义字段选择一个来源并排除自身；可增删多行，手填上游取值字段名和下游入参字段名，设置每行必需/可选。普通字段上游名只能填value；接口字段读取所选记录属性，多选值逐项组成数组。参数名安全且唯一，无环；不要求字典入出参声明、值域或必需覆盖，实际契约由联调核对。",
+          "type": "internal",
+          "api_id": null,
+          "condition": "仅其他启用通用字段的逻辑职责；未知外部协议不在本图虚构调用"
+        },
+        {
+          "step": 20,
+          "from": "platform",
+          "to": "platform",
+          "message": "按既有预置能力处理当前条件，检查完整性、依赖/来源/会话版本；旧请求不验证当前值",
+          "type": "internal",
+          "api_id": null,
+          "condition": "仅实际已接入通用能力；本图不提供未知端点或生产保证"
+        },
+        {
+          "step": 21,
+          "from": "platform",
+          "to": "frontend",
+          "message": "反馈可用候选或具体配置/查询问题；完整结果才能新选，失败不当空、不证明失配",
+          "type": "response",
+          "api_id": null,
+          "condition": "已进入其他通用接口字段路径"
+        },
+        {
+          "step": 22,
+          "from": "frontend",
+          "to": "operator",
+          "message": "仅对其他实际启用字段提供当前有效候选；取消保值，恢复旧项须明确确认",
+          "type": "response",
+          "api_id": null,
+          "condition": "实际通用字段当前完整结果有效；本期无门店多选"
+        },
+        {
+          "step": 23,
+          "from": "operator",
+          "to": "frontend",
+          "message": "选择/确认其他启用字段候选，或取消不写",
+          "type": "request",
+          "api_id": null,
+          "condition": "实际通用字段候选路径"
+        },
+        {
+          "step": 24,
+          "from": "frontend",
+          "to": "frontend",
+          "message": "上游或来源变化作废旧条件确认，完整新结果重判，保留待处理值；不波及无依赖原门店文本",
+          "type": "internal",
+          "api_id": null,
+          "condition": "仅其他自定义字段依赖变化/恢复"
+        },
+        {
+          "step": 25,
+          "from": "operator",
+          "to": "frontend",
+          "message": "点击原保存入口提交本次业务信息",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 26,
+          "from": "frontend",
+          "to": "platform",
+          "message": "沿原保存提交车系code/name、relation_id/media_car_series_id/car_state来源快照、原门店文本和本通归属",
+          "type": "request",
+          "api_id": null,
+          "condition": "正式保存分支；API-018为平台内部保存职责，沿既有模块实现字段映射"
+        },
+        {
+          "step": 27,
+          "from": "platform",
+          "to": "platform",
+          "message": "复核权限/租户/通话，使用开始时同版字段/必填/依赖/绑定；实时核对接口启停及授权",
+          "type": "internal",
+          "api_id": null,
+          "condition": "保存分支；未接通豁免沿v1.1.0准确条件"
+        },
+        {
+          "step": 28,
+          "from": "platform",
+          "to": "frontend",
+          "message": "反馈字段或保存条件未满足，不产生正式成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "必填缺失/值无效/owner或阶段不符"
+        },
+        {
+          "step": 29,
+          "from": "frontend",
+          "to": "operator",
+          "message": "业务字段问题先回本次填写再定位，保留所有输入供修正",
+          "type": "response",
+          "api_id": null,
+          "condition": "业务字段校验未通过"
+        },
+        {
+          "step": 30,
+          "from": "platform",
+          "to": "platform",
+          "message": "原保存机制保存当通官方code/name与来源快照，门店文本每通/详情/汇总沿原规则，原导入只读",
+          "type": "internal",
+          "api_id": null,
+          "condition": "原权限、阶段及分类校验通过；本期无初始存量兼容，不新增车系保存服务"
+        },
+        {
+          "step": 31,
+          "from": "platform",
+          "to": "frontend",
+          "message": "返回原保存机制的成功结果及该次记录；按既有成功判据处理",
+          "type": "response",
+          "api_id": null,
+          "condition": "保存成功分支"
+        },
+        {
+          "step": 32,
+          "from": "frontend",
+          "to": "operator",
+          "message": "反馈保存成功；本通详情读取车系当时名称及原门店文本，档案普通字段汇总沿原规则",
+          "type": "response",
+          "api_id": null,
+          "condition": "收到有效保存成功结果"
+        },
+        {
+          "step": 33,
+          "from": "platform",
+          "to": "frontend",
+          "message": "反馈正式保存未成功，保留原状态；不虚构成功",
+          "type": "response",
+          "api_id": null,
+          "condition": "保存异常，与成功互斥"
+        },
+        {
+          "step": 34,
+          "from": "frontend",
+          "to": "operator",
+          "message": "保留本次填写供重试；生产草稿持久化/恢复范围仍待核",
+          "type": "response",
+          "api_id": null,
+          "condition": "正式保存未成功"
+        },
+        {
+          "step": 35,
+          "from": "operator",
+          "to": "frontend",
+          "message": "暂不提交或切换本次填写/导入信息页签",
+          "type": "request",
+          "api_id": null,
+          "condition": "与本次正式保存互斥，或仍处于编辑"
+        },
+        {
+          "step": 36,
+          "from": "frontend",
+          "to": "frontend",
+          "message": "同通页签保值；下一通采用最新配置，不串身份/记录；新分类配置不得反写当前通话",
+          "type": "internal",
+          "api_id": null,
+          "condition": "未提交/页签切换"
+        }
+      ],
+      "source_story_ids": [
+        "US-016"
+      ],
+      "source_acceptance_ids": [
+        "AC-112",
+        "AC-113",
+        "AC-114",
+        "AC-115",
+        "AC-116",
+        "AC-117",
+        "AC-118",
+        "AC-119",
+        "AC-125",
+        "AC-126",
+        "AC-132",
+        "AC-133",
+        "AC-134",
+        "AC-135",
+        "AC-136",
+        "AC-137",
+        "AC-138",
+        "AC-152",
+        "AC-155"
+      ],
+      "notes": [
+        "SRC167本次意向车系改为Mapping接口取数且按字段单选/多选，门店仍原plannedStoreName文本；code暂按官方relation_id字符串、name展示，媒体ID与状态独立快照；默认media_id10/car_state1，不传品牌/能源附加过滤。编码/范围为本轮实施假定待正式核对。无主机及真实调用，只做SRC155授权结构模拟；G2/G3待确认，无初始存量迁移。通话与话后处理固定开始时整版配置，新配置下一通生效；权限/接口授权实时校验。",
+        "编码、默认过滤与冲突策略为本轮实施假定，正式核对ISSUE11113；本图只为授权模拟产品设计，不批准G2/G3。",
+        "SRC183：通用接口从同一上游记录完整提取参数列表后一次查询；本通完整映射列表固定，全部参数参与请求签名，旧条件响应不能覆盖当前选择。",
+        "通话中的所有接口字段统一弹窗选择，车系列表包含序号、车系名称、车系编码、勾选按钮；支持名称和编码分别模糊查询，单选/多选沿字段模式，确认才带回，取消不改原值。",
+        "通话处理结果仅待继续跟进和已完成。待继续保留后续联系；已完成才触发完成语义和DCC完成回传。呼叫接通状态和未接通独立必填规则保持。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-015"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-016",
+      "scenario_id": "SC-014",
+      "name": "删除未使用取数接口字典条目时序草稿",
+      "status": "product_design_draft_G2_pending",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "超管／租户专用条目管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置与引用核对",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "在业务分类的目标Tab选择并发起删除取数接口字典条目",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "读取并核对当前权限、目标和实际使用引用",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回引用/本通来源保留位置或无法确认的原因",
+          "type": "response",
+          "api_id": null,
+          "condition": "存在使用或无法确认"
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "拒绝删除并说明位置，原对象/草稿保留",
+          "type": "response",
+          "api_id": null,
+          "condition": "存在使用或无法确认"
+        },
+        {
+          "step": 5,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回可删除目标及确认影响",
+          "type": "response",
+          "api_id": null,
+          "condition": "已确认未使用"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "operator",
+          "message": "显示仅删除目标、不级联的确认",
+          "type": "response",
+          "api_id": null,
+          "condition": "已确认未使用"
+        },
+        {
+          "step": 7,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次删除",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认前取消"
+        },
+        {
+          "step": 8,
+          "from": "frontend",
+          "to": "operator",
+          "message": "保留对象，不提交删除",
+          "type": "response",
+          "api_id": null,
+          "condition": "取消分支"
+        },
+        {
+          "step": 9,
+          "from": "operator",
+          "to": "frontend",
+          "message": "明确确认删除目标",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认且未取消"
+        },
+        {
+          "step": 10,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "提交删除并复核身份、权限和当前引用",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认提交"
+        },
+        {
+          "step": 11,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "仅当仍未使用时持久删除目标，不改通话/历史/其他对象",
+          "type": "internal",
+          "api_id": null,
+          "condition": "复核通过"
+        },
+        {
+          "step": 12,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回删除成功及目标标识",
+          "type": "response",
+          "api_id": null,
+          "condition": "删除保存成功"
+        },
+        {
+          "step": 13,
+          "from": "frontend",
+          "to": "operator",
+          "message": "反馈成功，更新列表并保持刷新不补默认",
+          "type": "response",
+          "api_id": null,
+          "condition": "删除保存成功"
+        },
+        {
+          "step": 14,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回引用变化/权限失效/读取不明/保存失败",
+          "type": "response",
+          "api_id": null,
+          "condition": "未完成删除"
+        },
+        {
+          "step": 15,
+          "from": "frontend",
+          "to": "operator",
+          "message": "明确未删除，原对象和其他草稿保留",
+          "type": "response",
+          "api_id": null,
+          "condition": "未完成删除"
+        }
+      ],
+      "source_story_ids": [
+        "US-020"
+      ],
+      "source_acceptance_ids": [
+        "AC-139",
+        "AC-140",
+        "AC-141",
+        "AC-142"
+      ],
+      "notes": [
+        "仅平台内部逻辑职责，不声明真实内部endpoint、鉴权或新增外部API；全部api_id为null。",
+        "引用核对/确认/复核/失败保留是删除操作明细；三对象分别对应FUNC031/032/033。",
+        "原通话版本和历史快照只读保留，不以整库库存误判实际使用；来源保留延续到话后保存完成。",
+        "用户直接范围已授权；时序/页面只是延续SRC155独立模拟设计草稿，G2/G3未批准。",
+        "超管保留统一取数接口字典及租户授权，租户管理员也可维护：仅维护本租户专用条目，共享条目由超管修改；不可修改其他租户专用条目或跨租户授权。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-016"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-017",
+      "scenario_id": "SC-015",
+      "name": "字段库删除及独立通话快照保留时序",
+      "status": "product_design_draft_G2_pending",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "本租户业务配置管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置与引用核对",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "在业务分类的目标Tab选择并发起删除自定义字段定义",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "核对权限/目标及当前分类、其他字段直接引用；区分快照影响",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回当前配置阻挡位置或核对失败；完整快照仅作保留说明",
+          "type": "response",
+          "api_id": null,
+          "condition": "当前配置引用未解除或核对失败；历史/完整快照本身不构成阻挡"
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "仅当前配置引用/核对失败时阻挡，历史有值不阻挡",
+          "type": "response",
+          "api_id": null,
+          "condition": "当前配置引用未解除或核对失败；历史/完整快照本身不构成阻挡"
+        },
+        {
+          "step": 5,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回可删除字段及历史/本通快照保留说明",
+          "type": "response",
+          "api_id": null,
+          "condition": "权限/目标有效且当前配置引用已解除，允许已有历史/本通快照"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "operator",
+          "message": "确认移除字段库定义，历史/本通/归档快照继续",
+          "type": "response",
+          "api_id": null,
+          "condition": "权限/目标有效且当前配置引用已解除，允许已有历史/本通快照"
+        },
+        {
+          "step": 7,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次删除",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认前取消"
+        },
+        {
+          "step": 8,
+          "from": "frontend",
+          "to": "operator",
+          "message": "保留对象，不提交删除",
+          "type": "response",
+          "api_id": null,
+          "condition": "取消分支"
+        },
+        {
+          "step": 9,
+          "from": "operator",
+          "to": "frontend",
+          "message": "明确确认删除目标",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认且未取消"
+        },
+        {
+          "step": 10,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "复核身份、目标版本及当前配置引用后提交删除",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认提交"
+        },
+        {
+          "step": 11,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "仅移除字段库定义；快照新增或变化不改删除资格，不清历史或本通",
+          "type": "internal",
+          "api_id": null,
+          "condition": "权限/目标有效且当前配置引用已解除，允许已有历史/本通快照"
+        },
+        {
+          "step": 12,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回删除成功及目标标识",
+          "type": "response",
+          "api_id": null,
+          "condition": "删除保存成功"
+        },
+        {
+          "step": 13,
+          "from": "frontend",
+          "to": "operator",
+          "message": "反馈字段库已删除；历史详情及本通保存仍用独立快照",
+          "type": "response",
+          "api_id": null,
+          "condition": "删除保存成功"
+        },
+        {
+          "step": 14,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回引用变化/权限失效/读取不明/保存失败",
+          "type": "response",
+          "api_id": null,
+          "condition": "未完成删除"
+        },
+        {
+          "step": 15,
+          "from": "frontend",
+          "to": "operator",
+          "message": "明确未删除，原对象和其他草稿保留",
+          "type": "response",
+          "api_id": null,
+          "condition": "未完成删除"
+        }
+      ],
+      "source_story_ids": [
+        "US-021"
+      ],
+      "source_acceptance_ids": [
+        "AC-143",
+        "AC-144",
+        "AC-145",
+        "AC-146"
+      ],
+      "notes": [
+        "自定义字段删除只核对当前业务分类引用（含隐藏/停用）及其他当前字段的直接依赖；历史已保存字段值、独立归档定义和完整本通/话后字段快照只作保留影响，不阻止删除字段库定义。删除不改写快照、业务数据或草稿；本通继续按开始版保存，后续通话按新配置。权限/目标版本、当前引用或必要快照无法可靠核对、提交失败仍保留原对象，不自动补默认。取数接口的实时资格与来源保留规则不变。",
+        "本次仅内部字段库删除，无新外部接口。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-017"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-018",
+      "scenario_id": "SC-016",
+      "name": "分类逻辑删除及旧业务归档继续时序草稿",
+      "status": "product_design_draft_G2_pending",
+      "participants": [
+        {
+          "id": "operator",
+          "name": "本租户业务配置管理员",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#operator"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "云外呼平台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "configuration",
+          "name": "平台内部配置与引用核对",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#configuration"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "operator",
+          "to": "frontend",
+          "message": "在业务分类Tab发起分类逻辑删除",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "核对原本租户权限，读取分类/字段/refs并准备归档、已有使用影响",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回已有使用的保留说明，或无权/无法可靠准备归档原因",
+          "type": "response",
+          "api_id": null,
+          "condition": "无权/无法归档时拒绝，或展示已有使用的保留影响；不因旧业务使用禁删"
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "operator",
+          "message": "仅无权/归档无法确认时拒绝；旧业务引用展示保留影响但不禁删",
+          "type": "response",
+          "api_id": null,
+          "condition": "无权/无法归档时拒绝，或展示已有使用的保留影响；不因旧业务使用禁删"
+        },
+        {
+          "step": 5,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回可逻辑删除目标及原分类/字段归档影响",
+          "type": "response",
+          "api_id": null,
+          "condition": "权限有效且归档可准备，无论是否已有业务引用"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "operator",
+          "message": "确认退出新业务选择，历史和旧名单任务继续",
+          "type": "response",
+          "api_id": null,
+          "condition": "权限有效且归档可准备，无论是否已有业务引用"
+        },
+        {
+          "step": 7,
+          "from": "operator",
+          "to": "frontend",
+          "message": "取消本次逻辑删除",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认前取消"
+        },
+        {
+          "step": 8,
+          "from": "frontend",
+          "to": "operator",
+          "message": "保留原分类/数据/草稿，不提交",
+          "type": "response",
+          "api_id": null,
+          "condition": "取消分支"
+        },
+        {
+          "step": 9,
+          "from": "operator",
+          "to": "frontend",
+          "message": "明确确认分类逻辑删除并保旧业务",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认且未取消"
+        },
+        {
+          "step": 10,
+          "from": "frontend",
+          "to": "configuration",
+          "message": "重查身份/配置版本并提交归档和deleted标记",
+          "type": "request",
+          "api_id": null,
+          "condition": "确认提交"
+        },
+        {
+          "step": 11,
+          "from": "configuration",
+          "to": "configuration",
+          "message": "原子保存分类名称/字段/refs归档及deleted状态，不清已有业务",
+          "type": "internal",
+          "api_id": null,
+          "condition": "确认及权限/目标版本复核通过"
+        },
+        {
+          "step": 12,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回逻辑删除成功及稳定分类标识",
+          "type": "response",
+          "api_id": null,
+          "condition": "归档和deleted标记原子保存成功"
+        },
+        {
+          "step": 13,
+          "from": "frontend",
+          "to": "operator",
+          "message": "列表/新业务选择移除；旧历史/任务按归档及本通原版继续",
+          "type": "response",
+          "api_id": null,
+          "condition": "归档和deleted标记原子保存成功"
+        },
+        {
+          "step": 14,
+          "from": "configuration",
+          "to": "frontend",
+          "message": "返回权限/目标版本变化或归档保存失败",
+          "type": "response",
+          "api_id": null,
+          "condition": "未完成逻辑删除：权限/版本/归档读取或保存失败"
+        },
+        {
+          "step": 15,
+          "from": "frontend",
+          "to": "operator",
+          "message": "明确未完成逻辑删除，原分类/数据/草稿保留",
+          "type": "response",
+          "api_id": null,
+          "condition": "未完成逻辑删除：权限/版本/归档读取或保存失败"
+        }
+      ],
+      "source_story_ids": [
+        "US-022"
+      ],
+      "source_acceptance_ids": [
+        "AC-147",
+        "AC-148",
+        "AC-149",
+        "AC-150"
+      ],
+      "notes": [
+        "平台内部配置逻辑删除，无新增外部API；所有api_id=null，不编造生产端点/协议。",
+        "归档原分类/fields/refs并移除新业务选择是FUNC033同一删除结果；已有记录/任务继续处理不是新功能或迁移。",
+        "历史/active引用不拦category逻辑删；权限、目标版本和可靠归档/原子保存仍前置，失败保留。",
+        "旧记录保当时分类名/字段结果；旧名单任务继续，本通及话后原版；新建/新导入禁止deleted，field删除与完整业务快照解耦，interface所需来源仍受原规则保护。",
+        "无恢复/清理/迁移UI；G2/G3及真实Mapping/生产草稿缺口保持。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-018"
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "id": "SEQ-019",
+      "scenario_id": "SC-017",
+      "name": "按名称时间次数查询待联系客户",
+      "status": "product_design_draft",
+      "participants": [
+        {
+          "id": "agent",
+          "name": "坐席",
+          "kind": "actor",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#agent"
+          ]
+        },
+        {
+          "id": "frontend",
+          "name": "工作台前端",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#frontend"
+          ]
+        },
+        {
+          "id": "tasks",
+          "name": "平台名单与沟通记录",
+          "kind": "system",
+          "source_refs": [
+            "blueprint/current-task-sequences.json#tasks"
+          ]
+        }
+      ],
+      "messages": [
+        {
+          "step": 1,
+          "from": "agent",
+          "to": "frontend",
+          "message": "填写姓名/上次跟进起止/次数最小最大并提交",
+          "type": "request",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 2,
+          "from": "frontend",
+          "to": "frontend",
+          "message": "验证范围和本人租户身份",
+          "type": "internal",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 3,
+          "from": "frontend",
+          "to": "agent",
+          "message": "非法条件保留输入及原结果，定位控件",
+          "type": "response",
+          "api_id": null,
+          "condition": "条件无效"
+        },
+        {
+          "step": 4,
+          "from": "frontend",
+          "to": "tasks",
+          "message": "查询本人合法待联系名单及已保存沟通记录",
+          "type": "request",
+          "api_id": null,
+          "condition": "条件有效"
+        },
+        {
+          "step": 5,
+          "from": "tasks",
+          "to": "frontend",
+          "message": "按callId去重计数及最近保存时间，返回组合过滤与分页结果",
+          "type": "response",
+          "api_id": null,
+          "condition": "权限及范围有效"
+        },
+        {
+          "step": 6,
+          "from": "frontend",
+          "to": "agent",
+          "message": "显示匹配客户/时间/次数及分页；无匹配显示空态",
+          "type": "response",
+          "api_id": null,
+          "condition": null
+        },
+        {
+          "step": 7,
+          "from": "agent",
+          "to": "frontend",
+          "message": "重置查询",
+          "type": "request",
+          "api_id": null,
+          "condition": "用户选择重置"
+        },
+        {
+          "step": 8,
+          "from": "frontend",
+          "to": "tasks",
+          "message": "清空筛选并请求本人第一页名单",
+          "type": "request",
+          "api_id": null,
+          "condition": "用户选择重置"
+        },
+        {
+          "step": 9,
+          "from": "tasks",
+          "to": "frontend",
+          "message": "返回本人第一页名单",
+          "type": "response",
+          "api_id": null,
+          "condition": "用户选择重置"
+        }
+      ],
+      "source_story_ids": [
+        "US-023"
+      ],
+      "source_acceptance_ids": [
+        "AC-157",
+        "AC-158"
+      ],
+      "notes": [
+        "无新增生产接口契约，沿既有名单查询和沟通记录落实；不把当前静态模拟视为生产验证。"
+      ],
+      "updated_at": "2026-10-23T15:40:21.436960+08:00",
+      "source_refs": [
+        "blueprint/current-task-sequences.json#SEQ-019"
+      ]
+    }
+  ]
+}

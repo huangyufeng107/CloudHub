@@ -1,0 +1,495 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21014",
+  "scenario_id": "SC-21014",
+  "name": "客户约定优先的原事项续办与超时例外时序",
+  "status": "designed_for_analysis",
+  "participants": [
+    {
+      "id": "seat",
+      "name": "原跟进坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "ui",
+      "name": "原工作台与计划",
+      "kind": "system"
+    },
+    {
+      "id": "work",
+      "name": "续办与任务依据",
+      "kind": "system"
+    },
+    {
+      "id": "phone",
+      "name": "原电话与事实责任",
+      "kind": "system"
+    },
+    {
+      "id": "meter",
+      "name": "坐席日量责任",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "原操作核对",
+      "kind": "system"
+    },
+    {
+      "id": "policy",
+      "name": "",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "seat",
+      "to": "ui",
+      "message": "查看本人的回访计划。",
+      "type": "request",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "ui",
+      "to": "work",
+      "message": "读取有权本人待办与当前计划。",
+      "type": "request",
+      "api_id": "API-21019",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "work",
+      "to": "ui",
+      "message": "返回客户约定、系统推荐、实际有效时间及计划版本。",
+      "type": "response",
+      "api_id": "API-21019",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 4,
+      "from": "work",
+      "to": "work",
+      "message": "按原任务核已完成次数、上限及当前待续办计划。",
+      "type": "request",
+      "api_id": "API-21033",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "work",
+      "to": "work",
+      "message": "客户约定优先，计数和当前执行依据明确；尚未开始可只有计划引用。",
+      "type": "response",
+      "api_id": "API-21033",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 6,
+      "from": "ui",
+      "to": "seat",
+      "message": "到期且原资格允许时展示对应办理入口。",
+      "type": "response",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "seat",
+      "to": "ui",
+      "message": "沿本次计划发起适用的人工拨号或预外呼接听。",
+      "type": "request",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "ui",
+      "to": "phone",
+      "message": "核当前计划、任务状态、次数上限及原电话条件后办理同次意图。 策略适用且已有据时传递本次应用上下文；不由此决定采用时点或切换配置。",
+      "type": "request",
+      "api_id": "API-21020",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "phone",
+      "to": "ui",
+      "message": "返回可核原电话引用及已受理或待核状态。",
+      "type": "response",
+      "api_id": "API-21020",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "work",
+      "to": "phone",
+      "message": "核与原任务和本次实际轮次一致的真实开始/接听事实。",
+      "type": "request",
+      "api_id": "API-21021",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 11,
+      "from": "phone",
+      "to": "work",
+      "message": "返回有据的实际办理人与发生时点。 策略关联按原有据执行映射，不以最新配置补旧事实。",
+      "type": "response",
+      "api_id": "API-21021",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 12,
+      "from": "work",
+      "to": "meter",
+      "message": "以原承接上下文核本次实际继续事实。",
+      "type": "request",
+      "api_id": "API-21014",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 13,
+      "from": "meter",
+      "to": "work",
+      "message": "按本业务日保留或登记有效 C，已有 N/C 按原分类。",
+      "type": "response",
+      "api_id": "API-21014",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 14,
+      "from": "ui",
+      "to": "seat",
+      "message": "展示实际本轮办理，回访归档后才更新任务完成次数。",
+      "type": "response",
+      "api_id": null,
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "path_id": "PATH-21014-MAIN"
+    },
+    {
+      "step": 15,
+      "from": "ui",
+      "to": "work",
+      "message": "读取原事项计划和当前可办状态。",
+      "type": "request",
+      "api_id": "API-21019",
+      "condition": "上一轮执行或结果仍待收尾。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 16,
+      "from": "work",
+      "to": "ui",
+      "message": "返回原执行或结果仍待收尾的依据。",
+      "type": "response",
+      "api_id": "API-21019",
+      "condition": "上一轮执行或结果仍待收尾。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 17,
+      "from": "work",
+      "to": "result",
+      "message": "在原请求依据完整时核原执行/保存结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "具有完整原查询依据时。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 18,
+      "from": "result",
+      "to": "work",
+      "message": "返回已知原结果或继续待核。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "具有完整原查询依据时。",
+      "path_id": "PATH-21014-PREVIOUS-WAIT"
+    },
+    {
+      "step": 19,
+      "from": "ui",
+      "to": "work",
+      "message": "核原事项计划及当前可办资格。",
+      "type": "request",
+      "api_id": "API-21019",
+      "condition": "原人资格失效且不适用已确认超时换人例外。",
+      "path_id": "PATH-21014-OWNER-INVALID"
+    },
+    {
+      "step": 20,
+      "from": "work",
+      "to": "ui",
+      "message": "保留计划和原归属，显示有权处理所需原因。",
+      "type": "response",
+      "api_id": "API-21019",
+      "condition": "原人资格失效且不适用已确认超时换人例外。",
+      "path_id": "PATH-21014-OWNER-INVALID"
+    },
+    {
+      "step": 21,
+      "from": "work",
+      "to": "work",
+      "message": "资格失效的其他处置沿 ISSUE-21009，不由本图自动扩大转派范围。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原人资格失效且不适用已确认超时换人例外。",
+      "path_id": "PATH-21014-OWNER-INVALID"
+    },
+    {
+      "step": 22,
+      "from": "work",
+      "to": "work",
+      "message": "读取当前有效计划、任务状态与规则依据。",
+      "type": "request",
+      "api_id": "API-21033",
+      "condition": "计划未到时或必要续办依据不满足/待核。",
+      "path_id": "PATH-21014-WAIT"
+    },
+    {
+      "step": 23,
+      "from": "work",
+      "to": "work",
+      "message": "显示客户原约定及当前阻塞原因，历史已履行计划分别保留。",
+      "type": "response",
+      "api_id": "API-21033",
+      "condition": "计划未到时或必要续办依据不满足/待核。",
+      "path_id": "PATH-21014-WAIT"
+    },
+    {
+      "step": 24,
+      "from": "ui",
+      "to": "seat",
+      "message": "保留计划与当前可确认状态，条件恢复后再检查。",
+      "type": "response",
+      "api_id": null,
+      "condition": "计划未到时或必要续办依据不满足/待核。",
+      "path_id": "PATH-21014-WAIT"
+    },
+    {
+      "step": 25,
+      "from": "work",
+      "to": "phone",
+      "message": "核原任务、本次轮次及电话事实。",
+      "type": "request",
+      "api_id": "API-21021",
+      "condition": "本次电话意图已提出，但实际开始或真实接听不可确认。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    },
+    {
+      "step": 26,
+      "from": "phone",
+      "to": "work",
+      "message": "事实仍待核，点击或受理不作为真实开始。 策略关联按原有据执行映射，不以最新配置补旧事实。",
+      "type": "response",
+      "api_id": "API-21021",
+      "condition": "本次电话意图已提出，但实际开始或真实接听不可确认。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    },
+    {
+      "step": 27,
+      "from": "work",
+      "to": "result",
+      "message": "沿完整原请求/事件组核同次结果。",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "原查询依据完整时。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    },
+    {
+      "step": 28,
+      "from": "result",
+      "to": "work",
+      "message": "返回原执行结果及可证的计量状态。",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "原查询依据完整时。",
+      "path_id": "PATH-21014-START-UNKNOWN"
+    },
+    {
+      "step": 29,
+      "from": "work",
+      "to": "work",
+      "message": "核当前任务正式完成次数和结果对应上限。",
+      "type": "request",
+      "api_id": "API-21033",
+      "condition": "上轮已收尾且本任务达到适用次数上限。",
+      "path_id": "PATH-21014-LIMIT"
+    },
+    {
+      "step": 30,
+      "from": "work",
+      "to": "work",
+      "message": "返回达限依据，停止生成后续人工跟进安排。",
+      "type": "response",
+      "api_id": "API-21033",
+      "condition": "上轮已收尾且本任务达到适用次数上限。",
+      "path_id": "PATH-21014-LIMIT"
+    },
+    {
+      "step": 31,
+      "from": "ui",
+      "to": "seat",
+      "message": "本轮结果及原任务历史保留，任务终态和审核分别处理。",
+      "type": "response",
+      "api_id": null,
+      "condition": "上轮已收尾且本任务达到适用次数上限。",
+      "path_id": "PATH-21014-LIMIT"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21014-MAIN",
+      "name": "按有效客户计划继续",
+      "kind": "main",
+      "condition": "上轮收尾、次数允许、计划到期且原坐席本轮可办。",
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21014-PREVIOUS-WAIT",
+      "name": "上轮尚未收尾",
+      "kind": "alternative",
+      "condition": "上一轮执行或结果仍待收尾。",
+      "message_steps": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-01"
+      ]
+    },
+    {
+      "id": "PATH-21014-OWNER-INVALID",
+      "name": "原人资格失效",
+      "kind": "alternative",
+      "condition": "原人资格失效且不适用已确认超时换人例外。",
+      "message_steps": [
+        19,
+        20,
+        21
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-02"
+      ]
+    },
+    {
+      "id": "PATH-21014-WAIT",
+      "name": "未到时或其他条件待核",
+      "kind": "alternative",
+      "condition": "计划未到时或必要续办依据不满足/待核。",
+      "message_steps": [
+        22,
+        23,
+        24
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-03"
+      ]
+    },
+    {
+      "id": "PATH-21014-START-UNKNOWN",
+      "name": "实际开始待核",
+      "kind": "alternative",
+      "condition": "本次电话意图已提出，但实际开始或真实接听不可确认。",
+      "message_steps": [
+        25,
+        26,
+        27,
+        28
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-04"
+      ]
+    },
+    {
+      "id": "PATH-21014-LIMIT",
+      "name": "任务次数已达限",
+      "kind": "alternative",
+      "condition": "上轮已收尾且本任务达到适用次数上限。",
+      "message_steps": [
+        29,
+        30,
+        31
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21014-LIMIT"
+      ]
+    }
+  ],
+  "source_refs": [
+    "scenarios/SC-21014.json",
+    "memory/business-rules.json",
+    "memory/nurture-strategy-definition.json",
+    "runtime/g2-strategy-decisions-confirmation-20261109.json"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21008",
+    "SEQ-21012",
+    "SEQ-21019"
+  ],
+  "notes": [
+    "路径按条件选择或接续同次处理，表中不同路径不是依次重做同一业务。",
+    "参与方表示业务责任，API 为 G2 确认的待开发逻辑合同；物理协议和电话通道映射沿问题台账核验。",
+    "旧请求与真实已发生事实沿原引用核对，读取权仅裁剪展示，不以当前新写条件重新执行过去业务。",
+    "客户改期后旧计划的超时依据需重核；没有实际开始的计划不伪造 roundRef。",
+    "预外呼的实际接听与承接详见 SEQ-21012，本图仅按该实际事实处理原事项继续量。",
+    "本轮在原进度/计划责任内复用API-21040，只读本次有据规则；不调用API-21041形成采用。",
+    "已有真实受理、电话及归档按原事实保留，规则资料待核不造成重复执行、归档或计量。",
+    "策略内容修改的生效点、DIRECT来源及跨租户策略对应仍待确认，不按本序列强制最新版本。",
+    "当前任务已采用的策略按原依据读取；跨日、续办、回流或换人不套用策略库最新值，不改变任务累计次数及客户约定。",
+    "同一DIRECT任务续办、跨日和计划调整保持原采用；不得把新的直接周期当作自动重采或清零理由。"
+  ],
+  "source_story_ids": [
+    "US-21017"
+  ],
+  "source_acceptance_ids": [
+    "AC-21053",
+    "AC-21054",
+    "AC-21088",
+    "AC-21089"
+  ],
+  "interface_basis_fingerprint": "9d763e6454d72b0624c68b0f927a6f5bac98da542574adc3fdb22f3820da8bf8",
+  "source_scenario_sha256": "72c49ac6ddec86747dec5804fe17ddc135ad4b9172bebed2a6ee7dcb89650181",
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "直接办理的具体策略维护入口仍待细化；已采纳的节点准备执行时采用不再重复列为待定。"
+  },
+  "current_definition_ref": "memory/nurture-strategy-definition.json"
+}

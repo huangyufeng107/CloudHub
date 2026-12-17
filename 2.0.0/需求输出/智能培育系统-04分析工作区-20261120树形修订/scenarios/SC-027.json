@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-027",
+  "name": "为人工外呼自动选择承接坐席",
+  "summary": "对合格的人工外呼坐席逐级筛选，保留并列直至终选。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "人工外呼轮次进入选人",
+  "preconditions": [
+    "当前租户坐席资格及培育模板中的筛选步骤可核对。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "先按本租户坐席资格、班次、接待限制及适用外呼承接条件建立候选集合。",
+      "rule_ids": [
+        "BR-038",
+        "BR-039"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按已配置顺序从上一步留下的候选中取在线坐席、当前负载最少、当日接待最少或评分最高的坐席；等值全部保留。",
+      "rule_ids": [
+        "BR-038",
+        "BR-094"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "唯一候选直接派发，仍并列时在最终候选中轮询。记录每步证据及获选坐席，送入原工作台。",
+      "rule_ids": [
+        "BR-038",
+        "BR-039"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "资格核对后没有候选",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留待分配并记录原因，交本租户管理员指派。"
+      ],
+      "rule_ids": [
+        "BR-039"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "配置步骤筛空候选",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留筛选证据，任务继续待分配。"
+      ],
+      "rule_ids": [
+        "BR-039"
+      ]
+    }
+  ],
+  "postconditions": [
+    "有合格选人时进入人工外呼办理，筛空时转待分配由租户管理员指派。"
+  ],
+  "acceptance_points": [
+    "AC-117 逐级筛选支持在线与当前负载最少。",
+    "AC-118 逐级筛选支持当日接待最少，计已成功分配轮次。",
+    "AC-119 评分最高读取当前人工维护值。每一级保留最佳并列项，最终并列轮询。",
+    "AC-120 无合格坐席时转待分配并保留原因。"
+  ],
+  "acceptance_ids": [
+    "AC-117",
+    "AC-118",
+    "AC-119",
+    "AC-120"
+  ],
+  "source_story_ids": [
+    "US-036"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-06-外呼执行",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-026",
+    "inputs/user-stories.md#req-tw-14-租户管理员指派坐席",
+    "inputs/source-index.json#SRC-037",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "人工外呼轮次进入选人"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "先按本租户坐席资格、班次、接待限制及适用外呼承接条件建立候选集合。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "保留待分配并记录原因，交本租户管理员指派。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 5,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "按已配置顺序从上一步留下的候选中取在线坐席、当前负载最少、当日接待最少或评分最高的坐席；等值全部保留。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 8,
+        "label": "保留筛选证据，任务继续待分配。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 9,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "唯一候选直接派发，仍并列时在最终候选中轮询。记录每步证据及获选坐席，送入原工作台。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 11,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "有合格候选"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "资格核对后没有候选",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "筛选后仍有候选"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "配置步骤筛空候选",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      }
+    ]
+  }
+}

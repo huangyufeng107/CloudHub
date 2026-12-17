@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-076",
+  "scenario_id": "SC-095",
+  "name": "配置并查询外部预评级以判断培育策略时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "有权配置培育模板的人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "外部预评分系统",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "选择预评级条件并提交培育规则草稿",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "在选择预评级时展示本租户启用状态，保存前按同一租户再核对可用性。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "当前租户已有可用预评分应用时保存并回显条件。",
+      "type": "response",
+      "api_id": null,
+      "condition": "当前租户已启用且可核对接入配置"
+    },
+    {
+      "step": 4,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "接入或直属续培的当前适用规则需要预评级时，重新核对原任务所属租户的应用启用状态及可用性。运行期核对只读取本方保存的有效接入配置。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "接入或适用轮次的当前规则需要预评级"
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "通过当前租户已启用的应用配置查询原线索预评级；原任务和轮次由本系统关联（逻辑接口）。",
+      "type": "request",
+      "api_id": "API-025",
+      "condition": "当前租户的预评分应用运行期已启用且可核对",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回本次预评级或无有效结果事实（逻辑接口，实际响应字段及编码待核）。",
+      "type": "response",
+      "api_id": "API-025",
+      "condition": "收到本次查询响应",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对本次查询结果能否归属原线索、原任务及原轮。只以本次有效查询结果作为预评级条件的事实，沿同组优先级办理。等待中的高优先级规则继续待判。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本次查询已返回，进入有效性判断"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示接入状态并保留草稿，当前条件无法保存",
+      "type": "response",
+      "api_id": null,
+      "condition": "预评分应用未启用或接入状态无法核对"
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "记录本次查询超时。保留原任务原轮及评估顺位，暂停受影响的低优先级规则和兜底。取得有效结果后复核原轮。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已发出本次查询，在约定逻辑时限内无响应"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "应用未启用、已停用或状态待核时，保持原任务原轮待处理并记录原因，暂不发出预评分请求。待应用恢复且取得有效证据后，按原轮复核。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "运行期预评分应用未启用、已停用或状态无法核对"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "把不可归属或无有效值的结果按缺少判定事实处理。保留原任务、原轮次与同组顺位，暂停受影响的低优先级及兜底。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "外部返回缺值或评级事实、归属无法核对"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "预评分应用未启用或接入状态无法核对",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "已发出本次查询，在约定逻辑时限内无响应",
+      "after_main_step": 5,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "运行期预评分应用未启用、已停用或状态无法核对",
+      "after_main_step": 4,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "外部返回缺值或评级事实、归属无法核对",
+      "after_main_step": 7,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-268",
+    "AC-269",
+    "AC-270",
+    "AC-271"
+  ],
+  "open_issue_ids": [
+    "ISSUE-015"
+  ],
+  "notes": [
+    "配置保存和运行期评估分别核对应用启用状态。接入根层与直属续培都仅在当前适用规则需要预评级时按 SC-095 查询；应用未启用、停用或状态待核时保留原轮待处理且不发请求。",
+    "在本地以模拟评级、缺值和超时核对逻辑接口。正式提供方、服务地址、请求响应字段、对端身份、评级值域、超时、重试和联调仍归 ISSUE-015，API-025 不升级为已核验。",
+    "来件同名字段和 API-022 的智能预测主动推送各沿其既有链路。有效评级与原线索、任务、本轮对应关系以本系统原次证据核对。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116"
+  ]
+}

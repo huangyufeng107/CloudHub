@@ -1,0 +1,790 @@
+{
+  "id": "SC-21013",
+  "name": "提交并归档本轮回访结果",
+  "file": "scenarios/SC-21013.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21016"
+  ],
+  "primary_story_ids": [
+    "US-21016"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "domain": "业务结果",
+  "trigger": "本轮已进入话后办理",
+  "expected_result": "实际办理人保存回访结果并按条件归档本轮。休眠未购进入独立主管审核分支，由该分支确定任务状态。",
+  "reuse_scenario_ids": [],
+  "priority_basis": "沿本场景原优先级，提交回流在途及休眠未购审核状态的增量复核。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "flow_analysis_status": "structured_business_flow",
+  "actors": [
+    "本轮实际拨打或接听的有权坐席",
+    "云呼叫系统",
+    "原电话执行责任"
+  ],
+  "business_goal": "由实际办理者如实保存本轮结果，在必要事实齐备后完成一次本轮归档。",
+  "source_acceptance_ids": [
+    "AC-21050",
+    "AC-21051",
+    "AC-21052",
+    "AC-21066"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21012",
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21024",
+    "inputs/source-index.json#SRC-21032",
+    "inputs/source-index.json#SRC-21033",
+    "inputs/source-index.json#SRC-21036",
+    "inputs/source-index.json#SRC-21055"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21002",
+    "US-21010",
+    "US-21011"
+  ],
+  "issue_ids": [
+    "ISSUE-21008",
+    "ISSUE-21011",
+    "ISSUE-21014",
+    "ISSUE-21016"
+  ],
+  "preconditions": [
+    "准确线索、事项、办理轮次和关联通话可定位。",
+    "人工实际拨打者或预外呼实际接听者按本人授权提交。",
+    "完整回访字典和来源状态映射仍待证。"
+  ],
+  "postconditions": [
+    "本轮正式保存和原通话事实分别保留。",
+    "必要事实齐备才唯一归档，失败、未知或未执行异常保持原状态。",
+    "本轮归档和保存不自动改变是否下发、不增减日量。",
+    "本次回访明确保存为休眠未购时，按准确任务和本次回访记录待主管审核，任务当前状态为下次回访，并交 SC-21018。只有该分支取得有据的主管审核通过结果才转已完成。",
+    "休眠未购没有有据下次时间时，保留原计划事实与缺项，交审核分支待核。无时间时不自动生成计划，已有保存结果和本轮归档条件分别保留。"
+  ],
+  "acceptance_points": [
+    "AC-21050: 预外呼由实际接听者提交，人工外呼由实际拨打并办理者提交。本轮记录接触状态、回访结果和回访描述。",
+    "AC-21051: 按已确认的普通回访分类保存结果。需继续跟进的结果填写下次时间，常规结束结果按已确定分类处理。",
+    "AC-21052: 有真实办理事实、通话终态明确、本轮重拨已收尾且必需内容正式保存时，按原跟进规则完成一次本轮归档。保存待核按原提交核对。",
+    "AC-21066: 回访结果为休眠未购时，只有取得有据的主管审核通过结果，培育任务状态才转为已完成。待审、未通过或尚未确认通过时，任务状态为下次回访。回访结果、审核结果、本轮回访归档和任务状态分别记录。"
+  ],
+  "key_variants": [
+    "实际拨出但客户未接通可如实填写，重拨沿同轮。",
+    "明确零拨出保异常，实际接听人不足时不造人或代填。",
+    "保存结果、本轮归档、下次计划和是否下发各自表达。",
+    "回访结果为休眠未购时，待主管审核或审核未通过，任务为下次回访；取得有据的主管审核通过结果后，任务转已完成。",
+    "本次休眠未购已明确保存但没有有据下次时间时，保留待核信息交 SC-21018；原计划仍按 SC-21014 接续条件处理。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "普通DCC回访结果由实际本人保存并衔接本轮归档"
+    }
+  ],
+  "boundaries": [
+    "后续原事项计划按SC-21014，明确是否下发及交接按SC-21015；本场景不发起系统外下发。",
+    "正式字典、专项映射及来源回传合同待核，不按回访文案自动设下发状态。",
+    "休眠未购保存明确后衔接 SC-21018 独立主管审核分支。回访保存、本轮归档、审核决定、任务完成和是否下发分别记录。缺少有据下次时间交审核分支待核。"
+  ],
+  "ui_bearing": "原办理待办和准确通话下的本人话后表单、结果及原请求核对。",
+  "responsibility_note": "话后保存和归档为本场景责任。休眠未购已保存时记录任务待审并交 SC-21018，主管决定在该场景处理。真实通话终态、重拨收尾证据及持久化待核。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本轮实际拨打或接听的有权坐席",
+      "action": "从本轮实际拨打或接听的准确事项进入话后。",
+      "system_response": "按原权限定位线索、办理轮次和关联通话。",
+      "rule_ids": [
+        "BR-21018",
+        "BR-21019",
+        "BR-21023"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云呼叫系统",
+      "action": "核对实际办理人、真实执行与本轮表单依据。",
+      "system_response": "预外呼实际接听者、人工实际拨打并办理者才提交。真实拨出未接通可如实填写。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21021",
+        "BR-21023"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本轮实际拨打或接听的有权坐席",
+      "action": "按已确认的普通回访分类填写接触状态、回访结果和描述。",
+      "system_response": "适用字段依本轮表单；需要继续时填写下次时间。草稿与正式结果分开。",
+      "rule_ids": [
+        "BR-21023",
+        "BR-21024"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "本轮实际拨打或接听的有权坐席",
+      "action": "沿同一次提交意图确认话后结果。",
+      "system_response": "先辨已知原请求；仅真正新写入核本人、对象、轮次、权限和字段。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21023"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云呼叫系统",
+      "action": "保存本轮回访结果、当时快照及允许更新的当前值。",
+      "system_response": "真实通话独立留存。明确保存成功后按已保存回访结果分流并继续核本轮收尾；失败保输入，未知核同次提交。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023",
+        "BR-21029"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "原电话执行责任",
+      "action": "核原执行的可信通话终态、重拨收尾和其他必要事实。",
+      "system_response": "首通挂断、受理和部分回执不等于整轮收敛。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21017",
+        "BR-21023"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "云呼叫系统",
+      "action": "在真实办理、终态、重拨收尾与必要结果保存均已证后唯一归档。",
+      "system_response": "本轮归档不增减N/C。下次计划留原事项，是否下发及系统外交接另按各自明确结果处理。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21013",
+        "BR-21017",
+        "BR-21023",
+        "BR-21024",
+        "BR-21025"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21013-OLD",
+      "path_id": "ALT-21013-OLD",
+      "condition": "本次只核对已知原保存请求。",
+      "steps": [
+        "按当前读取范围查原结果，原已保存值与当前值分别表达。",
+        "核对原成功、失败或待核，不重复保存和归档。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21013-ZERO",
+      "path_id": "ALT-21013-ZERO",
+      "condition": "确证零实际拨出启动失败或本轮未执行。",
+      "steps": [
+        "记录真实异常，不伪装未接通或已拨打。",
+        "保原办理上下文，不计正常归档。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21013-WRONG-HANDLER",
+      "path_id": "ALT-21013-WRONG-HANDLER",
+      "condition": "其余情况中本人、执行事实或当前填写权不成立或待核。",
+      "steps": [
+        "明确拒绝或保待核；原跟进人、管理员及核对人不代填。预外呼无人接听由原系统保留有据执行结果。",
+        "不生成虚构的个人回访或正常完成。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21021",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21013-REPLAY",
+      "path_id": "ALT-21013-REPLAY",
+      "condition": "同次原请求已有明确结果。",
+      "steps": [
+        "按当前读取范围核对并展示原结果，不覆盖后续值。",
+        "同次原结果保持，不重执保存。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21013-INVALID",
+      "path_id": "ALT-21013-INVALID",
+      "condition": "真正新提交的身份、轮次、权限或适用字段校验不通过。",
+      "steps": [
+        "保输入和原确认值，反馈实际拒绝原因。",
+        "本次不修改已确认话后结果。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21013-SUBMIT-WAIT",
+      "path_id": "ALT-21013-SUBMIT-WAIT",
+      "condition": "提交意图对应的原请求仍未确认。",
+      "steps": [
+        "保同次身份待核，不改请求ID重新保存。",
+        "原事实和输入保留。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21013-SAVE-FAIL",
+      "path_id": "ALT-21013-SAVE-FAIL",
+      "condition": "正式保存明确失败。",
+      "steps": [
+        "保输入、原确认值和真实通话，显示明确失败。",
+        "本次未完成正常归档。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21013-SAVE-WAIT",
+      "path_id": "ALT-21013-SAVE-WAIT",
+      "condition": "正式保存结果未知。",
+      "steps": [
+        "按同次提交核对并保输入，不冒充已保存或下发。",
+        "本轮等待保存核对。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21023",
+        "BR-21025"
+      ]
+    },
+    {
+      "id": "ALT-21013-TERMINAL-WAIT",
+      "path_id": "ALT-21013-TERMINAL-WAIT",
+      "condition": "内容已保存，通话终态、重拨收尾或其他必需事实未齐。",
+      "steps": [
+        "分别展示已保存和本轮待收尾，沿本轮记录继续核对或重拨。",
+        "同轮待核，尚未正常归档或进入下一轮。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21017",
+        "BR-21023",
+        "BR-21024"
+      ]
+    },
+    {
+      "id": "ALT-21013-DORMANT-REVIEW",
+      "path_id": "ALT-21013-DORMANT-REVIEW",
+      "condition": "本次新回访已明确保存，且正式回访结果为休眠未购。",
+      "steps": [
+        "关联准确任务和本次已保存回访，记录待主管审核，将任务当前状态记为下次回访，并交 SC-21018 审核。",
+        "同次保存重送沿原结果核对，保留后来已确认的审核与任务状态。",
+        "审核交接与本轮归档各自核对。仍按本轮真实办理、终态、重拨收尾和已保存内容判断归档，是否下发另按 SC-21015。"
+      ],
+      "rule_ids": [
+        "BR-21023",
+        "BR-21029"
+      ]
+    },
+    {
+      "id": "ALT-21013-DORMANT-PLAN-PENDING",
+      "path_id": "ALT-21013-DORMANT-PLAN-PENDING",
+      "condition": "本次休眠未购回访已明确保存并进入待审，但没有有据的下次回访时间。",
+      "steps": [
+        "保留原计划事实与缺项，将无有据下次时间的情况随本次待审上下文交 SC-21018，并由 ISSUE-21014 跟踪。",
+        "保留已保存回访和下次回访任务状态，暂缺时间时不补造计划。SC-21014 的实际续办仍要求已确认的计划及原办理资格。",
+        "本轮归档继续按原真实收尾与内容保存条件核对。"
+      ],
+      "rule_ids": [
+        "BR-21023",
+        "BR-21024",
+        "BR-21029"
+      ]
+    }
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "handler",
+        "name": "本轮实际拨打或接听的有权坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "system",
+        "name": "云呼叫系统",
+        "kind": "system"
+      },
+      {
+        "id": "phone",
+        "name": "原电话执行责任",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "system",
+        "type": "start",
+        "order": 1,
+        "label": "本轮已进入话后办理"
+      },
+      {
+        "id": "D0",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 2,
+        "label": "新本人话后提交或原结果核对"
+      },
+      {
+        "id": "M1",
+        "lane_id": "handler",
+        "type": "action",
+        "order": 3,
+        "label": "从本轮实际拨打或接听的准确事项进入话后。",
+        "step_ref": 1
+      },
+      {
+        "id": "M2",
+        "lane_id": "system",
+        "type": "action",
+        "order": 4,
+        "label": "核对实际办理人、真实执行与本轮表单依据。",
+        "step_ref": 2
+      },
+      {
+        "id": "D2",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 5,
+        "label": "本轮实际办理人及可填资格是否可证"
+      },
+      {
+        "id": "M3",
+        "lane_id": "handler",
+        "type": "action",
+        "order": 6,
+        "label": "按已确认的普通回访分类填写接触状态、回访结果和描述。",
+        "step_ref": 3
+      },
+      {
+        "id": "M4",
+        "lane_id": "handler",
+        "type": "action",
+        "order": 7,
+        "label": "沿同一次提交意图确认话后结果。",
+        "step_ref": 4
+      },
+      {
+        "id": "D4",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 8,
+        "label": "新提交校验和原请求结果"
+      },
+      {
+        "id": "M5",
+        "lane_id": "system",
+        "type": "action",
+        "order": 9,
+        "label": "保存本轮回访结果、当时快照及允许更新的当前值。",
+        "step_ref": 5
+      },
+      {
+        "id": "D5",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 10,
+        "label": "同次正式保存结果"
+      },
+      {
+        "id": "D-DORMANT",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 11,
+        "label": "已保存的新回访结果为休眠未购？"
+      },
+      {
+        "id": "A-DORMANT-REVIEW",
+        "lane_id": "system",
+        "type": "action",
+        "order": 12,
+        "label": "任务记下次回访，关联本次回访并交 SC-21018 待审"
+      },
+      {
+        "id": "D-DORMANT-PLAN",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 13,
+        "label": "是否已有可核对的下次时间？"
+      },
+      {
+        "id": "A-DORMANT-PLAN-PENDING",
+        "lane_id": "system",
+        "type": "action",
+        "order": 14,
+        "label": "保留计划缺项随审核待核，按原条件核本轮收尾"
+      },
+      {
+        "id": "M6",
+        "lane_id": "phone",
+        "type": "action",
+        "order": 15,
+        "label": "核原执行的可信通话终态、重拨收尾和其他必要事实。",
+        "step_ref": 6
+      },
+      {
+        "id": "D6",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 16,
+        "label": "本轮真实归档条件是否齐备"
+      },
+      {
+        "id": "M7",
+        "lane_id": "system",
+        "type": "action",
+        "order": 17,
+        "label": "在真实办理、终态、重拨收尾与必要结果保存均已证后唯一归档。",
+        "step_ref": 7
+      },
+      {
+        "id": "COMPLETE",
+        "lane_id": "system",
+        "type": "end",
+        "order": 18,
+        "label": "实际办理人保存回访结果，通话与重拨收尾且必需内容齐全后完成本轮归档。"
+      },
+      {
+        "id": "A-OLD",
+        "lane_id": "system",
+        "type": "action",
+        "order": 19,
+        "label": "按当前读取范围查原结果，原已保存值与当前值分别表达。"
+      },
+      {
+        "id": "E-OLD",
+        "lane_id": "system",
+        "type": "end",
+        "order": 20,
+        "label": "核对原成功、失败或待核，不重复保存和归档。"
+      },
+      {
+        "id": "A-ZERO",
+        "lane_id": "system",
+        "type": "action",
+        "order": 21,
+        "label": "记录真实异常，不伪装未接通或已拨打。"
+      },
+      {
+        "id": "E-ZERO",
+        "lane_id": "system",
+        "type": "end",
+        "order": 22,
+        "label": "保原办理上下文，不计正常归档。"
+      },
+      {
+        "id": "A-WRONG-HANDLER",
+        "lane_id": "system",
+        "type": "action",
+        "order": 23,
+        "label": "明确拒绝或保待核；原跟进人、管理员及核对人不代填。预外呼无人接听由原系统保留有据执行结果。"
+      },
+      {
+        "id": "E-WRONG-HANDLER",
+        "lane_id": "system",
+        "type": "end",
+        "order": 24,
+        "label": "不生成虚构的个人回访或正常完成。"
+      },
+      {
+        "id": "A-REPLAY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 25,
+        "label": "按当前读取范围核对并展示原结果，不覆盖后续值。"
+      },
+      {
+        "id": "E-REPLAY",
+        "lane_id": "system",
+        "type": "end",
+        "order": 26,
+        "label": "同次原结果保持，不重执保存。"
+      },
+      {
+        "id": "A-INVALID",
+        "lane_id": "system",
+        "type": "action",
+        "order": 27,
+        "label": "保输入和原确认值，反馈实际拒绝原因。"
+      },
+      {
+        "id": "E-INVALID",
+        "lane_id": "system",
+        "type": "end",
+        "order": 28,
+        "label": "本次不修改已确认话后结果。"
+      },
+      {
+        "id": "A-SUBMIT-WAIT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 29,
+        "label": "保同次身份待核，不改请求ID重新保存。"
+      },
+      {
+        "id": "E-SUBMIT-WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 30,
+        "label": "原事实和输入保留。"
+      },
+      {
+        "id": "A-SAVE-FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 31,
+        "label": "保输入、原确认值和真实通话，显示明确失败。"
+      },
+      {
+        "id": "E-SAVE-FAIL",
+        "lane_id": "system",
+        "type": "end",
+        "order": 32,
+        "label": "本次未完成正常归档。"
+      },
+      {
+        "id": "A-SAVE-WAIT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 33,
+        "label": "按同次提交核对并保输入，不冒充已保存或下发。"
+      },
+      {
+        "id": "E-SAVE-WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 34,
+        "label": "本轮等待保存核对。"
+      },
+      {
+        "id": "A-TERMINAL-WAIT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 35,
+        "label": "分别展示已保存和本轮待收尾，沿本轮记录继续核对或重拨。"
+      },
+      {
+        "id": "E-TERMINAL-WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 36,
+        "label": "同轮待核，尚未正常归档或进入下一轮。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "D0"
+      },
+      {
+        "from": "D0",
+        "to": "M1",
+        "label": "本次新提交意图"
+      },
+      {
+        "from": "D0",
+        "to": "A-OLD",
+        "label": "本次只核对已知原保存请求。",
+        "path_id": "ALT-21013-OLD"
+      },
+      {
+        "from": "A-OLD",
+        "to": "E-OLD"
+      },
+      {
+        "from": "M1",
+        "to": "M2"
+      },
+      {
+        "from": "M2",
+        "to": "D2"
+      },
+      {
+        "from": "D2",
+        "to": "M3",
+        "label": "真实办理和准确本人填写权有据"
+      },
+      {
+        "from": "D2",
+        "to": "A-ZERO",
+        "label": "确证零实际拨出启动失败或本轮未执行。",
+        "path_id": "ALT-21013-ZERO"
+      },
+      {
+        "from": "A-ZERO",
+        "to": "E-ZERO"
+      },
+      {
+        "from": "D2",
+        "to": "A-WRONG-HANDLER",
+        "label": "其余情况中本人、执行事实或当前填写权不成立或待核。",
+        "path_id": "ALT-21013-WRONG-HANDLER"
+      },
+      {
+        "from": "A-WRONG-HANDLER",
+        "to": "E-WRONG-HANDLER"
+      },
+      {
+        "from": "M3",
+        "to": "M4"
+      },
+      {
+        "from": "M4",
+        "to": "D4"
+      },
+      {
+        "from": "D4",
+        "to": "M5",
+        "label": "明确新提交且原值与适用字段通过"
+      },
+      {
+        "from": "D4",
+        "to": "A-REPLAY",
+        "label": "同次原请求已有明确结果。",
+        "path_id": "ALT-21013-REPLAY"
+      },
+      {
+        "from": "A-REPLAY",
+        "to": "E-REPLAY"
+      },
+      {
+        "from": "D4",
+        "to": "A-INVALID",
+        "label": "真正新提交的身份、轮次、权限或适用字段校验不通过。",
+        "path_id": "ALT-21013-INVALID"
+      },
+      {
+        "from": "A-INVALID",
+        "to": "E-INVALID"
+      },
+      {
+        "from": "D4",
+        "to": "A-SUBMIT-WAIT",
+        "label": "提交意图对应的原请求仍未确认。",
+        "path_id": "ALT-21013-SUBMIT-WAIT"
+      },
+      {
+        "from": "A-SUBMIT-WAIT",
+        "to": "E-SUBMIT-WAIT"
+      },
+      {
+        "from": "M5",
+        "to": "D5"
+      },
+      {
+        "from": "D5",
+        "to": "D-DORMANT",
+        "label": "必需内容明确保存成功"
+      },
+      {
+        "from": "D5",
+        "to": "A-SAVE-FAIL",
+        "label": "正式保存明确失败。",
+        "path_id": "ALT-21013-SAVE-FAIL"
+      },
+      {
+        "from": "A-SAVE-FAIL",
+        "to": "E-SAVE-FAIL"
+      },
+      {
+        "from": "D5",
+        "to": "A-SAVE-WAIT",
+        "label": "正式保存结果未知。",
+        "path_id": "ALT-21013-SAVE-WAIT"
+      },
+      {
+        "from": "A-SAVE-WAIT",
+        "to": "E-SAVE-WAIT"
+      },
+      {
+        "from": "D-DORMANT",
+        "to": "M6",
+        "label": "其他已保存回访结果"
+      },
+      {
+        "from": "D-DORMANT",
+        "to": "A-DORMANT-REVIEW",
+        "label": "正式结果为休眠未购",
+        "path_id": "ALT-21013-DORMANT-REVIEW"
+      },
+      {
+        "from": "A-DORMANT-REVIEW",
+        "to": "D-DORMANT-PLAN"
+      },
+      {
+        "from": "D-DORMANT-PLAN",
+        "to": "M6",
+        "label": "已有有据下次时间，沿用原计划"
+      },
+      {
+        "from": "D-DORMANT-PLAN",
+        "to": "A-DORMANT-PLAN-PENDING",
+        "label": "缺少有据下次时间",
+        "path_id": "ALT-21013-DORMANT-PLAN-PENDING"
+      },
+      {
+        "from": "A-DORMANT-PLAN-PENDING",
+        "to": "M6"
+      },
+      {
+        "from": "M6",
+        "to": "D6"
+      },
+      {
+        "from": "D6",
+        "to": "M7",
+        "label": "真实办理、终态、重拨和保存均齐备"
+      },
+      {
+        "from": "D6",
+        "to": "A-TERMINAL-WAIT",
+        "label": "内容已保存，通话终态、重拨收尾或其他必需事实未齐。",
+        "path_id": "ALT-21013-TERMINAL-WAIT"
+      },
+      {
+        "from": "A-TERMINAL-WAIT",
+        "to": "E-TERMINAL-WAIT"
+      },
+      {
+        "from": "M7",
+        "to": "COMPLETE"
+      }
+    ]
+  }
+}

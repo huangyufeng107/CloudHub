@@ -1,0 +1,914 @@
+{
+  "id": "SC-21011",
+  "name": "从本人待办发起人工外呼",
+  "file": "scenarios/SC-21011.json",
+  "priority": "P0",
+  "scope": "in_scope",
+  "status": "review_ready",
+  "source_story_ids": [
+    "US-21015"
+  ],
+  "primary_story_ids": [
+    "US-21015"
+  ],
+  "ui_surface": "required",
+  "change_type": "iteration",
+  "domain": "坐席作业",
+  "trigger": "以人工外呼上线后收到线索分配",
+  "reuse_scenario_ids": [
+    "SC-21007",
+    "SC-21008",
+    "SC-21023"
+  ],
+  "priority_basis": "建议列入合并主线，待本轮G1确认。",
+  "schema_version": "1.0",
+  "analysis_stage": "S3_flow",
+  "flow_analysis_status": "structured_business_flow",
+  "actors": [
+    "人工外呼坐席",
+    "云呼叫系统",
+    "原电话执行责任"
+  ],
+  "business_goal": "从准确本人待办发起人工拨号，并保留分派、请求及执行各自事实。",
+  "source_acceptance_ids": [
+    "AC-21046",
+    "AC-21047",
+    "AC-21049",
+    "AC-21072",
+    "AC-21078"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-21012",
+    "inputs/source-index.json#SRC-21015",
+    "inputs/source-index.json#SRC-21016",
+    "inputs/source-index.json#SRC-21023",
+    "inputs/source-index.json#SRC-21024",
+    "inputs/source-index.json#SRC-21025",
+    "inputs/source-index.json#SRC-21041"
+  ],
+  "inherited_story_ids": [
+    "US-21001",
+    "US-21002",
+    "US-21010",
+    "US-21011",
+    "US-21013"
+  ],
+  "issue_ids": [
+    "ISSUE-21008",
+    "ISSUE-21009",
+    "ISSUE-21010"
+  ],
+  "preconditions": [
+    "当前租户成员、本人有效席及原作业权明确。",
+    "分派权限及准确来源线索已定位；新承接沿SC-21007。"
+  ],
+  "postconditions": [
+    "明确成功分派才形成该席本人待办并按原规则核N。",
+    "拨号请求、已证实际开始和结果待核分别处理；同日已有N/C不重计。"
+  ],
+  "acceptance_points": [
+    "AC-21046: 同一坐席同一时刻只能上线预外呼或人工外呼中的一种。",
+    "AC-21047: 人工外呼上线后等待线索分配，分配成功才显示本人待办。坐席从该待办点击拨号。",
+    "AC-21049: 培育线索进入本人待办时携带线索状态。",
+    "人工外呼分派成功后进入本人待办，预外呼仍以本人成功接听为承接及待办生成依据。",
+    "各业务共用当日额度及保底规则，具体排序组合和预外呼调度继续细化。",
+    "AC-21078: 需派给坐席的新任务进入待分配队列，由有权管理员从原入口选择并提交合格坐席。",
+    "原任务身份保持。仅授权管理员提交并确认有效承接时才计新增。"
+  ],
+  "key_variants": [
+    "人工点击、受理、排队与实际开始分别保留。",
+    "同号等待不抹原分派及N/C。",
+    "可信旧事实按原业务日和原上下文。",
+    "已有显示保底缺口及最大量规则适用。",
+    "DCC 来源细节与 2.1 融合建议沿  细化。",
+    "需坐席承接的来件进入待分配。无人可接时保留原任务。",
+    "有权管理员从当前租户的待分配任务中选择可接坐席，核排班、作业模式和接收量。",
+    "先满足任务分配条件，再从本租户当日排班表读取可用坐席，随后核模式、资格及接收量并选择。"
+  ],
+  "delta_capabilities": [
+    {
+      "name": "人工外呼本人待办与拨号请求衔接"
+    },
+    {
+      "name": "分派和实际开始事实分层"
+    }
+  ],
+  "boundaries": [
+    "实际开始事件留ISSUE-21009核验，同号细则引用SC-21016。",
+    "本轮提取配置能力及其业务含义。指标口径、并列次序、保底组合和预外呼调度映射仍需在后续流程核清。",
+    "当前任务与坐席资格统一覆盖本租户全部业务与坐席，实际分派沿每项业务和坐席的权限与资格，日量跨业务合计。"
+  ],
+  "ui_bearing": "原坐席工作台的人工模式、本人待办、拨号及原请求状态。",
+  "responsibility_note": "泳道表示业务责任。真实电话协议及人工实际开始事件仍待工程核验。",
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "人工外呼坐席",
+      "action": "选择人工外呼上线并等待线索分配。",
+      "system_response": "检查本人资格及互斥状态。人工外呼和预外呼不能同时上线。",
+      "rule_ids": [
+        "BR-21001",
+        "BR-21018",
+        "BR-21020"
+      ]
+    },
+    {
+      "step": 2,
+      "action": "核准确任务及原请求，判断本租户当前全局分配前置条件。",
+      "system_response": "已有或待核结果沿原操作处理。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21032"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "从本租户当日排班表读取当前时段可用坐席，再核模式、作业资格和可新增量。",
+      "system_response": "在班表候选中由有权管理员选择合格坐席；正常无候选保留等待原因，读取未知待核，明确缺配沿既有规则。",
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21018",
+        "BR-21032"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云呼叫系统",
+      "action": "提交新分派前重核当前规则、事项、坐席资格、适用排班和额度。",
+      "system_response": "沿 SC-21007 完成最终判断；候选或规则已变化时重新评估，数据未知保留待核。",
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21017"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云呼叫系统",
+      "action": "分派明确成功后保留准确承接并显示本人待办。",
+      "system_response": "培育线索带对应来源状态；状态或映射未知标待核，不用同号其他线索补值。有效新增计N，已有分类保留。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21016",
+        "BR-21019",
+        "BR-21020",
+        "BR-21022"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "人工外呼坐席",
+      "action": "从本条本人待办点击拨号。",
+      "system_response": "提出本轮拨号请求。查看待办和点击均不作为实际开始。",
+      "rule_ids": [
+        "BR-21013",
+        "BR-21018",
+        "BR-21020"
+      ]
+    },
+    {
+      "step": 7,
+      "actor": "云呼叫系统",
+      "action": "复核当前本人、事项、电话资源、联系限制及同号占用。",
+      "system_response": "原条件通过且没有其他同号有效呼出安排占用时，方可发起本次新拨号。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21020",
+        "BR-21026"
+      ]
+    },
+    {
+      "step": 8,
+      "actor": "原电话执行责任",
+      "action": "沿原电话执行责任提交准确事项的同次拨号请求。",
+      "system_response": "按原请求识别受理、排队、明确失败、未知或实际执行证据。真实开始事件仍待核。",
+      "rule_ids": [
+        "BR-21017",
+        "BR-21020"
+      ]
+    },
+    {
+      "step": 9,
+      "actor": "云呼叫系统",
+      "action": "显示本次已确认的拨号请求状态。",
+      "system_response": "受理、排队和点击不认作实际开始，不另计C。有据开始按SC-21008另核原业务日。",
+      "rule_ids": [
+        "BR-21011",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21020"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-21011-OLD",
+      "path_id": "ALT-21011-OLD",
+      "condition": "本次只核对原分派或原电话执行事实。",
+      "steps": [
+        "按可信原操作、准确席/事项及真实发生日核对。已证结果不受当前模式、额度或新写权限重审。",
+        "按当前有权范围展示有据结果；不足保持待核。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "ALT-21011-MODE",
+      "path_id": "ALT-21011-MODE",
+      "condition": "本人资格不通过或已在预外呼模式。",
+      "steps": [
+        "反馈明确原因，保留已确认模式和已发生事项。",
+        "本次不进入人工作业。"
+      ],
+      "rule_ids": [
+        "BR-21018",
+        "BR-21020"
+      ]
+    },
+    {
+      "id": "ALT-21011-ASSIGN-REPLAY",
+      "path_id": "ALT-21011-ASSIGN-REPLAY",
+      "condition": "同次分派已有明确结果。",
+      "steps": [
+        "核对原结果及当前可见范围，不重新分派或重复计量。",
+        "原归属和计量按已证结果保留。"
+      ],
+      "rule_ids": [
+        "BR-21012",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21011-ASSIGN-UNKNOWN",
+      "path_id": "ALT-21011-ASSIGN-UNKNOWN",
+      "condition": "原分派已提交且仍待核。",
+      "steps": [
+        "保留同次请求，不改用新身份重复分派。",
+        "无明确成功时不新增本次待办或N。"
+      ],
+      "rule_ids": [
+        "BR-21012",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21011-ASSIGN-DENY",
+      "path_id": "ALT-21011-ASSIGN-DENY",
+      "steps": [
+        "无合格坐席或所需资格未知时，显示实际原因并保留原待分配任务。",
+        "权限明确不适用时拒绝，必要依据未知则待核；原请求结果未知先核原操作。",
+        "尚未成功承接时保留原任务，不增加接收量。",
+        "确认原任务尚未有效分派且无已受理/未核执行时，无可用坐席及全部满额的等待和恢复评估沿 SC-21023。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21014",
+        "BR-21017",
+        "BR-21018",
+        "BR-21036",
+        "BR-21038"
+      ]
+    },
+    {
+      "id": "ALT-21011-ASSIGN-FAIL",
+      "path_id": "ALT-21011-ASSIGN-FAIL",
+      "condition": "新分派已执行且明确失败。",
+      "steps": [
+        "保留原确认归属和计量，反馈准确失败原因。",
+        "本次不产生新的待办或N。"
+      ],
+      "rule_ids": [
+        "BR-21012",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21011-ASSIGN-WAIT",
+      "path_id": "ALT-21011-ASSIGN-WAIT",
+      "condition": "新分派已执行且结果未知。",
+      "steps": [
+        "沿同次请求保留待核，不换身份重发。",
+        "等待原分派结果，不冒增N。"
+      ],
+      "rule_ids": [
+        "BR-21012",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "ALT-21011-SAME-NUMBER",
+      "path_id": "ALT-21011-SAME-NUMBER",
+      "condition": "其他原资格通过，但命中同租户同号有效占用。",
+      "steps": [
+        "保留待办及各线索独立身份，待占用可靠释放后复核。",
+        "当前等待拨号，N/C保持。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21018",
+        "BR-21026"
+      ]
+    },
+    {
+      "id": "ALT-21011-DIAL-DENY",
+      "path_id": "ALT-21011-DIAL-DENY",
+      "condition": "除同号外的原呼出条件不通过或必要依据未知。",
+      "steps": [
+        "反馈拒绝或待核原因，保留原已确认分派。",
+        "本次不发起新拨号。"
+      ],
+      "rule_ids": [
+        "BR-21017",
+        "BR-21018",
+        "BR-21020"
+      ]
+    },
+    {
+      "id": "ALT-21011-DIAL-FAIL",
+      "path_id": "ALT-21011-DIAL-FAIL",
+      "condition": "同次拨号明确失败且无已证实际执行。",
+      "steps": [
+        "保留待办和未执行原因，零实际拨出不记通话或正常完成。",
+        "不据失败请求登记C。"
+      ],
+      "rule_ids": [
+        "BR-21013",
+        "BR-21017",
+        "BR-21020",
+        "BR-21023"
+      ]
+    },
+    {
+      "id": "ALT-21011-DIAL-WAIT",
+      "path_id": "ALT-21011-DIAL-WAIT",
+      "condition": "拨号结果未知或在途状态不能可靠确认。",
+      "steps": [
+        "核对同次请求和占用，保留已知结果。",
+        "不猜实际开始或可释放，暂不重复拨号。"
+      ],
+      "rule_ids": [
+        "BR-21013",
+        "BR-21017",
+        "BR-21026"
+      ]
+    },
+    {
+      "id": "ALT-21011-DIAL-FACT",
+      "path_id": "ALT-21011-DIAL-FACT",
+      "condition": "返回待核对的原实际执行事实。",
+      "steps": [
+        "核人工实际开始判定、准确身份和发生日。证据不足留ISSUE-21009待核；已证才沿SC-21008核有效分类。",
+        "同日已有N/C保留；实际开始未知不增加C。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21020"
+      ]
+    }
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "seat",
+        "name": "人工外呼坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "assigner",
+        "kind": "system"
+      },
+      {
+        "id": "system",
+        "name": "云呼叫系统",
+        "kind": "system"
+      },
+      {
+        "id": "phone",
+        "name": "原电话执行责任",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "START",
+        "lane_id": "system",
+        "type": "start",
+        "order": 1,
+        "label": "以人工外呼上线后收到线索分配"
+      },
+      {
+        "id": "D0",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 2,
+        "label": "进入新人工作业或核对原请求"
+      },
+      {
+        "id": "M1",
+        "lane_id": "seat",
+        "type": "action",
+        "order": 3,
+        "label": "选择人工外呼上线并等待线索分配。",
+        "step_ref": 1
+      },
+      {
+        "id": "D1",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 4,
+        "label": "本人资格与互斥模式是否允许"
+      },
+      {
+        "id": "M2",
+        "lane_id": "assigner",
+        "type": "action",
+        "order": 5,
+        "label": "核准确任务及原请求，判断本租户当前全局分配前置条件。",
+        "step_ref": 2
+      },
+      {
+        "id": "D2",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 6,
+        "label": "原分派是否是尚未处理的新请求"
+      },
+      {
+        "id": "M3",
+        "lane_id": "system",
+        "type": "action",
+        "order": 9,
+        "label": "提交新分派前重核当前规则、事项、坐席资格、适用排班和额度。",
+        "step_ref": 4
+      },
+      {
+        "id": "D3",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 10,
+        "label": "原分派资格及结果是否明确"
+      },
+      {
+        "id": "M4",
+        "lane_id": "system",
+        "type": "action",
+        "order": 11,
+        "label": "分派明确成功后保留准确承接并显示本人待办。",
+        "step_ref": 5
+      },
+      {
+        "id": "M5",
+        "lane_id": "seat",
+        "type": "action",
+        "order": 12,
+        "label": "从本条本人待办点击拨号。",
+        "step_ref": 6
+      },
+      {
+        "id": "M6",
+        "lane_id": "system",
+        "type": "action",
+        "order": 13,
+        "label": "复核当前本人、事项、电话资源、联系限制及同号占用。",
+        "step_ref": 7
+      },
+      {
+        "id": "D6",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 14,
+        "label": "当前新呼出是否符合资格"
+      },
+      {
+        "id": "M7",
+        "lane_id": "phone",
+        "type": "action",
+        "order": 15,
+        "label": "沿原电话执行责任提交准确事项的同次拨号请求。",
+        "step_ref": 8
+      },
+      {
+        "id": "D7",
+        "lane_id": "system",
+        "type": "decision",
+        "order": 16,
+        "label": "同次拨号请求的结果"
+      },
+      {
+        "id": "M8",
+        "lane_id": "system",
+        "type": "action",
+        "order": 17,
+        "label": "显示本次已确认的拨号请求状态。",
+        "step_ref": 9
+      },
+      {
+        "id": "COMPLETE",
+        "lane_id": "system",
+        "type": "end",
+        "order": 18,
+        "label": "成功分配进入本人待办，坐席点击对应待办发起拨号。"
+      },
+      {
+        "id": "A-OLD",
+        "lane_id": "system",
+        "type": "action",
+        "order": 19,
+        "label": "按可信原操作、准确席/事项及真实发生日核对。已证结果不受当前模式、额度或新写权限重审。"
+      },
+      {
+        "id": "E-OLD",
+        "lane_id": "system",
+        "type": "end",
+        "order": 20,
+        "label": "按当前有权范围展示有据结果；不足保持待核。"
+      },
+      {
+        "id": "A-MODE",
+        "lane_id": "system",
+        "type": "action",
+        "order": 21,
+        "label": "反馈明确原因，保留已确认模式和已发生事项。"
+      },
+      {
+        "id": "E-MODE",
+        "lane_id": "system",
+        "type": "end",
+        "order": 22,
+        "label": "本次不进入人工作业。"
+      },
+      {
+        "id": "A-ASSIGN-REPLAY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 23,
+        "label": "核对原结果及当前可见范围，不重新分派或重复计量。"
+      },
+      {
+        "id": "E-ASSIGN-REPLAY",
+        "lane_id": "system",
+        "type": "end",
+        "order": 24,
+        "label": "原归属和计量按已证结果保留。"
+      },
+      {
+        "id": "A-ASSIGN-UNKNOWN",
+        "lane_id": "system",
+        "type": "action",
+        "order": 25,
+        "label": "保留同次请求，不改用新身份重复分派。"
+      },
+      {
+        "id": "E-ASSIGN-UNKNOWN",
+        "lane_id": "system",
+        "type": "end",
+        "order": 26,
+        "label": "无明确成功时不新增本次待办或N。"
+      },
+      {
+        "id": "A-ASSIGN-DENY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 27,
+        "label": "按原因待配置、人工待分配、等待或待核"
+      },
+      {
+        "id": "E-ASSIGN-DENY",
+        "lane_id": "system",
+        "type": "end",
+        "order": 28,
+        "label": "本次不形成新的已承接事实。"
+      },
+      {
+        "id": "A-ASSIGN-FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 29,
+        "label": "保留原确认归属和计量，反馈准确失败原因。"
+      },
+      {
+        "id": "E-ASSIGN-FAIL",
+        "lane_id": "system",
+        "type": "end",
+        "order": 30,
+        "label": "本次不产生新的待办或N。"
+      },
+      {
+        "id": "A-ASSIGN-WAIT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 31,
+        "label": "沿同次请求保留待核，不换身份重发。"
+      },
+      {
+        "id": "E-ASSIGN-WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 32,
+        "label": "等待原分派结果，不冒增N。"
+      },
+      {
+        "id": "A-SAME-NUMBER",
+        "lane_id": "system",
+        "type": "action",
+        "order": 33,
+        "label": "保留待办及各线索独立身份，待占用可靠释放后复核。"
+      },
+      {
+        "id": "E-SAME-NUMBER",
+        "lane_id": "system",
+        "type": "end",
+        "order": 34,
+        "label": "当前等待拨号，N/C保持。"
+      },
+      {
+        "id": "A-DIAL-DENY",
+        "lane_id": "system",
+        "type": "action",
+        "order": 35,
+        "label": "反馈拒绝或待核原因，保留原已确认分派。"
+      },
+      {
+        "id": "E-DIAL-DENY",
+        "lane_id": "system",
+        "type": "end",
+        "order": 36,
+        "label": "本次不发起新拨号。"
+      },
+      {
+        "id": "A-DIAL-FAIL",
+        "lane_id": "system",
+        "type": "action",
+        "order": 37,
+        "label": "保留待办和未执行原因，零实际拨出不记通话或正常完成。"
+      },
+      {
+        "id": "E-DIAL-FAIL",
+        "lane_id": "system",
+        "type": "end",
+        "order": 38,
+        "label": "不据失败请求登记C。"
+      },
+      {
+        "id": "A-DIAL-WAIT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 39,
+        "label": "核对同次请求和占用，保留已知结果。"
+      },
+      {
+        "id": "E-DIAL-WAIT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 40,
+        "label": "不猜实际开始或可释放，暂不重复拨号。"
+      },
+      {
+        "id": "A-DIAL-FACT",
+        "lane_id": "system",
+        "type": "action",
+        "order": 41,
+        "label": "核人工实际开始判定、准确身份和发生日。证据不足留ISSUE-21009待核；已证才沿SC-21008核有效分类。"
+      },
+      {
+        "id": "E-DIAL-FACT",
+        "lane_id": "system",
+        "type": "end",
+        "order": 42,
+        "label": "同日已有N/C保留；实际开始未知不增加C。"
+      },
+      {
+        "id": "M-ROSTER",
+        "lane_id": "assigner",
+        "type": "action",
+        "order": 7,
+        "label": "从当日排班表读取当前可用坐席并核资格",
+        "step_ref": 3
+      },
+      {
+        "id": "D-ROSTER",
+        "lane_id": "assigner",
+        "type": "decision",
+        "order": 8,
+        "label": "班表候选及必要资格是否可用？"
+      }
+    ],
+    "edges": [
+      {
+        "from": "START",
+        "to": "D0"
+      },
+      {
+        "from": "D0",
+        "to": "M1",
+        "label": "新人工外呼作业"
+      },
+      {
+        "from": "D0",
+        "to": "A-OLD",
+        "label": "本次只核对原分派或原电话执行事实。",
+        "path_id": "ALT-21011-OLD"
+      },
+      {
+        "from": "A-OLD",
+        "to": "E-OLD"
+      },
+      {
+        "from": "M1",
+        "to": "D1"
+      },
+      {
+        "from": "D1",
+        "to": "M2",
+        "label": "本人有权且可使用人工模式"
+      },
+      {
+        "from": "D1",
+        "to": "A-MODE",
+        "label": "本人资格不通过或已在预外呼模式。",
+        "path_id": "ALT-21011-MODE"
+      },
+      {
+        "from": "A-MODE",
+        "to": "E-MODE"
+      },
+      {
+        "from": "M2",
+        "to": "D2"
+      },
+      {
+        "from": "D2",
+        "to": "M-ROSTER",
+        "label": "当前新任务满足分配前置条件"
+      },
+      {
+        "from": "D2",
+        "to": "A-ASSIGN-REPLAY",
+        "label": "同次分派已有明确结果。",
+        "path_id": "ALT-21011-ASSIGN-REPLAY"
+      },
+      {
+        "from": "A-ASSIGN-REPLAY",
+        "to": "E-ASSIGN-REPLAY"
+      },
+      {
+        "from": "D2",
+        "to": "A-ASSIGN-UNKNOWN",
+        "label": "原分派已提交且仍待核。",
+        "path_id": "ALT-21011-ASSIGN-UNKNOWN"
+      },
+      {
+        "from": "A-ASSIGN-UNKNOWN",
+        "to": "E-ASSIGN-UNKNOWN"
+      },
+      {
+        "from": "M3",
+        "to": "D3"
+      },
+      {
+        "from": "D3",
+        "to": "M4",
+        "label": "原分派明确成功"
+      },
+      {
+        "from": "D3",
+        "to": "A-ASSIGN-DENY",
+        "path_id": "ALT-21011-ASSIGN-DENY"
+      },
+      {
+        "from": "A-ASSIGN-DENY",
+        "to": "E-ASSIGN-DENY"
+      },
+      {
+        "from": "D3",
+        "to": "A-ASSIGN-FAIL",
+        "label": "新分派已执行且明确失败。",
+        "path_id": "ALT-21011-ASSIGN-FAIL"
+      },
+      {
+        "from": "A-ASSIGN-FAIL",
+        "to": "E-ASSIGN-FAIL"
+      },
+      {
+        "from": "D3",
+        "to": "A-ASSIGN-WAIT",
+        "label": "新分派已执行且结果未知。",
+        "path_id": "ALT-21011-ASSIGN-WAIT"
+      },
+      {
+        "from": "A-ASSIGN-WAIT",
+        "to": "E-ASSIGN-WAIT"
+      },
+      {
+        "from": "M4",
+        "to": "M5"
+      },
+      {
+        "from": "M5",
+        "to": "M6"
+      },
+      {
+        "from": "M6",
+        "to": "D6"
+      },
+      {
+        "from": "D6",
+        "to": "M7",
+        "label": "原资格通过且无其他同号占用"
+      },
+      {
+        "from": "D6",
+        "to": "A-SAME-NUMBER",
+        "label": "其他原资格通过，但命中同租户同号有效占用。",
+        "path_id": "ALT-21011-SAME-NUMBER"
+      },
+      {
+        "from": "A-SAME-NUMBER",
+        "to": "E-SAME-NUMBER"
+      },
+      {
+        "from": "D6",
+        "to": "A-DIAL-DENY",
+        "label": "除同号外的原呼出条件不通过或必要依据未知。",
+        "path_id": "ALT-21011-DIAL-DENY"
+      },
+      {
+        "from": "A-DIAL-DENY",
+        "to": "E-DIAL-DENY"
+      },
+      {
+        "from": "M7",
+        "to": "D7"
+      },
+      {
+        "from": "D7",
+        "to": "M8",
+        "label": "明确受理或排队，尚无经核实际开始"
+      },
+      {
+        "from": "D7",
+        "to": "A-DIAL-FAIL",
+        "label": "同次拨号明确失败且无已证实际执行。",
+        "path_id": "ALT-21011-DIAL-FAIL"
+      },
+      {
+        "from": "A-DIAL-FAIL",
+        "to": "E-DIAL-FAIL"
+      },
+      {
+        "from": "D7",
+        "to": "A-DIAL-WAIT",
+        "label": "拨号结果未知或在途状态不能可靠确认。",
+        "path_id": "ALT-21011-DIAL-WAIT"
+      },
+      {
+        "from": "A-DIAL-WAIT",
+        "to": "E-DIAL-WAIT"
+      },
+      {
+        "from": "D7",
+        "to": "A-DIAL-FACT",
+        "label": "返回待核对的原实际执行事实。",
+        "path_id": "ALT-21011-DIAL-FACT"
+      },
+      {
+        "from": "A-DIAL-FACT",
+        "to": "E-DIAL-FACT"
+      },
+      {
+        "from": "M8",
+        "to": "COMPLETE"
+      },
+      {
+        "from": "M-ROSTER",
+        "to": "D-ROSTER"
+      },
+      {
+        "from": "D-ROSTER",
+        "to": "M3",
+        "label": "取得可用且有权的候选"
+      },
+      {
+        "from": "D-ROSTER",
+        "to": "A-ASSIGN-DENY",
+        "label": "无可用或读取/资格待核",
+        "path_id": "ALT-21011-ASSIGN-DENY"
+      }
+    ]
+  }
+}

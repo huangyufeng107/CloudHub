@@ -1,0 +1,290 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-011",
+  "scenario_id": "SC-011",
+  "name": "核对天网来件的串行清洗及培育模板匹配时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "负责核对来件结果的业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-03",
+      "name": "外部历史系统",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "依据适用规则启动当前清洗与关联节点，取得来件字段",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按节点配置选择来件字段、本系统历史或外部历史。本系统历史按授权租户、匹配键和回看时间读取选中回访及关联话单；需要外部历史时核对外部接入状态",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "根据节点判定执行所配动作，记录证据、结果、原因和下一去向",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "匹配成功时登记目标培育模板并按配置送入",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "从导入批次查询同次节点轨迹及处理去向",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "返回有权查阅的来件轨迹、所用证据和实际处理结果",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录本系统历史未命中、无历史或影响判定的数据缺失",
+      "type": "internal",
+      "api_id": null,
+      "condition": "本系统历史结果是未命中、无历史或缺少影响判定的数据"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "按当前清洗节点配置主动查询外部历史（逻辑请求）",
+      "type": "request",
+      "api_id": "API-002",
+      "condition": "节点需要外部历史且外部系统已接入",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 9,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "返回查到记录及可用历史信息，或查无记录的结果（逻辑结果）",
+      "type": "response",
+      "api_id": "API-002",
+      "condition": "本次查询取得有效响应",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "分别记录查到记录或查无记录，并保留本次可核对的证据",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "依据本系统的接入状态记录外部未接入，进入当前节点的未接入分支",
+      "type": "internal",
+      "api_id": null,
+      "condition": "节点需要外部历史但外部系统未接入"
+    },
+    {
+      "step": 12,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按当前节点配置结束或过滤，保留动作及原因",
+      "type": "internal",
+      "api_id": null,
+      "condition": "当前节点配置结束或过滤"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "继续下一节点并保留节点处理轨迹",
+      "type": "internal",
+      "api_id": null,
+      "condition": "当前节点的实际动作是继续"
+    },
+    {
+      "step": 14,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "全部完成仍无去向时保留来件并标记待匹配",
+      "type": "internal",
+      "api_id": null,
+      "condition": "全部节点处理完仍没有匹配去向"
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "按当前清洗节点配置主动查询外部历史（逻辑请求）",
+      "type": "request",
+      "api_id": "API-002",
+      "condition": "节点需要外部历史且外部系统已接入",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 16,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按本次调用结果记录查询失败，进入当前节点的查询失败分支",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已发起外部历史查询但查询失败"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "本系统历史结果是未命中、无历史或缺少影响判定的数据",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按历史状态执行所配动作",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "节点需要外部历史且外部系统已接入，本次查询取得有效响应",
+      "after_main_step": 2,
+      "message_steps": [
+        8,
+        9,
+        10
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按查到或查无状态执行动作",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "节点需要外部历史但外部系统未接入",
+      "after_main_step": 2,
+      "message_steps": [
+        11
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按未接入状态执行动作",
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "当前节点配置结束或过滤",
+      "after_main_step": 3,
+      "message_steps": [
+        12
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "保留结果供核对",
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "当前节点的实际动作是继续",
+      "after_main_step": 3,
+      "message_steps": [
+        13
+      ],
+      "resume_main_step": 1,
+      "resume_condition": "继续下一节点",
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "condition": "全部节点处理完仍没有匹配去向",
+      "after_main_step": 3,
+      "message_steps": [
+        14
+      ],
+      "resume_main_step": 5,
+      "resume_condition": "查看待匹配结果",
+      "source_alternate_ids": [
+        "ALT-06"
+      ]
+    },
+    {
+      "id": "PATH-07",
+      "condition": "已发起外部历史查询但查询失败",
+      "after_main_step": 2,
+      "message_steps": [
+        15,
+        16
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按查询失败状态执行动作",
+      "source_alternate_ids": [
+        "ALT-07"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-025",
+    "AC-026",
+    "AC-027",
+    "AC-028",
+    "AC-029",
+    "AC-030"
+  ],
+  "open_issue_ids": [
+    "ISSUE-002"
+  ],
+  "notes": [
+    "已接入外部历史时调用 API-002。成功和失败为同一次查询的不同结果，未接入时沿内部判定直接执行节点配置。外部消息使用逻辑接口和模拟结果。"
+  ]
+}

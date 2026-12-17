@@ -1,0 +1,331 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-062",
+  "name": "在当前策略的后续组内判定待下发",
+  "summary": "用本组普通策略和末位兜底决定实际去向，只有获选下发才登记待下发。",
+  "actors": [
+    "智能培育系统"
+  ],
+  "trigger": "首轮或任一后续培育轮次办理结束",
+  "preconditions": [
+    "可以定位原任务、正结束轮次和绑定模板版本。",
+    "树形任务可定位绑定版本内本轮实际执行的策略及其路径，旧任务沿绑定的平铺版本。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "智能培育系统",
+      "action": "定位原任务、已完成轮次及绑定版本，核对当前执行策略及其直属后续组。",
+      "rule_ids": [
+        "BR-034",
+        "BR-098",
+        "BR-100"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "按当前轮通话状态、回访结果、线索状态和意向等级判定本组普通规则，组合条件略过「不限」行。",
+      "rule_ids": [
+        "BR-082",
+        "BR-099"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "依据本组优先级与兜底确定去向，获选下发时登记待下发并停止新轮。",
+      "rule_ids": [
+        "BR-083",
+        "BR-095",
+        "BR-098"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "保持任务待下发，交由负责坐席手动选择并确认下发方式。",
+      "rule_ids": [
+        "BR-095"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 1,
+      "condition": "完成的是企微轮",
+      "actor": "智能培育系统",
+      "steps": [
+        "根据本轮已归档回包获得当轮适用结果。通话条件仅使用本轮适用的证据。"
+      ],
+      "rule_ids": [
+        "BR-082"
+      ],
+      "resume_step": 2,
+      "resume_label": "继续办理"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "高优先级普通策略缺少影响结论的字段",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留当前轮待处理，低优先级命中与本组兜底先暂缓。沿原轮补齐数据后重判。"
+      ],
+      "rule_ids": [
+        "BR-082",
+        "BR-098"
+      ],
+      "resume_step": 2,
+      "resume_label": "适用数据补齐"
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 3,
+      "condition": "本组实际去向为续培、兜底培育、转冷或结束",
+      "actor": "智能培育系统",
+      "steps": [
+        "执行选定的培育、转冷或结束去向并记录实际结果。"
+      ],
+      "rule_ids": [
+        "BR-034",
+        "BR-093",
+        "BR-098"
+      ]
+    },
+    {
+      "id": "ALT-04",
+      "after_step": 1,
+      "condition": "树形模板中本轮策略没有后续组",
+      "actor": "智能培育系统",
+      "steps": [
+        "将已完成的当前轮按叶子策略结案，记录结束原因。"
+      ],
+      "rule_ids": [
+        "BR-035",
+        "BR-098",
+        "BR-100"
+      ]
+    }
+  ],
+  "postconditions": [
+    "下发决策与实际手动下发分别记录。"
+  ],
+  "acceptance_points": [
+    "AC-204 任一外呼培育轮次完成时，只在当前策略的直属后续组使用本轮事实。获得下发判定才进入待下发并停止续轮。",
+    "AC-205 使用已确认的本轮回包事实作为适用的判定依据。",
+    "AC-206 影响高优先级判定的事实缺失时按当前轮待处理，补齐原轮后重判。",
+    "AC-207 企微轮按本轮适用字段判断，通话事实不跨轮取值。"
+  ],
+  "acceptance_ids": [
+    "AC-204",
+    "AC-205",
+    "AC-206",
+    "AC-207"
+  ],
+  "source_story_ids": [
+    "US-062"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-08-条件触发下发和结果交接",
+    "inputs/source-index.json#SRC-001",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#下发判定和交接",
+    "inputs/raw/天网标准版-RTL/业务规则细化评审稿.md#企微回包跟进异常和下发",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D01A",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D01B",
+    "inputs/raw/天网标准版-RTL/冻结用例/D.json#TC-D01C",
+    "inputs/source-index.json#SRC-101",
+    "inputs/source-index.json#SRC-102",
+    "inputs/source-index.json#SRC-106"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "首轮或任一后续培育轮次办理结束"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "定位原任务、已完成轮次及绑定版本，核对当前执行策略及其直属后续组。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-D01",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 3,
+        "label": "是否有后续组及本轮证据来源"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 4,
+        "label": "根据本轮已归档回包获得当轮适用结果。通话条件仅使用本轮适用的证据。"
+      },
+      {
+        "id": "N-ALT-04-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "label": "将已完成的当前轮按叶子策略结案，记录结束原因。",
+        "order": 5
+      },
+      {
+        "id": "N-ALT-04-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "label": "原任务已结束",
+        "order": 6
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 7,
+        "label": "按当前轮通话状态、回访结果、线索状态和意向等级判定本组普通规则，组合条件略过「不限」行。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 9,
+        "label": "保留当前轮待处理，低优先级命中与本组兜底先暂缓。沿原轮补齐数据后重判。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 10,
+        "label": "依据本组优先级与兜底确定去向，获选下发时登记待下发并停止新轮。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-01",
+        "type": "decision",
+        "order": 11,
+        "label": "本组获选的实际去向"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "执行选定的培育、转冷或结束去向并记录实际结果。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 13,
+        "label": "保留本分支处理结果"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 14,
+        "label": "保持任务待下发，交由负责坐席手动选择并确认下发方式。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 15,
+        "label": "可核对本次办结结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-D01"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-02",
+        "label": "本轮外呼结果已取得"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-01-01",
+        "label": "完成的是企微轮",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-02",
+        "label": "继续办理"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "影响判定的本轮字段齐全"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-02-01",
+        "label": "高优先级普通策略缺少影响结论的字段",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-02",
+        "label": "适用数据补齐"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "本组获选下发"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-03-01",
+        "label": "本组实际去向为续培、兜底培育、转冷或结束",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D01",
+        "to": "N-ALT-04-01",
+        "label": "树形模板中本轮策略没有后续组",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-ALT-04-01",
+        "to": "N-ALT-04-END"
+      }
+    ]
+  }
+}

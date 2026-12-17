@@ -1,0 +1,457 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21004",
+  "scenario_id": "SC-21004",
+  "name": "查看配额配置及当日任务量状态交互时序",
+  "design_scope": "本方待开发目标交互，非已实现服务；逻辑责任不表示独立部署",
+  "status": "designed_for_analysis",
+  "participants": [
+    {
+      "id": "person",
+      "name": "查看人（本人运营/本租户管理员/授权范围超管）",
+      "kind": "actor"
+    },
+    {
+      "id": "page",
+      "name": "配额与当日量页面",
+      "kind": "system"
+    },
+    {
+      "id": "identity",
+      "name": "本方身份及对象范围责任（待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "config",
+      "name": "本方配额配置责任（待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "daily",
+      "name": "本方日计量查询责任（待开发）",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "person",
+      "to": "page",
+      "message": "进入本人或有权坐席的配额查看意图",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21004-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "page",
+      "to": "identity",
+      "message": "读取当前身份、目标租户与有权坐席范围",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": null,
+      "path_id": "PATH-21004-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "identity",
+      "to": "page",
+      "message": "返回可信调用者范围、可空本人坐席及明确目标状态",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": null,
+      "path_id": "PATH-21004-MAIN",
+      "reply_to_step": 2
+    },
+    {
+      "step": 4,
+      "from": "page",
+      "to": "config",
+      "message": "读取准确目标坐席的M/m、配置状态及当前值依据",
+      "type": "request",
+      "api_id": "API-21007",
+      "condition": null,
+      "path_id": "PATH-21004-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "config",
+      "to": "page",
+      "message": "返回已保存M/m及其明确配置状态",
+      "type": "response",
+      "api_id": "API-21007",
+      "condition": null,
+      "path_id": "PATH-21004-MAIN",
+      "reply_to_step": 4
+    },
+    {
+      "step": 6,
+      "from": "page",
+      "to": "daily",
+      "message": "读取当前北京时间业务日的N/C及其配置/统计依据",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": null,
+      "path_id": "PATH-21004-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "daily",
+      "to": "daily",
+      "message": "再次核当前可见范围；按同一明确依据生成T/R/G/O，不触发承接或退量",
+      "type": "internal",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21004-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "daily",
+      "to": "page",
+      "message": "返回businessDate、quotaValues、N/C、T/R/G/O及basisRef",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": null,
+      "path_id": "PATH-21004-MAIN",
+      "reply_to_step": 6
+    },
+    {
+      "step": 9,
+      "from": "page",
+      "to": "person",
+      "message": "按本次当日查询的统一依据展示配置和状态，不拼接另时点配额",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21004-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "page",
+      "to": "identity",
+      "message": "重新读取当前目标范围",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": "读取无权",
+      "path_id": "PATH-21004-DENY"
+    },
+    {
+      "step": 11,
+      "from": "identity",
+      "to": "page",
+      "message": "明确拒绝或无有权目标，不提供其他对象明细",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": "读取无权",
+      "path_id": "PATH-21004-DENY",
+      "reply_to_step": 10
+    },
+    {
+      "step": 12,
+      "from": "page",
+      "to": "person",
+      "message": "显示本次无权或无目标；不假报未配置",
+      "type": "response",
+      "api_id": null,
+      "condition": "读取无权",
+      "path_id": "PATH-21004-DENY"
+    },
+    {
+      "step": 13,
+      "from": "page",
+      "to": "config",
+      "message": "读取目标当前配额状态",
+      "type": "request",
+      "api_id": "API-21007",
+      "condition": "配额未配",
+      "path_id": "PATH-21004-MISSING"
+    },
+    {
+      "step": 14,
+      "from": "config",
+      "to": "page",
+      "message": "返回明确未配，不造M/m、生效引用或0值",
+      "type": "response",
+      "api_id": "API-21007",
+      "condition": "配额未配",
+      "path_id": "PATH-21004-MISSING",
+      "reply_to_step": 13
+    },
+    {
+      "step": 15,
+      "from": "page",
+      "to": "daily",
+      "message": "读取有权当前日的可靠计量事实",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "配额未配",
+      "path_id": "PATH-21004-MISSING"
+    },
+    {
+      "step": 16,
+      "from": "daily",
+      "to": "page",
+      "message": "分别返回可确认N/C/T及缺少配置依据的派生状态",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "配额未配",
+      "path_id": "PATH-21004-MISSING",
+      "reply_to_step": 15
+    },
+    {
+      "step": 17,
+      "from": "page",
+      "to": "person",
+      "message": "展示未配置与可靠事实，无依据R/G/O不显示成数字",
+      "type": "response",
+      "api_id": null,
+      "condition": "配额未配",
+      "path_id": "PATH-21004-MISSING"
+    },
+    {
+      "step": 18,
+      "from": "page",
+      "to": "config",
+      "message": "核对当前配置是否有可靠结果",
+      "type": "request",
+      "api_id": "API-21007",
+      "condition": "读取失败或未知",
+      "path_id": "PATH-21004-UNKNOWN"
+    },
+    {
+      "step": 19,
+      "from": "config",
+      "to": "page",
+      "message": "返回明确值、明确未配或本次读取失败/未知",
+      "type": "response",
+      "api_id": "API-21007",
+      "condition": "读取失败或未知",
+      "path_id": "PATH-21004-UNKNOWN",
+      "reply_to_step": 18
+    },
+    {
+      "step": 20,
+      "from": "page",
+      "to": "daily",
+      "message": "核对当前日计量及其自带配置依据",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "读取失败或未知",
+      "path_id": "PATH-21004-UNKNOWN"
+    },
+    {
+      "step": 21,
+      "from": "daily",
+      "to": "page",
+      "message": "逐项返回可靠值或待核状态，不把未知当0",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "读取失败或未知",
+      "path_id": "PATH-21004-UNKNOWN",
+      "reply_to_step": 20
+    },
+    {
+      "step": 22,
+      "from": "page",
+      "to": "person",
+      "message": "仅显示有据字段；以009同一快照的派生为准，保留查询条件供再次读取",
+      "type": "response",
+      "api_id": null,
+      "condition": "读取失败或未知",
+      "path_id": "PATH-21004-UNKNOWN"
+    },
+    {
+      "step": 23,
+      "from": "page",
+      "to": "daily",
+      "message": "读取有权当前日状态",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "当日满额",
+      "path_id": "PATH-21004-FULL"
+    },
+    {
+      "step": 24,
+      "from": "daily",
+      "to": "page",
+      "message": "返回R=0及实际G，不为补保底突破M",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "当日满额",
+      "path_id": "PATH-21004-FULL",
+      "reply_to_step": 23
+    },
+    {
+      "step": 25,
+      "from": "page",
+      "to": "person",
+      "message": "显示暂停新增和保底缺口；查询不改变任务",
+      "type": "response",
+      "api_id": null,
+      "condition": "当日满额",
+      "path_id": "PATH-21004-FULL"
+    },
+    {
+      "step": 26,
+      "from": "page",
+      "to": "daily",
+      "message": "读取有权当前日状态",
+      "type": "request",
+      "api_id": "API-21009",
+      "condition": "当日超量",
+      "path_id": "PATH-21004-OVER"
+    },
+    {
+      "step": 27,
+      "from": "daily",
+      "to": "page",
+      "message": "返回R=0与O=max(0,T-M)，保留真实C",
+      "type": "response",
+      "api_id": "API-21009",
+      "condition": "当日超量",
+      "path_id": "PATH-21004-OVER",
+      "reply_to_step": 26
+    },
+    {
+      "step": 28,
+      "from": "page",
+      "to": "person",
+      "message": "单独显示超量，旧事项是否可办理由原规则处理，查询不撤销任务",
+      "type": "response",
+      "api_id": null,
+      "condition": "当日超量",
+      "path_id": "PATH-21004-OVER"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21004-MAIN",
+      "name": "正常查询配额与当日量",
+      "kind": "main",
+      "condition": "当前有权目标明确，配置与当日事实可确认",
+      "guard_label": null,
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21004-DENY",
+      "name": "读取范围拒绝",
+      "kind": "alternative",
+      "condition": "调用者当前不具备目标坐席读取范围",
+      "guard_label": "读取无权",
+      "message_steps": [
+        10,
+        11,
+        12
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21004-001"
+      ]
+    },
+    {
+      "id": "PATH-21004-MISSING",
+      "name": "配额明确未配置",
+      "kind": "alternative",
+      "condition": "配置明确未配，但可有可靠当日事实",
+      "guard_label": "配额未配",
+      "message_steps": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21004-004"
+      ]
+    },
+    {
+      "id": "PATH-21004-UNKNOWN",
+      "name": "读取失败或部分依据未知",
+      "kind": "alternative",
+      "condition": "配置或当日事实读取失败/未知",
+      "guard_label": "读取失败或未知",
+      "message_steps": [
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21004-002",
+        "ALT-21004-003",
+        "ALT-21004-005"
+      ]
+    },
+    {
+      "id": "PATH-21004-FULL",
+      "name": "满额与保底缺口",
+      "kind": "alternative",
+      "condition": "T=M且可能N<m",
+      "guard_label": "当日满额",
+      "message_steps": [
+        23,
+        24,
+        25
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21004-006"
+      ]
+    },
+    {
+      "id": "PATH-21004-OVER",
+      "name": "继续跟进形成超量",
+      "kind": "alternative",
+      "condition": "T>M",
+      "guard_label": "当日超量",
+      "message_steps": [
+        26,
+        27,
+        28
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21004-007"
+      ]
+    }
+  ],
+  "notes": [
+    "paths只索引条件消息供阅读；不同条件路径不按表中先后全部执行。",
+    "读取范围和新写入资格在各请求责任内分别核验，不信任页面自报角色。",
+    "不指定URL、认证协议、队列或第三方调用；不改变G2批准的接口事实。",
+    "API-21009只查当前日；跨日返回的结果按其businessDate显示，不移作新日，也不因刷新计C。",
+    "API-21007可供配置核对；日派生采用API-21009返回的同一配置/统计依据。"
+  ],
+  "source_story_ids": [
+    "US-21008",
+    "US-21001"
+  ],
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21018",
+    "AC-21019",
+    "AC-21023"
+  ],
+  "source_refs": [
+    "scenarios/SC-21004.json",
+    "interfaces/interface-index.json",
+    "memory/business-rules.json",
+    "runtime/g2-user-confirmation.json"
+  ],
+  "related_sequence_ids": [],
+  "interface_basis_fingerprint": "d4f4171587abb1e213773294581e1a86ee8e1e4158a337123970c12977001d90",
+  "source_scenario_sha256": "80e5e32657779a9573f73ddea0c1d08f5031c7fa8e6839b1456d7c4cdfffcf17"
+}

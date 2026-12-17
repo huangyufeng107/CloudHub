@@ -1,0 +1,2570 @@
+{
+  "schema_version": "1.0",
+  "interfaces": [
+    {
+      "id": "API-21001",
+      "name": "读取当前身份及有权成员/坐席范围",
+      "provider": "本方待开发：身份与对象范围",
+      "contract_group": "身份与对象范围",
+      "interaction_type": "read_query",
+      "source_scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21003",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21001",
+        "SEQ-21002",
+        "SEQ-21003",
+        "SEQ-21004",
+        "SEQ-21005",
+        "SEQ-21006",
+        "SEQ-21007",
+        "SEQ-21008",
+        "SEQ-21009"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21001.json",
+        "scenarios/SC-21002.json",
+        "scenarios/SC-21003.json",
+        "scenarios/SC-21004.json",
+        "scenarios/SC-21005.json",
+        "scenarios/SC-21006.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21008.json",
+        "scenarios/SC-21009.json",
+        "inputs/source-index.json#SRC-21021"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": false,
+          "description": "未选租户可先读取当前账号有权租户/平台范围；指定后必须复核目标租户授权，不能据请求任意切换权限。",
+          "field_basis": "proposal",
+          "required_when": "读取具体租户成员/坐席上下文时"
+        },
+        {
+          "name": "membershipId",
+          "type": "租户成员稳定引用",
+          "required": false,
+          "description": "准确定位账号在目标租户下的成员关系。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": false,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "accountRef",
+          "type": "账号稳定引用",
+          "required": true,
+          "description": "账号稳定引用；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "callerMembershipRef",
+          "type": "当前有效成员引用",
+          "required": false,
+          "description": "调用者的成员关系，不能与被管理的目标成员混用；独立平台授权超管可以无该租户成员。",
+          "field_basis": "proposal",
+          "required_when": "选定租户且调用者在该租户有适用成员关系时"
+        },
+        {
+          "name": "roleAndModuleGrants",
+          "type": "目标角色与模块/动作授权",
+          "required": true,
+          "description": "目标角色与模块/动作授权；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "ownSeat",
+          "type": "可空的单一有效坐席引用",
+          "required": false,
+          "description": "本人在选定租户可无或仅一有效席；无席、未选租户不适用、未知/冲突分别表达。",
+          "field_basis": "SRC-21021",
+          "required_when": "已选租户且本人坐席关系适用时"
+        },
+        {
+          "name": "permittedTargetScope",
+          "type": "本人/本租户/明确授权对象范围",
+          "required": true,
+          "description": "本人/本租户/明确授权对象范围；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "targetState",
+          "type": "目标当前状态/值",
+          "required": true,
+          "description": "区分明确已配、明确未配、未知；不能将读取失败当空配置。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "availableTenantScope",
+          "type": "当前账号有权租户或平台管理对象范围",
+          "required": true,
+          "description": "提供后续合法选择依据，不返回任意未授权租户的成员或坐席资料。",
+          "field_basis": "proposal",
+          "required_when": "当前认证账号及其范围可确认时"
+        }
+      ],
+      "auth": "待设计认证协议；服务端基于可信当前账号、租户成员及目标对象复核本人/本租户/明确授权范围。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "读取不写入身份或关联；请求去重仅为结果核对，不产生额外授权。",
+      "errors": [
+        "当前对象无读取权时拒绝，不以空数据代替。",
+        "读取失败/未知和明确未配置分开，不用0或他人旧数据冒充。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002",
+        "BR-21018"
+      ],
+      "requirements": [
+        "继承2.0原型模型并待开发实现，不能调用原型函数冒充真实认证。",
+        "运营本人范围按准确成员及唯一有效坐席定位；管理员目标列表不要求本人有席。",
+        "身份/关联冲突必须明确，不按姓名、手机号或首项补选坐席。",
+        "调用者授权上下文与目标成员/坐席关联分开，独立平台授权超管无需先加入目标租户。",
+        "目标坐席可尚未关联成员；管理员读取/维护合法资源不因此被拒绝。",
+        "未选租户时仅给当前账号可确认有权范围；选择后再读取对应租户上下文，不将不适用误报为未关联。",
+        "目标成员参数仅用于有权对象定位，不将目标角色用于调用者鉴权。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21002",
+      "name": "读取租户成员外部身份关联",
+      "provider": "本方待开发：成员外部身份",
+      "contract_group": "成员外部身份",
+      "interaction_type": "read_query",
+      "source_scenario_ids": [
+        "SC-21001"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21001"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21001.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "membershipId",
+          "type": "租户成员稳定引用",
+          "required": true,
+          "description": "准确定位账号在目标租户下的成员关系。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "e3sPlusAccount",
+          "type": "可空字符串",
+          "required": false,
+          "description": "可空字符串；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "wecomStaffId",
+          "type": "可空字符串",
+          "required": false,
+          "description": "可空字符串；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "associationState",
+          "type": "已关联/明确未关联/未知",
+          "required": true,
+          "description": "已关联/明确未关联/未知；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentValueRef",
+          "type": "当前配置核对依据",
+          "required": true,
+          "description": "供下一次明确新写入提交，不覆盖旧请求原结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "待设计认证协议；服务端基于可信当前账号、租户成员及目标对象复核本人/本租户/明确授权范围。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "纯读取，不改变关联。",
+      "errors": [
+        "当前对象无读取权时拒绝，不以空数据代替。",
+        "读取失败/未知和明确未配置分开，不用0或他人旧数据冒充。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21003",
+        "BR-21008"
+      ],
+      "requirements": [
+        "两类关联分别返回，挂准确成员，不通过同账号自动跨租户带值。",
+        "读取不发起e3sPlus或企微远端查询/同步。"
+      ],
+      "issue_ids": [
+        "ISSUE-21004",
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21003",
+      "name": "维护租户成员e3sPlus账号关联",
+      "provider": "本方待开发：成员外部身份",
+      "contract_group": "成员外部身份",
+      "interaction_type": "configuration_command",
+      "source_scenario_ids": [
+        "SC-21001"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21001"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21001.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "membershipId",
+          "type": "租户成员稳定引用",
+          "required": true,
+          "description": "准确定位账号在目标租户下的成员关系。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "requestId",
+          "type": "不透明请求标识",
+          "required": true,
+          "description": "标识同一操作意图；重试相同意图沿用，不能换ID盲重发。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "originalStateRef",
+          "type": "原值/修订核对依据",
+          "required": true,
+          "description": "来自可靠读取；工程可用修订或等价原值核对实现，不以未知数据生成默认依据。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "intent",
+          "type": "设置/换绑或明确清空",
+          "required": true,
+          "description": "省略字段不是清空；清空意图必须明确。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "e3sPlusAccount",
+          "type": "可空字符串",
+          "required": false,
+          "description": "设置/换绑时提供非空标识，明确清空时为空；格式和比较规范尚待工程合同落实。",
+          "field_basis": "proposal",
+          "required_when": "设置或换绑时需非空；明确清空意图时可空，省略不视为清空"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "已受理操作稳定引用",
+          "required": true,
+          "description": "由处理责任生成/核验，绑定操作类型、准确目标及原上下文。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "operationStatus",
+          "type": "操作结果状态",
+          "required": true,
+          "description": "明确成功、明确失败、待核/未知分别表达；具体协议编码由工程确定。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "savedAssociation",
+          "type": "本次已保存关联或明确清空结果",
+          "required": true,
+          "description": "本次已保存关联或明确清空结果；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentValueRef",
+          "type": "当前配置核对依据",
+          "required": true,
+          "description": "供下一次明确新写入提交，不覆盖旧请求原结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "auditRef",
+          "type": "变更留痕引用",
+          "required": true,
+          "description": "变更留痕引用；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "仅尚未处理的新写入要求本租户管理员或明确授权超管；同次已处理/待核只核对结果时采用API-21010的当前读取范围，不重做新写入。具体认证协议待工程确定。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "同requestId相同操作意图返回同次结果；同ID不同目标/意图/值返回冲突。",
+      "errors": [
+        "当前新写入无权、目标变化或原值冲突时拒绝，不覆盖其他操作的成功结果。",
+        "明确失败与结果未知分开；未知核对原requestId，不改ID盲重发。",
+        "同次已成功结果核对只需当前可见范围，不重写或再次生效。",
+        "标识唯一冲突须明确返回，不能静默换绑另一成员。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21003",
+        "BR-21004",
+        "BR-21017"
+      ],
+      "requirements": [
+        "选填；同租户本字段非空值唯一，跨租户可重复；同成员原值不应与自身误冲突。",
+        "只维护本字段；另一外部字段不因省略而被清空。",
+        "成功记录操作者、准确成员、前后值和结果；只保存本方关联，不发远端写入。",
+        "同请求旧成功结果与当前关联分开展示，不覆盖后续合法修改。"
+      ],
+      "issue_ids": [
+        "ISSUE-21004",
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21004",
+      "name": "维护租户成员企微员工号关联",
+      "provider": "本方待开发：成员外部身份",
+      "contract_group": "成员外部身份",
+      "interaction_type": "configuration_command",
+      "source_scenario_ids": [
+        "SC-21001"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21001"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21001.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "membershipId",
+          "type": "租户成员稳定引用",
+          "required": true,
+          "description": "准确定位账号在目标租户下的成员关系。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "requestId",
+          "type": "不透明请求标识",
+          "required": true,
+          "description": "标识同一操作意图；重试相同意图沿用，不能换ID盲重发。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "originalStateRef",
+          "type": "原值/修订核对依据",
+          "required": true,
+          "description": "来自可靠读取；工程可用修订或等价原值核对实现，不以未知数据生成默认依据。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "intent",
+          "type": "设置/换绑或明确清空",
+          "required": true,
+          "description": "省略字段不是清空；清空意图必须明确。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "wecomStaffId",
+          "type": "可空字符串",
+          "required": false,
+          "description": "设置/换绑时提供非空标识，明确清空时为空；格式和比较规范尚待工程合同落实。",
+          "field_basis": "proposal",
+          "required_when": "设置或换绑时需非空；明确清空意图时可空，省略不视为清空"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "已受理操作稳定引用",
+          "required": true,
+          "description": "由处理责任生成/核验，绑定操作类型、准确目标及原上下文。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "operationStatus",
+          "type": "操作结果状态",
+          "required": true,
+          "description": "明确成功、明确失败、待核/未知分别表达；具体协议编码由工程确定。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "savedAssociation",
+          "type": "本次已保存关联或明确清空结果",
+          "required": true,
+          "description": "本次已保存关联或明确清空结果；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentValueRef",
+          "type": "当前配置核对依据",
+          "required": true,
+          "description": "供下一次明确新写入提交，不覆盖旧请求原结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "auditRef",
+          "type": "变更留痕引用",
+          "required": true,
+          "description": "变更留痕引用；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "仅尚未处理的新写入要求本租户管理员或明确授权超管；同次已处理/待核只核对结果时采用API-21010的当前读取范围，不重做新写入。具体认证协议待工程确定。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "同requestId相同操作意图返回同次结果；同ID不同目标/意图/值返回冲突。",
+      "errors": [
+        "当前新写入无权、目标变化或原值冲突时拒绝，不覆盖其他操作的成功结果。",
+        "明确失败与结果未知分开；未知核对原requestId，不改ID盲重发。",
+        "同次已成功结果核对只需当前可见范围，不重写或再次生效。",
+        "标识唯一冲突须明确返回，不能静默换绑另一成员。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21003",
+        "BR-21004",
+        "BR-21017"
+      ],
+      "requirements": [
+        "选填；同租户本字段非空值唯一，跨租户可重复；同成员原值不应与自身误冲突。",
+        "只维护本字段；另一外部字段不因省略而被清空。",
+        "成功记录操作者、准确成员、前后值和结果；只保存本方关联，不发远端写入。",
+        "同请求旧成功结果与当前关联分开展示，不覆盖后续合法修改。"
+      ],
+      "issue_ids": [
+        "ISSUE-21004",
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21005",
+      "name": "读取有权坐席月排班",
+      "provider": "本方待开发：排班",
+      "contract_group": "排班",
+      "interaction_type": "read_query",
+      "source_scenario_ids": [
+        "SC-21002",
+        "SC-21003",
+        "SC-21006"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21002",
+        "SEQ-21003",
+        "SEQ-21006"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21002.json",
+        "scenarios/SC-21003.json",
+        "scenarios/SC-21006.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "month",
+          "type": "YYYY-MM月份",
+          "required": true,
+          "description": "查询目标月份；并不授予历史日期修改权。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "seatRef",
+          "type": "准确坐席引用及可空的关联成员",
+          "required": true,
+          "description": "坐席资源稳定身份必需；其成员关联可明确为空，不能因目标资源未关联成员而拒绝管理员有权查询。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "scheduleDates",
+          "type": "日期及固定班次/休息/明确未配置状态",
+          "required": true,
+          "description": "每日期返回明确班次/休息/未配置状态及该日期的原值核对依据，供保存对应日期使用。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "editableDateScope",
+          "type": "今天及未来；历史只读",
+          "required": true,
+          "description": "今天及未来；历史只读；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentValueRef",
+          "type": "与各日期对应的原值/修订依据",
+          "required": true,
+          "description": "与目标坐席和日期绑定；不能拿其他日期或未知默认依据提交保存。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "待设计认证协议；服务端基于可信当前账号、租户成员及目标对象复核本人/本租户/明确授权范围。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "纯读取，不生成默认班次或变更电话状态。",
+      "errors": [
+        "当前对象无读取权时拒绝，不以空数据代替。",
+        "读取失败/未知和明确未配置分开，不用0或他人旧数据冒充。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21005",
+        "BR-21006",
+        "BR-21008"
+      ],
+      "requirements": [
+        "目标为全部云呼叫坐席中的有权对象，运营限本人。",
+        "无安排、休息和读取未知分别显示，不自动补齐整月。",
+        "本读取不包含排班导入导出或自定义班次管理。",
+        "可编辑日期范围只对已有维护权者表达；运营读取不因日期是今天/未来而取得写入权。"
+      ],
+      "issue_ids": [
+        "ISSUE-21002",
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21006",
+      "name": "保存坐席指定日期班次",
+      "provider": "本方待开发：排班",
+      "contract_group": "排班",
+      "interaction_type": "configuration_command",
+      "source_scenario_ids": [
+        "SC-21003"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21003"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21003.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "requestId",
+          "type": "不透明请求标识",
+          "required": true,
+          "description": "标识同一操作意图；重试相同意图沿用，不能换ID盲重发。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "originalStateRef",
+          "type": "原值/修订核对依据",
+          "required": true,
+          "description": "来自可靠读取；工程可用修订或等价原值核对实现，不以未知数据生成默认依据。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "date",
+          "type": "北京时间业务日期",
+          "required": true,
+          "description": "需保存的坐席日期；仅新写入检查今天/未来。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "shift",
+          "type": "固定班次枚举",
+          "required": true,
+          "description": "早班09:00—18:00、中班12:00—21:00、晚班14:00—23:00、休息；未配置不是班次选项。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "已受理操作稳定引用",
+          "required": true,
+          "description": "由处理责任生成/核验，绑定操作类型、准确目标及原上下文。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "operationStatus",
+          "type": "操作结果状态",
+          "required": true,
+          "description": "明确成功、明确失败、待核/未知分别表达；具体协议编码由工程确定。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "savedDateShift",
+          "type": "本次日期安排",
+          "required": true,
+          "description": "本次日期安排；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentValueRef",
+          "type": "当前配置核对依据",
+          "required": true,
+          "description": "供下一次明确新写入提交，不覆盖旧请求原结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectScope",
+          "type": "对应日期的后续新分派资格",
+          "required": true,
+          "description": "对应日期的后续新分派资格；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "仅尚未处理的新写入要求本租户管理员或明确授权超管；同次已处理/待核只核对结果时采用API-21010的当前读取范围，不重做新写入。具体认证协议待工程确定。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "同次请求不重复写入或再生效；原结果与当前日期安排分开。",
+      "errors": [
+        "当前新写入无权、目标变化或原值冲突时拒绝，不覆盖其他操作的成功结果。",
+        "明确失败与结果未知分开；未知核对原requestId，不改ID盲重发。",
+        "同次已成功结果核对只需当前可见范围，不重写或再次生效。",
+        "新历史写入拒绝；旧成功结果核对不被历史写入限制阻断。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21005",
+        "BR-21006",
+        "BR-21007",
+        "BR-21017"
+      ],
+      "requirements": [
+        "仅新写入检查今天/未来，历史不可新改。",
+        "固定三班和休息；未配置不是可选班次，也不增加自定义时段。",
+        "保存不改变账号启停或电话实时状态，不撤销已有受理事项。",
+        "跨日核对原已成功请求只查当前读取权，不因日期变历史而重新拒绝原结果。"
+      ],
+      "issue_ids": [
+        "ISSUE-21002",
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21007",
+      "name": "读取坐席两项接收量配置",
+      "provider": "本方待开发：配额",
+      "contract_group": "配额",
+      "interaction_type": "read_query",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21004",
+        "SEQ-21005",
+        "SEQ-21006"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21004.json",
+        "scenarios/SC-21005.json",
+        "scenarios/SC-21006.json",
+        "scenarios/SC-21007.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "taskQuota",
+          "type": "正整数M",
+          "required": false,
+          "description": "当日总任务量的新增接入阈值；与m共同校验。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "newTaskMinQuota",
+          "type": "正整数m",
+          "required": false,
+          "description": "保底新增目标；m≤M，优先补齐且不预留容量。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "quotaConfigState",
+          "type": "已配/明确未配/未知",
+          "required": true,
+          "description": "已配/明确未配/未知；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentValueRef",
+          "type": "当前配置核对依据",
+          "required": true,
+          "description": "供下一次明确新写入提交，不覆盖旧请求原结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectiveConfigRef",
+          "type": "当前保存生效配置依据",
+          "required": false,
+          "description": "明确未配或未知不得伪造生效配置引用。",
+          "field_basis": "proposal",
+          "required_when": "quotaConfigState为已配置且生效依据可确认时"
+        }
+      ],
+      "auth": "待设计认证协议；服务端基于可信当前账号、租户成员及目标对象复核本人/本租户/明确授权范围。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "纯读取，不改变计数或配置。",
+      "errors": [
+        "当前对象无读取权时拒绝，不以空数据代替。",
+        "读取失败/未知和明确未配置分开，不用0或他人旧数据冒充。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21009",
+        "BR-21010"
+      ],
+      "requirements": [
+        "现有和新建坐席可明确未配；不以0、无限量或演示值替代。",
+        "与班次状态分别读取，缺一项不取消另一已配控制。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21008",
+      "name": "保存坐席两项接收量配置",
+      "provider": "本方待开发：配额",
+      "contract_group": "配额",
+      "interaction_type": "configuration_command",
+      "source_scenario_ids": [
+        "SC-21005"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21005"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21005.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "requestId",
+          "type": "不透明请求标识",
+          "required": true,
+          "description": "标识同一操作意图；重试相同意图沿用，不能换ID盲重发。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "originalStateRef",
+          "type": "原值/修订核对依据",
+          "required": true,
+          "description": "来自可靠读取；工程可用修订或等价原值核对实现，不以未知数据生成默认依据。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "taskQuota",
+          "type": "正整数M",
+          "required": true,
+          "description": "当日总任务量的新增接入阈值；与m共同校验。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "newTaskMinQuota",
+          "type": "正整数m",
+          "required": true,
+          "description": "保底新增目标；m≤M，优先补齐且不预留容量。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "已受理操作稳定引用",
+          "required": true,
+          "description": "由处理责任生成/核验，绑定操作类型、准确目标及原上下文。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "operationStatus",
+          "type": "操作结果状态",
+          "required": true,
+          "description": "明确成功、明确失败、待核/未知分别表达；具体协议编码由工程确定。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "savedQuotaConfig",
+          "type": "本次合法M/m",
+          "required": true,
+          "description": "本次合法M/m；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectiveConfigRef",
+          "type": "逻辑字段",
+          "required": true,
+          "description": "逻辑字段；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentValueRef",
+          "type": "当前配置核对依据",
+          "required": true,
+          "description": "供下一次明确新写入提交，不覆盖旧请求原结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "仅尚未处理的新写入要求本租户管理员或明确授权超管；同次已处理/待核只核对结果时采用API-21010的当前读取范围，不重做新写入。具体认证协议待工程确定。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "同请求重试沿同次结果；变更值必须形成明确新意图并重核原值依据。",
+      "errors": [
+        "当前新写入无权、目标变化或原值冲突时拒绝，不覆盖其他操作的成功结果。",
+        "明确失败与结果未知分开；未知核对原requestId，不改ID盲重发。",
+        "同次已成功结果核对只需当前可见范围，不重写或再次生效。",
+        "非法参数、已生效清空或原值冲突明确拒绝。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21009",
+        "BR-21010",
+        "BR-21017"
+      ],
+      "requirements": [
+        "两项共同校验正整数及m≤M，不新增第三项配额。",
+        "保存成功后供后续新增承接使用，真实N/C不清零。",
+        "已生效不可清空，不通过清空回退旧规则。",
+        "班次未配不能让已保存配额失效；旧请求核对不重复保存或覆盖后续新值。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21009",
+      "name": "查询坐席当日任务量及额度状态",
+      "provider": "本方待开发：日计量查询",
+      "contract_group": "日计量查询",
+      "interaction_type": "read_query",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21004",
+        "SEQ-21007",
+        "SEQ-21008",
+        "SEQ-21009"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21004.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21008.json",
+        "scenarios/SC-21009.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "businessDate",
+          "type": "北京时间自然日",
+          "required": true,
+          "description": "由可信业务时点计算，00:00切换；不是任意可写的计量日期。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "N",
+          "type": "非负整数或未知",
+          "required": false,
+          "description": "当日有效新增承接量",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "C",
+          "type": "非负整数或未知",
+          "required": false,
+          "description": "当日有效继续跟进量",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "T_R_G_O",
+          "type": "有依据的派生统计或未知",
+          "required": false,
+          "description": "T=N+C，R=max(0,M-T)，G=max(0,m-N)，O=max(0,T-M)。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "configurationStates",
+          "type": "班次和M/m各自状态",
+          "required": true,
+          "description": "班次和M/m各自状态；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "measurementState",
+          "type": "日计量处理结果",
+          "required": true,
+          "description": "已应用、保持原分类、已按合法变更调整、待核分别表达；与原业务结果分开。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "basisRef",
+          "type": "统计及所依据配置引用",
+          "required": true,
+          "description": "统计及所依据配置引用；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "quotaValues",
+          "type": "当前查询依据的可空M/m及有效配置引用",
+          "required": false,
+          "description": "与N/C及派生量使用同一份明确依据，避免前端拼接另一时点配置；缺配或未知分别表达。",
+          "field_basis": "proposal",
+          "required_when": "当前配置可确认分支"
+        }
+      ],
+      "auth": "待设计认证协议；服务端基于可信当前账号、租户成员及目标对象复核本人/本租户/明确授权范围。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "读取无计量副作用，重试不加减量。",
+      "errors": [
+        "当前对象无读取权时拒绝，不以空数据代替。",
+        "读取失败/未知和明确未配置分开，不用0或他人旧数据冒充。"
+      ],
+      "rule_ids": [
+        "BR-21008",
+        "BR-21011",
+        "BR-21013",
+        "BR-21014",
+        "BR-21016"
+      ],
+      "requirements": [
+        "按当前北京时间自然日、租户准确坐席跨业务累计；不开放任意历史报表查询。",
+        "只有有依据的事实和配置才计算对应派生量；未知不当0。",
+        "读取不登记新承接、实际开始或退量，不新增计量台账页。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21010",
+      "name": "核对原请求或源事实处理结果",
+      "provider": "本方待开发：请求结果核对",
+      "contract_group": "请求结果核对",
+      "interaction_type": "read_query",
+      "source_scenario_ids": [
+        "SC-21001",
+        "SC-21003",
+        "SC-21005",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21001",
+        "SEQ-21003",
+        "SEQ-21005",
+        "SEQ-21007",
+        "SEQ-21008",
+        "SEQ-21009"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21001.json",
+        "scenarios/SC-21003.json",
+        "scenarios/SC-21005.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21008.json",
+        "scenarios/SC-21009.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "operationRef",
+          "type": "已受理操作稳定引用",
+          "required": false,
+          "description": "已有原受理操作引用时提供；超时尚未获得此引用时可改用完整requestId查询组。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "targetRef",
+          "type": "明确目标类型及稳定引用",
+          "required": false,
+          "description": "与原操作真实目标核对；如显式提供必须一致，读取范围以服务端解析的原对象为准。",
+          "field_basis": "proposal",
+          "required_when": "采用requestId或可信源事实查询组时；operationRef可解析目标时可省略"
+        },
+        {
+          "name": "requestId",
+          "type": "原请求不透明标识",
+          "required": false,
+          "description": "客户端超时未获operationRef时，和operationKind及targetRef组成原请求核对依据。",
+          "field_basis": "proposal",
+          "required_when": "采用requestId原请求查询组时"
+        },
+        {
+          "name": "operationKind",
+          "type": "原操作类型",
+          "required": false,
+          "description": "与requestId和targetRef共同限定原请求，不能由此自报可信成功。",
+          "field_basis": "proposal",
+          "required_when": "采用任一非operationRef查询组时"
+        },
+        {
+          "name": "sourceOperationRef",
+          "type": "原业务操作引用",
+          "required": false,
+          "description": "事实处理超时未拿到本方operationRef时，可与源事实引用、操作类型和目标组成查询依据。",
+          "field_basis": "proposal",
+          "required_when": "以可信源事实查询组核对时"
+        },
+        {
+          "name": "sourceEventRef",
+          "type": "源事实引用",
+          "required": false,
+          "description": "必须能和可信源操作、种类及目标相互核验，不凭该字符串授予读权。",
+          "field_basis": "proposal",
+          "required_when": "以可信源事实查询组核对时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationStatus",
+          "type": "操作结果状态",
+          "required": true,
+          "description": "明确成功、明确失败、待核/未知分别表达；具体协议编码由工程确定。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "originalResult",
+          "type": "原同次请求的处理结果及实际业务日/保存值",
+          "required": true,
+          "description": "原同次请求的处理结果及实际业务日/保存值；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "currentTargetView",
+          "type": "当前已确认值或待核状态",
+          "required": false,
+          "description": "与原结果分开展示；原成功不覆盖当前后续变更。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "measurementState",
+          "type": "日计量处理结果",
+          "required": false,
+          "description": "已应用、保持原分类、已按合法变更调整、待核分别表达；与原业务结果分开。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "visibilityState",
+          "type": "当前可见字段及范围",
+          "required": true,
+          "description": "当前可见字段及范围；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "终端按当前读取角色与目标范围；受信内部责任方按可验证的原操作/源事实范围核对处理状态。可信调用身份不能由请求体自报；具体认证协议待工程设计。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "核对不重新执行写入或重新计量。",
+      "errors": [
+        "当前对象无读取权时拒绝，不以空数据代替。",
+        "读取失败/未知和明确未配置分开，不用0或他人旧数据冒充。",
+        "查询依据不完整时明确拒绝；原记录尚不可确认时返回待核，不假报新请求未执行。"
+      ],
+      "rule_ids": [
+        "BR-21004",
+        "BR-21006",
+        "BR-21010",
+        "BR-21017",
+        "BR-21018"
+      ],
+      "requirements": [
+        "当前读取权通过后可核对旧成功/失败/待核，不重走当前新写入权限、日期或额度审批。",
+        "业务成功和计量待核可以同时存在，不能把它改报成业务失败后重新执行。",
+        "仅核对已知原操作，不新增全量请求列表/审计查询页。",
+        "至少一组完整查询依据：operationRef；或(requestId+operationKind+targetRef)；或(sourceOperationRef+sourceEventRef+operationKind+targetRef)。未拿到本方操作引用时仍能核对，不需伪造新请求。",
+        "暂时找不到可确认记录不能直接等同明确失败或允许换ID重发；工程需提供受理边界与可核结果。",
+        "原业务结果与计量处理状态分别查询；可信事实处理重试不导致再次承接或转派，终端展示仍按当前可见范围裁剪。",
+        "若同时给多组查询依据，必须指向同一原操作和目标；冲突时拒绝，不能随意取首项。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      },
+      "lookup_groups": [
+        {
+          "name": "operation_ref",
+          "required_fields": [
+            "operationRef"
+          ]
+        },
+        {
+          "name": "original_request",
+          "required_fields": [
+            "requestId",
+            "operationKind",
+            "targetRef"
+          ]
+        },
+        {
+          "name": "trusted_source_fact",
+          "required_fields": [
+            "sourceOperationRef",
+            "sourceEventRef",
+            "operationKind",
+            "targetRef"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "API-21011",
+      "name": "评估新承接额度和适用配置",
+      "provider": "本方待开发：新增承接判断",
+      "contract_group": "新增承接判断",
+      "interaction_type": "internal_query",
+      "source_scenario_ids": [
+        "SC-21007",
+        "SC-21009"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21007",
+        "SEQ-21009"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21009.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "handlingRef",
+          "type": "独立办理事项规范引用",
+          "required": true,
+          "description": "由待开发原业务模型定义，能区别业务及独立办理轮次；不要求额外复制任务表。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "originalBusinessIntent",
+          "type": "当前原业务操作意图及授权依据",
+          "required": true,
+          "description": "当前原业务操作意图及授权依据；本方需求草案字段。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "eligibility",
+          "type": "可尝试/明确不允许/待核",
+          "required": true,
+          "description": "可尝试/明确不允许/待核；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "controlModes",
+          "type": "排班/配额各自已配置、明确未配置或未知",
+          "required": true,
+          "description": "分别返回每项能力状态；一项未知不抹去另一项已配控制，也不整体回退成未配置。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "retainedCategory",
+          "type": "该事项原有效N/C或无",
+          "required": false,
+          "description": "该事项原有效N/C或无；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "priorityHint",
+          "type": "保底未达时优先补齐方向",
+          "required": true,
+          "description": "保底未达时优先补齐方向；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "basisRef",
+          "type": "本次判断所读配置和计数依据",
+          "required": true,
+          "description": "本次判断所读配置和计数依据；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "reason",
+          "type": "有权可见的判断原因",
+          "required": true,
+          "description": "有权可见的判断原因；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "原业务有权分派/承接调用方；不因配额维护权授予原业务操作权，可信身份机制待工程设计。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "只读评估不产生许可承诺或计量副作用。",
+      "errors": [
+        "原资格、班次或额度不允许时明确反馈，不加减计数。",
+        "必要依据未知返回待核，不盲目放行。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21008",
+        "BR-21010",
+        "BR-21011",
+        "BR-21012",
+        "BR-21014",
+        "BR-21018"
+      ],
+      "requirements": [
+        "按各自配置状态判断；未知不伪装未配。",
+        "R=0暂停真正新增，保底不预留；原已有有效计数按回转规则保留类别。",
+        "本评估不是最终许可、不可作为永久放行令牌；不预留容量，不执行原业务。",
+        "内部可读取判断所需事实；对终端只反馈当前有权可见的最小结论，不因原业务操作权泄露他人M/m、N/C或计量分类。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21012",
+      "name": "最终新增承接资格与原业务成功结果衔接",
+      "provider": "本方待开发：新增承接判断",
+      "contract_group": "新增承接判断",
+      "interaction_type": "internal_command_coordination",
+      "source_scenario_ids": [
+        "SC-21007",
+        "SC-21009"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21007",
+        "SEQ-21009"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21009.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "requestId",
+          "type": "不透明请求标识",
+          "required": true,
+          "description": "标识同一操作意图；重试相同意图沿用，不能换ID盲重发。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "handlingRef",
+          "type": "独立办理事项规范引用",
+          "required": true,
+          "description": "由待开发原业务模型定义，能区别业务及独立办理轮次；不要求额外复制任务表。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceOperationRef",
+          "type": "原业务操作引用",
+          "required": true,
+          "description": "可核对原受理/开始/变更及其上下文，不能仅由普通终端声明已成功。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "businessCommandRef",
+          "type": "原业务待执行意图/处理责任引用",
+          "required": true,
+          "description": "原业务待执行意图/处理责任引用；本方需求草案字段。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "已受理操作稳定引用",
+          "required": true,
+          "description": "由处理责任生成/核验，绑定操作类型、准确目标及原上下文。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "businessResult",
+          "type": "原业务明确成功/失败/待核",
+          "required": true,
+          "description": "原业务明确成功/失败/待核；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "measurementState",
+          "type": "日计量处理结果",
+          "required": true,
+          "description": "已应用、保持原分类、已按合法变更调整、待核分别表达；与原业务结果分开。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "basisRef",
+          "type": "最终所用配置、计量及实际业务上下文",
+          "required": true,
+          "description": "最终所用配置、计量及实际业务上下文；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "原业务责任方核原操作权限；最终判定不能依赖调用方自报role、N/C或过期预检。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "同requestId同原业务意图最多执行一次；不同意图冲突；具体一致性/并发机制由工程设计。",
+      "errors": [
+        "原业务明确失败不记成功N。",
+        "原业务已成功而计量待核需分别返回，不能把真实成功改成失败或重新执行。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21011",
+        "BR-21012",
+        "BR-21014",
+        "BR-21017",
+        "BR-21018"
+      ],
+      "requirements": [
+        "最终承接前重核当前原资格、已配班次及已生效M/m和有效计数。",
+        "同日仍有有效计数的回转不重复新增；已退量后回转才重核新增额度。",
+        "承接成功与有效计量需形成可核一致结果；计量待核不得开放一段可重复超额承接的窗口。",
+        "已成功事实处理走API-21013/21015，不将它当当前新命令重审，也不再次执行业务。",
+        "业务处理内部依据与终端结果可见性分开；原业务有权调用不自动授予目标配额明细读取权。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21013",
+      "name": "核对承接成功事实并登记有效新增量",
+      "provider": "本方待开发：受理事实计量",
+      "contract_group": "受理事实计量",
+      "interaction_type": "trusted_fact_processing",
+      "source_scenario_ids": [
+        "SC-21007",
+        "SC-21009"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21007",
+        "SEQ-21009"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21007.json",
+        "scenarios/SC-21009.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "handlingRef",
+          "type": "独立办理事项规范引用",
+          "required": true,
+          "description": "由待开发原业务模型定义，能区别业务及独立办理轮次；不要求额外复制任务表。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceOperationRef",
+          "type": "原业务操作引用",
+          "required": true,
+          "description": "可核对原受理/开始/变更及其上下文，不能仅由普通终端声明已成功。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceEventRef",
+          "type": "源事实引用",
+          "required": true,
+          "description": "可核对的事件/事实标识；不是唯一的语义去重依据。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "occurredAt",
+          "type": "含时区的可信实际业务时点",
+          "required": true,
+          "description": "用于确定原北京时间自然日；到达时间不得代替，格式和校验由工程合同落实。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceEvidenceRef",
+          "type": "可信源或原记录核对依据",
+          "required": true,
+          "description": "由原业务责任可验证，不接受普通调用者仅用mode伪装旧事实。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "本次处理稳定引用",
+          "required": true,
+          "description": "本方已受理本次事实处理后提供；响应丢失前调用者仍可用可信源查询组通过API-21010核对。",
+          "field_basis": "proposal",
+          "required_when": "本方已受理本次事实处理的可确认响应分支"
+        },
+        {
+          "name": "businessDate",
+          "type": "北京时间自然日",
+          "required": true,
+          "description": "由可信业务时点计算，00:00切换；不是任意可写的计量日期。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "factValidationState",
+          "type": "可信/依据不足待核/明确不符",
+          "required": true,
+          "description": "可信/依据不足待核/明确不符；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "measurementState",
+          "type": "日计量处理结果",
+          "required": true,
+          "description": "已应用、保持原分类、已按合法变更调整、待核分别表达；与原业务结果分开。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectiveCategory",
+          "type": "有效N/C或已按后续合法变更调整",
+          "required": true,
+          "description": "有效N/C或已按后续合法变更调整；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectRef",
+          "type": "该事实及净计量核对引用",
+          "required": true,
+          "description": "该事实及净计量核对引用；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "受信原业务责任调用并核验原受理依据、源身份与实际时点；不以普通终端自报的mode/角色/成功值建立可信旧事实。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "按原操作及事项/坐席/业务日语义重复保护，不只凭eventId去重。",
+      "errors": [
+        "来源、身份、时点或原结果不明时保留待核，不假作今天新成功。",
+        "旧业务明确失败不登记N。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21015",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018"
+      ],
+      "requirements": [
+        "按原真实业务日与原准确身份核有效N，不套消息到达日、当前排班/额度或当前用户新写权。",
+        "当前用户展示另核可见范围；后台记录过去事实不授新权限。",
+        "同次成功被合法撤回/退量后的旧事实重放不复活已退计数。",
+        "不同事件ID如表达同次语义事实仍不能重复计量。",
+        "处理状态未知时沿原源操作/事件引用核对，不能换源事件ID假作新事实；超时核对支持API-21010可信源查询组。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21014",
+      "name": "核对实际开始事实并登记有效继续量",
+      "provider": "本方待开发：受理事实计量",
+      "contract_group": "受理事实计量",
+      "interaction_type": "trusted_fact_processing",
+      "source_scenario_ids": [
+        "SC-21008"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21008"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21008.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "seatId",
+          "type": "准确坐席稳定引用",
+          "required": true,
+          "description": "引用待开发坐席模型的稳定身份及必要呼叫资源上下文；不是工号文本或手机号。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "handlingRef",
+          "type": "独立办理事项规范引用",
+          "required": true,
+          "description": "由待开发原业务模型定义，能区别业务及独立办理轮次；不要求额外复制任务表。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceOperationRef",
+          "type": "原业务操作引用",
+          "required": true,
+          "description": "可核对原受理/开始/变更及其上下文，不能仅由普通终端声明已成功。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceEventRef",
+          "type": "源事实引用",
+          "required": true,
+          "description": "可核对的事件/事实标识；不是唯一的语义去重依据。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "occurredAt",
+          "type": "含时区的可信实际业务时点",
+          "required": true,
+          "description": "用于确定原北京时间自然日；到达时间不得代替，格式和校验由工程合同落实。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceEvidenceRef",
+          "type": "可信源或原记录核对依据",
+          "required": true,
+          "description": "由原业务责任可验证，不接受普通调用者仅用mode伪装旧事实。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "originalAcceptanceRef",
+          "type": "原承接上下文引用",
+          "required": true,
+          "description": "原承接上下文引用；本方需求草案字段。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "本次处理稳定引用",
+          "required": true,
+          "description": "本方已受理本次事实处理后提供；响应丢失前调用者仍可用可信源查询组通过API-21010核对。",
+          "field_basis": "proposal",
+          "required_when": "本方已受理本次事实处理的可确认响应分支"
+        },
+        {
+          "name": "businessDate",
+          "type": "北京时间自然日",
+          "required": true,
+          "description": "由可信业务时点计算，00:00切换；不是任意可写的计量日期。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "factValidationState",
+          "type": "可信/待核/不符",
+          "required": true,
+          "description": "可信/待核/不符；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "measurementState",
+          "type": "日计量处理结果",
+          "required": true,
+          "description": "已应用、保持原分类、已按合法变更调整、待核分别表达；与原业务结果分开。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectiveCategory",
+          "type": "保留N/保留C/本次新增C/待核",
+          "required": true,
+          "description": "保留N/保留C/本次新增C/待核；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectRef",
+          "type": "实际开始与计量核对引用",
+          "required": true,
+          "description": "实际开始与计量核对引用；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "受信原业务责任调用并核验原受理依据、源身份与实际时点；不以普通终端自报的mode/角色/成功值建立可信旧事实。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "与N事实共享同事项同席同日唯一有效分类；乱序由可信原业务上下文解决，依据不足待核。",
+      "errors": [
+        "原承接/实际开始身份或真实时点不足时待核，不能凭到达先后猜N/C。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018"
+      ],
+      "requirements": [
+        "当前原业务日已有N则保留N，已有C不重复；无有效分类且实际开始有据才C+1。",
+        "午夜、页面读取、单纯重拨或重复提交不是新的实际开始。",
+        "满额不拒记旧事项继续；M/m缺配或派生读取未知不删除已证N/C。",
+        "原事实核对不重新发起当前继续办理动作或套用今日资格。",
+        "处理状态未知时沿原源操作/事件引用核对，不能换源事件ID假作新事实；超时核对支持API-21010可信源查询组。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    },
+    {
+      "id": "API-21015",
+      "name": "核对撤回转派回转成功事实并调整双方净计量",
+      "provider": "本方待开发：受理事实计量",
+      "contract_group": "受理事实计量",
+      "interaction_type": "trusted_fact_processing",
+      "source_scenario_ids": [
+        "SC-21009"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-21009"
+      ],
+      "verification_status": "partial",
+      "verification_scope": "业务需求及S3流程来源已核对；工程合同尚未评审，无现成实现证据",
+      "contract_status": "draft_for_review",
+      "implementation_status": "not_developed",
+      "source_refs": [
+        "inputs/source-index.json#SRC-21020",
+        "memory/business-rules.json",
+        "scenarios/SC-21009.json"
+      ],
+      "endpoint": null,
+      "method": null,
+      "request_fields": [
+        {
+          "name": "callerContext",
+          "type": "可信调用身份上下文",
+          "required": true,
+          "description": "由服务端认证取得；终端角色、后台事实来源和可读范围不能由请求体自报。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "tenantId",
+          "type": "租户稳定引用",
+          "required": true,
+          "description": "本次目标租户；服务端确认当前账号/成员或受信调用方在该范围内。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "handlingRef",
+          "type": "独立办理事项规范引用",
+          "required": true,
+          "description": "由待开发原业务模型定义，能区别业务及独立办理轮次；不要求额外复制任务表。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceOperationRef",
+          "type": "原业务操作引用",
+          "required": true,
+          "description": "可核对原受理/开始/变更及其上下文，不能仅由普通终端声明已成功。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceEventRef",
+          "type": "源事实引用",
+          "required": true,
+          "description": "可核对的事件/事实标识；不是唯一的语义去重依据。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "occurredAt",
+          "type": "含时区的可信实际业务时点",
+          "required": true,
+          "description": "用于确定原北京时间自然日；到达时间不得代替，格式和校验由工程合同落实。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "sourceEvidenceRef",
+          "type": "可信源或原记录核对依据",
+          "required": true,
+          "description": "由原业务责任可验证，不接受普通调用者仅用mode伪装旧事实。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "changeKind",
+          "type": "撤回/转派/同日回转",
+          "required": true,
+          "description": "撤回/转派/同日回转；本方需求草案字段。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "originalSeatRef",
+          "type": "原准确坐席及该次承接引用",
+          "required": true,
+          "description": "原准确坐席及该次承接引用；本方需求草案字段。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "receiverSeatRef",
+          "type": "接收准确坐席",
+          "required": false,
+          "description": "纯撤回可无接收方。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        },
+        {
+          "name": "priorHandlingStateRef",
+          "type": "原席本次承接的实际办理依据",
+          "required": true,
+          "description": "原席本次承接的实际办理依据；本方需求草案字段。",
+          "field_basis": "proposal",
+          "required_when": "本次对应操作意图适用且需提供时"
+        }
+      ],
+      "response_fields": [
+        {
+          "name": "operationRef",
+          "type": "本次处理稳定引用",
+          "required": true,
+          "description": "本方已受理本次事实处理后提供；响应丢失前调用者仍可用可信源查询组通过API-21010核对。",
+          "field_basis": "proposal",
+          "required_when": "本方已受理本次事实处理的可确认响应分支"
+        },
+        {
+          "name": "businessDate",
+          "type": "北京时间自然日",
+          "required": true,
+          "description": "由可信业务时点计算，00:00切换；不是任意可写的计量日期。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "originalBusinessResult",
+          "type": "原业务变更明确结果",
+          "required": true,
+          "description": "原业务变更明确结果；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "measurementState",
+          "type": "日计量处理结果",
+          "required": true,
+          "description": "已应用、保持原分类、已按合法变更调整、待核分别表达；与原业务结果分开。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "originalSeatEffect",
+          "type": "原席退量或保留分类及依据",
+          "required": true,
+          "description": "原席退量或保留分类及依据；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "receiverSeatEffect",
+          "type": "接收方新增或保留分类及依据",
+          "required": false,
+          "description": "接收方新增或保留分类及依据；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        },
+        {
+          "name": "effectRef",
+          "type": "同次双方净计量核对引用",
+          "required": true,
+          "description": "同次双方净计量核对引用；仅返回当前可见范围内的可靠结果。",
+          "field_basis": "proposal",
+          "required_when": "对应成功/可确认分支；未知或失败不得为满足字段而伪造值"
+        }
+      ],
+      "auth": "受信原业务责任调用并核验原受理依据、源身份与实际时点；不以普通终端自报的mode/角色/成功值建立可信旧事实。",
+      "timeout": null,
+      "rate_limit": null,
+      "idempotency": "共享原操作、事项、双方坐席及原业务日的语义去重；双方调整和原承接事实核对不可各记一次新增。",
+      "errors": [
+        "原变更失败或结果未知不提前退量/计接收方成功。",
+        "双方身份、原席办理或因果依据不足时按同次结果待核，不丢原业务真实结果。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21015",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018"
+      ],
+      "requirements": [
+        "只有原席当日有效N且该席尚未实际办理才退N/T；不能把其他坐席历史办理当原席已办理。",
+        "已办理转出、正常完成或C不归还；当前分类与后续已证变更一起决定净结果。",
+        "目标仍保留有效N/C不转类；已退量或无有效分类的新命令应先过API-21012。",
+        "原已成功变更事实不重新过当前R或排班，不再次执行转派；双方结果需可核一致。",
+        "事实重复/乱序不得重复退量或让旧成功事实复活已退量。",
+        "处理状态未知时沿原源操作/事件引用核对，不能换源事件ID假作新事实；超时核对支持API-21010可信源查询组。"
+      ],
+      "issue_ids": [
+        "ISSUE-21005"
+      ],
+      "engineering_open_points": [
+        "具体调用/路由和认证方式",
+        "字段编码及协议形状",
+        "数值超时/限流及并发实现依据"
+      ],
+      "notes": [
+        "本条为本方待开发逻辑合同需求；不是现成API，也不代表后端已开发。",
+        "字段为需求草案语义，URL、HTTP方法、认证协议、数值超时/限流及物理存储待工程设计。"
+      ],
+      "shared_contract_ref": {
+        "path": "interfaces/interface-index.json#shared_contracts",
+        "sha256": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b",
+        "scope": "共同状态、权限、结果核对、可信事实和实现基线/外部边界"
+      }
+    }
+  ],
+  "work_mode": "planned_internal_interface_requirements",
+  "implementation_baseline": {
+    "version": "2.0.0",
+    "status": "prototype_only",
+    "api_documentation": "none",
+    "source_ref": "inputs/source-index.json#SRC-21020"
+  },
+  "status_note": "15项本方待开发逻辑能力需求，均为合同草案；partial指工程契约待评审，不代表已有API部分上线。",
+  "field_contract_basis": "字段名为本方逻辑需求草案，不是已实现协议；工程可调整物理拆分，必须保留业务语义、身份与可追溯关系。",
+  "external_dependencies": [
+    {
+      "name": "e3sPlus与企业微信",
+      "scope": "本轮只保存租户成员外部标识关联，不定义远端读写/同步/验真调用。若后续确需实调用须另补正式契约。",
+      "status": "no_external_call_defined_in_current_scope"
+    },
+    {
+      "name": "实际电话平台与AI生产账号承接",
+      "scope": "2.0仅原型；真实身份接入与电话资源初始化属于待开发基础依赖。本清单定义本方有权上下文需求，不据此证明供应商API支持。具体外部调用另行确认和核验。",
+      "status": "implementation_dependency_to_be_designed"
+    }
+  ],
+  "shared_contracts": {
+    "states": [
+      "已配置/明确未配置/未知按能力分别返回",
+      "原业务结果、计量处理状态、当前可见性分开",
+      "旧请求原结果与目标当前值分开",
+      "调用者授权与目标对象关联分开；空成员/空生效引用仅在相应已知未关联/未配情形表达，不强造引用。"
+    ],
+    "trusted_fact_requirements": [
+      "来源、原操作、真实时点与事项轮次可核；终端不能仅用mode伪装旧事实",
+      "同一语义事实不同eventId也不能重复计量",
+      "按原业务日和已确认的前后变化核净计量，不按到达顺序盲目加减"
+    ],
+    "request_result_requirements": [
+      "同请求同意图返回同结果，不同意图冲突",
+      "新写入核当前维护权，旧成功/待核核对先核当前读取范围",
+      "未知不自动换ID重发，不新增请求列表页",
+      "配置命令可按原requestId核对；事实处理可按可信源操作/事件组合核对；不以必须先拿到本方operationRef造成超时结果不可查。"
+    ],
+    "engineering_decisions": [
+      "具体协议、URI、认证、超时/限流数值",
+      "逻辑标识和字段的物理映射、标识格式及唯一比较规则",
+      "可信业务时点/受理事实来源及最终承接和计量一致性实现",
+      "操作受理边界、超时未获operationRef时按原requestId核对的可用性与一致性"
+    ],
+    "s5_boundary": "未确认工程实现的部分只作为待开发责任/约束，不画成已验证的第三方调用。",
+    "field_required_semantics": "表中必填针对相应操作意图/正常可确认分支；未配置、未知、失败及无可见权分支不为满足字段而伪造值。",
+    "identity_and_scope": [
+      "同账号同租户最多一个有效坐席；无有效坐席不是配额未配置，也不是未知。",
+      "管理员有权读取未关联成员的坐席资源；平台授权超管不必具有目标租户成员。",
+      "调用者、目标关联和终端可见数据分别核验，不能用请求体自报role/权限。"
+    ],
+    "time_window_proposal": {
+      "status": "draft_for_G2_review",
+      "timezone": "Asia/Shanghai",
+      "date_boundary": "00:00自然日（已确认）",
+      "shift_interval": "开始含、结束不含（本方契约草案约定，待评审）",
+      "reason": "固定班次边界需采用一致判定；不新增跨日班次或营业时间配置。"
+    }
+  },
+  "shared_contract_fingerprint": "a0e5b620690be708cf85d9581b2cb83df6a4067a065a490708db1effd1a5729b"
+}

@@ -1,0 +1,281 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-039",
+  "name": "为本租户待分配轮次指定坐席",
+  "summary": "本租户管理员直接指派可承接坐席，指派结果关联原轮次，企微依原分支继续办理",
+  "actors": [
+    "本租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "人工外呼进入待分配，或企微进入指定、改派分支",
+  "preconditions": [
+    "待分配轮次的任务、租户及轮次身份已明确。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员",
+      "action": "定位本租户当前待人工分配的外呼轮次，或进入指定和改派的企微轮次。",
+      "rule_ids": [
+        "BR-039",
+        "BR-042",
+        "BR-053"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "本租户管理员",
+      "action": "为该轮直接指派拟承接的坐席。",
+      "rule_ids": [
+        "BR-053"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "核对租户与该轮承接资格；企微轮次核对选定坐席的有效企微账号。",
+      "rule_ids": [
+        "BR-043",
+        "BR-053"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "保存有效指派与原轮次的关联。",
+      "rule_ids": [
+        "BR-053"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "after_step": 3,
+      "condition": "坐席跨租户或不具备本轮承接资格",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留待分配／待指定事实，不建立新的有效承接关系。"
+      ],
+      "rule_ids": [
+        "BR-053"
+      ],
+      "id": "ALT-01"
+    },
+    {
+      "after_step": 4,
+      "condition": "已指派的企微轮次原分支要求核验好友关系",
+      "actor": "智能培育系统",
+      "steps": [
+        "以新坐席的有效企微账号沿原分支核验好友关系；后续推送仍使用当前轮次。"
+      ],
+      "rule_ids": [
+        "BR-043",
+        "BR-044"
+      ],
+      "id": "ALT-02"
+    }
+  ],
+  "postconditions": [
+    "指派结果可核对到原轮次；企微沿该轮原分支继续办理。坐席资格不符时，原轮保持待分配或待指定。"
+  ],
+  "acceptance_points": [
+    "AC-124 企微为本任务首个实际培育步骤，或紧邻上一轮为 AI 外呼时，由租户管理员指定已关联企微账号的坐席。路径为人工外呼、AI 外呼、企微时采用紧邻上一轮 AI 的分支。",
+    "AC-127 应承接坐席无有效企微账号或不可承接时，本轮待分派，由本租户管理员指定具备有效企微账号的坐席。原需查好友的分支用新账号查询。",
+    "AC-231 人工外呼轮次进入待分配后，本租户管理员无需审核即可直接指派符合该轮承接资格的坐席，指派结果可核对到原轮次。",
+    "AC-232 企微轮次进入指定或改派分支后，本租户管理员可直接指派具备有效企微账号的坐席，并按原分支继续办理。",
+    "AC-233 跨租户或不符合当前轮次承接条件的坐席不建立有效指定关系。"
+  ],
+  "acceptance_ids": [
+    "AC-124",
+    "AC-127",
+    "AC-231",
+    "AC-232",
+    "AC-233"
+  ],
+  "source_story_ids": [
+    "US-038",
+    "US-073"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-11-企微培育移交回传和员工分配",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/source-index.json#SRC-016",
+    "inputs/source-index.json#SRC-026",
+    "inputs/user-stories.md#req-tw-14-租户管理员指派坐席",
+    "inputs/user-stories.md#req-tw-15-本期排除项和坐席企微账号选填",
+    "inputs/source-index.json#SRC-028",
+    "inputs/source-index.json#SRC-037",
+    "inputs/source-index.json#SRC-021"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "人工外呼进入待分配，或企微进入指定、改派分支"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "定位本租户当前待人工分配的外呼轮次，或进入指定和改派的企微轮次。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "为该轮直接指派拟承接的坐席。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "核对租户与该轮承接资格；企微轮次核对选定坐席的有效企微账号。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 5,
+        "label": "拟承接坐席是否符合本轮资格？"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "保留待分配／待指定事实，不建立新的有效承接关系。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "保存有效指派与原轮次的关联。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D04",
+        "lane_id": "L-02",
+        "type": "decision",
+        "label": "该轮是否需要按企微原分支核验好友关系？",
+        "order": 9
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "以新坐席的有效企微账号沿原分支核验好友关系；后续推送仍使用当前轮次。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "本轮保留有效指派，沿企微原分支继续办理。"
+      },
+      {
+        "id": "N-NEXT",
+        "lane_id": "L-02",
+        "type": "action",
+        "label": "沿所处轮次的原定路径办理。",
+        "order": 12
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 13,
+        "label": "指派结果可核对到原轮次；企微沿该轮原分支继续办理。坐席资格不符时，原轮保持待分配或待指定。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "同租户且符合本轮承接资格"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-01-01",
+        "label": "坐席跨租户或不具备本轮承接资格",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-04",
+        "to": "N-D04"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-02-01",
+        "label": "已指派的企微轮次原分支要求核验好友关系",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-NEXT",
+        "label": "人工外呼或无需核验好友关系的企微轮次"
+      },
+      {
+        "from": "N-NEXT",
+        "to": "N-END"
+      }
+    ]
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-115",
+  "name": "确认替换当前租户的启用质检模型",
+  "summary": "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。",
+  "actors": [
+    "本租户管理员或有权超管",
+    "智能培育系统"
+  ],
+  "trigger": "需将待启用的本租户模型切换为生效模型",
+  "preconditions": [
+    "当前角色与品牌、租户或原坐席归属符合对应操作要求。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员或有权超管",
+      "action": "选择待启用的本租户质检模型。",
+      "rule_ids": [
+        "BR-138",
+        "BR-142",
+        "BR-143"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "展示切换确认，说明确认后同时停用当前模型。",
+      "rule_ids": [
+        "BR-138",
+        "BR-142",
+        "BR-143"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本租户管理员或有权超管",
+      "action": "确认启用目标模型。",
+      "rule_ids": [
+        "BR-138",
+        "BR-142",
+        "BR-143"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "校验当前启用及目标版本，原子切换，保存启用快照。",
+      "rule_ids": [
+        "BR-138",
+        "BR-142",
+        "BR-143"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "智能培育系统",
+      "action": "回显目标启用、旧模型待启用，历史质检结果继续沿当次版本核对。",
+      "rule_ids": [
+        "BR-138",
+        "BR-142",
+        "BR-143"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "用户取消确认",
+      "actor": "智能培育系统",
+      "steps": [
+        "终止启用，维持当前模型及启用状态。"
+      ],
+      "rule_ids": [
+        "BR-138",
+        "BR-142",
+        "BR-143"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 4,
+      "condition": "并发过期、跨租户或保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "不写入启用状态，提示重新核对版本与租户。"
+      ],
+      "rule_ids": [
+        "BR-138",
+        "BR-142",
+        "BR-143"
+      ]
+    }
+  ],
+  "postconditions": [
+    "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。"
+  ],
+  "acceptance_points": [
+    "AC-351 有权配置人员对本租户待启用模型发起启用，二次确认后同一次保存停用旧模型并启用目标模型。每租户同时只有一个启用模型。",
+    "AC-352 取消确认、目标已变化、并发过期或保存失败时维持原启用状态；后续保存的启用模型版本可追溯，不改写已生效的旧版本快照。",
+    "AC-353 模型切换后后续发起的质检按执行时启用版本判定，先前已生成的质检结果沿原版本和原分核对。"
+  ],
+  "source_story_ids": [
+    "US-107"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员或有权超管",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "需将待启用的本租户模型切换为生效模型"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "选择待启用的本租户质检模型。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "展示切换确认，说明确认后同时停用当前模型。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对本步骤的办理条件和结果"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "终止启用，维持当前模型及启用状态。"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 6,
+        "label": "确认启用目标模型。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "校验当前启用及目标版本，原子切换，保存启用快照。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D04",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 8,
+        "label": "核对本步骤的办理条件和结果"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 9,
+        "label": "不写入启用状态，提示重新核对版本与租户。"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "回显目标启用、旧模型待启用，历史质检结果继续沿当次版本核对。",
+        "step_ref": 5
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "确认一次停旧启新，同租户仅有一个启用模型并保留已生效版本。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-END",
+        "label": "用户取消确认",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "核对通过，继续办理"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-D04"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-02-END",
+        "label": "并发过期、跨租户或保存失败",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-05",
+        "label": "核对通过，继续办理"
+      },
+      {
+        "from": "N-05",
+        "to": "N-END"
+      }
+    ]
+  },
+  "acceptance_ids": [
+    "AC-351",
+    "AC-352",
+    "AC-353"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-119"
+  ]
+}

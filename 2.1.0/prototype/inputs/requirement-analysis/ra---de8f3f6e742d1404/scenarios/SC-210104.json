@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-210104",
+  "name": "按原轮业务结果接续培育",
+  "summary": "明确秒挂、未转化、停止和等待条件，补生产到期执行及结果补偿。",
+  "actors": [
+    "培育平台",
+    "业务结果来源"
+  ],
+  "trigger": "本轮业务结果具备可判定依据",
+  "preconditions": [
+    "原任务、本轮已保存的回访结论和绑定模板版本可追溯。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "业务结果来源",
+      "action": "取得本轮已保存的回访结论与下发状态",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103",
+        "BR-210105"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "培育平台",
+      "action": "核对触达资格、下发优先及本轮判定依据",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103",
+        "BR-210105"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "培育平台",
+      "action": "沿原任务建立唯一下一轮安排",
+      "rule_ids": [
+        "BR-210102",
+        "BR-210103",
+        "BR-210105"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-210104-1",
+      "condition": "停止、已下发或客户有预约",
+      "steps": [
+        "记录原轮结束或沿预约等待"
+      ]
+    },
+    {
+      "id": "ALT-210104-2",
+      "condition": "回访结论或下发结果不明",
+      "steps": [
+        "保留待核，不自动续拨"
+      ]
+    },
+    {
+      "id": "ALT-210104-3",
+      "condition": "下发明确失败或撤回",
+      "steps": [
+        "留原轮待坐席或主管确认，确认后按已有回访结论及资格判断"
+      ]
+    }
+  ],
+  "postconditions": [
+    "沿原任务进入下一轮、等待、停止或待核，不重复建池。"
+  ],
+  "acceptance_points": [
+    "对所有满足已确认资格与持续触达条件的线索分别给出进入续培、等待、停止或待核的可追溯结果；未进入的线索保留具体原因，不把全量解释为忽略资格和停止条件的无条件拨打。",
+    "读取原任务本轮已保存的回访结论。结论明确为需要继续跟进，且符合现有拨打资格并通过本轮下发判断时，沿原任务安排下一轮。回访结论缺失或不明确时保留原轮等待，记录原因。",
+    "同一轮同时满足下发与续培条件时沿现有先下发后续培顺序处理；原任务、原模板版本、原跟进人和客户已约定时间保持可追溯，不因续培重建并行客户池或覆盖历史事实。",
+    "下发明确失败或撤回时留在原轮；坐席或主管确认仍需跟进后，按原轮已保存回访结论与现有资格安排唯一下一轮。下发结果未知继续等待；重复确认或回包不得重复安排。 同轮技术重呼与下一轮业务续培分别保留原轮及实际通话尝试身份。"
+  ],
+  "source_story_ids": [
+    "US-210104"
+  ],
+  "source_acceptance_ids": [
+    "AC-210113",
+    "AC-210114",
+    "AC-210115",
+    "AC-210116"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-210101",
+    "inputs/source-index.json#SRC-210102",
+    "inputs/source-index.json#SRC-210103",
+    "inputs/source-index.json#SRC-210104",
+    "inputs/source-index.json#SRC-210107",
+    "inputs/source-index.json#SRC-210108",
+    "inputs/source-index.json#SRC-210110"
+  ],
+  "issue_ids": [
+    "ISSUE-210101",
+    "ISSUE-210104",
+    "ISSUE-210107",
+    "ISSUE-210109"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "app",
+        "name": "培育平台",
+        "kind": "system"
+      },
+      {
+        "id": "crm",
+        "name": "业务结果来源",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-01",
+        "lane_id": "app",
+        "type": "start",
+        "order": 1,
+        "label": "本轮业务结果具备可判定依据"
+      },
+      {
+        "id": "N-02",
+        "lane_id": "crm",
+        "type": "action",
+        "order": 2,
+        "label": "取得本轮已保存的回访结论与下发状态",
+        "step_ref": 1
+      },
+      {
+        "id": "N-03",
+        "lane_id": "app",
+        "type": "action",
+        "order": 3,
+        "label": "核对触达资格、下发优先及本轮判定依据",
+        "step_ref": 2
+      },
+      {
+        "id": "N-04",
+        "lane_id": "app",
+        "type": "decision",
+        "order": 4,
+        "label": "适合继续且下发已收敛？"
+      },
+      {
+        "id": "N-05",
+        "lane_id": "app",
+        "type": "action",
+        "order": 5,
+        "label": "沿原任务建立唯一下一轮安排",
+        "step_ref": 3
+      },
+      {
+        "id": "N-06",
+        "lane_id": "app",
+        "type": "end",
+        "order": 6,
+        "label": "形成可查的业务结果"
+      },
+      {
+        "id": "N-07",
+        "lane_id": "app",
+        "type": "action",
+        "order": 7,
+        "label": "记录原轮结束或沿预约等待"
+      },
+      {
+        "id": "N-08",
+        "lane_id": "app",
+        "type": "end",
+        "order": 8,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-09",
+        "lane_id": "app",
+        "type": "action",
+        "order": 9,
+        "label": "保留待核，不自动续拨"
+      },
+      {
+        "id": "N-10",
+        "lane_id": "app",
+        "type": "end",
+        "order": 10,
+        "label": "记录此次处置与原因"
+      },
+      {
+        "id": "N-11",
+        "lane_id": "app",
+        "type": "action",
+        "order": 11,
+        "label": "留原轮待坐席或主管确认，确认后按已有回访结论及资格判断"
+      },
+      {
+        "id": "N-12",
+        "lane_id": "app",
+        "type": "end",
+        "order": 12,
+        "label": "等待人工确认后再判断续拨"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-05",
+        "label": "通过"
+      },
+      {
+        "from": "N-05",
+        "to": "N-06"
+      },
+      {
+        "from": "N-04",
+        "to": "N-07",
+        "label": "停止、已下发或客户有预约",
+        "type": "alternate",
+        "path_id": "ALT-210104-1"
+      },
+      {
+        "from": "N-07",
+        "to": "N-08"
+      },
+      {
+        "from": "N-04",
+        "to": "N-09",
+        "label": "回访结论或下发结果不明",
+        "type": "alternate",
+        "path_id": "ALT-210104-2"
+      },
+      {
+        "from": "N-09",
+        "to": "N-10"
+      },
+      {
+        "from": "N-04",
+        "to": "N-11",
+        "label": "下发明确失败或撤回",
+        "type": "alternate",
+        "path_id": "ALT-210104-3"
+      },
+      {
+        "from": "N-11",
+        "to": "N-12"
+      }
+    ]
+  }
+}

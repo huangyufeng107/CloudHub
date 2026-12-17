@@ -1,0 +1,293 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-029",
+  "scenario_id": "SC-029",
+  "name": "提交或核对本次回访与对应话单时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    },
+    {
+      "id": "P-03",
+      "name": "外呼话单提供方",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-04",
+      "name": "AI外呼平台",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "定位原培育任务、当前执行策略、该轮及对应实际呼叫和回访",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "沿本轮分类字段核对必填并正式提交。意向门店保存本次实际选值，一个、多个或空集均可提交回访。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "正式保存人工或预外呼回访前，系统按原任务、分配规则版本、轮次和字段快照复核本轮填写联动。保存分类版本、摘要字段 ID、保存键、原话单关联及本轮已选门店集合。草稿、话单及仅用于轮次判定的 AI 回包不能代替正式回访。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "人工外呼路径按原次关联查询对应话单",
+      "type": "request",
+      "api_id": "API-008",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "返回该次人工外呼话单事实",
+      "type": "response",
+      "api_id": "API-008",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "人工或预外呼回访符合评级条件时，先按 SEQ-141/142 结算评级。AI 外呼使用正式保存的本轮 AI 结果。分别按 SEQ-062 判本轮下发，明确未命中后按策略判断是否续培。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-04",
+      "to": "P-01",
+      "message": "回传同次 AI 外呼和已约定的业务结果",
+      "type": "event",
+      "api_id": "API-005",
+      "condition": "AI 外呼回传已约定的业务结果",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿原任务、轮次和实际 AI 呼叫保存正式回访及已取得的话单关联。AI 结果跳过填写联动的固定值、选项限制、条件必填和预填，使用正式保存的本轮结果继续判定。仅因旧 AI 联动待核对的未办结任务，再次办理时也读取原轮结果。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "沿原轮记下可核的回访，等待当次话单",
+      "type": "internal",
+      "api_id": null,
+      "condition": "业务回访已到而当次话单尚未到达"
+    },
+    {
+      "step": 10,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按原任务、该轮及同次呼叫核对或更新已收事实，保留原策略路径及已执行去向",
+      "type": "internal",
+      "api_id": null,
+      "condition": "重复回传同一话单或回访事实"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "按同一预外呼轮次查询预测话单",
+      "type": "request",
+      "api_id": "API-009",
+      "condition": "当前轮采用预测式预外呼话单",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 12,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "返回当次预测外呼查询话单，用于原次回查，不以查询 IVR 确认转 AI。列表与详情只展示原通话结果回调派生状态。",
+      "type": "response",
+      "api_id": "API-009",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "先按已核对应的原任务和本轮记录可取得的当次话单，等待本轮回访",
+      "type": "internal",
+      "api_id": null,
+      "condition": "当次话单先到而回访尚未形成"
+    },
+    {
+      "step": 14,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "通话记录生成后，将本次生成事件交 SEQ-037 发起自动通话分析",
+      "type": "event",
+      "api_id": null,
+      "condition": "该次通话记录新生成"
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "如果话单先到时已生成该次通话记录，立即将生成事件交 SEQ-037，按原轮继续等待回访",
+      "type": "event",
+      "api_id": null,
+      "condition": "该次通话记录新生成"
+    },
+    {
+      "step": 16,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原正式回访与话单，命中规则即在原任务本轮建立或复用「下发待确认」。当前实际提交数和成功回执均为零。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "已命中下发规则且正式回访未选意向门店"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    14
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "AI 外呼回传已约定的业务结果",
+      "after_main_step": 1,
+      "message_steps": [
+        7,
+        8
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "按已取得的 AI 呼叫与话单事实关联同一回访",
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "业务回访已到而当次话单尚未到达",
+      "after_main_step": 3,
+      "message_steps": [
+        9
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "同次实际话单取得后关联原轮",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "重复回传同一话单或回访事实",
+      "after_main_step": 5,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "当前轮采用预测式预外呼话单",
+      "after_main_step": 3,
+      "message_steps": [
+        11,
+        12
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "取得该次话单后关联原轮"
+    },
+    {
+      "id": "PATH-05",
+      "condition": "当次话单先到而回访尚未形成",
+      "after_main_step": 1,
+      "message_steps": [
+        13,
+        15
+      ],
+      "resume_main_step": 2,
+      "resume_condition": "原轮人工或预外呼回访就绪后继续；AI 回访走原次回传分支",
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-06",
+      "condition": "已命中下发规则且正式回访未选意向门店",
+      "after_main_step": 6,
+      "message_steps": [
+        16
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-121",
+    "AC-122",
+    "AC-123",
+    "AC-285",
+    "AC-286",
+    "AC-458",
+    "AC-549",
+    "AC-550",
+    "AC-570"
+  ],
+  "open_issue_ids": [
+    "ISSUE-003"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。",
+    "通话分析的通话记录生成事件独立于本轮完成。旧平铺任务依绑定版本推进。实际结果事件键与话单轮次映射由 ISSUE-003 核验。",
+    "续培使用的标签归属已完成父策略对应的同轮话单。人工、AI 与预外呼的标签沿其实际执行渠道读取。真实标签生成和接口字段继续待核。",
+    "拨号前和通话中可预填暂存，挂断后核对必填并正式提交本轮一次；未实际拨出不生成通话或正式回访。",
+    "接触状态由坐席手动选择，同轮挂断/暂存/继续办理保留所选值；进入新轮留空，不按呼叫状态自动匹配。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-224",
+    "scenarios/SC-029.json",
+    "inputs/source-index.json#SRC-226",
+    "inputs/source-index.json#SRC-228"
+  ]
+}

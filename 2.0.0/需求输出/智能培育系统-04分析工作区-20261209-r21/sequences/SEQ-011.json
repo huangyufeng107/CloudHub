@@ -1,0 +1,474 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-011",
+  "scenario_id": "SC-011",
+  "name": "按在途与固定窗口清洗外部来件时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "负责核对来件结果的业务人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-03",
+      "name": "外部历史系统",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按当前分类定义校验已由原规则版本转换的值；缺必填标记缺失不找其他规则。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "计算流入规则并记录实际去向",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按当前租户、品牌、来源应用和线索编号核对同源在途。流入放行且无同源在途时，按所选规则开关判断是否跨规则过滤异源同号",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "流入已放行且未受在途过滤阻断时，按分配规则稳定 ID 进入固定同号窗口，以首条实际建任务的留资时间为起点。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "放行建任务的来件匹配培育模板，交 SEQ-022 建立并绑定任务，再由该模板判定接入层。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "按导入批次打开本次来件",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "核对规则 ID、版本、开关、窗口起点、任务关联、原生编码和匹配轨迹。",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 8,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "按旧节点读取本系统历史并登记结果",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "按原历史节点查询外部历史（逻辑请求）",
+      "type": "request",
+      "api_id": "API-002",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 10,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "按原接口范围返回查有或查无（模拟）",
+      "type": "response",
+      "api_id": "API-002",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 11,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "在本地标记未接入，按已保存配置进入后续清洗。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "保留节点需要外部历史，外部未接入，该结果配置为继续清洗"
+    },
+    {
+      "step": 12,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "在本地标记未接入，执行并记录已配置去向。结束、过滤、待处理或待匹配时保留结果。送入培育模板时沿资格校验及任务关联流程办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "保留节点需要外部历史，外部未接入，该结果配置为其他去向"
+    },
+    {
+      "step": 13,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "按已保存来源及查询值发起本次历史查询，两个失败处理分支共用同一次逻辑请求。",
+      "type": "request",
+      "api_id": "API-002",
+      "condition": "保留节点需要查询、来源已接入且查询值齐全，当前演示路径为查询失败",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 14,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "取得本次查询的模拟失败答复。",
+      "type": "response",
+      "api_id": "API-002",
+      "condition": "外部查询已发起且对端有明确失败答复时",
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 15,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录本次查询的明确失败或超时，按已保存配置进入后续清洗。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "保留节点已发起外部历史查询，查询失败，该结果配置为继续清洗"
+    },
+    {
+      "step": 16,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录本次查询的明确失败或超时，执行并记录已配置去向。结束、过滤、待处理或待匹配时保留结果。送入培育模板时沿资格校验及任务关联流程办理。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "保留节点已发起外部历史查询，查询失败，该结果配置为其他去向"
+    },
+    {
+      "step": 17,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留无同源在途时的流入过滤结果及原因",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 18,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "关联来件至唯一命中的同源在途任务，沿用原轮及已绑定版本和当前策略路径。流入去向为过滤时也执行接续",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 19,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "仅保存异源同号来件并过滤，记录跨规则在途结果",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 20,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "首条建任务模式下，在同一固定窗口中，把已通过前序校验的后续原生线索关联首条任务，保存独立来件及编码。后续来件不延长窗口。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 21,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原因。影响判断的字段缺值时登记待处理；模板未形成去向时按适用配置保留待匹配或待处理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 22,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留来件和多笔在途匹配依据，转待处理供核对原任务",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 23,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "记录缺失或无效原因，按原校验过滤来件，不创建任务。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 24,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "登记外部历史查询结果和证据，按该节点配置处理",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 25,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "窗口内晚到时，原型检查锚点任务的下发状态。已下发的来件保留待处理，由授权人员核对。该做法待评审。",
+      "type": "internal",
+      "api_id": null,
+      "condition": "原任务已完成下发后迟到的同窗来件（演示口径待评审）"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "保留的历史清洗节点要求本系统历史",
+      "after_main_step": 2,
+      "message_steps": [
+        8
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "历史保留配置允许继续"
+    },
+    {
+      "id": "PATH-02",
+      "condition": "保留节点需要外部历史，且可得到有效查询答复",
+      "after_main_step": 2,
+      "message_steps": [
+        9,
+        10,
+        24
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "历史保留配置允许继续"
+    },
+    {
+      "id": "PATH-03",
+      "condition": "保留节点需要外部历史，外部未接入，该结果配置为继续清洗",
+      "after_main_step": 2,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按配置继续清洗"
+    },
+    {
+      "id": "PATH-07",
+      "condition": "保留节点已发起外部历史查询，查询失败，该结果配置为继续清洗",
+      "after_main_step": 2,
+      "message_steps": [
+        13,
+        14,
+        15
+      ],
+      "source_alternate_ids": [
+        "ALT-07"
+      ],
+      "resume_main_step": 3,
+      "resume_condition": "按配置继续清洗"
+    },
+    {
+      "id": "PATH-04",
+      "condition": "流入去向为过滤且没有同源在途任务",
+      "after_main_step": 3,
+      "message_steps": [
+        17
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "核对过滤结果"
+    },
+    {
+      "id": "PATH-05",
+      "condition": "唯一命中同一来源应用及线索编号的在途任务",
+      "after_main_step": 3,
+      "message_steps": [
+        18
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "核对接续结果"
+    },
+    {
+      "id": "PATH-06",
+      "condition": "流入放行且无同源在途，所选规则开启过滤并命中异源同号在途",
+      "after_main_step": 3,
+      "message_steps": [
+        19
+      ],
+      "source_alternate_ids": [
+        "ALT-06"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-08",
+      "condition": "窗口内合格同号来件且本规则配置仅首条建任务",
+      "after_main_step": 4,
+      "message_steps": [
+        20
+      ],
+      "source_alternate_ids": [
+        "ALT-08"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "核对关联和后续处理结果"
+    },
+    {
+      "id": "PATH-09",
+      "condition": "无可用培育模板或影响判断的数据缺失",
+      "after_main_step": 5,
+      "message_steps": [
+        21
+      ],
+      "source_alternate_ids": [
+        "ALT-09"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "继续办理"
+    },
+    {
+      "id": "PATH-10",
+      "condition": "同一来源线索命中多笔在途任务",
+      "after_main_step": 3,
+      "message_steps": [
+        22
+      ],
+      "source_alternate_ids": [
+        "ALT-10"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "核对待处理原因"
+    },
+    {
+      "id": "PATH-11",
+      "condition": "分类导入字段的基础校验失败",
+      "after_main_step": 1,
+      "message_steps": [
+        23
+      ],
+      "source_alternate_ids": [
+        "ALT-11"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "核对基础校验失败结果"
+    },
+    {
+      "id": "PATH-12",
+      "condition": "原任务已完成下发后迟到的同窗来件（演示口径待评审）",
+      "after_main_step": 4,
+      "message_steps": [
+        25
+      ],
+      "source_alternate_ids": [
+        "ALT-12"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "查询来件待处理结果"
+    },
+    {
+      "id": "PATH-13",
+      "condition": "保留节点需要外部历史，外部未接入，该结果配置为其他去向",
+      "after_main_step": 2,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-13"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "核对按配置办理的结果"
+    },
+    {
+      "id": "PATH-14",
+      "condition": "保留节点已发起外部历史查询，查询失败，该结果配置为其他去向",
+      "after_main_step": 2,
+      "message_steps": [
+        13,
+        14,
+        16
+      ],
+      "source_alternate_ids": [
+        "ALT-14"
+      ],
+      "resume_main_step": 6,
+      "resume_condition": "核对按配置办理的结果"
+    }
+  ],
+  "acceptance_ids": [
+    "AC-025",
+    "AC-026",
+    "AC-027",
+    "AC-028",
+    "AC-029",
+    "AC-030",
+    "AC-566"
+  ],
+  "open_issue_ids": [
+    "ISSUE-002"
+  ],
+  "notes": [
+    "外部历史属于保留节点。节点需要查询、来源已接入且查询值齐全时，使用本轮 G2 确认的逻辑接口 API-002 表达查询。缺少查询值时记录失败原因并按节点配置处理。项目接口及结果映射待 ISSUE-002 核验。",
+    "窗口关联采用当前租户、品牌及所用规则 ID 的已存在任务，窗口外的来件可按新窗口建任务。原型对首笔任务已下发后的同窗口新增来件转待处理，属待评审边界。",
+    "未接入结果由本地判断。已发起查询的失败分支沿同一次查询，外部有明确失败答复时读取该结果，超时时由智能培育系统确认。两个结果均按各自保存的节点去向办理。"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218"
+  ]
+}

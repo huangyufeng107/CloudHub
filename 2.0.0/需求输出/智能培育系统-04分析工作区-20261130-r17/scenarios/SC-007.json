@@ -1,0 +1,325 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-007",
+  "name": "从企微通讯录选人关联平台账号",
+  "summary": "管理员以授权目录替代手填，显式绑定成员身份；企微培育读取链路不变。",
+  "actors": [
+    "有权管理员",
+    "智能培育系统",
+    "企微"
+  ],
+  "trigger": "在账号管理为现有平台账号建立、核对或换绑企微关联",
+  "preconditions": [
+    "管理员可管理当前租户及目标平台成员。",
+    "新绑或换绑时，租户及目标平台成员启用，且有当前企业的可选企微目录。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权管理员",
+      "action": "打开本租户目标成员的「企微关联」。",
+      "rule_ids": [
+        "BR-008"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对管理权限，回显原绑定并获取授权目录。",
+      "rule_ids": [
+        "BR-267"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "企微",
+      "action": "在应用授权范围内返回可用成员身份资料。",
+      "rule_ids": [
+        "BR-267"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "有权管理员",
+      "action": "按姓名或企微账号搜索，核对部门，单选并确认保存。",
+      "rule_ids": [
+        "BR-267"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "智能培育系统",
+      "action": "复核权限、候选和同租户重复后保存企业与成员 ID。",
+      "rule_ids": [
+        "BR-268"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "有权管理员",
+      "action": "核对保存结果和重新打开后的绑定。",
+      "rule_ids": [
+        "BR-008"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "condition": "目录未授权、请求失败或无可选成员",
+      "steps": [
+        "提示原因，保留旧绑定，不提供手填。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 3,
+      "rule_ids": [
+        "BR-267"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "condition": "明确清空已有绑定",
+      "steps": [
+        "有权时清空并记录变更；不创建或删除企微成员。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 2,
+      "rule_ids": [
+        "BR-268"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "condition": "越权、失效、重复或关联已被他人更新",
+      "steps": [
+        "拒绝写入并提示核对，原有效绑定不变。"
+      ],
+      "actor": "智能培育系统",
+      "after_step": 4,
+      "rule_ids": [
+        "BR-268"
+      ]
+    }
+  ],
+  "postconditions": [
+    "已保存企微身份可读回。未提交或提交失败不改变关联；既有任务的企微身份链路不变。"
+  ],
+  "acceptance_points": [
+    "AC-016 账号管理「企微关联」提供当前企业授权范围与管理员租户管理范围交集的可选员工，展示姓名、企微账号和部门，可按姓名或账号搜索、单选并显式保存。",
+    "AC-017 未授权、越范围或无效成员不可保存，同一租户不可重复绑定。查询失败、无候选或应用未授权时说明原因且不开放手填；变更失败保留原关系。",
+    "AC-234 企微关联仍选填，不阻塞内部账号与坐席的其他操作；历史的仅员工 ID 绑定不自动迁移或清空，可读回；管理员可显式换绑或清空。",
+    "AC-568 新绑与换绑按企微企业 ID（CorpID）和员工 ID（UserID）保存，不按姓名建立关系；刷新后回显，没有合资格的选择时不写入。",
+    "AC-569 坐席通过已绑定的平台账号沿用原企微成员 ID，现有资格判断、指派、好友查询、推送和回包不改变；不新建企微登录账号或独立通讯录管理功能。"
+  ],
+  "acceptance_ids": [
+    "AC-016",
+    "AC-017",
+    "AC-234",
+    "AC-568",
+    "AC-569"
+  ],
+  "source_story_ids": [
+    "US-007"
+  ],
+  "source_refs": [
+    "inputs/user-stories.md#req-tw-03-账号能力与坐席绑定",
+    "inputs/source-index.json#SRC-001",
+    "inputs/source-index.json#SRC-002",
+    "inputs/raw/天网标准版-RTL/冻结用例/I-SETTINGS.json#TC-I03B",
+    "inputs/user-stories.md#req-tw-15-本期排除项和坐席企微账号选填",
+    "inputs/source-index.json#SRC-028",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "admin",
+        "name": "有权管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "wecom",
+        "name": "企微",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "admin",
+        "type": "start",
+        "order": 1,
+        "label": "维护企微关联"
+      },
+      {
+        "id": "N-1",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 2,
+        "label": "打开本租户目标成员的「企微关联」。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-2",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "核对管理权限，回显原绑定并获取授权目录。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D2",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 4,
+        "label": "清空已有关系？"
+      },
+      {
+        "id": "N-ALT-02",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 5,
+        "label": "有权时清空并记录变更；不创建或删除企微成员。"
+      },
+      {
+        "id": "N-3",
+        "lane_id": "wecom",
+        "type": "action",
+        "order": 6,
+        "label": "在应用授权范围内返回可用成员身份资料。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D3",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 7,
+        "label": "目录可用？"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 8,
+        "label": "提示原因，保留旧绑定，不提供手填。"
+      },
+      {
+        "id": "N-4",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 9,
+        "label": "按姓名或企微账号搜索，核对部门，单选并确认保存。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D4",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 10,
+        "label": "本次变更有效？"
+      },
+      {
+        "id": "N-ALT-03",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 11,
+        "label": "拒绝写入并提示核对，原有效绑定不变。"
+      },
+      {
+        "id": "N-5",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "复核权限、候选和同租户重复后保存企业与成员 ID。",
+        "step_ref": 5
+      },
+      {
+        "id": "N-6",
+        "lane_id": "admin",
+        "type": "action",
+        "order": 13,
+        "label": "核对保存结果和重新打开后的绑定。",
+        "step_ref": 6
+      },
+      {
+        "id": "N-END",
+        "lane_id": "platform",
+        "type": "end",
+        "order": 14,
+        "label": "结果可查询，企微培育沿原身份继续"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-1"
+      },
+      {
+        "from": "N-1",
+        "to": "N-2"
+      },
+      {
+        "from": "N-2",
+        "to": "N-D2"
+      },
+      {
+        "from": "N-D2",
+        "to": "N-ALT-02",
+        "label": "明确清空已有绑定",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-D2",
+        "to": "N-3",
+        "label": "选择员工"
+      },
+      {
+        "from": "N-3",
+        "to": "N-D3"
+      },
+      {
+        "from": "N-D3",
+        "to": "N-ALT-01",
+        "label": "目录未授权、请求失败或无可选成员",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-D3",
+        "to": "N-4",
+        "label": "有可选成员"
+      },
+      {
+        "from": "N-4",
+        "to": "N-D4"
+      },
+      {
+        "from": "N-D4",
+        "to": "N-ALT-03",
+        "label": "越权、失效、重复或关联已被他人更新",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-D4",
+        "to": "N-5",
+        "label": "校验通过"
+      },
+      {
+        "from": "N-5",
+        "to": "N-6"
+      },
+      {
+        "from": "N-6",
+        "to": "N-END"
+      }
+    ]
+  }
+}

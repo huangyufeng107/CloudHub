@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-112",
+  "name": "坐席对本人通话质检扣分项提交申诉",
+  "summary": "产生待审核申诉，保留原通话、被申诉细项、原因和提交人。",
+  "actors": [
+    "绑定坐席",
+    "智能培育系统"
+  ],
+  "trigger": "坐席对本人已质检通话中的一个或多个扣分项有异议",
+  "preconditions": [
+    "当前角色与品牌、租户或原坐席归属符合对应操作要求。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "绑定坐席",
+      "action": "打开本人已质检的通话，选择可申诉的扣分细项或适用红线。",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "绑定坐席",
+      "action": "提交所选细项及申诉原因。",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "校验坐席归属、原质检记录、细项可申诉性和原因。",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "创建待审核申诉，回显同一通话、细项、原因和提交记录。",
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 3,
+      "condition": "所选细项重复申诉、越权、原因缺失或保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝提交，维持原记录与原评分。"
+      ],
+      "rule_ids": [
+        "BR-130",
+        "BR-135",
+        "BR-136"
+      ]
+    }
+  ],
+  "postconditions": [
+    "产生待审核申诉，保留原通话、被申诉细项、原因和提交人。"
+  ],
+  "acceptance_points": [
+    "AC-342 已绑定坐席只能对本人已质检通话中尚未申诉的可申诉扣分细项及适用合规红线进行勾选，按原通话提交一份申诉。",
+    "AC-343 申诉原因必填，按原质检记录、原通话和细项编号保存待审核状态、提交人及提交时间，可在本人质检申诉列表读回。",
+    "AC-344 缺少原因、未选细项、同一细项已申诉、归属不符或写入失败时，不新建申诉，不改变原评分。"
+  ],
+  "source_story_ids": [
+    "US-104"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "绑定坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "坐席对本人已质检通话中的一个或多个扣分项有异议"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "打开本人已质检的通话，选择可申诉的扣分细项或适用红线。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 3,
+        "label": "提交所选细项及申诉原因。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "校验坐席归属、原质检记录、细项可申诉性和原因。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 5,
+        "label": "核对本步骤的办理条件和结果"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "拒绝提交，维持原记录与原评分。"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 7,
+        "label": "创建待审核申诉，回显同一通话、细项、原因和提交记录。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 8,
+        "label": "产生待审核申诉，保留原通话、被申诉细项、原因和提交人。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-01-END",
+        "label": "所选细项重复申诉、越权、原因缺失或保存失败",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "核对通过，继续办理"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      }
+    ]
+  },
+  "acceptance_ids": [
+    "AC-342",
+    "AC-343",
+    "AC-344"
+  ],
+  "open_issue_ids": [],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-119"
+  ]
+}

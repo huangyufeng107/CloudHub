@@ -1,0 +1,460 @@
+{
+  "schema_version": "1.0",
+  "analysis_stage": "S3",
+  "business_rules": [
+    {
+      "id": "BR-21001",
+      "name": "继承2.0身份及业务基础",
+      "statement": "沿用2.0原型中已设计的品牌、租户、账号、成员、角色和坐席体系，包括AI生产账号承接考虑；2.0尚未开发且无接口文档。同一账号在同一租户内最多一个有效坐席，可无有效坐席；不以电话实时在线状态代替关联有效性。",
+      "source_scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21003",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21006",
+        "inputs/source-index.json#SRC-21008",
+        "inputs/source-index.json#SRC-21020",
+        "inputs/source-index.json#SRC-21021"
+      ],
+      "basis": "prototype_design_inheritance_with_user_confirmed_binding"
+    },
+    {
+      "id": "BR-21002",
+      "name": "新增能力的对象权限",
+      "statement": "总部/门店管理员维护本租户排班、配额和成员外部身份；运营查看本人；超级管理员限明确授权对象范围。管理动作不要求管理员本人拥有电话作业坐席。",
+      "source_scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21003",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21010",
+        "inputs/source-index.json#SRC-21011",
+        "inputs/source-index.json#SRC-21008"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21003",
+      "name": "成员外部标识选填与唯一",
+      "statement": "e3sPlus账号和企微员工号均挂租户成员、分别选填；同一租户内各自唯一，跨租户可重复；允许管理员清空或换绑并留痕。",
+      "source_scenario_ids": [
+        "SC-21001"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21010",
+        "inputs/source-index.json#SRC-21019"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21004",
+      "name": "外部关联维护结果",
+      "statement": "成功保存才改变当前成员对应关联并记录操作人、时间、变更前后和结果；不改其他租户关联，不新增外部同步动作或AliCti映射。失败保留原确认值，未知按原请求核对。",
+      "source_scenario_ids": [
+        "SC-21001"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21001",
+        "inputs/source-index.json#SRC-21008",
+        "inputs/source-index.json#SRC-21019"
+      ],
+      "basis": "derived_from_confirmed_requirements"
+    },
+    {
+      "id": "BR-21005",
+      "name": "全体坐席固定班次",
+      "statement": "排班能力覆盖全部云呼叫坐席，固定早09:00—18:00、中12:00—21:00、晚14:00—23:00及休息；未配置与休息分开，本轮不提供自定义班次维护。",
+      "source_scenario_ids": [
+        "SC-21002",
+        "SC-21003",
+        "SC-21006",
+        "SC-21007"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21007",
+        "inputs/source-index.json#SRC-21011"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21006",
+      "name": "排班修改日期",
+      "statement": "历史日期只读，今天及未来日期可改；保存后供后续新任务资格判断读取，不反向改写已有办理事实。",
+      "source_scenario_ids": [
+        "SC-21002",
+        "SC-21003",
+        "SC-21007"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21018"
+      ],
+      "basis": "confirmed_and_derived_scope_refinement"
+    },
+    {
+      "id": "BR-21007",
+      "name": "排班只影响新任务分派",
+      "statement": "已具备新控制条件时根据当日班次及相应时段判断新任务分派资格；休息或不在班次时段不进行新分派。账号启停及电话实时状态独立，已有事项仍按原权限拨打/接听；明确缺配沿BR-21010。",
+      "source_scenario_ids": [
+        "SC-21002",
+        "SC-21003",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21018",
+        "inputs/source-index.json#SRC-21011"
+      ],
+      "basis": "derived_from_confirmed_requirements"
+    },
+    {
+      "id": "BR-21008",
+      "name": "未配置与未知区分",
+      "statement": "明确没有配置才显示未配置；读取失败、身份不明或统计未知不当作未配置、0、无限量或休息，不用别的成员/坐席旧资料冒充当前对象。",
+      "source_scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21003",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21008",
+        "inputs/source-index.json#SRC-21011"
+      ],
+      "basis": "inherited_and_derived"
+    },
+    {
+      "id": "BR-21009",
+      "name": "两项配额及清空限制",
+      "statement": "M为当日任务最大接收量、m为保底新增目标，保存时两项为正整数且m≤M；现有和新建坐席允许初始未配置，已配置生效后不可清空，继续通过合法数值修改。",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21002",
+        "inputs/source-index.json#SRC-21011",
+        "inputs/source-index.json#SRC-21019"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21010",
+      "name": "保存后生效与缺配衔接",
+      "statement": "排班与接收量按对应能力分别判断：保存成功的新M/m立即用于后续新增承接，真实N/C不清零，不因排班未配而失效；配额明确未配仅该额度判断沿2.0，已配排班仍核验。排班明确未配仅排班资格沿原分派规则，已配额度仍核验。读取未知不等于缺配，不借此退回旧规则。新旧坐席允许初始未配，精确事实接续留S4核验，不新增启用开关。",
+      "source_scenario_ids": [
+        "SC-21003",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21011",
+        "inputs/source-index.json#SRC-21018",
+        "inputs/source-index.json#SRC-21019"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21011",
+      "name": "计量单位与唯一有效计数",
+      "statement": "计量单位为单条独立业务办理事项。按同一租户的准确坐席、事项、北京时间业务日保持一份有效N/C；同事项重拨或重复事实不重复，N与C互斥；同一业务新一轮独立事项可另计。",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21012",
+        "inputs/source-index.json#SRC-21013",
+        "inputs/source-index.json#SRC-21015",
+        "inputs/source-index.json#SRC-21016",
+        "inputs/source-index.json#SRC-21017"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21012",
+      "name": "新增承接与回转分类",
+      "statement": "有效承接成功计当日新增N，其他坐席转入旧事项通常计接收方N；同日回原席仍有有效计数时保留原N/C，已退量后回转则重核新增额度再计N。",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21013",
+        "inputs/source-index.json#SRC-21015",
+        "inputs/source-index.json#SRC-21017"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21013",
+      "name": "继续跟进与超量",
+      "statement": "此前已承接事项今天实际开始继续办理才计C；当日已有有效N/C不重复。达到M仍可继续旧事项，T>M单独显示超量；完成或已办理后转出不退当日计数。",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21013",
+        "inputs/source-index.json#SRC-21014",
+        "inputs/source-index.json#SRC-21015",
+        "inputs/source-index.json#SRC-21016"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21014",
+      "name": "新增额度及显示保底缺口",
+      "statement": "当日总量计入新增与继续办理。达到日接收上限时暂停新增。保底缺口及超量按实际日量计算并展示。",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21005",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21013",
+        "inputs/source-index.json#SRC-21014",
+        "inputs/source-index.json#SRC-21015",
+        "inputs/source-index.json#SRC-21016"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21015",
+      "name": "撤回转派计数调整",
+      "statement": "合法变更明确成功后，仅原席当日新增且该席未实际办理时归还N/T；已办理或完成不退。目标仍有有效计数则保留类别，无计数或此前已退量则按新增资格承接。失败/未知不提前退量或重复计量。",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21016",
+        "inputs/source-index.json#SRC-21017"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21016",
+      "name": "北京时间自然日",
+      "statement": "按北京时间00:00切分统计日，租户坐席跨业务合计、不同租户分别计算；保留旧事项及历史计数，不因切日或打开页面自动计C。可信业务时点及迟到事件由S4核验。",
+      "source_scenario_ids": [
+        "SC-21004",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21016"
+      ],
+      "basis": "confirmed_by_user"
+    },
+    {
+      "id": "BR-21017",
+      "name": "明确结果与重复保护",
+      "statement": "保存/承接/转派结果明确成功才展示已生效或调整计数；明确失败保留原确认事实，未知保留待核并核对同请求，重复事实不重复改变状态。不得把未知当失败后盲目重发。 同请求既有成功结果核对或已受理事实归账，不重新当作当前新写入做历史日期/当前排班额度审批；新写入才核当前资格。结果展示仍核当前读取范围，真实业务时点和上下文不得猜造。",
+      "source_scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21003",
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21008",
+        "inputs/source-index.json#SRC-21016",
+        "inputs/source-index.json#SRC-21017"
+      ],
+      "basis": "inherited_and_derived"
+    },
+    {
+      "id": "BR-21018",
+      "name": "不绕过原业务资格",
+      "statement": "配置读取权、配额维护权或R>0不授予新的业务、电话、资源、撤回或转派权限。原具体入口按2.0条件核验，不把AI批量任务创建或名单导入当作坐席承接事件。",
+      "source_scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21003",
+        "SC-21004",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008",
+        "SC-21009"
+      ],
+      "source_refs": [
+        "inputs/source-index.json#SRC-21008",
+        "inputs/source-index.json#SRC-21012",
+        "inputs/source-index.json#SRC-21016"
+      ],
+      "basis": "confirmed_by_user"
+    }
+  ],
+  "business_flows": [
+    {
+      "id": "FLOW-21001",
+      "name": "沿用身份与成员外部关联维护",
+      "scenario_ids": [
+        "SC-21001",
+        "SC-21002",
+        "SC-21004"
+      ],
+      "steps": [
+        "沿2.0验证当前账号、租户成员及对象范围。",
+        "按本租户/本人/明确授权范围进入所需新增能力场景。",
+        "维护外部身份时定位准确成员，分别修改或清空两类可选关联。",
+        "核对同租户各字段唯一性，明确保存结果并留痕。",
+        "其他租户关联和既有电话身份保持原事实；查询类需求进入相应排班或配额场景。"
+      ],
+      "rule_ids": [
+        "BR-21001",
+        "BR-21002",
+        "BR-21003",
+        "BR-21004",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "FLOW-21002",
+      "name": "固定班次安排与新任务资格读取",
+      "scenario_ids": [
+        "SC-21002",
+        "SC-21003",
+        "SC-21007"
+      ],
+      "steps": [
+        "有权人员按月份和准确坐席读取班次或明确未配置。",
+        "历史日期仅查看，今天和未来日期可选择固定早/中/晚班或休息。",
+        "保存安排并核对明确结果，失败或未知不假报成功。",
+        "后续新任务分派按生效条件读取当日班次和时段。",
+        "排班不改变账号启停或电话实时状态，已有事项仍按原资格办理。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21005",
+        "BR-21006",
+        "BR-21007",
+        "BR-21008",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "FLOW-21003",
+      "name": "配额配置、结果查询与未配置衔接",
+      "scenario_ids": [
+        "SC-21004",
+        "SC-21005",
+        "SC-21006",
+        "SC-21007"
+      ],
+      "steps": [
+        "读取准确坐席的M/m、当日真实计数及配置状态。",
+        "新旧坐席按排班、配额分别识别明确未配置；仅该能力沿原规则，已配的另一能力仍生效。",
+        "管理员填写或修改合法M/m，校验正整数及m≤M。",
+        "明确保存成功后，后续新增承接使用新值，N/C不清零。",
+        "已生效配额不可清空；查询分别展示配置、当日N/C及派生量，未知数据不当作0。"
+      ],
+      "rule_ids": [
+        "BR-21002",
+        "BR-21008",
+        "BR-21009",
+        "BR-21010",
+        "BR-21014",
+        "BR-21017"
+      ]
+    },
+    {
+      "id": "FLOW-21004",
+      "name": "新增承接与既有事项继续的日计量",
+      "scenario_ids": [
+        "SC-21004",
+        "SC-21006",
+        "SC-21007",
+        "SC-21008"
+      ],
+      "steps": [
+        "原业务核验准确事项、坐席、身份和资源资格。",
+        "先区分新请求与已有明确结果核对；对新请求按能力识别缺配，不把未知当未配。",
+        "新承接按已配班次和已配额度分别判断；已配额度R=0时暂停新增并显示缺口，R>0时沿原分派及显示保底缺口办理；仅对应明确未配能力沿原规则。",
+        "有效承接成功计N；既有事项当日实际开始继续时计C，按同事项同席同日去重。",
+        "更新T/R/G/O，旧事项满额仍可继续并显示超量。",
+        "北京时间切日保留事项和历史，只有当天实际办理事实才进入当天继续量。"
+      ],
+      "rule_ids": [
+        "BR-21007",
+        "BR-21010",
+        "BR-21011",
+        "BR-21012",
+        "BR-21013",
+        "BR-21014",
+        "BR-21016",
+        "BR-21017",
+        "BR-21018"
+      ]
+    },
+    {
+      "id": "FLOW-21005",
+      "name": "合法撤回转派与同日回转的双方计量",
+      "scenario_ids": [
+        "SC-21004",
+        "SC-21007",
+        "SC-21009"
+      ],
+      "steps": [
+        "先区分新撤回/转派请求与既有成功事实核对；新请求核当前资格，既有事实按原准确上下文归账。",
+        "判断目标是否已有同日有效计数：有则保留N/C；无或已退则引用新增承接资格检查。",
+        "原变更明确成功后，原席仅当日新增且该席未实际办理时退N/T。",
+        "目标承接成功后按已确定分类计入或保持；已办理转出与完成不退量。",
+        "失败、未知和重复事实不提前或重复调整，核对双方结果。",
+        "在原业务视图和配额结果中反馈变化，不新增计数调整按钮或台账页。"
+      ],
+      "rule_ids": [
+        "BR-21011",
+        "BR-21012",
+        "BR-21014",
+        "BR-21015",
+        "BR-21017",
+        "BR-21018"
+      ]
+    }
+  ],
+  "diagram_deliverables": "结构化流程必需；用户未请求业务/时序HTML图集。"
+}

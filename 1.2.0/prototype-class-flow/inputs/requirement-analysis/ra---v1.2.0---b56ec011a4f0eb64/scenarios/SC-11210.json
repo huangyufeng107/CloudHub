@@ -1,0 +1,379 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-11210",
+  "name": "租户内分配业务记录至坐席或任务",
+  "status": "draft_for_business_review",
+  "summary": "在模板允许的分配节点安排当前租户坐席或任务，不改变负责租户，也不自动开启呼叫。",
+  "actors": [
+    "本租户具备分配权限的人员",
+    "云外呼平台"
+  ],
+  "trigger": "当前租户需要安排记录的执行责任",
+  "preconditions": [
+    "当前记录是新模板机制记录且处于允许分配的节点。",
+    "旧数据仍走原分配和原处理；当前方案沿用租户管理员分配资格。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户具备分配权限的人员",
+      "action": "从统一台账或详情选择当前有权记录的分配。",
+      "system_response": "不另建客户副本。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11225",
+        "BR-11226",
+        "BR-11227",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "云外呼平台",
+      "action": "展示当前节点、负责租户和可用坐席/任务。",
+      "system_response": "明确区分租户内分配与跨租户转交。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11225",
+        "BR-11226",
+        "BR-11227",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本租户具备分配权限的人员",
+      "action": "选择本租户合法坐席或任务并确认分配。",
+      "system_response": "只安排执行责任，不等于启动处理。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11225",
+        "BR-11226",
+        "BR-11227",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "云外呼平台",
+      "action": "再次核对负责租户、节点版本、人员资格和方式/资源适用；核对无并行在途安排。",
+      "system_response": "归属变化、目标不可用或分配将触发自动呼叫时拒绝。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11225",
+        "BR-11226",
+        "BR-11227",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 5,
+      "actor": "云外呼平台",
+      "action": "保存本次本租户分配及轨迹，不改变当前租户和模板指针。",
+      "system_response": "任务保持待人员主动启动。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11225",
+        "BR-11226",
+        "BR-11227",
+        "BR-11230"
+      ]
+    },
+    {
+      "step": 6,
+      "actor": "云外呼平台",
+      "action": "反馈分配结果，人员再按节点启动既有处理。",
+      "system_response": "跨租户需求改用合法转交节点，不能用分配替代。",
+      "rule_ids": [
+        "BR-11221",
+        "BR-11225",
+        "BR-11226",
+        "BR-11227",
+        "BR-11230"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-11210-CANCEL",
+      "condition": "提交前取消本次操作",
+      "steps": [
+        "不提交本次请求，不改变记录或配置。"
+      ]
+    },
+    {
+      "id": "ALT-11210-INVALID",
+      "condition": "资格、配置、当前版本或本次业务条件不满足",
+      "steps": [
+        "无权、归属/节点已变或资源不适用\n不生成新的执行安排",
+        "反馈具体原因；当前数据保持原实际状态。"
+      ]
+    },
+    {
+      "id": "ALT-11210-UNKNOWN",
+      "condition": "读写失败或本次结果不能确定",
+      "steps": [
+        "不展示成功；区分明确失败和结果待核。",
+        "结果待核先核对同次请求的实际结果，不能用新请求重复创建或推进。"
+      ]
+    }
+  ],
+  "postconditions": [
+    "租户内分配完成，等待人员启动",
+    "取消、校验不通过或未确认成功时，不伪造本次业务成功。"
+  ],
+  "acceptance_points": [
+    "AC-11228：租户内分配坐席或加入任务不改变负责租户；跨租户归属转交作为不同业务动作执行并留痕。",
+    "AC-11229：分配时核对当前归属、人员资格、分类适用处理方式和任务/坐席资源；过期或无权提交不改变记录。"
+  ],
+  "source_story_ids": [
+    "US-11209"
+  ],
+  "source_acceptance_ids": [
+    "AC-11228",
+    "AC-11229"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-213",
+    "inputs/source-index.json#SRC-214",
+    "inputs/source-index.json#SRC-215",
+    "inputs/source-index.json#SRC-216",
+    "inputs/source-index.json#SRC-218",
+    "inputs/source-index.json#SRC-219",
+    "inputs/source-index.json#SRC-220"
+  ],
+  "open_issue_ids": [
+    "ISSUE-11216",
+    "ISSUE-11221"
+  ],
+  "business_rule_ids": [
+    "BR-11221",
+    "BR-11225",
+    "BR-11226",
+    "BR-11227",
+    "BR-11230"
+  ],
+  "assumptions": [
+    "SRC-220细化方案供业务评审，不是已核验供应商能力或G2/G3确认。"
+  ],
+  "notes": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "human",
+        "name": "本租户具备分配权限的人员",
+        "kind": "actor"
+      },
+      {
+        "id": "platform",
+        "name": "云外呼平台",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "human",
+        "type": "start",
+        "order": 1,
+        "label": "当前租户需要安排记录的执行责任"
+      },
+      {
+        "id": "N-OPEN",
+        "lane_id": "human",
+        "type": "action",
+        "order": 2,
+        "label": "在记录中发起租户内分配",
+        "step_ref": 1
+      },
+      {
+        "id": "N-CONTEXT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 3,
+        "label": "展示当前节点和本租户资源",
+        "step_ref": 2
+      },
+      {
+        "id": "N-CHOOSE",
+        "lane_id": "human",
+        "type": "action",
+        "order": 4,
+        "label": "选择坐席或任务并确认",
+        "step_ref": 3
+      },
+      {
+        "id": "N-CONFIRM",
+        "lane_id": "human",
+        "type": "decision",
+        "order": 5,
+        "label": "是否确认本次办理？"
+      },
+      {
+        "id": "N-CANCEL-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 6,
+        "label": "取消本次办理，不保存本次变更"
+      },
+      {
+        "id": "N-CANCEL",
+        "lane_id": "human",
+        "type": "end",
+        "order": 7,
+        "label": "已取消"
+      },
+      {
+        "id": "N-CHECK",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 8,
+        "label": "核对归属/节点/资格/资源\n阻止在途并行和自动开呼",
+        "step_ref": 4
+      },
+      {
+        "id": "N-VALID",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 9,
+        "label": "本次校验通过？"
+      },
+      {
+        "id": "N-INVALID-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 10,
+        "label": "无权、归属/节点已变或资源不适用\n不生成新的执行安排"
+      },
+      {
+        "id": "N-INVALID",
+        "lane_id": "human",
+        "type": "end",
+        "order": 11,
+        "label": "本次未办理，说明原因"
+      },
+      {
+        "id": "N-COMMIT",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 12,
+        "label": "保存本租户分配及轨迹\n归属不变，任务不启动",
+        "step_ref": 5
+      },
+      {
+        "id": "N-COMMITTED",
+        "lane_id": "platform",
+        "type": "decision",
+        "order": 13,
+        "label": "取得明确成功结果？"
+      },
+      {
+        "id": "N-UNKNOWN-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 14,
+        "label": "反馈失败或待核\n待核先核对同次结果，不能盲目重试"
+      },
+      {
+        "id": "N-UNKNOWN",
+        "lane_id": "human",
+        "type": "end",
+        "order": 15,
+        "label": "本次未确认成功"
+      },
+      {
+        "id": "N-RESPONSE",
+        "lane_id": "platform",
+        "type": "action",
+        "order": 16,
+        "label": "反馈分配与待启动状态",
+        "step_ref": 6
+      },
+      {
+        "id": "N-SUCCESS",
+        "lane_id": "human",
+        "type": "end",
+        "order": 17,
+        "label": "租户内分配完成，等待人员启动"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-OPEN"
+      },
+      {
+        "from": "N-OPEN",
+        "to": "N-CONTEXT"
+      },
+      {
+        "from": "N-CONTEXT",
+        "to": "N-CHOOSE"
+      },
+      {
+        "from": "N-CHOOSE",
+        "to": "N-CONFIRM"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CANCEL-RESPONSE",
+        "label": "取消",
+        "path_id": "ALT-11210-CANCEL",
+        "type": "cancel"
+      },
+      {
+        "from": "N-CANCEL-RESPONSE",
+        "to": "N-CANCEL"
+      },
+      {
+        "from": "N-CONFIRM",
+        "to": "N-CHECK",
+        "label": "确认"
+      },
+      {
+        "from": "N-CHECK",
+        "to": "N-VALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-INVALID-RESPONSE",
+        "label": "不通过",
+        "path_id": "ALT-11210-INVALID",
+        "type": "failure"
+      },
+      {
+        "from": "N-INVALID-RESPONSE",
+        "to": "N-INVALID"
+      },
+      {
+        "from": "N-VALID",
+        "to": "N-COMMIT",
+        "label": "通过"
+      },
+      {
+        "from": "N-COMMIT",
+        "to": "N-COMMITTED"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-UNKNOWN-RESPONSE",
+        "label": "失败或待核",
+        "path_id": "ALT-11210-UNKNOWN",
+        "type": "failure"
+      },
+      {
+        "from": "N-UNKNOWN-RESPONSE",
+        "to": "N-UNKNOWN"
+      },
+      {
+        "from": "N-COMMITTED",
+        "to": "N-RESPONSE",
+        "label": "明确成功"
+      },
+      {
+        "from": "N-RESPONSE",
+        "to": "N-SUCCESS"
+      }
+    ]
+  }
+}

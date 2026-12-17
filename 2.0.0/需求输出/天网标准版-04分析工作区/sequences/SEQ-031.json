@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-031",
+  "scenario_id": "SC-031",
+  "name": "核对企微好友关系并处理查询异常时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-02",
+      "name": "企业微信",
+      "kind": "external_system"
+    },
+    {
+      "id": "P-03",
+      "name": "本轮承接坐席",
+      "kind": "actor"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "按已选坐席企微身份与线索手机号提出好友关系核对，实际身份映射待核",
+      "type": "request",
+      "api_id": "API-010",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "返回已取得的好友关系事实或失败结果",
+      "type": "response",
+      "api_id": "API-010",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 3,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "仅在明确已是好友时，允许原轮进入推送",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 4,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "仅依据明确非好友结论提示添加好友并提供重新推送入口",
+      "type": "response",
+      "api_id": null,
+      "condition": "接口明确返回非好友"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "保留原轮及已选坐席",
+      "type": "internal",
+      "api_id": null,
+      "condition": "查询失败或无法明确好友关系"
+    },
+    {
+      "step": 6,
+      "from": "P-01",
+      "to": "P-03",
+      "message": "提示可重新查询，失败不等同于非好友",
+      "type": "response",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 7,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "由本轮的重新查询入口继续，沿用原轮身份与已选坐席",
+      "type": "request",
+      "api_id": null,
+      "condition": "查询失败或无法明确后，承接坐席通过原轮重新查询"
+    },
+    {
+      "step": 8,
+      "from": "P-03",
+      "to": "P-01",
+      "message": "触发本轮企微培育任务重新推送",
+      "type": "request",
+      "api_id": null,
+      "condition": "明确非好友后完成添加，并使用本轮重新推送入口"
+    },
+    {
+      "step": 9,
+      "from": "P-01",
+      "to": "P-01",
+      "message": "继续原轮的移交包处理，推送及成功事实沿 SC-032 核对",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "接口明确返回非好友",
+      "after_main_step": 2,
+      "message_steps": [
+        4
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "查询失败或无法明确好友关系",
+      "after_main_step": 2,
+      "message_steps": [
+        5,
+        6
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "查询失败或无法明确后，承接坐席通过原轮重新查询",
+      "after_main_step": 2,
+      "message_steps": [
+        7
+      ],
+      "resume_main_step": 1,
+      "resume_condition": "重新取得的事实重新进入明确好友、明确非好友或查询失败的分支",
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "明确非好友后完成添加，并使用本轮重新推送入口",
+      "after_main_step": 2,
+      "message_steps": [
+        8,
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-128",
+    "AC-129",
+    "AC-130"
+  ],
+  "open_issue_ids": [
+    "ISSUE-004"
+  ],
+  "notes": [
+    "外部消息以 G2 确认的逻辑接口与模拟结果表示，平台实际合同留待核验。"
+  ]
+}

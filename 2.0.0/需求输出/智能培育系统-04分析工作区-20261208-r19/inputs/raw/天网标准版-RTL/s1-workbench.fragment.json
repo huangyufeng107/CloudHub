@@ -1,0 +1,3764 @@
+{
+  "scenes": [
+    {
+      "id": "SCN-W1",
+      "name": "创建、接续及按策略推进培育任务",
+      "requirement_ids": [
+        "REQ-TW-05"
+      ],
+      "actor": "培育业务人员及事件触发的系统",
+      "trigger": "清洗和关联后的天网来件进入目标培育模板",
+      "preconditions": "有可追溯的租户、来源应用及原键，培育模板及下发配置可获得。",
+      "main_flow": [
+        "核对同租户同来源同原键的在途任务",
+        "接续原任务和版本或创建并绑定当前版本",
+        "依首轮或紧邻上一轮和配置条件推进承接",
+        "记录结束原因和轮次或按模板进入直发"
+      ],
+      "alternatives": "待补字段可能改变判定时等待原轮补齐；首轮上次结果字段跳过；未配置下一步时待处理。",
+      "outcome": "任务 ID、模板版次和各轮策略结果可追溯。"
+    },
+    {
+      "id": "SCN-W2",
+      "name": "执行外呼、分配坐席和关联回访话单",
+      "requirement_ids": [
+        "REQ-TW-06",
+        "REQ-TW-07"
+      ],
+      "actor": "外呼坐席、主管、调用的呼叫和 AI 能力",
+      "trigger": "策略命中 AI、人工或预外呼方式",
+      "preconditions": "已生成培育任务，现有呼叫与坐席资源通过本地模拟能力提供。",
+      "main_flow": [
+        "选择对应执行方式，人工按配置选坐席",
+        "预外呼由实际接听坐席承接",
+        "按每次实际外呼保存一条回访和话单关联",
+        "乱序补齐同轮并核对重复回传"
+      ],
+      "alternatives": "没有合格人工坐席时本轮保留待分配，主管可承接；未实际执行时保留执行状态。",
+      "outcome": "同任务下各轮回访、对应话单、坐席和执行结果可查。",
+      "depends_on": [
+        "SCN-W1"
+      ]
+    },
+    {
+      "id": "SCN-W3",
+      "name": "企微培育的承接、回传及跟进异常处理",
+      "requirement_ids": [
+        "REQ-TW-11",
+        "REQ-TW-12"
+      ],
+      "actor": "租户管理员、承接坐席、企微员工和系统",
+      "trigger": "培育模板命中企微方式",
+      "preconditions": "任务和本轮企微回访记录可定位，能从上一实际轮查找对应承接信息。",
+      "main_flow": [
+        "按首轮或上一轮类型和账号有效性选承接坐席",
+        "需查好友的分支先查询，按结果决定是否推送",
+        "推送时带原任务及本轮企微回访 ID，成功后计时",
+        "按双 ID 写入收到的跟进结果或完成回包",
+        "进行中超 7 天无新结果时提醒同一超时段一次，完成回包后按模板推进"
+      ],
+      "alternatives": "原坐席账号无效交租户管理员改派。查询失败保留本轮和所选坐席重试。明确非好友走添加好友并重新推送。",
+      "outcome": "推送、查询、回包、跟进结果和提醒均按本轮追溯。",
+      "depends_on": [
+        "SCN-W1"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "FUNC-W01",
+      "name": "培育任务接续、创建及模板版本绑定",
+      "scene_id": "SCN-W1",
+      "requirement_ids": [
+        "REQ-TW-05"
+      ],
+      "rule": "按租户、来源应用和线索原键判断在途任务。重复到达接续原任务并保留绑定版本。新任务绑定创建时的培育和下发模板版本。",
+      "cases": [
+        "TC-W01"
+      ],
+      "assertions": [
+        {
+          "case": "TC-W01",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-task-id",
+            "value": "TW-W101"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "task-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W01",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-bound-versions",
+            "value": "培育 v1 / 下发 v1"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "task-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W01",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-task-id",
+            "value": "TW-W101"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "task-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-publish-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W01",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-bound-versions",
+            "value": "培育 v1 / 下发 v1"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "task-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-publish-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W01",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-intake-result",
+            "value": "接续在途任务"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "task-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-publish-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W01",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-task-id",
+            "value": "TW-W102"
+          },
+          "checkpoint": {
+            "index": 11,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "task-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-publish-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest-new"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W01",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-bound-versions",
+            "value": "培育 v2 / 下发 v2"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "task-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-publish-versions"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-ingest-new"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-W02",
+      "name": "按事件执行培育策略和结束动作",
+      "scene_id": "SCN-W1",
+      "requirement_ids": [
+        "REQ-TW-05"
+      ],
+      "rule": "按配置的与、或、非和执行顺序求值。首轮跳过上轮条件，空条件不命中。后续取紧邻上轮并等待影响判定的数据。结束动作记录触发轮次和原因。直发由模板动作触发并传递原线索进入下发场景。",
+      "cases": [
+        "TC-W02",
+        "TC-W07"
+      ],
+      "assertions": [
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-rule-trace",
+            "value": "首轮跳过上轮条件"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-rule-trace",
+            "value": "无剩余条件，未命中"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-way",
+            "value": "AI 外呼"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-state",
+            "value": "等待本轮话单"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-condition-context",
+            "value": "R01"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-way",
+            "value": "人工外呼"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-condition-context",
+            "value": "R02"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-state",
+            "value": "培育已结束"
+          },
+          "checkpoint": {
+            "index": 13,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W02",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-ending-round",
+            "value": "R02"
+          },
+          "checkpoint": {
+            "index": 14,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "strategy-events"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W07",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-way",
+            "value": "不经培育直接下发"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "direct-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W07",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-dispatch-origin",
+            "value": "TW-W701"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "direct-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W07",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-round-count",
+            "value": "0 轮"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "direct-strategy"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-run-strategy"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-W03",
+      "name": "人工外呼按负载、接待量和轮询分配",
+      "scene_id": "SCN-W2",
+      "requirement_ids": [
+        "REQ-TW-06"
+      ],
+      "rule": "负载按已分配未办结的实际人工轮次，日接待按同日成功分配的轮次去重并包含当天已办结。按启用策略选择最少或轮询，并列最少在并列坐席中轮询，无合格坐席进入主管待分配。",
+      "cases": [
+        "TC-W03"
+      ],
+      "assertions": [
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-result",
+            "value": "坐席 A"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-result",
+            "value": "坐席 B"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-metrics",
+            "value": "当日接待含已办结"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-metrics",
+            "value": "重复事件未重复计数"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-assignment"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-result",
+            "value": "坐席 A"
+          },
+          "checkpoint": {
+            "index": 13,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-pool",
+                "value": "tied"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-result",
+            "value": "坐席 B"
+          },
+          "checkpoint": {
+            "index": 15,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-pool",
+                "value": "tied"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-result",
+            "value": "坐席 A"
+          },
+          "checkpoint": {
+            "index": 18,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-pool",
+                "value": "tied"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "round-robin"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-result",
+            "value": "坐席 B"
+          },
+          "checkpoint": {
+            "index": 20,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-pool",
+                "value": "tied"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "round-robin"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W03",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-state",
+            "value": "主管待分配"
+          },
+          "checkpoint": {
+            "index": 23,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "manual-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-load"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "least-day"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-assignment"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-pool",
+                "value": "tied"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-rule",
+                "value": "round-robin"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-seat-pool",
+                "value": "none"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-pick-seat"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-W04",
+      "name": "三类外呼执行和回访话单追溯",
+      "scene_id": "SCN-W2",
+      "requirement_ids": [
+        "REQ-TW-06",
+        "REQ-TW-07"
+      ],
+      "rule": "AI、人工和预外呼各按方式实际执行后生成一条回访，回访关联该次话单。预外呼实际接听才确认承接。未执行前保留等待状态。话单结果和回访可以先后到达，补齐同轮，重复回传沿原轮核对。",
+      "cases": [
+        "TC-W04"
+      ],
+      "assertions": [
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-call-link",
+            "value": "R01 → C01"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-call-link",
+            "value": "R02 → 等待话单"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-call-link",
+            "value": "R02 → C02"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-round-count",
+            "value": "2 轮"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-call-result"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-call-link",
+            "value": "R03 → C03"
+          },
+          "checkpoint": {
+            "index": 16,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-call-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-state",
+            "value": "排队待接听"
+          },
+          "checkpoint": {
+            "index": 19,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-call-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-seat-result",
+            "value": "坐席 B"
+          },
+          "checkpoint": {
+            "index": 21,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-call-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-answer-preview"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-call-link",
+            "value": "R04 → C04"
+          },
+          "checkpoint": {
+            "index": 23,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-call-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-answer-preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W04",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-round-count",
+            "value": "4 轮"
+          },
+          "checkpoint": {
+            "index": 24,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "call-traces"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "ai"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-replay-call-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-bill"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-call-method",
+                "value": "preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-execute-call"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-answer-preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-receive-followup"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-W05",
+      "name": "企微坐席承接、好友判断及异常重试",
+      "scene_id": "SCN-W3",
+      "requirement_ids": [
+        "REQ-TW-11"
+      ],
+      "rule": "首轮企微或紧邻上一轮为 AI 时由管理员指定已关联企微的坐席。人工或预外呼后按该轮坐席与线索手机号查好友。连续企微沿用上一轮仍合格且账号有效的坐席。不可承接时待管理员改派，原需查好友的分支按新坐席查。查询失败保留本轮和坐席可重查，非好友提示添加后重推。",
+      "cases": [
+        "TC-W05A",
+        "TC-W05B",
+        "TC-W05C"
+      ],
+      "assertions": [
+        {
+          "case": "TC-W05A",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-route",
+            "value": "首轮 · 管理员指定"
+          },
+          "checkpoint": {
+            "index": 2,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-first"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05A",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-packet",
+            "value": "WX-W501 / R01"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-first"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-a"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05A",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-route",
+            "value": "上一轮 AI 外呼 · 管理员指定"
+          },
+          "checkpoint": {
+            "index": 7,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-first"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-a"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-ai"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05A",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-packet",
+            "value": "WX-W502 / R03"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-first"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-a"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-ai"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-b"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05B",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-looked-up",
+            "value": "坐席 A"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05B",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-looked-up",
+            "value": "13800000051"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05B",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-state",
+            "value": "请添加企微好友"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05B",
+          "step": {
+            "op": "visible",
+            "selector": "#workbench-wechat-resend"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05B",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-packet",
+            "value": "WX-W503 / R02"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-mock-add-friend"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-resend"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05B",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-looked-up",
+            "value": "坐席 B"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-mock-add-friend"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-resend"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05B",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-packet",
+            "value": "WX-W504 / R02"
+          },
+          "checkpoint": {
+            "index": 13,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-manual"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-mock-add-friend"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-resend"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-after-preview"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-lookup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-route",
+            "value": "上一轮企微坐席接续"
+          },
+          "checkpoint": {
+            "index": 2,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-packet",
+            "value": "WX-W505 / R02"
+          },
+          "checkpoint": {
+            "index": 3,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-state",
+            "value": "待分派"
+          },
+          "checkpoint": {
+            "index": 5,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-seat-invalid"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-looked-up",
+            "value": "坐席 B"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-seat-invalid"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-b"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-state",
+            "value": "好友查询失败"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-seat-invalid"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-b"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "hidden",
+            "selector": "#workbench-wechat-resend"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-seat-invalid"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-b"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-looked-up",
+            "value": "坐席 B"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-seat-invalid"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-b"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-retry-lookup"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W05C",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-packet",
+            "value": "WX-W506 / R02"
+          },
+          "checkpoint": {
+            "index": 13,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-continuous"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-seat-invalid"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-wechat-seat",
+                "value": "seat-b"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-assign"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-retry-lookup"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "FUNC-W06",
+      "name": "企微双 ID 回包与超 7 天提醒",
+      "scene_id": "SCN-W3",
+      "requirement_ids": [
+        "REQ-TW-11",
+        "REQ-TW-12"
+      ],
+      "rule": "企微推送和回包通过任务 ID 和本轮回访 ID 关联。首次推送成功起算，收到有效结果即记为已跟进，在未结束时从收到时间重算。连续超过 7 天工作台提醒当前坐席一次，完成回包才能推进。",
+      "cases": [
+        "TC-W06"
+      ],
+      "assertions": [
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-clock",
+            "value": "尚未起算"
+          },
+          "checkpoint": {
+            "index": 2,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-packet",
+            "value": "WX-W601 / R01"
+          },
+          "checkpoint": {
+            "index": 4,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-reminder-count",
+            "value": "0 条"
+          },
+          "checkpoint": {
+            "index": 6,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-state",
+            "value": "跟进异常"
+          },
+          "checkpoint": {
+            "index": 8,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-reminder-owner",
+            "value": "坐席 A"
+          },
+          "checkpoint": {
+            "index": 9,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-reminder-count",
+            "value": "1 条"
+          },
+          "checkpoint": {
+            "index": 10,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-reminder-count",
+            "value": "1 条"
+          },
+          "checkpoint": {
+            "index": 12,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-state",
+            "value": "已跟进，等待完成回包"
+          },
+          "checkpoint": {
+            "index": 14,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-result"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-clock",
+            "value": "从最新回包重新起算"
+          },
+          "checkpoint": {
+            "index": 15,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-result"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-reminder-count",
+            "value": "1 条"
+          },
+          "checkpoint": {
+            "index": 17,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-reminder-count",
+            "value": "2 条"
+          },
+          "checkpoint": {
+            "index": 19,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-current-round",
+            "value": "R02"
+          },
+          "checkpoint": {
+            "index": 21,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-complete"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-written-result",
+            "value": "WX-W601 / R01"
+          },
+          "checkpoint": {
+            "index": 22,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-complete"
+              }
+            ]
+          }
+        },
+        {
+          "case": "TC-W06",
+          "step": {
+            "op": "text",
+            "selector": "#workbench-wechat-written-result",
+            "value": "高意向"
+          },
+          "checkpoint": {
+            "index": 23,
+            "after": [
+              {
+                "op": "click",
+                "selector": "a[href=\"#/workbench\"]"
+              },
+              {
+                "op": "select",
+                "selector": "#workbench-scenario",
+                "value": "wechat-timer"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-push"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-result"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-7d"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-clock-advance-1h"
+              },
+              {
+                "op": "click",
+                "selector": "#workbench-wechat-complete"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "W",
+      "name": "实现培育工作台、外呼执行和企微承接",
+      "feature_ids": [
+        "FUNC-W01",
+        "FUNC-W02",
+        "FUNC-W03",
+        "FUNC-W04",
+        "FUNC-W05",
+        "FUNC-W06"
+      ],
+      "input": "本轮 REQ-TW-05/06/07/11/12 契约、租户坐席及来源配置。以本地 Mock 事件模拟来件接续、各外呼结果、企微好友查询和回包，使用可控时间验证 7 天，不发起真实呼叫。",
+      "deliverable": "工作台 /workbench 显示培育任务及版次、策略判定、外呼承接、按轮回访及话单、企微分派、好友回查、异常提醒和交接入口。独立验收样例按浏览器用例固定数据。必要时在工作台路径内拆分业务逻辑或使用已授权 service 文件。",
+      "done": "TC-W01、TC-W02、TC-W03、TC-W04、TC-W05A、TC-W05B、TC-W05C、TC-W06、TC-W07 全部通过，并附绑定实际候选的浏览器自测结果。",
+      "paths": [
+        "src/pages/workbench/index.tsx",
+        "src/pages/workbench/index.less",
+        "src/services/workbench.ts",
+        "src/services/wechat.ts"
+      ],
+      "cases": [
+        "TC-W01",
+        "TC-W02",
+        "TC-W03",
+        "TC-W04",
+        "TC-W05A",
+        "TC-W05B",
+        "TC-W05C",
+        "TC-W06",
+        "TC-W07"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "feature_id": "FUNC-W01",
+      "kind": "add",
+      "before": "",
+      "after": "按租户、来源应用和线索原键判断在途任务。重复到达接续原任务并保留绑定版本。新任务绑定创建时的培育和下发模板版本。"
+    },
+    {
+      "feature_id": "FUNC-W02",
+      "kind": "add",
+      "before": "",
+      "after": "按配置的与、或、非和执行顺序求值。首轮跳过上轮条件，空条件不命中。后续取紧邻上轮并等待影响判定的数据。结束动作记录触发轮次和原因。直发由模板动作触发并传递原线索进入下发场景。"
+    },
+    {
+      "feature_id": "FUNC-W03",
+      "kind": "add",
+      "before": "",
+      "after": "负载按已分配未办结的实际人工轮次，日接待按同日成功分配的轮次去重并包含当天已办结。按启用策略选择最少或轮询，并列最少在并列坐席中轮询，无合格坐席进入主管待分配。"
+    },
+    {
+      "feature_id": "FUNC-W04",
+      "kind": "add",
+      "before": "",
+      "after": "AI、人工和预外呼各按方式实际执行后生成一条回访，回访关联该次话单。预外呼实际接听才确认承接。未执行前保留等待状态。话单结果和回访可以先后到达，补齐同轮，重复回传沿原轮核对。"
+    },
+    {
+      "feature_id": "FUNC-W05",
+      "kind": "add",
+      "before": "",
+      "after": "首轮企微或紧邻上一轮为 AI 时由管理员指定已关联企微的坐席。人工或预外呼后按该轮坐席与线索手机号查好友。连续企微沿用上一轮仍合格且账号有效的坐席。不可承接时待管理员改派，原需查好友的分支按新坐席查。查询失败保留本轮和坐席可重查，非好友提示添加后重推。"
+    },
+    {
+      "feature_id": "FUNC-W06",
+      "kind": "add",
+      "before": "",
+      "after": "企微推送和回包通过任务 ID 和本轮回访 ID 关联。首次推送成功起算，收到有效结果即记为已跟进，在未结束时从收到时间重算。连续超过 7 天工作台提醒当前坐席一次，完成回包才能推进。"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-W01",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "task-versions"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-ingest"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-task-id",
+          "value": "TW-W101"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-bound-versions",
+          "value": "培育 v1 / 下发 v1"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-publish-versions"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-ingest"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-task-id",
+          "value": "TW-W101"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-bound-versions",
+          "value": "培育 v1 / 下发 v1"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-intake-result",
+          "value": "接续在途任务"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-ingest-new"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-task-id",
+          "value": "TW-W102"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-bound-versions",
+          "value": "培育 v2 / 下发 v2"
+        }
+      ]
+    },
+    {
+      "id": "TC-W02",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "strategy-events"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-run-strategy"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-rule-trace",
+          "value": "首轮跳过上轮条件"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-rule-trace",
+          "value": "无剩余条件，未命中"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-way",
+          "value": "AI 外呼"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-followup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-state",
+          "value": "等待本轮话单"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-bill"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-condition-context",
+          "value": "R01"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-way",
+          "value": "人工外呼"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-followup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-condition-context",
+          "value": "R02"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-state",
+          "value": "培育已结束"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-ending-round",
+          "value": "R02"
+        },
+        {
+          "op": "visible",
+          "selector": "#workbench-dispatch-link"
+        }
+      ]
+    },
+    {
+      "id": "TC-W03",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "manual-assignment"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-seat-rule",
+          "value": "least-load"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-pick-seat"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-result",
+          "value": "坐席 A"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-seat-rule",
+          "value": "least-day"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-pick-seat"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-result",
+          "value": "坐席 B"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-metrics",
+          "value": "当日接待含已办结"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-replay-assignment"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-metrics",
+          "value": "重复事件未重复计数"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-seat-pool",
+          "value": "tied"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-pick-seat"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-result",
+          "value": "坐席 A"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-pick-seat"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-result",
+          "value": "坐席 B"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-seat-rule",
+          "value": "round-robin"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-pick-seat"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-result",
+          "value": "坐席 A"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-pick-seat"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-result",
+          "value": "坐席 B"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-seat-pool",
+          "value": "none"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-pick-seat"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-state",
+          "value": "主管待分配"
+        }
+      ]
+    },
+    {
+      "id": "TC-W04",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "call-traces"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-call-method",
+          "value": "ai"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-execute-call"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-call-link",
+          "value": "R01 → C01"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-call-method",
+          "value": "manual"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-execute-call"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-followup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-call-link",
+          "value": "R02 → 等待话单"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-bill"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-call-link",
+          "value": "R02 → C02"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-replay-call-result"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-round-count",
+          "value": "2 轮"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-execute-call"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-bill"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-followup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-call-link",
+          "value": "R03 → C03"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-call-method",
+          "value": "preview"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-execute-call"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-state",
+          "value": "排队待接听"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-answer-preview"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-seat-result",
+          "value": "坐席 B"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-receive-followup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-call-link",
+          "value": "R04 → C04"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-round-count",
+          "value": "4 轮"
+        }
+      ]
+    },
+    {
+      "id": "TC-W05A",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "wechat-first"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-route",
+          "value": "首轮 · 管理员指定"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-wechat-seat",
+          "value": "seat-a"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-assign"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-packet",
+          "value": "WX-W501 / R01"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "wechat-after-ai"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-route",
+          "value": "上一轮 AI 外呼 · 管理员指定"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-wechat-seat",
+          "value": "seat-b"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-assign"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-packet",
+          "value": "WX-W502 / R03"
+        }
+      ]
+    },
+    {
+      "id": "TC-W05B",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "wechat-after-manual"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-lookup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-looked-up",
+          "value": "坐席 A"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-looked-up",
+          "value": "13800000051"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-state",
+          "value": "请添加企微好友"
+        },
+        {
+          "op": "visible",
+          "selector": "#workbench-wechat-resend"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-mock-add-friend"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-resend"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-packet",
+          "value": "WX-W503 / R02"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "wechat-after-preview"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-lookup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-looked-up",
+          "value": "坐席 B"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-packet",
+          "value": "WX-W504 / R02"
+        }
+      ]
+    },
+    {
+      "id": "TC-W05C",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "wechat-continuous"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-route",
+          "value": "上一轮企微坐席接续"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-packet",
+          "value": "WX-W505 / R02"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "wechat-seat-invalid"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-state",
+          "value": "待分派"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-wechat-seat",
+          "value": "seat-b"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-assign"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-looked-up",
+          "value": "坐席 B"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-state",
+          "value": "好友查询失败"
+        },
+        {
+          "op": "hidden",
+          "selector": "#workbench-wechat-resend"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-retry-lookup"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-looked-up",
+          "value": "坐席 B"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-packet",
+          "value": "WX-W506 / R02"
+        }
+      ]
+    },
+    {
+      "id": "TC-W06",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "wechat-timer"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-clock",
+          "value": "尚未起算"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-push"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-packet",
+          "value": "WX-W601 / R01"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-clock-advance-7d"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-reminder-count",
+          "value": "0 条"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-clock-advance-1h"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-state",
+          "value": "跟进异常"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-reminder-owner",
+          "value": "坐席 A"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-reminder-count",
+          "value": "1 条"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-clock-advance-1h"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-reminder-count",
+          "value": "1 条"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-result"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-state",
+          "value": "已跟进，等待完成回包"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-clock",
+          "value": "从最新回包重新起算"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-clock-advance-7d"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-reminder-count",
+          "value": "1 条"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-clock-advance-1h"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-reminder-count",
+          "value": "2 条"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-wechat-complete"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-current-round",
+          "value": "R02"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-written-result",
+          "value": "WX-W601 / R01"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-wechat-written-result",
+          "value": "高意向"
+        }
+      ]
+    },
+    {
+      "id": "TC-W07",
+      "steps": [
+        {
+          "op": "click",
+          "selector": "a[href=\"#/workbench\"]"
+        },
+        {
+          "op": "select",
+          "selector": "#workbench-scenario",
+          "value": "direct-strategy"
+        },
+        {
+          "op": "click",
+          "selector": "#workbench-run-strategy"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-way",
+          "value": "不经培育直接下发"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-dispatch-origin",
+          "value": "TW-W701"
+        },
+        {
+          "op": "text",
+          "selector": "#workbench-round-count",
+          "value": "0 轮"
+        },
+        {
+          "op": "visible",
+          "selector": "#workbench-dispatch-link"
+        }
+      ]
+    }
+  ]
+}

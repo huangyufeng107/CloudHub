@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-147",
+  "name": "查看客户档案培育历程",
+  "summary": "从客户视角查看已授权任务与逐条回访",
+  "actors": [
+    "有权业务人员",
+    "智能培育系统"
+  ],
+  "trigger": "从客户档案查看培育历程",
+  "preconditions": [
+    "处于当前账号获授权的租户、业务分类及对象范围。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权业务人员",
+      "action": "在客户档案打开培育历程。",
+      "rule_ids": [
+        "BR-210"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "核对客户关系及当前租户权限，以该客户手机号聚合有权任务。",
+      "rule_ids": [
+        "BR-210"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "按任务创建时间倒序分组并展开逐条正式回访，显示任务ID、状态和历史字段。",
+      "rule_ids": [
+        "BR-210"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "客户切换、跨租户或无可核对任务",
+      "actor": "智能培育系统",
+      "steps": [
+        "重新读取有权范围并显示空态，不扩大任务权限。"
+      ],
+      "rule_ids": [
+        "BR-210"
+      ]
+    }
+  ],
+  "postconditions": [
+    "按任务创建时间倒序分组并展开逐条正式回访，显示任务ID、状态和历史字段。"
+  ],
+  "acceptance_points": [
+    "AC-455 客户档案培育历程在当前租户授权范围按该客户手机号关联任务，先显示任务ID、创建时间和状态，再展开每条正式回访；任务按创建时间倒序，组内回访按回访时间倒序。",
+    "AC-456 回访显示当时任务轮次、方式、时间、办理人和完整提交字段，空态明确；不混用工作台同线索强身份聚合口径，也不把客户同号视图用于AI画像归属。",
+    "AC-457 跨租户、无权任务及无可靠客户关系记录不展示；客户切换时重新核验，不能用当前客户详情打开他人的任务。"
+  ],
+  "acceptance_ids": [
+    "AC-455",
+    "AC-456",
+    "AC-457"
+  ],
+  "source_story_ids": [
+    "US-126"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权业务人员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-02",
+        "type": "start",
+        "order": 1,
+        "label": "从客户档案查看培育历程"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "在客户档案打开培育历程。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "核对客户关系及当前租户权限，以该客户手机号聚合有权任务。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "按任务创建时间倒序分组并展开逐条正式回访，显示任务ID、状态和历史字段。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "按任务创建时间倒序分组并展开逐条正式回访，显示任务ID、状态和历史字段。"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "重新读取有权范围并显示空态，不扩大任务权限。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "本分支本次处理收口"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "未命中本节点异常条件，继续主流程"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "label": "客户切换、跨租户或无可核对任务",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-ALT-01-END"
+      }
+    ]
+  }
+}

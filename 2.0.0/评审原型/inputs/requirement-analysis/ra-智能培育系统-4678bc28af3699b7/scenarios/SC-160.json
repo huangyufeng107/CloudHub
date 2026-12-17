@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-160",
+  "name": "按原导入意向门店应用赛马排序",
+  "summary": "只改变外部门店候选显示顺序，不改候选与下发资格。",
+  "actors": [
+    "分配规则维护人员或下发坐席",
+    "智能培育系统"
+  ],
+  "trigger": "启用分配规则的赛马配置并人工选外部门店",
+  "preconditions": [
+    "核对当前权限与归属。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "分配规则维护人员或下发坐席",
+      "action": "管理员保存当前分配规则的赛马开关。",
+      "rule_ids": [
+        "BR-235"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "坐席人工选外部门店时，系统读取原来件或导入快照的意向门店。",
+      "rule_ids": [
+        "BR-235"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "匹配组内合并去重、按评分稳定排序；组外保原序。",
+      "rule_ids": [
+        "BR-235"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "不属于该分配规则、原意向门店缺失或不命中",
+      "actor": "智能培育系统",
+      "steps": [
+        "候选保持原序，不动选中值、数量、审核或内部下发。"
+      ],
+      "rule_ids": [
+        "BR-235"
+      ]
+    }
+  ],
+  "postconditions": [
+    "只改变外部门店候选显示顺序，不改候选与下发资格。"
+  ],
+  "acceptance_points": [
+    "AC-519 每分配规则一条，可启停，分类自动带出；固定读取线索原导入意向门店，不要求自定义导入字段、不用回访门店。",
+    "AC-520 命中多组去重后按分数降序，同分稳定、0分有效，组外保原序；取不到可靠原值时保持原序。只用于外部门店人工选择，不改下发目标数量、已选项、审核、内部接收或接入直发。"
+  ],
+  "acceptance_ids": [
+    "AC-519",
+    "AC-520"
+  ],
+  "source_story_ids": [
+    "US-132"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-203",
+    "inputs/raw/r11-20261125-change-inventory.md"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "分配规则维护人员或下发坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "启用分配规则的赛马配置并人工选外部门店"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "管理员保存当前分配规则的赛马开关。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 3,
+        "label": "坐席人工选外部门店时，系统读取原来件或导入快照的意向门店。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 4,
+        "label": "匹配组内合并去重、按评分稳定排序；组外保原序。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 5,
+        "label": "只改变外部门店候选显示顺序，不改候选与下发资格。"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "候选保持原序，不动选中值、数量、审核或内部下发。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "条件满足，继续"
+      },
+      {
+        "from": "N-03",
+        "to": "N-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "不属于该分配规则、原意向门店缺失或不命中"
+      }
+    ]
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-154",
+  "scenario_id": "SC-154",
+  "name": "编辑预外呼任务时保存客户侧提示音时序",
+  "participants": [
+    {
+      "id": "P-01",
+      "name": "预外呼任务有权配置人员",
+      "kind": "actor"
+    },
+    {
+      "id": "P-02",
+      "name": "智能培育系统",
+      "kind": "system"
+    },
+    {
+      "id": "P-03",
+      "name": "语音资源与预外呼提供方",
+      "kind": "external_system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "编辑当前有权租户预外呼任务并打开呼叫顺序与高级设置。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 2,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "核对任务、企业和新建或编辑权限，编辑回显原提示音，未记录则不播放。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 3,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "开发参照 AliCti 企业语音列表；此处仅模拟目录，不请求供应商，无公共语音。",
+      "type": "request",
+      "api_id": "API-028",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 4,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回有权资源路径或明确不可用，实际播放由开发联调验收。",
+      "type": "response",
+      "api_id": "API-028",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 5,
+      "from": "P-01",
+      "to": "P-02",
+      "message": "选择提示音或不播放，切换库重新选择，确认创建或保存原任务设置。",
+      "type": "request",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 6,
+      "from": "P-02",
+      "to": "P-03",
+      "message": "任务配置引用资源 path；选择不播放须移除原设置，清空的准确入参由开发联调核实；其他语音设置不变。",
+      "type": "request",
+      "api_id": "API-028",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 7,
+      "from": "P-03",
+      "to": "P-02",
+      "message": "返回本次创建或更新结果，本地模拟不代表客户侧已播放。",
+      "type": "response",
+      "api_id": "API-028",
+      "condition": null,
+      "evidence_mode": "logical_mock"
+    },
+    {
+      "step": 8,
+      "from": "P-02",
+      "to": "P-02",
+      "message": "在确认信息、任务设置及重新编辑中回显原任务最终提示音或不播放。",
+      "type": "internal",
+      "api_id": null,
+      "condition": null
+    },
+    {
+      "step": 9,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留原任务确认设置，拒绝越权并提示核对。",
+      "type": "response",
+      "api_id": null,
+      "condition": "无权或任务归属已变化"
+    },
+    {
+      "step": 10,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "按示例边界显示，保留原引用，不宣称真实语音资源。",
+      "type": "response",
+      "api_id": null,
+      "condition": "目录未接入或不可用"
+    },
+    {
+      "step": 11,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "本次选择不写入，原配置不变。",
+      "type": "response",
+      "api_id": null,
+      "condition": "取消新建或编辑"
+    },
+    {
+      "step": 12,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "提示重选并保留输入，不借用其他租户资源。",
+      "type": "response",
+      "api_id": null,
+      "condition": "新选择失效或越权"
+    },
+    {
+      "step": 13,
+      "from": "P-02",
+      "to": "P-01",
+      "message": "保留原确认配置和当前输入，沿同次任务请求核对，不假报成功。",
+      "type": "response",
+      "api_id": null,
+      "condition": "保存失败或结果待核"
+    }
+  ],
+  "main_message_steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "alternate_paths": [
+    {
+      "id": "PATH-01",
+      "condition": "无权或任务归属已变化",
+      "after_main_step": 2,
+      "message_steps": [
+        9
+      ],
+      "source_alternate_ids": [
+        "ALT-01"
+      ]
+    },
+    {
+      "id": "PATH-02",
+      "condition": "目录未接入或不可用",
+      "after_main_step": 4,
+      "message_steps": [
+        10
+      ],
+      "source_alternate_ids": [
+        "ALT-02"
+      ]
+    },
+    {
+      "id": "PATH-03",
+      "condition": "取消新建或编辑",
+      "after_main_step": 5,
+      "message_steps": [
+        11
+      ],
+      "source_alternate_ids": [
+        "ALT-03"
+      ]
+    },
+    {
+      "id": "PATH-04",
+      "condition": "新选择失效或越权",
+      "after_main_step": 6,
+      "message_steps": [
+        12
+      ],
+      "source_alternate_ids": [
+        "ALT-04"
+      ]
+    },
+    {
+      "id": "PATH-05",
+      "condition": "保存失败或结果待核",
+      "after_main_step": 7,
+      "message_steps": [
+        13
+      ],
+      "source_alternate_ids": [
+        "ALT-05"
+      ]
+    }
+  ],
+  "acceptance_ids": [
+    "AC-497",
+    "AC-498",
+    "AC-499",
+    "AC-500",
+    "AC-501",
+    "AC-502",
+    "AC-503",
+    "AC-504",
+    "AC-505"
+  ],
+  "open_issue_ids": [
+    "ISSUE-020"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-200",
+    "inputs/source-index.json#SRC-201",
+    "inputs/raw/r10-user-confirmations.md",
+    "inputs/raw/r10-prototype-evidence.md",
+    "inputs/source-index.json#SRC-209"
+  ],
+  "notes": [
+    "仅已确认原型业务及逻辑范围，本地示例和模拟不提升为生产接口已核验。"
+  ]
+}

@@ -1,0 +1,766 @@
+{
+  "schema_version": "1.0",
+  "verification_scope": "本轮15个当前有效场景的接口责任工作稿；复用原有有界合同证据，不调用生产接口。单模板、逐fieldId条件及UI修复不使partial/missing升级，not_required仅指无需外部供方合同。",
+  "interfaces": [
+    {
+      "id": "API-11201",
+      "name": "本方品牌资料与租户品牌归属保存",
+      "provider": "云外呼平台内部",
+      "source_scenario_ids": [
+        "SC-11201",
+        "SC-11202",
+        "SC-11215"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-189",
+        "inputs/source-index.json#SRC-191",
+        "inputs/source-index.json#SRC-192",
+        "inputs/source-index.json#SRC-207",
+        "inputs/source-index.json#SRC-212",
+        "inputs/source-index.json#SRC-217",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "品牌维护、既有租户首次关联及创建时同次关联均为本方保存，不需外部供方协议。not_required不证明内部生产事务已实现。",
+        "沿原确认名称必填、备注选填、系统标识区分重名；允许逐步配置，转交前须有有效唯一总部。",
+        "创建同次保存租户和品牌身份、历史引用ID避让及持续查询的当前原型观察见SRC217；真实后端原子性与幂等仍由本方工程落实。",
+        "本方内部设计增加品牌-门店租户关联的storeCode唯一映射及版本，由平台超管维护；允许未齐备但不得转交，不把enterpriseId或接口授权范围当映射。"
+      ],
+      "documented_field_candidates": [],
+      "documented_endpoint_candidates": [],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。"
+    },
+    {
+      "id": "API-11202",
+      "name": "本方归属切换、轮次保存及历史范围查询",
+      "provider": "云外呼平台内部",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11204",
+        "SC-11205",
+        "SC-11206",
+        "SC-11211",
+        "SC-11213",
+        "SC-11214"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-187",
+        "inputs/source-index.json#SRC-188",
+        "inputs/source-index.json#SRC-193",
+        "inputs/source-index.json#SRC-194",
+        "inputs/source-index.json#SRC-195",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "无需外部供方定义本方归属/轮次/可见规则；not_required仅针对外部协议，真实事务、授权和持久化未验证。",
+        "线索分类产品规则：成功即归属切换，同品牌线索编码唯一；同线索再入新增轮次；转出方仅看转出前历史，当前方看基本及历轮。",
+        "内部实现须防同次重试重复转交或新增轮次；迟到结果按真实发生/归属事件核定历史范围，原始事件字段仍待核。",
+        "本轮归属转交仍复用既有规则，新节点推进调用本方统一事务，监管与业务读取同一记录并分别校验权限。新的模板/分类内部能力分见API11210/11211/11212。",
+        "总部下发由本方按品牌+线索intentionStoreCode解析唯一有效门店tenantId；无意向同记录留总部待指派，仅总部ADMIN同次选店并确认转交；意向有值匹配异常不开放任意选店。",
+        "提交复核源意向/记录revision、映射版本、目标有效性与原节点准入；同次保存归属、轮次、节点及目标来源/操作者/时间；幂等、并发/未知先核对，不重复新增记录或轮次。门店上交唯一HQ不变。",
+        "总部/门店转交叠加所选固定路径条件，预览与提交均按当前有权来源求值。条件满足仍须原门店目标/方向、owner/round/岗位/节点/执行结束不再呼叫等准入，不给所有无条件转交附加先保存结果门槛。"
+      ],
+      "documented_field_candidates": [],
+      "documented_endpoint_candidates": [],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。"
+    },
+    {
+      "id": "API-11203",
+      "name": "AI当前执行段受理、结束及结果取得",
+      "provider": "AI服务及实际机器人供应商",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11211"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-11203"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/source-index.json#SRC-196",
+        "inputs/source-index.json#SRC-202",
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "局部文档有名单ID、sceneId/execStatus/commitDate、callPhoneListId/sessionId及结果时间等候选定义，未证明本期真实部署/授权与结束判据。",
+        "systemCallback所见材料没有业务线索编码。本方可设计保存编码与远端ID映射，不要求供方必然直接传本方编码；仍须核对实际可唯一反查的标识，不能仅按手机号归并。",
+        "需要品牌线索编码—本轮—执行段—远端名单/通话精确映射；实际字段、错误、幂等、时限及供应商差异未核验。",
+        "SC11211仅由人员在当前节点主动启动既有处理方式，不因模板添加新供方执行能力；执行明细复用SC11203。",
+        "新记录须由本方适配器保存分类/模板实例/节点执行与本次远端标识关联；不要求供方必然直接回传本方模板或分类ID，新增精确映射缺口由ISSUE11222评审。",
+        "本轮条件需要当前owner本轮最近已结束通话的可信归一化终态并关联原执行段；现AI summary与accepted/ended生命周期不能充当该终态。新增依赖属ISSUE11225，partial及生产未验证保持。",
+        "SRC229用户已接受本轮条件关联正式契约交研发定义并联调、发布前验证，保留missing/partial及条件待核不放行；仅允许继续产品设计，不代表真实接口已验证或G3冻结。",
+        "下一处理方式启动核对整条记录的最后执行段，转入新租户或新轮没有本轮段不豁免原前段结束且已保存；仅整条记录从未有执行段才按首段。转交本身仍只要求执行结束且不再呼叫；原段结束但未保存可转交，由原有权管理员/负责或发起坐席按原段固定表单补录，不影响新归属、较新字段或新轮历史可见范围。"
+      ],
+      "documented_field_candidates": [
+        "id",
+        "sceneId",
+        "execStatus",
+        "commitDate",
+        "callPhoneListId",
+        "sessionId",
+        "batchNumber",
+        "phone"
+      ],
+      "documented_endpoint_candidates": [
+        "/tob/task/update-exec-status",
+        "/tob/task/import-phone-list-v2",
+        "/iccai/open/systemCallback"
+      ],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。",
+      "new_scope_issue_ids": [
+        "ISSUE-11222",
+        "ISSUE-11225"
+      ]
+    },
+    {
+      "id": "API-11204",
+      "name": "预外呼名单导入、执行事件与结果关联",
+      "provider": "AliCti及本方预外呼适配",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11211"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-11203"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/source-index.json#SRC-197",
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "局部定义包含task/create、task/importTaskTel及导入/呼叫失败等事件，任务/批次/号码字段可作核对线索。",
+        "提交任务不等于该条导入、执行或结果保存已完成；需精确绑定本期品牌线索编码及执行段。",
+        "当前企业实例、参数/事件完整字段、乱序重复、重呼缓存、超时重查与幂等未完成本期核验。",
+        "SC11211仅由人员在当前节点主动启动既有处理方式，不因模板添加新供方执行能力；执行明细复用SC11203。",
+        "新记录须由本方适配器保存分类/模板实例/节点执行与本次远端标识关联；不要求供方必然直接回传本方模板或分类ID，新增精确映射缺口由ISSUE11222评审。",
+        "本轮通话条件须从可信话单/结果按精确原段关联终态；不能把预测任务状态/接通显示文案或手机号作为条件值身份。新增ISSUE11225，原partial不升为验证通过。",
+        "SRC229用户已接受本轮条件关联正式契约交研发定义并联调、发布前验证，保留missing/partial及条件待核不放行；仅允许继续产品设计，不代表真实接口已验证或G3冻结。",
+        "下一处理方式启动核对整条记录的最后执行段，转入新租户或新轮没有本轮段不豁免原前段结束且已保存；仅整条记录从未有执行段才按首段。转交本身仍只要求执行结束且不再呼叫；原段结束但未保存可转交，由原有权管理员/负责或发起坐席按原段固定表单补录，不影响新归属、较新字段或新轮历史可见范围。"
+      ],
+      "documented_field_candidates": [
+        "taskId",
+        "fileId",
+        "taskTelList",
+        "taskTelList[].tel"
+      ],
+      "documented_endpoint_candidates": [
+        "task/create",
+        "task/importTaskTel"
+      ],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。",
+      "new_scope_issue_ids": [
+        "ISSUE-11222",
+        "ISSUE-11225"
+      ]
+    },
+    {
+      "id": "API-11205",
+      "name": "人工通话结束及话后结果保存确认",
+      "provider": "AliCti坐席控制及本方话后服务",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11211"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-11203"
+      ],
+      "verification_status": "partial",
+      "source_refs": [
+        "inputs/source-index.json#SRC-198",
+        "inputs/source-index.json#SRC-186",
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234",
+        "inputs/source-index.json#SRC-237"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "局部定义有agent/unlink的uniqueId和坐席状态/事件；requestUniqueId仅webcall生效且须开通。",
+        "挂机成功、整理状态或旧状态事件不等于本段结果已保存；必须映射本品牌线索编码及执行段。",
+        "缺真实开通/ID/事件时序及本方保存成功契约，不能把一个HTTP成功当作允许下一方式或转交。",
+        "SC11211仅由人员在当前节点主动启动既有处理方式，不因模板添加新供方执行能力；执行明细复用SC11203。",
+        "新记录须由本方适配器保存分类/模板实例/节点执行与本次远端标识关联；不要求供方必然直接回传本方模板或分类ID，新增精确映射缺口由ISSUE11222评审。",
+        "人工call终态证据与话后业务字段保存是不同事实；当前业务标签来自各rule.fieldId直接引用的分类已有多选字段的独立已保存值，不从处置summary猜测。字段/选项稳定ID与当前有效标签来源/版本需本方合同明确，ISSUE11225待核。",
+        "SRC229用户已接受本轮条件关联正式契约交研发定义并联调、发布前验证，保留missing/partial及条件待核不放行；仅允许继续产品设计，不代表真实接口已验证或G3冻结。",
+        "v1.1.1继承只保持既有人工待继续/已完成结果及原完成回传，不把“已接通”或内部每段归档当作新增DCC回传触发；通话终态与业务结果分离。",
+        "下一处理方式启动核对整条记录的最后执行段，转入新租户或新轮没有本轮段不豁免原前段结束且已保存；仅整条记录从未有执行段才按首段。转交本身仍只要求执行结束且不再呼叫；原段结束但未保存可转交，由原有权管理员/负责或发起坐席按原段固定表单补录，不影响新归属、较新字段或新轮历史可见范围。"
+      ],
+      "documented_field_candidates": [
+        "uniqueId",
+        "requestUniqueId",
+        "cno"
+      ],
+      "documented_endpoint_candidates": [
+        "agent/unlink",
+        "agentStatus/get"
+      ],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。",
+      "new_scope_issue_ids": [
+        "ISSUE-11222",
+        "ISSUE-11225"
+      ]
+    },
+    {
+      "id": "API-11206",
+      "name": "单条业务记录精确结束执行并证明不再呼叫",
+      "provider": "AI/预外呼/人工执行侧及本方统一执行状态",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11204",
+        "SC-11205",
+        "SC-11210",
+        "SC-11211"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-11204",
+        "SEQ-11205"
+      ],
+      "verification_status": "missing",
+      "source_refs": [
+        "inputs/source-index.json#SRC-196",
+        "inputs/source-index.json#SRC-197",
+        "inputs/source-index.json#SRC-198",
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "缺少满足本期完整条件的正式契约：先结束该条执行安排，确认该条不会再呼叫，且不能误处理同任务其他客户或同手机号其他线索。",
+        "已有AI名单删除和AliCti号码删除仅为局部原语；task/pause/stop为整任务能力，不能替代本期单条条件。",
+        "AliCti deleteTaskTel可能部分成功并返回skippedCallingTels；AI删除未证明远端队列撤回、起呼竞态及不再重呼。",
+        "未知或仅已发停止请求时不满足转交条件；实现证明须研发/供应商核对，不改变业务准入规则。",
+        "本轮分配/节点办理/转交仍须核对当前单条执行状态，不因改了模板或所属节点就认为旧安排停止。",
+        "转交准入的无在途、无排队/重呼证明仍缺正式证据；不得停止整任务替代某记录，也不得隐藏迟到结果。",
+        "旧风险授权保留原语义；新模板节点和实例的排他关联由ISSUE11222单独列为本轮待核，不自动沿用旧批准。",
+        "单条执行结束且不再呼叫证明仍独立必须核验；通话状态/标签条件命中不能替代此证明，也不要求所有无条件边额外起呼。"
+      ],
+      "documented_field_candidates": [
+        "AI名单id",
+        "AliCti taskId/fileId/tels/skipCalling/skipRetry"
+      ],
+      "documented_endpoint_candidates": [
+        "DELETE /tob/call-phone-list/del/{id}",
+        "task/deleteTaskTel"
+      ],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。",
+      "new_scope_issue_ids": [
+        "ISSUE-11222"
+      ],
+      "previous_scope_name": "按线索精确结束执行并证明不再呼叫"
+    },
+    {
+      "id": "API-11207",
+      "name": "既有出站结果回传兼容契约（本期范围保持）",
+      "provider": "本方既有回传服务／原业务系统接收方",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11204",
+        "SC-11205",
+        "SC-11206",
+        "SC-11211"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "missing",
+      "source_refs": [
+        "inputs/source-index.json#SRC-182",
+        "inputs/source-index.json#SRC-186",
+        "inputs/source-index.json#SRC-199",
+        "inputs/source-index.json#SRC-201",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "用户已确认保持既有回传范围，本期不新增各轮回传触发、目标或载荷改造。",
+        "本ID只核对既有出站回传兼容；线索传入方向另见API11209。",
+        "既有服务的真实字段、鉴权、目标/触发与幂等补送材料仍未获得，missing针对这些合同证据，不是等待外部提供线索入站API。",
+        "不能仅因归属转交而自行改换原有回传目标或新增回传轮次。",
+        "新增节点推进或配置保存不成为新增出站回传触发，不改变原目标/载荷范围；通用其他分类导入也不据此获得新的开放回传能力。",
+        "分类、模板与原执行段的内部关联须保证既有回传继续按原合同处理；兼容证据未补齐，保持missing。",
+        "本轮路径条件与内部判断留痕不扩既有对外结果回传范围，不宣称外部已接收这些字段。"
+      ],
+      "documented_field_candidates": [],
+      "documented_endpoint_candidates": [],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。",
+      "interaction_direction": "平台→既有外部业务系统",
+      "scope_status": "既有范围兼容，不新增每轮回传改造"
+    },
+    {
+      "id": "API-11208",
+      "name": "品牌业务编码、分类及模板节点到轮次/执行/结果的精确关联与幂等",
+      "provider": "本方执行适配及映射服务（结合各执行侧实际标识）",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11204",
+        "SC-11205",
+        "SC-11206",
+        "SC-11209",
+        "SC-11210",
+        "SC-11211",
+        "SC-11214"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "missing",
+      "source_refs": [
+        "inputs/source-index.json#SRC-193",
+        "inputs/source-index.json#SRC-194",
+        "inputs/source-index.json#SRC-195",
+        "inputs/source-index.json#SRC-196",
+        "inputs/source-index.json#SRC-197",
+        "inputs/source-index.json#SRC-198",
+        "inputs/source-index.json#SRC-199",
+        "inputs/source-index.json#SRC-201",
+        "inputs/source-index.json#SRC-202",
+        "inputs/source-index.json#SRC-213",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "既有线索分类业务身份已确认：同品牌线索编码统一唯一，不按手机号；同条线索再次承接新增轮次并保留历轮。",
+        "本方负责设计并保存线索编码、轮次、执行段与真实远端任务/名单/通话标识的映射；由本方提供入站接口并不要求外部业务系统掌握这些执行细节。",
+        "可用实际远端唯一标识反查，不要求各执行方直接返回本方线索编码；但所见AI回传只有批次/手机号等时，能否唯一关联仍待真实合同核验。",
+        "missing指尚无可核对的正式映射、持久化、幂等及乱序/迟到结果契约；SRC202是本方方案草案，不把方案升为已实现或已联调。",
+        "SRC219确认新业务身份为品牌+业务分类+编码唯一；线索为其中一个分类，原线索品牌编码规则保留。",
+        "本轮新增本方需保存：稳定记录ID、分类配置版本、模板实例、单一模板版本、节点执行实例、轮次/执行段，以及真实远端任务/名单/通话标识。以下概念不是已经确认的协议字段名。",
+        "节点推进或归属变更后迟到结果仍定位原执行段、原节点与原版本；不能只查当前模板指针或仅按手机号归档。",
+        "新增分类/模板/节点映射及重试、并发、乱序、迟到、撤权/失败恢复的正式契约尚无证据，ISSUE11222为本轮新增待核；不把旧线索风险接受扩大成新批准。",
+        "新增的目标来源/映射版本属于本方归属事务设计API11202；现有执行侧映射missing及ISSUE11222补证安排保持，不能把门店业务code当真实远端标识。",
+        "新增条件取值身份：当前ownerTenantId/roundId/实际callID/原segmentId、归一化终态证据与发生时间、每rule.fieldId对应已保存optionIds、独立版本与原段来源、固定edge/condition版本。不得按手机号/summary/当前node近似拼接，不回退历史任一次命中。",
+        "标签为当前有效已保存字段投影：结果省略不清空，显式空数组清空，旧轮迟到只归原段不覆盖较新值；精确写入顺序、授权、幂等及并发正式契约缺失。ISSUE11225为本轮新增待核，旧SRC221风险接受不自动扩大。",
+        "SRC229用户已接受本轮条件关联正式契约交研发定义并联调、发布前验证，保留missing/partial及条件待核不放行；仅允许继续产品设计，不代表真实接口已验证或G3冻结。",
+        "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。"
+      ],
+      "documented_field_candidates": [],
+      "documented_endpoint_candidates": [],
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。",
+      "design_owner": "本方研发定义持久映射与幂等，结合实际执行侧标识联调；业务语义变更回产品确认。",
+      "previous_scope_name": "品牌线索编码与轮次/执行/结果的精确关联及幂等",
+      "new_scope_issue_ids": [
+        "ISSUE-11222",
+        "ISSUE-11225"
+      ],
+      "first_party_design_concepts": [
+        "品牌+分类+业务编码",
+        "稳定记录ID",
+        "分类配置版本",
+        "流转实例",
+        "单一关联模板固定版本",
+        "节点执行实例",
+        "原轮次/执行段",
+        "实际远端唯一标识",
+        "同次请求与事件幂等",
+        "固定路径edgeId与条件版本",
+        "当前轮最近已结束通话终态来源",
+        "逐rule.fieldId引用分类已有多选定义及独立已保存值/版本/原段来源",
+        "条件三态及提交重算快照"
+      ]
+    },
+    {
+      "id": "API-11209",
+      "name": "平台开放线索传入接口（本方提供）",
+      "provider": "云外呼平台（接口提供方）",
+      "consumer": "已接入的外部业务系统（调用方）",
+      "interaction_direction": "外部业务系统→平台",
+      "design_owner": "本方产品/研发定义协议，外部调用方按本方约定对接",
+      "scope_status": "既有来源进入平台的接入职责澄清，不新增媒体采集/拉取或新的业务场景",
+      "source_scenario_ids": [
+        "SC-11203",
+        "SC-11209"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-11203"
+      ],
+      "verification_status": "missing",
+      "source_refs": [
+        "inputs/source-index.json#SRC-182",
+        "inputs/source-index.json#SRC-185",
+        "inputs/source-index.json#SRC-194",
+        "inputs/source-index.json#SRC-195",
+        "inputs/source-index.json#SRC-201",
+        "inputs/source-index.json#SRC-202",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "用户已确认由本方提供线索传入接口，外部系统主动调用；不把对接方提供一个供本方拉取的API作为前置。",
+        "这仍是对外开放接口，不能标not_required。missing指本方正式技术合同未确认，而非责任未知或外部文档不足。",
+        "SRC202已给本方最小入站要素/受理异常/内部映射设计草案，建议字段名与约束不是已运行协议。",
+        "正式鉴权与应用—租户授权、线索编码、接收租户、字段/响应、重复与请求幂等、超时限流由本方继续设计核对；入站受理成功不等于后续执行或转交成功。",
+        "回传保持既有范围见API11207；执行状态及不再呼叫的证明见API11203至11206，三类职责分别核验。",
+        "既有线索接口接收的新记录由本方内部解析有权品牌/租户与线索分类，固定当时配置与模板；是否需要外部字段变更须真实合同核对，不先要求调用方传模板ID。",
+        "SC11209复用新模型接收/查重原则，其人工上传不是新增非线索对外开放API。其他分类的通用开放入站不在本轮默认范围。",
+        "存量重复可可靠确证时保持原查询/处理，不因新提交给旧记录建模板；未能确证时不能按手机号推断。新增兼容方案与正式契约由ISSUE11222核验。",
+        "本轮使用线索已有意向门店编码/名称产品字段；是否需要正式入站字段兼容调整仍按原正式契约补证；不假称已验证路径/字段，不新增远端门店查询API。"
+      ],
+      "documented_endpoint_candidates": [],
+      "documented_field_candidates": [],
+      "proposed_contract_ref": "inputs/interface-documents/platform-lead-ingress-contract-draft.md",
+      "production_verified": false,
+      "contract_scope": "由本轮场景导出的能力族；不是已确定的开发端点或功能条目数量。",
+      "new_scope_issue_ids": [
+        "ISSUE-11222"
+      ]
+    },
+    {
+      "id": "API-11210",
+      "name": "本方品牌共用分类及流转模板版本配置",
+      "provider": "云外呼平台内部",
+      "source_scenario_ids": [
+        "SC-11207",
+        "SC-11208",
+        "SC-11216"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-213",
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-218",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-230",
+        "inputs/source-index.json#SRC-231",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234",
+        "inputs/source-index.json#SRC-235",
+        "inputs/source-index.json#SRC-236",
+        "inputs/source-index.json#SRC-237",
+        "inputs/source-index.json#SRC-238"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "本方内部能力，无需外部供方定义接口；not_required仅针对外部合同，不表示本方正式服务、数据权限或事务已验证。",
+        "超管与本品牌管理员管理共享配置，保持品牌档案及租户归属的超管专属维护边界。",
+        "SRC230/231：复用内部配置能力族定义独立读取/保存分类路由命令，不虚构外部端点。提交重核分类字段版本和原路由版本，patch路由字段；基础保存反向保留未提交的路由，二者不得整对象相互覆盖。",
+        "基础与路由独立保存：BASE只维护分类名称、编码名称、自定义字段/必填及原取数接口；ROUTE只保存一个关联模板的精确版本，逐条件fieldId核对本分类已显示多选字段及稳定选项。字段变化破坏兼容时保留引用、标需复核并拦未来新输入；已有记录固定原BASE/ROUTE/模板/条件及各字段定义快照，不追改。",
+        "模板创建/编辑、只读详情、引用受保护删除为本方不同操作；普通条件编辑局部更新、保留滚动和草稿，不新增远端协议。未引用模板可删、引用中拒删，未知先核同次；不新增发布/停用。",
+        "删除保护包含分类当前/历史版本、业务记录/批次及待核配置引用；资格、模板版本和引用状态提交时重核，旧引用不因列表不可选而失效。"
+      ],
+      "first_party_design_concepts": [
+        "品牌范围与配置资格",
+        "分类稳定ID及配置版本",
+        "字段配置快照",
+        "模板稳定ID及保存版本",
+        "单一模板版本关联",
+        "合法节点及人工允许路径",
+        "固定路径edgeId与条件版本",
+        "当前轮最近已结束通话终态来源",
+        "逐rule.fieldId引用分类已有多选定义及独立已保存值/版本/原段来源",
+        "条件三态及提交重算快照",
+        "独立分类路由保存及路由配置版本",
+        "分类字段版本与路由版本并发校验",
+        "基础与路由互不覆盖的局部保存"
+      ],
+      "documented_field_candidates": [],
+      "documented_endpoint_candidates": [],
+      "production_verified": false,
+      "contract_scope": "本方内部所需能力族，正式工程合同待定义，不据此计作一个固定端点。"
+    },
+    {
+      "id": "API-11211",
+      "name": "本方按分类导入、租户内分配及统一台账监管查询",
+      "provider": "云外呼平台内部",
+      "source_scenario_ids": [
+        "SC-11209",
+        "SC-11210",
+        "SC-11213",
+        "SC-11214"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-213",
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-218",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-230",
+        "inputs/source-index.json#SRC-231",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234",
+        "inputs/source-index.json#SRC-238"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "本方内部能力，无需外部供方定义接口；not_required仅针对外部合同，不表示本方正式服务、数据权限或事务已验证。",
+        "新记录按品牌+分类+编码唯一，逐行给出成功/重复/错误/待核；批次关联同一台账，不覆盖既有归属和历史。",
+        "内部导入/分配不自动启动；无权或资源/归属变化时拒绝，不需虚构外部供应商提供本方分类或权限。",
+        "超管监管与租户业务查询分别鉴权；旧数据路由原查询和原处理，不补建实例。",
+        "导入/台账承接可选意向code/name并分别投影待指派门店/匹配异常；归属仍按原接收租户，不在导入时自动向意向门店转交。保留批次明细和同一记录身份，待指派不等于坐席未分配。",
+        "有权查询投影每条固定路径的满足/不满足/待核和原因，不因查询修改owner/节点/标签；当前有效已保存标签按原字段角色/版本展示，转出历史仍按原截止保护。",
+        "基础与路由独立保存：BASE只维护分类名称、编码名称、自定义字段/必填及原取数接口；ROUTE只保存一个关联模板的精确版本，逐条件fieldId核对本分类已显示多选字段及稳定选项。字段变化破坏兼容时保留引用、标需复核并拦未来新输入；已有记录固定原BASE/ROUTE/模板/条件及各字段定义快照，不追改。",
+        "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。"
+      ],
+      "first_party_design_concepts": [
+        "逐条导入与批次结果",
+        "稳定记录及业务唯一键",
+        "任务/坐席分配资格",
+        "监管/业务数据范围",
+        "历史截止与字段快照",
+        "新旧模型标识",
+        "固定路径edgeId与条件版本",
+        "当前轮最近已结束通话终态来源",
+        "逐rule.fieldId引用分类已有多选定义及独立已保存值/版本/原段来源",
+        "条件三态及提交重算快照"
+      ],
+      "documented_field_candidates": [],
+      "documented_endpoint_candidates": [],
+      "production_verified": false,
+      "contract_scope": "本方内部所需能力族，正式工程合同待定义，不据此计作一个固定端点。"
+    },
+    {
+      "id": "API-11212",
+      "name": "本方流转实例人工节点推进",
+      "provider": "云外呼平台内部",
+      "source_scenario_ids": [
+        "SC-11209",
+        "SC-11210",
+        "SC-11211",
+        "SC-11214"
+      ],
+      "used_by_sequence_ids": [],
+      "verification_status": "not_required",
+      "source_refs": [
+        "inputs/source-index.json#SRC-213",
+        "inputs/source-index.json#SRC-216",
+        "inputs/source-index.json#SRC-218",
+        "inputs/source-index.json#SRC-219",
+        "inputs/source-index.json#SRC-220",
+        "inputs/source-index.json#SRC-223",
+        "inputs/source-index.json#SRC-224",
+        "inputs/source-index.json#SRC-225",
+        "inputs/source-index.json#SRC-226",
+        "inputs/source-index.json#SRC-227",
+        "inputs/source-index.json#SRC-228",
+        "inputs/source-index.json#SRC-229",
+        "inputs/source-index.json#SRC-230",
+        "inputs/source-index.json#SRC-231",
+        "inputs/source-index.json#SRC-233",
+        "inputs/source-index.json#SRC-234"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": null,
+      "timeout": null,
+      "idempotency": null,
+      "rate_limit": null,
+      "errors": [],
+      "notes": [
+        "本方内部能力，无需外部供方定义接口；not_required仅针对外部合同，不表示本方正式服务、数据权限或事务已验证。",
+        "接收新记录固定分类及关联模板固定版本，只初始化起始节点；办理与方式启动均由人员发起。",
+        "单条执行结束、不再呼叫和原段结果映射依赖API11203–11206/11208的真实证据；本条not_required不能把这些缺口变成通过。",
+        "人员预览与提交所选edge分别核条件定义及call/tag来源版本；ALL全明确真，ANY至少一项明确真。可靠无值不满足，来源冲突待核，多边符合仍由人选择，不默认首边。",
+        "SRC229用户已接受本轮条件关联正式契约交研发定义并联调、发布前验证，保留missing/partial及条件待核不放行；仅允许继续产品设计，不代表真实接口已验证或G3冻结。",
+        "接收新记录只固定一个模板精确版本及起始节点；同次保存人工选定节点/必要归属/轮次，未知先核原请求，不重复执行。新备用配置与切换已撤销，旧已激活实例的原指针及历史保留，不在新机制中重写。",
+        "基础与路由独立保存：BASE只维护分类名称、编码名称、自定义字段/必填及原取数接口；ROUTE只保存一个关联模板的精确版本，逐条件fieldId核对本分类已显示多选字段及稳定选项。字段变化破坏兼容时保留引用、标需复核并拦未来新输入；已有记录固定原BASE/ROUTE/模板/条件及各字段定义快照，不追改。",
+        "多选条件逐rule.fieldId解析，不配置独立tagFieldId、不取首字段或按名称猜取。每字段分别保留当前有效已保存optionIds、版本及原轮次/执行段来源；未提供字段不变，显式[]只清该字段；原段补录/迟到只归原段，不泄露或覆盖较新当前值。",
+        "下一处理方式启动核对整条记录的最后执行段，转入新租户或新轮没有本轮段不豁免原前段结束且已保存；仅整条记录从未有执行段才按首段。转交本身仍只要求执行结束且不再呼叫；原段结束但未保存可转交，由原有权管理员/负责或发起坐席按原段固定表单补录，不影响新归属、较新字段或新轮历史可见范围。"
+      ],
+      "first_party_design_concepts": [
+        "当前固定版本及节点指针",
+        "动作分别准入",
+        "原子归属/轮次与节点轨迹",
+        "操作者/原因/时间/版本审计",
+        "并发及重复/未知办理",
+        "固定路径edgeId与条件版本",
+        "当前轮最近已结束通话终态来源",
+        "逐rule.fieldId引用分类已有多选定义及独立已保存值/版本/原段来源",
+        "条件三态及提交重算快照"
+      ],
+      "documented_field_candidates": [],
+      "documented_endpoint_candidates": [],
+      "production_verified": false,
+      "contract_scope": "本方内部所需能力族，正式工程合同待定义，不据此计作一个固定端点。",
+      "previous_scope_name": "本方流转实例节点推进及主动备用切换"
+    }
+  ],
+  "review_context": {
+    "reviewed_at": "2026-10-23T08:19:38+08:00",
+    "basis": [
+      "runtime/s3-incremental-review-20261023.json",
+      "inputs/source-index.json#SRC-218",
+      "inputs/source-index.json#SRC-219",
+      "inputs/source-index.json#SRC-220"
+    ],
+    "new_public_generic_ingress_in_scope": false,
+    "ingress_boundary": "保留本方提供的既有线索开放入站接口；本轮通用其他分类通过已确认的按分类导入入口，不据此承诺新增非线索开放接口。",
+    "callback_boundary": "保持既有出站回传范围，不新增逐轮、节点或模板切换回传。",
+    "old_risk_acceptance": "ISSUE-11206/11207/11211/11212/11215只保留原有线索执行与合同缺口授权，不能自动覆盖新增分类/模板/节点关联。",
+    "new_contract_gap_issue_id": "ISSUE-11222",
+    "g2_status": "pending_actual_human_review",
+    "working_revision_sources": [
+      "inputs/source-index.json#SRC-233",
+      "inputs/source-index.json#SRC-234",
+      "inputs/source-index.json#SRC-235",
+      "inputs/source-index.json#SRC-236",
+      "inputs/source-index.json#SRC-237",
+      "inputs/source-index.json#SRC-238"
+    ],
+    "current_revision_status": "pending_actual_G1_G2_G3; technical observations are not human gate approvals",
+    "retired_scenario_ids": [
+      "SC-11212"
+    ],
+    "retired_sequence_ids": [
+      "SEQ-11212"
+    ],
+    "current_single_template_and_fields": "SRC-233撤销新配置的备用模板/接续与主动切换；SRC-234撤销独立标签来源指定，改为每条条件按fieldId直接引用分类已添加且显示的多选字段。本文件为本轮待重新冻结工作稿，不复用历史G3；旧包与原实例历史保留。"
+  }
+}

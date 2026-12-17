@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-156",
+  "name": "登记场景应用并按分类配置关联",
+  "summary": "节点按有效、授权且明确登记的场景应用执行。",
+  "actors": [
+    "有权的应用维护人员或分类管理员",
+    "智能培育系统",
+    "场景外部应用"
+  ],
+  "trigger": "登记外部应用或为业务分类关联应用",
+  "preconditions": [
+    "核对当前权限与归属。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "有权的应用维护人员或分类管理员",
+      "action": "有权人员按场景登记外部应用，从业务分类或适用节点关联。",
+      "rule_ids": [
+        "BR-231"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "系统核对作用域、版本、能力和引用；固定当次应用引用。",
+      "rule_ids": [
+        "BR-231"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "场景外部应用",
+      "action": "对应外部应用返回当次结果或明确失败；真实合同待核。",
+      "rule_ids": [
+        "BR-231"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "系统保留调用留痕；支持原请求核对或沿经验证契约重试。",
+      "rule_ids": [
+        "BR-231"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "无权限、未关联、身份冲突或回执未确认",
+      "actor": "智能培育系统",
+      "steps": [
+        "不切换到别的应用，不伪造成功或新增下发；保留原次状态待核。"
+      ],
+      "rule_ids": [
+        "BR-231"
+      ]
+    }
+  ],
+  "postconditions": [
+    "节点按有效、授权且明确登记的场景应用执行。"
+  ],
+  "acceptance_points": [
+    "AC-512 登记应用场景单选：下发、预评分、转企微跟进、优秀话术。分类场景应用关联从业务分类办理，分类维护权不授予外部应用编辑权。",
+    "AC-513 节点使用登记应用及原版本/身份快照，失效或无权拒绝；重要变更核对引用，已引用应用不得误删。原请求重试保留调用信息及运行留痕。真实接口合同待核。"
+  ],
+  "acceptance_ids": [
+    "AC-512",
+    "AC-513"
+  ],
+  "source_story_ids": [
+    "US-128"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-203",
+    "inputs/raw/r11-20261125-change-inventory.md"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "有权的应用维护人员或分类管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      },
+      {
+        "id": "L-03",
+        "name": "场景外部应用",
+        "kind": "external_system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "登记外部应用或为业务分类关联应用"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "有权人员按场景登记外部应用，从业务分类或适用节点关联。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 3,
+        "label": "系统核对作用域、版本、能力和引用；固定当次应用引用。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-03",
+        "type": "action",
+        "order": 4,
+        "label": "对应外部应用返回当次结果或明确失败；真实合同待核。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "系统保留调用留痕；支持原请求核对或沿经验证契约重试。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "节点按有效、授权且明确登记的场景应用执行。"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "不切换到别的应用，不伪造成功或新增下发；保留原次状态待核。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-03",
+        "label": "条件满足，继续"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      },
+      {
+        "from": "N-02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "无权限、未关联、身份冲突或回执未确认"
+      }
+    ]
+  }
+}

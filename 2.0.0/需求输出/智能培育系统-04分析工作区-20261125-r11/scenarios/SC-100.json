@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-100",
+  "name": "由负责坐席提交下发审批",
+  "summary": "登记原任务待下发审核、暂不生成任何下发流水，交本租户管理员从独立菜单核对。",
+  "actors": [
+    "本轮跟进坐席",
+    "智能培育系统"
+  ],
+  "trigger": "本人负责原任务已命中下发并且绑定类型开启审核",
+  "preconditions": [
+    "当前账号、租户及办理对象有效。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本轮跟进坐席",
+      "action": "打开本人的待下发任务，按绑定方式选择目标；直发只核对已确定对象及意向门店。",
+      "rule_ids": [
+        "BR-123",
+        "BR-124"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "复核责任、原任务、原轮次、模板版本、下发类型、模式、目标数量与授权。",
+      "rule_ids": [
+        "BR-123",
+        "BR-124"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "本轮跟进坐席",
+      "action": "提交下发审核申请。",
+      "rule_ids": [
+        "BR-123",
+        "BR-124"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "登记原任务待下发审核、暂不生成任何下发流水，交本租户管理员从独立菜单核对。",
+      "rule_ids": [
+        "BR-123",
+        "BR-124"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "已有待审或已发送、当前状态或权限变化、目标失效",
+      "actor": "智能培育系统",
+      "steps": [
+        "拒绝重复、越权或过期申请，保留原记录。"
+      ],
+      "rule_ids": [
+        "BR-123",
+        "BR-124"
+      ]
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 4,
+      "condition": "本方保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "维持原待下发事实，不发起发送。"
+      ],
+      "rule_ids": [
+        "BR-123",
+        "BR-124"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 4,
+      "condition": "申请被驳回后负责坐席重提",
+      "actor": "本轮跟进坐席",
+      "steps": [
+        "查看驳回原因，重新核对目标并提交，留存前次审核记录。"
+      ],
+      "rule_ids": [
+        "BR-123",
+        "BR-124"
+      ]
+    }
+  ],
+  "postconditions": [
+    "登记原任务待下发审核、暂不生成任何下发流水，交本租户管理员从独立菜单核对。"
+  ],
+  "acceptance_points": [
+    "AC-310 负责坐席按原任务、轮次、获选下发类型和绑定版本选择合规目标后提交待下发审核。提交审核不会生成发送记录或下发流水。",
+    "AC-311 同轮已有待审申请、责任或原轮已变化、目标越权或不合规则、写入失败时阻止重复提交并保留原状态。",
+    "AC-312 驳回时负责坐席能查看原因，重新核对并再次提审，原轮及前次审核记录可追溯。"
+  ],
+  "acceptance_ids": [
+    "AC-310",
+    "AC-311",
+    "AC-312"
+  ],
+  "source_story_ids": [
+    "US-093"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118"
+  ],
+  "open_issue_ids": [],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本轮跟进坐席",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "本人负责原任务已命中下发并且绑定类型开启审核"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "打开本人的待下发任务，按绑定方式选择目标；直发只核对已确定对象及意向门店。",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "复核责任、原任务、原轮次、模板版本、下发类型、模式、目标数量与授权。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对办理条件与结论"
+      },
+      {
+        "id": "N-ALT-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "拒绝重复、越权或过期申请，保留原记录。"
+      },
+      {
+        "id": "N-ALT-01-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 6,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 7,
+        "label": "提交下发审核申请。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "登记原任务待下发审核、暂不生成任何下发流水，交本租户管理员从独立菜单核对。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-D04",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 9,
+        "label": "核对办理条件与结论"
+      },
+      {
+        "id": "N-ALT-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "维持原待下发事实，不发起发送。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 11,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-ALT-03",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 12,
+        "label": "查看驳回原因，重新核对目标并提交，留存前次审核记录。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-01",
+        "type": "end",
+        "order": 13,
+        "label": "已登记对应办理结果"
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 14,
+        "label": "原业务结果可追溯"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01",
+        "path_id": "ALT-01",
+        "label": "已有待审或已发送、当前状态或权限变化、目标失效"
+      },
+      {
+        "from": "N-ALT-01",
+        "to": "N-ALT-01-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "符合办理条件"
+      },
+      {
+        "from": "N-03",
+        "to": "N-04"
+      },
+      {
+        "from": "N-04",
+        "to": "N-D04"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-02",
+        "path_id": "ALT-02",
+        "label": "本方保存失败"
+      },
+      {
+        "from": "N-ALT-02",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-ALT-03",
+        "path_id": "ALT-03",
+        "label": "申请被驳回后负责坐席重提"
+      },
+      {
+        "from": "N-ALT-03",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-D04",
+        "to": "N-END",
+        "label": "符合办理条件"
+      }
+    ]
+  },
+  "notes": []
+}

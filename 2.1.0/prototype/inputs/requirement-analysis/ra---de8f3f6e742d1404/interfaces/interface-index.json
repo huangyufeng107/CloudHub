@@ -1,0 +1,408 @@
+{
+  "schema_version": "1.0",
+  "interfaces": [
+    {
+      "id": "API-210101",
+      "name": "预测任务重呼策略",
+      "provider": "AliCTI",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210101",
+        "SC-210102"
+      ],
+      "used_by_sequence_ids": [],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/新增任务接口.md",
+        "inputs/interface-documents/tianrun-api-v1/dataType/TaskProperty.md",
+        "inputs/raw/S7-重呼方案确认.md",
+        "inputs/raw/S7-AliCTI重呼技术答复.png"
+      ],
+      "request_fields": [
+        "type",
+        "retryStrategy",
+        "retryStrategyTimeType",
+        "retryStrategyOnlyToday"
+      ],
+      "response_fields": [
+        "任务配置／保存结果"
+      ],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "新增任务页列出高级策略，TaskProperty 高级模式明确写仅支持自动外呼；预测任务须补证。",
+        "基础策略字段可用于梳理，但未证明跨任务日限、总限、滚动窗口或号码级统一计量。",
+        "预测高级重呼待供应商出具任务类型、号码识别权限、结果码和示例回读。",
+        "AliCTI 技术答复确认预测任务支持多组重呼，解决任务类型疑问。正式配置回读、生产风控覆盖和真实拨打待验证。首期由运营在 AliCTI 后台配置。"
+      ]
+    },
+    {
+      "id": "API-210102",
+      "name": "号码导入与同轮补导入",
+      "provider": "AliCTI",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210102",
+        "SC-210104",
+        "SC-210106"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-210102"
+      ],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/任务号码导入接口.md"
+      ],
+      "request_fields": [
+        "taskId",
+        "fileId",
+        "isRepeat",
+        "taskTelList",
+        "importTelAutoStart"
+      ],
+      "response_fields": [
+        "fileId",
+        "taskId",
+        "importTotal",
+        "successTotal",
+        "invalidTotal"
+      ],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "归档容量：单批 10 万、单任务 100 万、企业 1000 万号码，调用频率另核",
+      "errors": [
+        "越额本次请求失败；部分失败需核对失败推送。"
+      ],
+      "notes": [
+        "文档支持批次导入并提供批、任务或导入号码排重选项。成功是名单导入。",
+        "原轮业务幂等、超时回执补查、失败明细推送与补导入后是否会重置重试计数均需核实。"
+      ]
+    },
+    {
+      "id": "API-210103",
+      "name": "等待链路的客户接听、桥接和挂机事件",
+      "provider": "AliCTI",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210103",
+        "SC-210110"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-210103"
+      ],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/字段定义/推送变量和值/预测外呼客户接听状态推送变量.md",
+        "inputs/interface-documents/tianrun-api-v1/字段定义/推送变量和值/预测外呼双方接听推送变量.md",
+        "inputs/interface-documents/tianrun-api-v1/字段定义/推送变量和值/挂机推送时底层变量和值.md",
+        "inputs/interface-documents/tianrun-api-v1/dataType/PredictiveCallCdr.md",
+        "inputs/raw/G2-会话确认记录.md"
+      ],
+      "request_fields": [],
+      "response_fields": [
+        "客户接听：enterpriseId/taskId/fileId/tel/result",
+        "双方接听另有 cno/uniqueId",
+        "话单含 uniqueId/startTime/bridgeTime/endTime/waitDuration"
+      ],
+      "auth": "需核对推送验签、租户映射与重放校验",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [
+        "缺少关联或时刻、事件乱序或冲突时进入待核。"
+      ],
+      "notes": [
+        "客户接听事件缺单通唯一标识与事件时刻，双方接听归档未列事件时刻。",
+        "终态话单可用于事后核对，无法单独提供等待仍在发生时的精确计时。",
+        "需取得同通三类实时事件、时间字段语义及变更顺序、延迟、补查证据。",
+        "需求方转述的供应商反馈补充座席响铃与历史队列 queueEntries 路径。直入响铃仍需真实接听时间；历史队列对预测外呼的覆盖、单通关联、轮询时效待实测。"
+      ]
+    },
+    {
+      "id": "API-210104",
+      "name": "班长页面告警展示（平台内部）",
+      "provider": "培育平台",
+      "verification_status": "not_required",
+      "source_scenario_ids": [
+        "SC-210103"
+      ],
+      "used_by_sequence_ids": [],
+      "source_refs": [
+        "inputs/raw/评估建议与待决口径.md",
+        "inputs/raw/G2-会话确认记录.md"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": "复用当前租户有权主管的现有访问范围",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "需求方已确认页面内告警及人工处置；无需外部通知接口。",
+        "企业平均桥接时延导致的任务自动暂停属于另一种供应商行为，不作为单通告警。",
+        "已明确使用本租户班长监控页面，无外部通知渠道。仍需确认本方提醒去重、解除和实际刷新链路。"
+      ]
+    },
+    {
+      "id": "API-210105",
+      "name": "原轮业务结果和下发受理回执",
+      "provider": "培育平台／业务系统",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210104"
+      ],
+      "used_by_sequence_ids": [],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/dataType/PredictiveCallCdr.md"
+      ],
+      "request_fields": [],
+      "response_fields": [
+        "话单通话标识和时长字段",
+        "正式业务终态或下发回执字段待补"
+      ],
+      "auth": "生产业务结果读取授权待业务系统提供",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [
+        "下发结果未收敛或业务结果缺失时不安排自动续拨。"
+      ],
+      "notes": [
+        "话单能辅助核对通话过程。转化仍须按正式回访、下发或业务系统结果判定。",
+        "本地 r22 的先下发规则沿用作流程约束，外部受理粒度、原轮关联与异常回包继续按 2.0.0 r22 ISSUE-003/005 联调。"
+      ]
+    },
+    {
+      "id": "API-210106",
+      "name": "预评分来源与规则引用",
+      "provider": "培育平台／预评分服务",
+      "verification_status": "missing",
+      "source_scenario_ids": [
+        "SC-210105",
+        "SC-210106"
+      ],
+      "used_by_sequence_ids": [],
+      "source_refs": [
+        "inputs/raw/评估建议与待决口径.md"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": "原应用接入边界可复用，真实字段和权限待核",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "现有预评级配置与模拟回包只能用于识别复用入口。需要正式评分接口、来源、版本、时间及未知状态语义。"
+      ]
+    },
+    {
+      "id": "API-210107",
+      "name": "按预评分分派至预测任务或精确承接",
+      "provider": "AliCTI",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210105",
+        "SC-210106"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-210106"
+      ],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/新增任务接口.md",
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/任务号码导入接口.md",
+        "inputs/interface-documents/tianrun-api-v1/配置管理/外呼组管理/更新外呼组.md",
+        "inputs/interface-documents/tianrun-api-v1/字段定义/推送变量和值/预测外呼双方接听推送变量.md",
+        "inputs/raw/G2-会话确认记录.md"
+      ],
+      "request_fields": [
+        "预测任务配置",
+        "taskId",
+        "名单",
+        "外呼组号"
+      ],
+      "response_fields": [
+        "任务或名单受理",
+        "双方接听 cno/uniqueId"
+      ],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "任务与外呼组可作为分组方案的分析依据；能否按逐客指定坐席、满席回退以及授权边界仍缺契约。",
+        "实际承接按单通证据核对，不能由创建任务、导入名单或选中目标推定。",
+        "首次分配缺评分按 G2 保留普通规则和一级兜底；正式评分及承接接口仍待核。"
+      ]
+    },
+    {
+      "id": "API-210108",
+      "name": "任务号码池优先级与企业线路权重",
+      "provider": "AliCTI",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210107"
+      ],
+      "used_by_sequence_ids": [],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/新增任务接口.md",
+        "inputs/interface-documents/tianrun-api-v1/配置管理/企业管理/更新企业配置.md",
+        "inputs/interface-documents/tianrun-api-v1/dataType/enterprise_setting取值说明.md",
+        "inputs/raw/G2-会话确认记录.md"
+      ],
+      "request_fields": [
+        "clidPoolList",
+        "auto_clid_trunk_group_weight"
+      ],
+      "response_fields": [
+        "企业配置响应",
+        "任务配置响应"
+      ],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "号码池 priority 是优先级；企业线路权重属于独立企业级配置。",
+        "需核对首呼／重呼按任务应用、配置生效和回读。权重不能据此验收精确比例或实时接通率调节。",
+        "首呼与重呼共用任务配置，人工维护固定优先级。"
+      ]
+    },
+    {
+      "id": "API-210109",
+      "name": "自动线路切换与恢复控制（首期延期）",
+      "provider": "AliCTI",
+      "verification_status": "not_required",
+      "source_scenario_ids": [
+        "SC-210108"
+      ],
+      "used_by_sequence_ids": [],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/dataType/PredictiveCallCdr.md",
+        "inputs/interface-documents/tianrun-api-v1/实时统计/号码监测实时统计接口.md",
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/新增任务接口.md",
+        "inputs/raw/G2-会话确认记录.md"
+      ],
+      "request_fields": [],
+      "response_fields": [
+        "话单可反馈线路相关事实；暂无正式控制与恢复回执"
+      ],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "缺降级触发、指定备用范围、切换确认及恢复契约。观察字段不能证明具备切换控制。",
+        "在途或结果未知时保留原任务及占用，待已获证的结果收敛。",
+        "首期按管理员手动编辑任务处理；是否先暂停及何时生效待供应商核实。",
+        "自动切换、自动恢复首期延期。保留缺失契约记录。首期人工换池使用现有任务编辑，运行中修改及实际生效继续在 API-210108 和 ISSUE-210106 跟踪。"
+      ]
+    },
+    {
+      "id": "API-210111",
+      "name": "预外呼任务监控及任务座席监控",
+      "provider": "AliCTI",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210110"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-210110"
+      ],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/任务监控详情接口.md",
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/任务座席监控接口.md",
+        "inputs/interface-documents/tianrun-api-v1/字段定义/推送变量和值/预测外呼任务状态推送变量.md",
+        "inputs/interface-documents/tianrun-api-v1/监控/队列监控接口.md",
+        "inputs/interface-documents/tianrun-api-v1/dataType/QueueParam.md",
+        "inputs/raw/G2-会话确认记录.md"
+      ],
+      "request_fields": [
+        "taskId",
+        "type"
+      ],
+      "response_fields": [
+        "任务状态及时间事件",
+        "导入、重呼、接通、坐席等汇总"
+      ],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "可见任务和坐席的快照字段；实时新鲜度、断线补查和限流未证。",
+        "队列统计字段适用性有呼入限制，不据此判定预测呼中单通等待。",
+        "普通监控沿现有刷新方式并展示数据时效和读取失败。"
+      ]
+    },
+    {
+      "id": "API-210112",
+      "name": "座席当前状态查询和实时推送",
+      "provider": "AliCTI",
+      "verification_status": "partial",
+      "source_scenario_ids": [
+        "SC-210110"
+      ],
+      "used_by_sequence_ids": [
+        "SEQ-210110"
+      ],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/座席数据管理/座席实时状态批量获取接口.md",
+        "inputs/interface-documents/tianrun-api-v1/字段定义/推送变量和值/座席状态推送变量.md"
+      ],
+      "request_fields": [
+        "有权部门／企业范围内的座席查询"
+      ],
+      "response_fields": [
+        "座席当前综合状态、可用时长及可选通话关联",
+        "HTTP 事件时刻 timeInMillis/time"
+      ],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "另核推送权限、更新时间、延迟、退避和断线补查策略。最新快照不能还原未收到的状态历史。",
+        "沿本人或本租户授权读取。本期查询不开放监控处置。"
+      ]
+    }
+  ],
+  "deferred_interfaces": [
+    {
+      "id": "API-210110",
+      "name": "线路小时额度、计数与补查（首期延期）",
+      "provider": "AliCTI",
+      "verification_status": "not_required",
+      "source_scenario_ids": [
+        "SC-210109"
+      ],
+      "used_by_sequence_ids": [],
+      "source_refs": [
+        "inputs/interface-documents/tianrun-api-v1/实时统计/号码监测实时统计接口.md",
+        "inputs/interface-documents/tianrun-api-v1/预测式外呼/新增任务接口.md",
+        "inputs/raw/G2-会话确认记录.md"
+      ],
+      "request_fields": [],
+      "response_fields": [],
+      "auth": "按外部接口归档的企业／部门授权核验，未进行账号联调",
+      "timeout": "运行时超时与补查窗口待核",
+      "idempotency": "按本方原对象和事件建立关联；未获得适用的外部幂等及对账契约",
+      "rate_limit": "未取得适用频率约定",
+      "errors": [],
+      "notes": [
+        "号码监测及座席当日接听上限不能证明线路小时限额。",
+        "需确定计量主体、自然或滚动时窗、消耗点、并发准入、未知结果与超限处置。",
+        "首期暂缓新增小时拦截，能力待核。",
+        "SC-210109 保留历史分析，首期延期，不用本接口完成首期验收。"
+      ],
+      "historical_verification_status": "missing"
+    }
+  ]
+}

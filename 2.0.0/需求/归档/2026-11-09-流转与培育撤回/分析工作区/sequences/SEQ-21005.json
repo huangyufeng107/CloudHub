@@ -1,0 +1,615 @@
+{
+  "schema_version": "1.0",
+  "id": "SEQ-21005",
+  "scenario_id": "SC-21005",
+  "name": "设置或调整坐席两项接收量交互时序",
+  "design_scope": {
+    "basis": "G2_confirmed_logical_contracts",
+    "implementation": "not_developed",
+    "renders_html": false,
+    "delivery": "structured_json_and_markdown",
+    "pending_business_details": "D02-TPL-S4-01至05保持原待确认状态；以下分支只在其条件有据成立时适用。"
+  },
+  "status": "designed_for_analysis",
+  "participants": [
+    {
+      "id": "person",
+      "name": "维护人（本租户管理员/授权范围超管）",
+      "kind": "actor"
+    },
+    {
+      "id": "page",
+      "name": "接收量维护页面",
+      "kind": "system"
+    },
+    {
+      "id": "identity",
+      "name": "本方身份及对象范围责任（待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "config",
+      "name": "本方配额配置责任（待开发）",
+      "kind": "system"
+    },
+    {
+      "id": "result",
+      "name": "本方原请求结果核对责任（待开发）",
+      "kind": "system"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "from": "person",
+      "to": "page",
+      "message": "设置或调整目标坐席的M/m",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "step": 2,
+      "from": "page",
+      "to": "identity",
+      "message": "读取当前维护身份及有权目标范围",
+      "type": "request",
+      "api_id": "API-21001",
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "step": 3,
+      "from": "identity",
+      "to": "page",
+      "message": "返回可信对象范围；不要求维护人本人有电话席",
+      "type": "response",
+      "api_id": "API-21001",
+      "condition": null,
+      "path_id": "PATH-21005-MAIN",
+      "reply_to_step": 2
+    },
+    {
+      "step": 4,
+      "from": "page",
+      "to": "config",
+      "message": "读取目标M/m及对应当前值核对依据",
+      "type": "request",
+      "api_id": "API-21007",
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "step": 5,
+      "from": "config",
+      "to": "page",
+      "message": "返回明确已配值或明确未配状态和可核依据",
+      "type": "response",
+      "api_id": "API-21007",
+      "condition": null,
+      "path_id": "PATH-21005-MAIN",
+      "reply_to_step": 4
+    },
+    {
+      "step": 6,
+      "from": "person",
+      "to": "page",
+      "message": "填写正整数M/m并提交，沿本次新意图requestId",
+      "type": "request",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "step": 7,
+      "from": "page",
+      "to": "config",
+      "message": "提交tenantId、seatId、requestId、originalStateRef及完整M/m",
+      "type": "request",
+      "api_id": "API-21008",
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "step": 8,
+      "from": "config",
+      "to": "config",
+      "message": "先辨同次已处理/待核，再对新写入核维护权、目标、原值、正整数及m≤M",
+      "type": "internal",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "step": 9,
+      "from": "config",
+      "to": "config",
+      "message": "保存成功后供后续新增立即读取；不清N/C、不清空已生效配额、不因班次缺配失效",
+      "type": "internal",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "step": 10,
+      "from": "config",
+      "to": "page",
+      "message": "返回明确成功、operationRef、本次保存值及当前核对依据",
+      "type": "response",
+      "api_id": "API-21008",
+      "condition": null,
+      "path_id": "PATH-21005-MAIN",
+      "reply_to_step": 7
+    },
+    {
+      "step": 11,
+      "from": "page",
+      "to": "person",
+      "message": "显示已保存及后续新增采用新值，不凭此制造当日统计",
+      "type": "response",
+      "api_id": null,
+      "condition": null,
+      "path_id": "PATH-21005-MAIN"
+    },
+    {
+      "from": "config",
+      "to": "config",
+      "message": "配置保存成功后，供管理员下次分配时核对；原请求回放沿同次结果。",
+      "api_id": null,
+      "type": "internal",
+      "condition": "明确新的操作意图且当前维护资格通过",
+      "path_id": "PATH-21005-MAIN",
+      "step": 12
+    },
+    {
+      "step": 13,
+      "from": "page",
+      "to": "config",
+      "message": "提交本次明确新意图",
+      "type": "request",
+      "api_id": "API-21008",
+      "condition": "新写入拒绝",
+      "path_id": "PATH-21005-DENY"
+    },
+    {
+      "step": 14,
+      "from": "config",
+      "to": "page",
+      "message": "拒绝本次新写，不修改他人或其他租户配置",
+      "type": "response",
+      "api_id": "API-21008",
+      "condition": "新写入拒绝",
+      "path_id": "PATH-21005-DENY",
+      "reply_to_step": 12
+    },
+    {
+      "step": 15,
+      "from": "page",
+      "to": "person",
+      "message": "展示拒绝并保留可继续的输入；未知原值先可靠读取",
+      "type": "response",
+      "api_id": null,
+      "condition": "新写入拒绝",
+      "path_id": "PATH-21005-DENY"
+    },
+    {
+      "step": 16,
+      "from": "page",
+      "to": "config",
+      "message": "提交当前参数及原值依据",
+      "type": "request",
+      "api_id": "API-21008",
+      "condition": "参数校验拒绝",
+      "path_id": "PATH-21005-INVALID"
+    },
+    {
+      "step": 17,
+      "from": "config",
+      "to": "page",
+      "message": "返回明确校验拒绝，原有效参数和N/C不变",
+      "type": "response",
+      "api_id": "API-21008",
+      "condition": "参数校验拒绝",
+      "path_id": "PATH-21005-INVALID",
+      "reply_to_step": 15
+    },
+    {
+      "step": 18,
+      "from": "page",
+      "to": "person",
+      "message": "保留输入；修正须是明确的新意图，不用旧ID换不同值覆盖",
+      "type": "response",
+      "api_id": null,
+      "condition": "参数校验拒绝",
+      "path_id": "PATH-21005-INVALID"
+    },
+    {
+      "step": 19,
+      "from": "page",
+      "to": "config",
+      "message": "带原读取依据提交",
+      "type": "request",
+      "api_id": "API-21008",
+      "condition": "原值冲突",
+      "path_id": "PATH-21005-CONFLICT"
+    },
+    {
+      "step": 20,
+      "from": "config",
+      "to": "page",
+      "message": "拒绝本次冲突，不覆盖后续成功变更",
+      "type": "response",
+      "api_id": "API-21008",
+      "condition": "原值冲突",
+      "path_id": "PATH-21005-CONFLICT",
+      "reply_to_step": 18
+    },
+    {
+      "step": 21,
+      "from": "page",
+      "to": "config",
+      "message": "重新读取当前准确配置",
+      "type": "request",
+      "api_id": "API-21007",
+      "condition": "原值冲突",
+      "path_id": "PATH-21005-CONFLICT"
+    },
+    {
+      "step": 22,
+      "from": "config",
+      "to": "page",
+      "message": "返回当前可确认值和新依据或待核",
+      "type": "response",
+      "api_id": "API-21007",
+      "condition": "原值冲突",
+      "path_id": "PATH-21005-CONFLICT",
+      "reply_to_step": 20
+    },
+    {
+      "step": 23,
+      "from": "page",
+      "to": "person",
+      "message": "保留草稿供核对后重新决定",
+      "type": "response",
+      "api_id": null,
+      "condition": "原值冲突",
+      "path_id": "PATH-21005-CONFLICT"
+    },
+    {
+      "step": 24,
+      "from": "page",
+      "to": "result",
+      "message": "按operationRef或原requestId完整查询组核对本次结果",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "原结果明确失败",
+      "path_id": "PATH-21005-FAILED"
+    },
+    {
+      "step": 25,
+      "from": "result",
+      "to": "page",
+      "message": "返回明确失败及可确认当前状态，不执行新保存",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "原结果明确失败",
+      "path_id": "PATH-21005-FAILED",
+      "reply_to_step": 23
+    },
+    {
+      "step": 26,
+      "from": "page",
+      "to": "person",
+      "message": "显示原失败；新的修改意图需明确另行发起",
+      "type": "response",
+      "api_id": null,
+      "condition": "原结果明确失败",
+      "path_id": "PATH-21005-FAILED"
+    },
+    {
+      "step": 27,
+      "from": "page",
+      "to": "result",
+      "message": "即使无operationRef也用原requestId+operationKind+targetRef核对",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "原结果待核",
+      "path_id": "PATH-21005-PENDING"
+    },
+    {
+      "step": 28,
+      "from": "result",
+      "to": "page",
+      "message": "返回待核/未知，不能把暂未可确认当未执行",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "原结果待核",
+      "path_id": "PATH-21005-PENDING",
+      "reply_to_step": 26
+    },
+    {
+      "step": 29,
+      "from": "page",
+      "to": "person",
+      "message": "保留原请求，不换ID重做，不假报已保存或已失败",
+      "type": "response",
+      "api_id": null,
+      "condition": "原结果待核",
+      "path_id": "PATH-21005-PENDING"
+    },
+    {
+      "step": 30,
+      "from": "page",
+      "to": "result",
+      "message": "当前读取权下核对同次已受理结果",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "原结果已成功",
+      "path_id": "PATH-21005-REPLAY"
+    },
+    {
+      "step": 31,
+      "from": "result",
+      "to": "page",
+      "message": "分别返回原成功保存值与当前配置或其待核状态",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "原结果已成功",
+      "path_id": "PATH-21005-REPLAY",
+      "reply_to_step": 29
+    },
+    {
+      "step": 32,
+      "from": "page",
+      "to": "person",
+      "message": "分开展示，不将当前值改回旧值，不再次保存/生效或清N/C",
+      "type": "response",
+      "api_id": null,
+      "condition": "原结果已成功",
+      "path_id": "PATH-21005-REPLAY"
+    },
+    {
+      "step": 33,
+      "from": "page",
+      "to": "result",
+      "message": "核对已知原请求",
+      "type": "request",
+      "api_id": "API-21010",
+      "condition": "结果读取无权",
+      "path_id": "PATH-21005-READ-DENY"
+    },
+    {
+      "step": 34,
+      "from": "result",
+      "to": "page",
+      "message": "拒绝展示无权目标明细，原后台真实结果保持",
+      "type": "response",
+      "api_id": "API-21010",
+      "condition": "结果读取无权",
+      "path_id": "PATH-21005-READ-DENY",
+      "reply_to_step": 32
+    },
+    {
+      "step": 35,
+      "from": "page",
+      "to": "person",
+      "message": "显示不可读取，不把它解释为业务失败或重新提交理由",
+      "type": "response",
+      "api_id": null,
+      "condition": "结果读取无权",
+      "path_id": "PATH-21005-READ-DENY"
+    },
+    {
+      "step": 36,
+      "from": "page",
+      "to": "config",
+      "message": "先读取目标当前配置和可靠原值依据；不造默认修订或0值",
+      "type": "request",
+      "api_id": "API-21007",
+      "condition": "原配置读取未知",
+      "path_id": "PATH-21005-READ-UNKNOWN"
+    },
+    {
+      "step": 37,
+      "from": "config",
+      "to": "page",
+      "message": "返回本次读取失败/未知，不能当明确未配置",
+      "type": "response",
+      "api_id": "API-21007",
+      "condition": "原配置读取未知",
+      "path_id": "PATH-21005-READ-UNKNOWN",
+      "reply_to_step": 35
+    },
+    {
+      "step": 38,
+      "from": "page",
+      "to": "person",
+      "message": "保留查询/编辑上下文；未知原值不提交新保存，若已有原请求则走其独立核对路径",
+      "type": "response",
+      "api_id": null,
+      "condition": "原配置读取未知",
+      "path_id": "PATH-21005-READ-UNKNOWN"
+    }
+  ],
+  "paths": [
+    {
+      "id": "PATH-21005-MAIN",
+      "name": "新的合法配额保存",
+      "kind": "main",
+      "condition": "明确新的操作意图且当前维护资格通过",
+      "guard_label": null,
+      "message_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "source_alternate_flow_ids": []
+    },
+    {
+      "id": "PATH-21005-DENY",
+      "name": "无当前维护权",
+      "kind": "alternative",
+      "condition": "新请求无维护权或目标失效",
+      "guard_label": "新写入拒绝",
+      "message_steps": [
+        13,
+        14,
+        15
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-001",
+        "ALT-21005-004"
+      ]
+    },
+    {
+      "id": "PATH-21005-INVALID",
+      "name": "参数非法或试图清空",
+      "kind": "alternative",
+      "condition": "值缺失、非正整数、m>M或清空已生效配额",
+      "guard_label": "参数校验拒绝",
+      "message_steps": [
+        16,
+        17,
+        18
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-003"
+      ]
+    },
+    {
+      "id": "PATH-21005-CONFLICT",
+      "name": "提交依据已变化",
+      "kind": "alternative",
+      "condition": "维护期间对象、原值或修订发生变化",
+      "guard_label": "原值冲突",
+      "message_steps": [
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-004"
+      ]
+    },
+    {
+      "id": "PATH-21005-FAILED",
+      "name": "明确失败",
+      "kind": "alternative",
+      "condition": "本次保存明确失败",
+      "guard_label": "原结果明确失败",
+      "message_steps": [
+        24,
+        25,
+        26
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-005",
+        "ALT-21005-OLD-FAIL"
+      ]
+    },
+    {
+      "id": "PATH-21005-PENDING",
+      "name": "超时或同次仍待核",
+      "kind": "alternative",
+      "condition": "未拿到成功响应或原请求仍待核",
+      "guard_label": "原结果待核",
+      "message_steps": [
+        27,
+        28,
+        29
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-006",
+        "ALT-21005-OLD-PENDING"
+      ]
+    },
+    {
+      "id": "PATH-21005-REPLAY",
+      "name": "原请求已成功",
+      "kind": "alternative",
+      "condition": "旧请求已成功，可跨日或后续配置已被合法更新",
+      "guard_label": "原结果已成功",
+      "message_steps": [
+        30,
+        31,
+        32
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-REPLAY"
+      ]
+    },
+    {
+      "id": "PATH-21005-READ-DENY",
+      "name": "旧结果读取权拒绝",
+      "kind": "alternative",
+      "condition": "当前没有目标对象读取权",
+      "guard_label": "结果读取无权",
+      "message_steps": [
+        33,
+        34,
+        35
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-READ-SCOPE"
+      ]
+    },
+    {
+      "id": "PATH-21005-READ-UNKNOWN",
+      "name": "新保存前原配置读取未知",
+      "kind": "alternative",
+      "condition": "新的保存意图尚未发出，但当前配置读取失败或未知",
+      "guard_label": "原配置读取未知",
+      "message_steps": [
+        36,
+        37,
+        38
+      ],
+      "source_alternate_flow_ids": [
+        "ALT-21005-002"
+      ]
+    }
+  ],
+  "notes": [
+    "paths只索引条件消息供阅读；不同条件路径不按表中先后全部执行。",
+    "读取范围和新写入资格在各请求责任内分别核验，不信任页面自报角色。",
+    "不指定URL、认证协议、队列或第三方调用；不改变G2批准的接口事实。",
+    "保存不调用未获SC21005来源授权的API-21009；要查看日统计转相应SEQ-21004。",
+    "参数保存成功与原请求核对分开，查询原结果不要求当前新写入维护权。"
+  ],
+  "source_story_ids": [
+    "US-21007",
+    "US-21001"
+  ],
+  "source_acceptance_ids": [
+    "AC-21001",
+    "AC-21002",
+    "AC-21003",
+    "AC-21015",
+    "AC-21016",
+    "AC-21017",
+    "AC-21022"
+  ],
+  "source_refs": [
+    "scenarios/SC-21005.json",
+    "interfaces/interface-index.json",
+    "memory/business-rules.json",
+    "runtime/g2-user-confirmation.json"
+  ],
+  "related_sequence_ids": [
+    "SEQ-21023"
+  ],
+  "interface_basis_fingerprint": "9d763e6454d72b0624c68b0f927a6f5bac98da542574adc3fdb22f3820da8bf8",
+  "source_scenario_sha256": "4c7661d2da43b1a53b50aab74768d5bdd4bf67810a44c435dabec3496588ee69"
+}

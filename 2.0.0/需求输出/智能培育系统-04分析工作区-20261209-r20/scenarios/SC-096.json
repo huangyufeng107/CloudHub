@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0",
+  "id": "SC-096",
+  "name": "文件导入批次按选定规则进入培育模板",
+  "summary": "手工文件仍按原二级分类列映射并按选定规则办理，不要求配置外部报文编码。",
+  "actors": [
+    "本租户管理员",
+    "智能培育系统"
+  ],
+  "trigger": "本租户管理员提交文件名单",
+  "preconditions": [
+    "当前用户具备本租户导入权限。采用当前业务二级分类及其导入字段配置。"
+  ],
+  "main_flow": [
+    {
+      "step": 1,
+      "actor": "本租户管理员",
+      "action": "选择一级及其有权二级分类和文件；按分类字段名与既有列映射预览，确认本批有效分配规则。文件列不使用外部业务编码。",
+      "rule_ids": [
+        "BR-115",
+        "BR-266"
+      ]
+    },
+    {
+      "step": 2,
+      "actor": "智能培育系统",
+      "action": "校验原文件行。保留校验失败的行号、原因及可用标识，登记原文件及有效名单。",
+      "rule_ids": [
+        "BR-115",
+        "BR-116"
+      ]
+    },
+    {
+      "step": 3,
+      "actor": "智能培育系统",
+      "action": "按同租户、同品牌、同分类的有效规则处理有效记录，并进入绑定的培育模板。",
+      "rule_ids": [
+        "BR-115"
+      ]
+    },
+    {
+      "step": 4,
+      "actor": "智能培育系统",
+      "action": "按真实原批次、原文件行及唯一可核对关联回显实际来件、培育任务编号与办理去向。",
+      "rule_ids": [
+        "BR-115"
+      ]
+    }
+  ],
+  "alternate_flows": [
+    {
+      "id": "ALT-01",
+      "after_step": 2,
+      "condition": "部分文件行明确失败，仍有有效行",
+      "actor": "智能培育系统",
+      "steps": [
+        "为失败行登记独立导入失败流水，继续处理有效行。"
+      ],
+      "rule_ids": [
+        "BR-116",
+        "BR-117"
+      ],
+      "resume_step": 3,
+      "resume_label": "继续处理有效来件"
+    },
+    {
+      "id": "ALT-02",
+      "after_step": 2,
+      "condition": "全部文件行校验失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "确认登记逐行导入失败流水，没有有效行时不创建空批次。"
+      ],
+      "rule_ids": [
+        "BR-116",
+        "BR-117"
+      ]
+    },
+    {
+      "id": "ALT-03",
+      "after_step": 3,
+      "condition": "没有可用分配规则或本批未正确选定",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留已导入记录，按已取得的关联登记分配失败流水。"
+      ],
+      "rule_ids": [
+        "BR-115",
+        "BR-116",
+        "BR-117"
+      ]
+    },
+    {
+      "id": "ALT-04",
+      "after_step": 3,
+      "condition": "有效行使用所选规则后明确分配失败或处理保存失败",
+      "actor": "智能培育系统",
+      "steps": [
+        "保留原文件批次及该行，记录明确失败原因和关联流水。正常过滤或待核沿其业务状态处理。"
+      ],
+      "rule_ids": [
+        "BR-115",
+        "BR-116"
+      ],
+      "resume_step": 4,
+      "resume_label": "继续处理其它已符合条件的事项"
+    }
+  ],
+  "postconditions": [
+    "原批次可追溯。有效名单按规则办理，明确失败可通过失败流水核对。"
+  ],
+  "acceptance_points": [
+    "AC-276 先选一级分类及其启用的二级分类，按该二级字段映射预览有效/不合格行，必选适用分配规则，有效记录按该批规则进入绑定模板。",
+    "AC-277 未选有效分配规则或提交时已变化不办理批次、不写失败流水，保留输入；实际提交批次方可登记实际处理时产生的明确失败。",
+    "AC-567 映射留空沿用旧规则或字段的历史默认名；仅有系统 ID 的新自定义字段以字段 ID 为缺省名。手工文件导入仍按分类列映射和选定规则处理，不依赖外部来件别名。原型模拟字段不是生产供应商契约。"
+  ],
+  "source_story_ids": [
+    "US-082",
+    "US-009"
+  ],
+  "source_refs": [
+    "inputs/source-index.json#SRC-115",
+    "inputs/source-index.json#SRC-116",
+    "inputs/source-index.json#SRC-117",
+    "inputs/source-index.json#SRC-118",
+    "inputs/source-index.json#SRC-209",
+    "inputs/source-index.json#SRC-217",
+    "inputs/source-index.json#SRC-218"
+  ],
+  "open_issue_ids": [],
+  "acceptance_ids": [
+    "AC-276",
+    "AC-277",
+    "AC-567"
+  ],
+  "flow_diagram": {
+    "lanes": [
+      {
+        "id": "L-01",
+        "name": "本租户管理员",
+        "kind": "actor"
+      },
+      {
+        "id": "L-02",
+        "name": "智能培育系统",
+        "kind": "system"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N-START",
+        "lane_id": "L-01",
+        "type": "start",
+        "order": 1,
+        "label": "本租户管理员提交文件名单"
+      },
+      {
+        "id": "N-01",
+        "lane_id": "L-01",
+        "type": "action",
+        "order": 2,
+        "label": "预览文件并选有效规则",
+        "step_ref": 1
+      },
+      {
+        "id": "N-02",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 3,
+        "label": "校验原文件行。保留校验失败的行号、原因及可用标识，登记原文件及有效名单。",
+        "step_ref": 2
+      },
+      {
+        "id": "N-D02",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 4,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-01-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 5,
+        "label": "为失败行登记独立导入失败流水，继续处理有效行。"
+      },
+      {
+        "id": "N-ALT-02-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 6,
+        "label": "确认登记逐行导入失败流水，没有有效行时不创建空批次。"
+      },
+      {
+        "id": "N-ALT-02-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 7,
+        "label": "保留本分支办理结果"
+      },
+      {
+        "id": "N-03",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 8,
+        "label": "按同租户、同品牌、同分类的有效规则处理有效记录，并进入绑定的培育模板。",
+        "step_ref": 3
+      },
+      {
+        "id": "N-D03",
+        "lane_id": "L-02",
+        "type": "decision",
+        "order": 9,
+        "label": "核对本步骤结果"
+      },
+      {
+        "id": "N-ALT-04-S3",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 10,
+        "label": "保留原文件批次及该行，记录明确失败原因和关联流水。正常过滤或待核沿其业务状态处理。"
+      },
+      {
+        "id": "N-ALT-03-01",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 11,
+        "label": "保留已导入记录，按已取得的关联登记分配失败流水。"
+      },
+      {
+        "id": "N-ALT-03-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 12,
+        "label": "保留本分支办理结果"
+      },
+      {
+        "id": "N-04",
+        "lane_id": "L-02",
+        "type": "action",
+        "order": 13,
+        "label": "按真实原批次、原文件行及唯一可核对关联回显实际来件、培育任务编号与办理去向。",
+        "step_ref": 4
+      },
+      {
+        "id": "N-END",
+        "lane_id": "L-02",
+        "type": "end",
+        "order": 14,
+        "label": "完成本次办理并保留可追溯结果"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N-START",
+        "to": "N-01"
+      },
+      {
+        "from": "N-01",
+        "to": "N-02"
+      },
+      {
+        "from": "N-02",
+        "to": "N-D02"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-01-01",
+        "label": "部分文件行明确失败，仍有有效行",
+        "path_id": "ALT-01"
+      },
+      {
+        "from": "N-ALT-01-01",
+        "to": "N-03",
+        "label": "继续处理有效来件"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-ALT-02-01",
+        "label": "全部文件行校验失败",
+        "path_id": "ALT-02"
+      },
+      {
+        "from": "N-ALT-02-01",
+        "to": "N-ALT-02-END"
+      },
+      {
+        "from": "N-D02",
+        "to": "N-03",
+        "label": "沿当前主流程办理"
+      },
+      {
+        "from": "N-03",
+        "to": "N-D03"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-03-01",
+        "label": "没有可用分配规则或本批未正确选定",
+        "path_id": "ALT-03"
+      },
+      {
+        "from": "N-ALT-03-01",
+        "to": "N-ALT-03-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-04",
+        "label": "沿当前主流程办理"
+      },
+      {
+        "from": "N-04",
+        "to": "N-END"
+      },
+      {
+        "from": "N-D03",
+        "to": "N-ALT-04-S3",
+        "label": "有效行使用所选规则后明确分配失败或处理保存失败",
+        "path_id": "ALT-04"
+      },
+      {
+        "from": "N-ALT-04-S3",
+        "to": "N-04",
+        "label": "继续处理其它已符合条件的事项"
+      }
+    ]
+  },
+  "notes": "手工导入先选一级再选该分类下启用二级，始终必选对应二级且同租户的有效分配规则；无规则或版本变化不能提交，不写批次或失败流水，保留名单原输入。接口来件按显式的分配规则 ID 进入。新建/复制预外呼任务只选业务分类，作为分配规则目标，不再配置导入方式或就地接收名单。已建历史任务与原导入记录不迁移。"
+}
